@@ -3,6 +3,7 @@
  * Industry-standard architecture with proper sub-document organization
  */
 
+import { noteReaderLocale } from "@/lib/intl/reader-locale";
 import { cache } from "react";
 import { connectDB } from "@/lib/db";
 import { requestMemo } from "@/lib/api/request-scope";
@@ -3292,6 +3293,7 @@ async function loadSettingsData(): Promise<ISettingsData> {
   }
 
   const data = await Settings.findOne().lean<ISettingsData | null>();
+  noteReaderLocale(data?.general?.defaultLanguage);
   if (data) return data;
   // A brand-new database: let the upsert mint the singleton, then read it
   // back as plain data so this path never hands out a hydrated document.

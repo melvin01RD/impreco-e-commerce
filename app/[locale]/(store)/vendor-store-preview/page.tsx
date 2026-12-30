@@ -20,9 +20,17 @@ interface PageProps {
 }
 
 /** The vendor's own scaffolding; never something a crawler should keep. */
-export const metadata: Metadata = {
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    robots: { index: false, follow: false },
+  };
+}
 
 /**
  * The signed-in vendor's DRAFT landing page, drawn by the real storefront

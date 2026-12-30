@@ -26,6 +26,7 @@ import { useCurrency } from "@/providers/currency-provider";
 import { useAppTheme } from "@/providers/theme-provider";
 import { createStripeElementStyle } from "@/components/checkout/checkout-helpers";
 import { getPreorderBalanceDue } from "@/lib/orders/order-payment-status";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * Money owed on an order that already exists, and a way to pay it.
@@ -111,6 +112,7 @@ export function PreorderBalanceCard({
   accessToken?: string;
   onPaid: () => void;
 }) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const tf = useFallbackTranslator(t);
   const { formatPrice } = useCurrency();
@@ -263,7 +265,7 @@ export function PreorderBalanceCard({
         const stripe = await loadStripe(publishableKey);
         if (!active) return;
         if (!stripe) {
-          setElementError("Stripe is not configured");
+          setElementError(tp("Stripe is not configured"));
           return;
         }
         stripeRef.current = stripe;
@@ -305,7 +307,7 @@ export function PreorderBalanceCard({
       } catch (err) {
         if (!active) return;
         setElementError(
-          err instanceof Error ? err.message : "Failed to load payment form",
+          err instanceof Error ? err.message : tp("Failed to load payment form"),
         );
       }
     })();

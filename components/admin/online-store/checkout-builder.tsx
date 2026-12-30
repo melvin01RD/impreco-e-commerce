@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "@/components/language/link";
 import { useTranslations } from "next-intl";
 import {
-  DndContext,
   KeyboardSensor,
   PointerSensor,
   closestCenter,
@@ -12,6 +11,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   SortableContext,
   arrayMove,
@@ -81,6 +81,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { resolveAttemptGateways } from "@/lib/payments/attempt-gateways";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface CheckoutBuilderProps {
   /** The storefront editor's page switcher, rendered as this page's title. */
@@ -114,6 +115,7 @@ const TAB_TRIGGER_CLASS =
  * routes enforce the same settings (lib/checkout/checkout-form-policy.ts).
  */
 export function CheckoutBuilder({ switcher }: CheckoutBuilderProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.checkoutStudio");
   const tf = useFallbackTranslator(t);
 
@@ -179,7 +181,7 @@ export function CheckoutBuilder({ switcher }: CheckoutBuilderProps) {
       });
       const payload = (await response.json()) as SettingsPayload;
       if (!response.ok || payload.success !== true) {
-        throw new Error("save failed");
+        throw new Error(tp("save failed"));
       }
       const saved = normalizeCheckoutSettings(payload.data?.checkout);
       setCheckout(saved);
@@ -338,6 +340,7 @@ function VisibilitySelect({
   className?: string;
   ariaLabel: string;
 }) {
+  const tp = useOfficePhrase();
   return (
     <NativeSelect
       value={value}
@@ -349,7 +352,7 @@ function VisibilitySelect({
     >
       {visibilityOptions(tf).map((option) => (
         <option key={option.value} value={option.value}>
-          {option.label}
+          {tp(option.label)}
         </option>
       ))}
     </NativeSelect>
@@ -375,6 +378,7 @@ function Hint({ children, warn }: { children: React.ReactNode; warn?: boolean })
 /* ------------------------------------------------------------------ */
 
 function ContactCard({ checkout, update, tf }: SectionProps) {
+  const tp = useOfficePhrase();
   const modes: { value: CheckoutContactMode; label: string; hint: string }[] = [
     {
       value: "email",
@@ -439,8 +443,8 @@ function ContactCard({ checkout, update, tf }: SectionProps) {
                     : "border-border hover:border-primary/50 hover:bg-accent/40",
                 )}
               >
-                <span className="text-sm font-semibold">{mode.label}</span>
-                <span className="text-xs text-muted-foreground">{mode.hint}</span>
+                <span className="text-sm font-semibold">{tp(mode.label)}</span>
+                <span className="text-xs text-muted-foreground">{tp(mode.hint)}</span>
               </button>
             );
           })}
@@ -914,6 +918,7 @@ function CustomFieldRow({
   onPatch: (patch: Partial<CheckoutCustomField>) => void;
   onRemove: () => void;
 }) {
+  const tp = useOfficePhrase();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: field.id });
   const style = {
@@ -1033,7 +1038,7 @@ function CustomFieldRow({
               <Textarea
                 rows={4}
                 value={field.options.join("\n")}
-                placeholder={"Morning\nAfternoon\nEvening"}
+                placeholder={tp("Morning\nAfternoon\nEvening")}
                 onChange={(event) =>
                   onPatch({ options: event.target.value.split("\n") })
                 }

@@ -23,6 +23,7 @@ import {
   type OfferKind,
   type StoredOffer,
 } from "@/lib/orders/abandoned-offer-state";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * Vendors' offers on abandoned checkouts — the writes. The rules they follow
@@ -104,7 +105,7 @@ function lineProductIds(lines: Line[]): Types.ObjectId[] {
 
 function formatAmount(value: number, currency?: string) {
   try {
-    return new Intl.NumberFormat("en", {
+    return new Intl.NumberFormat(readerLocale() ?? "en", {
       style: "currency",
       currency: currency || "USD",
     }).format(value);
@@ -138,7 +139,7 @@ export function offerMailBlock(params: {
   const names = params.productNames.filter(Boolean);
   const shown = names.slice(0, 3).join(", ");
   const more = names.length > 3 ? ` and ${names.length - 3} more` : "";
-  const until = params.validUntil.toLocaleDateString("en", {
+  const until = params.validUntil.toLocaleDateString(readerLocale() ?? "en", {
     day: "numeric",
     month: "long",
     year: "numeric",

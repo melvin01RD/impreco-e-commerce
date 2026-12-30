@@ -21,6 +21,7 @@ import { tokenPurpose } from "@/models/password-reset.model";
 import { inspectAccountAccessToken } from "@/lib/auth/account-access-token";
 import { isCustomerAccount } from "@/lib/access/customer-account";
 import { USER_ACCOUNT_STATUS } from "@/config/app.config";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 type ResetUser = {
   _id: unknown;
@@ -48,7 +49,7 @@ const ResetPasswordSchema = z.object({
  * POST /api/auth/reset-password
  * Reset password using token from email
  */
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = await request.json();
 
@@ -236,7 +237,7 @@ export async function POST(request: NextRequest) {
  * POST /api/auth/reset-password/check, which keeps the token out of the
  * query string — and so out of every access log the request passes.
  */
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const token = searchParams.get("token");
@@ -264,3 +265,6 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+export const POST = withLocalizedMessages(postHandler);
+export const GET = withLocalizedMessages(getHandler);

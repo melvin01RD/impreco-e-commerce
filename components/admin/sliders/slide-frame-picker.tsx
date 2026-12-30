@@ -11,6 +11,7 @@ import {
   type SlideShape,
   type SliderSlide,
 } from "@/lib/sliders/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The frames this slide lands in on the shop, live, and the way the merchant
@@ -80,6 +81,7 @@ export function SlideFramePicker({
   active: { width: number; height: number };
   onPick: (frame: BoardFrame) => void;
 }) {
+  const tp = useOfficePhrase();
   const { formatPrice } = useCurrency();
   const activeBand = shapeForFrame(active.width, active.height);
   return (
@@ -95,10 +97,10 @@ export function SlideFramePicker({
           <div key={group.key} className="space-y-1.5">
             {group.title ? (
               <p className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-foreground">
-                {group.title}
+                {tp(group.title)}
                 {group.note ? (
                   <span className="rounded-full bg-muted px-1.5 py-px text-[10px] font-normal text-muted-foreground">
-                    {group.note}
+                    {tp(group.note)}
                   </span>
                 ) : null}
               </p>
@@ -153,7 +155,7 @@ export function SlideFramePicker({
                           on ? "text-foreground" : "text-muted-foreground",
                         )}
                       >
-                        {frame.label}
+                        {tp(frame.label)}
                       </span>
                       {/* The size, and the band it therefore lands in — the
                           two facts a device name hides. A frame that cannot

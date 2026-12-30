@@ -5,6 +5,7 @@ import {
   VENDOR_PACK_LABELS,
   type VendorPermissionPack,
 } from "@/config/permissions.config";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 type PlanBillingInterval = "monthly" | "yearly" | "none";
 
@@ -123,7 +124,7 @@ export function sharedPlanPacksSentence(
   planCount: number,
 ): string | null {
   if (packs.length === 0) return null;
-  const names = new Intl.ListFormat("en", {
+  const names = new Intl.ListFormat(readerLocale() ?? "en", {
     style: "long",
     type: "conjunction",
   }).format(packLabels(packs));

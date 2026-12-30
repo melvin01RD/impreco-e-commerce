@@ -36,6 +36,7 @@ import {
   normalizeOptionLabel,
   useProductPurchase,
 } from "./product-purchase";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Only a sold-out pre-order mounts the waitlist form — which can be the
 // moment a shopper picks that variant, so it waits for its chunk in a
@@ -185,6 +186,7 @@ export function QuantityStepper({ compact = false }: { compact?: boolean }) {
 
 /** Price, compare-at, discount and stock chips, and the lines under them. */
 export function PurchasePriceRow() {
+  const tp = useStorePhrase();
   const {
     product,
     locale,
@@ -238,7 +240,7 @@ export function PurchasePriceRow() {
             className="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"
             style={discountChipCss(sty)}
           >
-            {discountPercentage}% OFF
+            {discountPercentage}{tp("% OFF")}
           </span>
         ) : null}
         <span
@@ -384,6 +386,7 @@ export function PurchaseVariantsRow() {
 
 /** The quantity stepper and the purchase buttons, or the quote button. */
 export function PurchaseCartRow() {
+  const tp = useStorePhrase();
   const {
     detail,
     tf,
@@ -471,14 +474,14 @@ export function PurchaseCartRow() {
             </p>
             {Number.isFinite(preorderRemaining) ? (
               <span className="rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold text-blue-800 dark:bg-blue-500/20 dark:text-blue-100">
-                {Math.max(0, preorderRemaining)} spots left
+                {Math.max(0, preorderRemaining)} {tp("spots left")}
               </span>
             ) : null}
           </div>
           <div className="grid gap-2 rounded-md bg-white/70 p-3 text-xs text-blue-900 dark:bg-blue-950/30 dark:text-blue-100 sm:grid-cols-2">
             <div>
               <span className="block text-blue-700/80 dark:text-blue-200/80">
-                Due today
+                {tp("Due today")}
               </span>
               <span className="font-semibold">
                 {formatPrice(preorderTerms.dueNow)}
@@ -486,7 +489,7 @@ export function PurchaseCartRow() {
             </div>
             <div>
               <span className="block text-blue-700/80 dark:text-blue-200/80">
-                Due before shipping
+                {tp("Due before shipping")}
               </span>
               <span className="font-semibold">
                 {formatPrice(preorderTerms.dueLater)}
@@ -826,6 +829,7 @@ export function PurchaseDetailsFields({
 }: {
   sectionKind: ProductInfoSectionKind;
 }) {
+  const tp = useStorePhrase();
   const { product, locale, selectedVariant, selectedOptions } =
     useProductPurchase();
   const fields = getProductInfoFields({
@@ -842,7 +846,7 @@ export function PurchaseDetailsFields({
           key={`${field.label}-${field.value}`}
           className="grid grid-cols-[112px_1fr] gap-2"
         >
-          <span className="font-medium text-foreground/80">{field.label}:</span>
+          <span className="font-medium text-foreground/80">{tp(field.label)}:</span>
           {field.href ? (
             <Link
               href={field.href}

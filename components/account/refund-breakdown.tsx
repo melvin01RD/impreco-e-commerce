@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { useCurrencyFormatter } from "@/providers/currency-provider";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 export interface RefundBreakdownData {
   itemsSubtotal: number;
@@ -55,6 +56,7 @@ export function RefundBreakdown({
   refundedAmount,
   className,
 }: RefundBreakdownProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const tf = useFallbackTranslator(t);
   // In the currency the return was priced in, not whatever the store shows
@@ -119,7 +121,7 @@ export function RefundBreakdown({
       <dl className="grid gap-2">
         {rows.map((row) => (
           <div key={row.key} className="flex items-baseline justify-between gap-4">
-            <dt className="text-muted-foreground">{row.label}</dt>
+            <dt className="text-muted-foreground">{tp(row.label)}</dt>
             <dd className="tabular-nums">
               {row.negative ? "−" : ""}
               {formatPrice(row.value)}

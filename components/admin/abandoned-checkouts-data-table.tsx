@@ -42,6 +42,7 @@ import {
   SendOfferDialog,
   type AbandonedOfferLimits,
 } from "@/components/admin/abandoned-offer-dialogs";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface AbandonedCheckoutItem {
   name: string;
@@ -221,6 +222,7 @@ export function AbandonedCheckoutsDataTable({
   canManage = false,
   offers,
 }: AbandonedCheckoutsDataTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const tOr = useFallbackTranslator(t);
   const router = useRouter();
@@ -272,11 +274,11 @@ export function AbandonedCheckoutsDataTable({
         "/api/admin/abandoned-checkouts/detect",
         { minutes: 10, locale },
       );
-      toast.success(`${data?.modified || 0} abandoned checkouts marked`);
+      toast.success(tp("{modified} abandoned checkouts marked", { modified: data?.modified || 0 }));
       router.refresh();
       list.refetch();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Detection failed");
+      toast.error(error instanceof Error ? error.message : tp("Detection failed"));
     } finally {
       setIsDetecting(false);
     }
@@ -296,24 +298,24 @@ export function AbandonedCheckoutsDataTable({
         // A mail waiting on an outbox retry has not failed — it usually goes
         // within minutes — so it is said as it is, not as an error.
         if (data?.outcome === "queued") {
-          toast.info("Recovery email queued — delivery is being retried");
+          toast.info(tp("Recovery email queued — delivery is being retried"));
         } else if (data?.outcome === "suppressed") {
           // Nor is one the shopper refused: nothing here for the merchant to
           // fix, and the outbox would have refused it anyway.
           toast.warning(
             data.suppression === "pending"
-              ? "Not sent — the shopper has not confirmed their subscription yet"
-              : "Not sent — the shopper unsubscribed from these emails",
+              ? tp("Not sent — the shopper has not confirmed their subscription yet")
+              : tp("Not sent — the shopper unsubscribed from these emails"),
           );
         } else if (data?.sent) {
-          toast.success("Recovery email sent");
+          toast.success(tp("Recovery email sent"));
         } else {
-          toast.error("Recovery email could not be sent");
+          toast.error(tp("Recovery email could not be sent"));
         }
         list.refetch();
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Failed to send recovery email",
+          error instanceof Error ? error.message : tp("Failed to send recovery email"),
         );
       }
     },
@@ -331,18 +333,18 @@ export function AbandonedCheckoutsDataTable({
 
   const handleCopyLink = useCallback((row: AbandonedCheckout) => {
     if (!row.checkoutUrl) {
-      toast.error("No recovery link is available");
+      toast.error(tp("No recovery link is available"));
       return;
     }
     void navigator.clipboard.writeText(row.checkoutUrl);
-    toast.success("Recovery link copied");
+    toast.success(tp("Recovery link copied"));
   }, []);
 
   const columns = useMemo<DataTableColumn<AbandonedCheckout>[]>(() => {
     const all: DataTableColumn<AbandonedCheckout>[] = [
       {
         id: "customer",
-        header: "Customer",
+        header: tp("Customer"),
         // A vendor is told only whether the shopper was signed in: the row
         // carries no name or contact to show.
         cell: (row) =>
@@ -372,7 +374,7 @@ export function AbandonedCheckoutsDataTable({
       },
       {
         id: "items",
-        header: "Products",
+        header: tp("Products"),
         cell: (row) => {
           const items = row.items || [];
           const fullName = items[0]?.name;
@@ -412,7 +414,7 @@ export function AbandonedCheckoutsDataTable({
       },
       {
         id: "abandonedAt",
-        header: "Abandoned",
+        header: tp("Abandoned"),
         // The date the way the Orders list prints it, with the relative age
         // under it — an order number carries that line there, and this list
         // has none.
@@ -433,7 +435,7 @@ export function AbandonedCheckoutsDataTable({
       {
         id: "totalPrice",
         // A vendor's figure is its own lines, never the whole basket.
-        header: isVendor ? "Your total" : "Total",
+        header: isVendor ? tp("Your total") : tp("Total"),
         cell: (row) => (
           <TextCell
             value={formatPrice(row.totalPrice || row.subtotalPrice || 0)}
@@ -446,7 +448,7 @@ export function AbandonedCheckoutsDataTable({
       },
       {
         id: "recoveryEmailStatus",
-        header: "Email",
+        header: tp("Email"),
         // The badge alone could not tell "one reminder sent, two to come"
         // from "that is all they will get", which is the question asked of
         // this column once there is a ladder rather than a single email.
@@ -464,7 +466,7 @@ export function AbandonedCheckoutsDataTable({
               </span>
               {row.unsubscribedAt ? (
                 <div className="text-[11px] text-muted-foreground">
-                  Unsubscribed
+                  {tp("Unsubscribed")}
                 </div>
               ) : ladder.length > 1 ? (
                 <div className="text-[11px] text-muted-foreground">
@@ -480,7 +482,7 @@ export function AbandonedCheckoutsDataTable({
       },
       {
         id: "recoveryStatus",
-        header: "Recovery",
+        header: tp("Recovery"),
         // The store's rows also say which seller made an offer, and how it
         // stands — the latest one, since a checkout holds one at a time.
         cell: (row) => {
@@ -491,10 +493,10 @@ export function AbandonedCheckoutsDataTable({
               {latest ? (
                 <div
                   className="max-w-[200px] truncate text-[11px] text-muted-foreground"
-                  title={latest.code ? `Code ${latest.code}` : undefined}
+                  title={latest.code ? tp("Code {code}", { code: latest.code }) : undefined}
                 >
-                  Offer {offerText(latest)} · {latest.vendorName} ·{" "}
-                  {OFFER_STATUS_LABELS[latest.status] ?? latest.status}
+                  {tp("Offer")} {offerText(latest)} · {latest.vendorName} ·{" "}
+                  {tp(OFFER_STATUS_LABELS[latest.status]) ?? latest.status}
                 </div>
               ) : null}
             </div>
@@ -509,14 +511,14 @@ export function AbandonedCheckoutsDataTable({
         ? [
             {
               id: "offer",
-              header: "Offer",
+              header: tp("Offer"),
               cell: (row: AbandonedCheckout) =>
                 row.offer ? (
                   <div className="min-w-0">
                     <TextCell value={offerText(row.offer)} />
                     <div className="text-xs text-muted-foreground">
-                      {OFFER_STATUS_LABELS[row.offer.status] ?? row.offer.status}
-                      {row.offer.kind === "automatic" ? " · automatic" : ""}
+                      {tp(OFFER_STATUS_LABELS[row.offer.status]) ?? row.offer.status}
+                      {row.offer.kind === "automatic" ? tp("· automatic") : ""}
                     </div>
                   </div>
                 ) : (
@@ -536,9 +538,9 @@ export function AbandonedCheckoutsDataTable({
 
   const tabs = useMemo<DataTableTab[]>(
     () => [
-      { id: "all", label: "All" },
-      { id: "open", label: "Open" },
-      { id: "recovered", label: "Recovered" },
+      { id: "all", label: tp("All") },
+      { id: "open", label: tp("Open") },
+      { id: "recovered", label: tp("Recovered") },
     ],
     [],
   );
@@ -547,14 +549,14 @@ export function AbandonedCheckoutsDataTable({
     () => [
       {
         id: "emailStatus",
-        label: "Email status",
+        label: tp("Email status"),
         type: "select",
         options: [
-          { label: "All", value: "all" },
-          { label: "Not sent", value: "not_sent" },
-          { label: "Sent", value: "sent" },
-          { label: "Failed", value: "failed" },
-          { label: "No email", value: "not_applicable" },
+          { label: tp("All"), value: "all" },
+          { label: tp("Not sent"), value: "not_sent" },
+          { label: tp("Sent"), value: "sent" },
+          { label: tp("Failed"), value: "failed" },
+          { label: tp("No email"), value: "not_applicable" },
         ],
       },
     ],
@@ -578,7 +580,7 @@ export function AbandonedCheckoutsDataTable({
   // Export and detection are the store's alone: the file holds every
   // shopper's contact details, and detection sweeps every checkout.
   const tableHeader = buildAdminCommerceTableHeader({
-    title: "Abandoned checkouts",
+    title: tp("Abandoned checkouts"),
     ...(isStore
       ? {
           // Export only: a checkout is written by the storefront, never imported.
@@ -593,7 +595,7 @@ export function AbandonedCheckoutsDataTable({
           secondaryActions: [
             {
               id: "detect",
-              label: isDetecting ? "Detecting..." : "Detect now",
+              label: isDetecting ? tp("Detecting...") : tp("Detect now"),
               icon: (
                 <RefreshCcw className={`h-4 w-4 ${isDetecting ? "animate-spin" : ""}`} />
               ),
@@ -609,7 +611,7 @@ export function AbandonedCheckoutsDataTable({
           secondaryActions: [
             {
               id: "automatic-offer",
-              label: "Automatic offer",
+              label: tp("Automatic offer"),
               icon: <Gift className="h-4 w-4" />,
               onClick: () => setAutomaticOpen(true),
             },
@@ -628,14 +630,14 @@ export function AbandonedCheckoutsDataTable({
           ? [
               {
                 id: "send-offer",
-                label: "Send offer",
+                label: tp("Send offer"),
                 icon: <Gift className="h-4 w-4" />,
                 onClick: () =>
                   setOfferTarget({ row, nonce: Date.now() }),
                 disabled: !row.offerAvailable,
                 hint: row.offerAvailable
                   ? undefined
-                  : "An offer is already open on this checkout, or it has closed.",
+                  : tp("An offer is already open on this checkout, or it has closed."),
               },
             ]
           : []),
@@ -644,8 +646,8 @@ export function AbandonedCheckoutsDataTable({
               {
                 id: "open-order",
                 label: row.order.orderNumber
-                  ? `View order ${row.order.orderNumber}`
-                  : "View order",
+                  ? tp("View order {orderNumber}", { orderNumber: row.order.orderNumber })
+                  : tp("View order"),
                 icon: <ExternalLink className="h-4 w-4" />,
                 href: `${basePath}/orders/${row.order._id}`,
               },
@@ -659,7 +661,7 @@ export function AbandonedCheckoutsDataTable({
         ? [
             {
               id: "payment-timeline",
-              label: "Payment timeline",
+              label: tp("Payment timeline"),
               icon: <Clock className="h-4 w-4" />,
               onClick: () => setTimelineRow(row),
             },
@@ -669,14 +671,14 @@ export function AbandonedCheckoutsDataTable({
         ? [
             {
               id: "send-email",
-              label: "Send recovery email",
+              label: tp("Send recovery email"),
               icon: <Mail className="h-4 w-4" />,
               onClick: () => void handleSendEmail(row),
               disabled: !row.email || row.recoveryStatus === "recovered",
             },
             {
               id: "copy-link",
-              label: "Copy recovery link",
+              label: tp("Copy recovery link"),
               icon: <Copy className="h-4 w-4" />,
               onClick: () => handleCopyLink(row),
               disabled: !row.checkoutUrl,
@@ -685,7 +687,7 @@ export function AbandonedCheckoutsDataTable({
               ? [
                   {
                     id: "open-recovery",
-                    label: "Open checkout",
+                    label: tp("Open checkout"),
                     icon: <RotateCcw className="h-4 w-4" />,
                     href: row.checkoutUrl,
                   },
@@ -716,8 +718,8 @@ export function AbandonedCheckoutsDataTable({
       searchable
       searchPlaceholder={
         isVendor
-          ? "Search your products"
-          : "Search customer, email, phone, or product"
+          ? tp("Search your products")
+          : tp("Search customer, email, phone, or product")
       }
       toolbarActions={tableHeader.toolbarActions}
       searchValue={list.search}
@@ -738,8 +740,8 @@ export function AbandonedCheckoutsDataTable({
       rowActionsVariant="dropdown"
       emptyMessage={
         isVendor
-          ? "Checkouts that held your products will show here when a shopper leaves before paying."
-          : "Abandoned checkouts will show here after a customer starts checkout and leaves before payment."
+          ? tp("Checkouts that held your products will show here when a shopper leaves before paying.")
+          : tp("Abandoned checkouts will show here after a customer starts checkout and leaves before payment.")
       }
       emptyIcon={<ShoppingCart className="h-8 w-8" />}
       appearance={tableHeader.appearance}

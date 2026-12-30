@@ -30,6 +30,7 @@ import {
 } from "@/components/ai-authoring/storefront-card-preview";
 import { type StudioViewportApi } from "./use-studio-viewport";
 import { useStudioStrings } from "./use-studio-strings";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const CHECKERBOARD: CSSProperties = {
   backgroundImage:
@@ -96,6 +97,7 @@ export function StudioCanvasCard({
   previewFilter: string | undefined;
   vignetteBg: string | undefined;
 }) {
+  const tp = useOfficePhrase();
   const {
     zoom,
     pan,
@@ -361,7 +363,7 @@ export function StudioCanvasCard({
               {/* eslint-disable-next-line @next/next/no-img-element -- the editor measures naturalWidth/Height of blob: and data: URLs */}
               <img
                 src={currentUrl ?? undefined}
-                alt="Edited result"
+                alt={tp("Edited result")}
                 draggable={false}
                 onLoad={recordDims(currentUrl)}
                 className="h-full w-full bg-white object-contain"
@@ -376,7 +378,7 @@ export function StudioCanvasCard({
                 {/* eslint-disable-next-line @next/next/no-img-element -- the editor measures naturalWidth/Height of blob: and data: URLs */}
                 <img
                   src={originalUrl}
-                  alt="Original"
+                  alt={tp("Original")}
                   draggable={false}
                   onLoad={recordDims(originalUrl)}
                   className="h-full w-full bg-white object-contain"
@@ -414,7 +416,7 @@ export function StudioCanvasCard({
               {/* eslint-disable-next-line @next/next/no-img-element -- the editor measures naturalWidth/Height of blob: and data: URLs */}
               <img
                 src={displayedUrl}
-                alt={alt || "Image"}
+                alt={alt || tp("Image")}
                 draggable={false}
                 onLoad={recordDims(displayedUrl)}
                 className="h-full w-full select-none object-contain"
@@ -434,7 +436,7 @@ export function StudioCanvasCard({
             {/* eslint-disable-next-line @next/next/no-img-element -- the editor measures naturalWidth/Height of blob: and data: URLs */}
             <img
               src={displayedUrl}
-              alt={alt || "Image"}
+              alt={alt || tp("Image")}
               draggable={false}
               onLoad={recordDims(displayedUrl)}
               className="max-h-full max-w-full select-none bg-white object-contain shadow-md ring-1 ring-black/5"

@@ -5,6 +5,7 @@ import { Loader2, Upload, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { AppImage } from "@/components/ui/app-image";
 import { uploadFile } from "@/lib/media-upload/direct-upload";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Intrinsic pixel size of a picked file, or `undefined` when the browser cannot
@@ -62,6 +63,7 @@ export function BrandAssetCard(props: {
    */
   keepVector?: boolean;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.settings.brandAssets");
   const tUpload = useTranslations("admin.mediaPicker");
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -238,7 +240,7 @@ export function BrandAssetCard(props: {
       <div className="space-y-1.5 text-xs">
         <div className="flex items-center justify-between">
           <span className="text-muted-foreground">{t("maxSize")}</span>
-          <span className="font-medium text-[8px]">{props.maxSizeMB} MB</span>
+          <span className="font-medium text-[8px]">{props.maxSizeMB} {tp("MB")}</span>
         </div>
         <div className="flex items-center justify-between">
           <span className="text-muted-foreground">{t("formats")}</span>

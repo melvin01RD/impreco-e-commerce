@@ -65,6 +65,7 @@ import {
   type ExpenseRow,
   type PaidFrom,
 } from "@/components/admin/finance/expense-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const API = "/api/admin/finance/expenses";
 
@@ -234,6 +235,7 @@ export function ExpenseFormDialog({
   hasProductCosts: boolean;
   onSaved: () => void;
 }) {
+  const tp = useOfficePhrase();
   const financeRequest = useFinanceRequest();
   const t = useTranslations();
   const text = useFallbackTranslator(t);
@@ -852,7 +854,7 @@ export function ExpenseFormDialog({
                     <SelectContent>
                       {PAID_FROM.map((key) => (
                         <SelectItem key={key} value={key}>
-                          {paidFromLabel(key)}
+                          {tp(paidFromLabel(key))}
                         </SelectItem>
                       ))}
                     </SelectContent>

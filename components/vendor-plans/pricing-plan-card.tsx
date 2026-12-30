@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useCurrency } from "@/providers/currency-provider";
 import { planPriceParts } from "@/components/vendor-plans/plan-copy";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type PlanBillingInterval = "monthly" | "yearly" | "none";
 
@@ -51,6 +52,7 @@ export function PricingPlanCard({
   disabled = false,
   className,
 }: PricingPlanCardProps) {
+  const tp = useOfficePhrase();
   const { currency: storeCurrency } = useCurrency();
   const { amount, cadence } = planPriceParts(plan, storeCurrency.code);
   const paid = plan.billingInterval !== "none" && plan.price > 0;
@@ -79,7 +81,7 @@ export function PricingPlanCard({
     >
       {recommended ? (
         <span className="absolute -top-2.5 left-5 inline-flex h-5 items-center rounded-full bg-primary px-2.5 text-[11px] font-semibold text-primary-foreground">
-          Recommended
+          {tp("Recommended")}
         </span>
       ) : null}
 
@@ -87,7 +89,7 @@ export function PricingPlanCard({
         <h3 className="text-base font-semibold text-foreground">{plan.name}</h3>
         {plan.description ? (
           <p className="line-clamp-2 text-[13px] leading-5 text-muted-foreground">
-            {plan.description}
+            {tp(plan.description)}
           </p>
         ) : null}
       </div>
@@ -103,7 +105,7 @@ export function PricingPlanCard({
         </div>
         <p className="text-[13px] text-muted-foreground">
           {paid ? "+ " : ""}
-          {plan.commissionRate}% commission per sale
+          {plan.commissionRate}{tp("% commission per sale")}
         </p>
       </div>
 
@@ -118,15 +120,15 @@ export function PricingPlanCard({
           {selected ? (
             <>
               <Check className="size-4" />
-              Selected
+              {tp("Selected")}
             </>
           ) : (
-            <span className="truncate">Choose {plan.name}</span>
+            <span className="truncate">{tp("Choose")} {plan.name}</span>
           )}
         </Button>
         {trialDays > 0 ? (
           <p className="text-center text-xs text-muted-foreground">
-            {trialDays} days free · no card needed
+            {trialDays} {tp("days free · no card needed")}
           </p>
         ) : null}
       </div>

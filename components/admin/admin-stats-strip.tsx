@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 export interface AdminStatsStripItem {
   title: string;
@@ -94,7 +95,7 @@ export function AdminStatsStrip({
             <CardContent className="space-y-2 px-0 pb-0">
               <p className="text-xl font-bold tracking-tight text-foreground">
                 {typeof item.value === "number"
-                  ? item.value.toLocaleString()
+                  ? item.value.toLocaleString(readerLocale())
                   : item.value}
               </p>
               <p className="text-xs text-muted-foreground">

@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { AppImage } from "@/components/ui/app-image";
 import { useCurrency } from "@/providers/currency-provider";
 import { IOrder } from "@/types";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface OrderItemsProps {
   order: IOrder;
@@ -93,7 +94,7 @@ export function OrderItems({ order }: OrderItemsProps) {
                             ? t("orderDetails.preorderReleases", {
                                 date: new Date(
                                   item.preorderReleaseDate,
-                                ).toLocaleDateString(),
+                                ).toLocaleDateString(readerLocale()),
                               })
                             : t("orderDetails.preorderItem")}
                         </Badge>

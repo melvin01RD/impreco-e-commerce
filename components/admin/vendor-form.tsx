@@ -29,6 +29,7 @@ import { AdminFormStickyHeader } from "@/components/admin/admin-form-sticky-head
 import { USER_ACCOUNT_STATUS, VENDOR_STATUS } from "@/config/app.config";
 import { DEFAULT_VENDOR_COMMISSION_RATE } from "@/lib/orders/order-settings";
 import { slugify } from "@/lib/strings";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface VendorFormProps {
   vendorId?: string;
@@ -66,6 +67,7 @@ const VENDOR_IMAGE_ACCEPT = ".jpg,.jpeg,.png,.webp";
 const VENDOR_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
 
 export function VendorForm({ vendorId }: VendorFormProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const { confirm } = useConfirmation();
 
@@ -91,7 +93,7 @@ export function VendorForm({ vendorId }: VendorFormProps) {
       const res = await fetch(`/api/admin/vendors/${vendorId}`);
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to fetch vendor");
+        throw new Error(data.message || tp("Failed to fetch vendor"));
       }
       const vendor = data.data;
       setForm({
@@ -127,7 +129,7 @@ export function VendorForm({ vendorId }: VendorFormProps) {
       );
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to fetch vendor",
+        error instanceof Error ? error.message : tp("Failed to fetch vendor"),
       );
     } finally {
       setIsFetching(false);
@@ -167,9 +169,9 @@ export function VendorForm({ vendorId }: VendorFormProps) {
   ) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const handleSubmit = async () => {
-    if (!form.storeName.trim()) return toast.error("Store name is required");
-    if (!form.ownerName.trim()) return toast.error("Owner name is required");
-    if (!form.ownerEmail.trim()) return toast.error("Owner email is required");
+    if (!form.storeName.trim()) return toast.error(tp("Store name is required"));
+    if (!form.ownerName.trim()) return toast.error(tp("Owner name is required"));
+    if (!form.ownerEmail.trim()) return toast.error(tp("Owner email is required"));
 
     setIsSaving(true);
     try {
@@ -197,10 +199,10 @@ export function VendorForm({ vendorId }: VendorFormProps) {
       );
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to save vendor");
+        throw new Error(data.message || tp("Failed to save vendor"));
       }
       toast.success(
-        isEdit ? "Vendor updated successfully" : "Vendor created successfully",
+        isEdit ? tp("Vendor updated successfully") : tp("Vendor created successfully"),
       );
       if (isEdit) {
         router.refresh();
@@ -209,7 +211,7 @@ export function VendorForm({ vendorId }: VendorFormProps) {
       }
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to save vendor",
+        error instanceof Error ? error.message : tp("Failed to save vendor"),
       );
     } finally {
       setIsSaving(false);
@@ -219,10 +221,10 @@ export function VendorForm({ vendorId }: VendorFormProps) {
   const handleDelete = async () => {
     if (!vendorId) return;
     const ok = await confirm({
-      title: "Delete vendor",
+      title: tp("Delete vendor"),
       description:
-        "This removes the vendor profile and reverts the owner role to customer.",
-      confirmText: "Delete",
+        tp("This removes the vendor profile and reverts the owner role to customer."),
+      confirmText: tp("Delete"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -234,14 +236,14 @@ export function VendorForm({ vendorId }: VendorFormProps) {
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to delete vendor");
+        throw new Error(data.message || tp("Failed to delete vendor"));
       }
-      toast.success("Vendor deleted successfully");
+      toast.success(tp("Vendor deleted successfully"));
       router.push("/admin/vendors");
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to delete vendor",
+        error instanceof Error ? error.message : tp("Failed to delete vendor"),
       );
     } finally {
       setIsDeleting(false);
@@ -262,7 +264,7 @@ export function VendorForm({ vendorId }: VendorFormProps) {
         className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
         title={pageTitle}
         description={
-          isEdit ? "View and update vendor profile" : "Create a new vendor"
+          isEdit ? tp("View and update vendor profile") : tp("Create a new vendor")
         }
         actions={
           <>
@@ -270,14 +272,14 @@ export function VendorForm({ vendorId }: VendorFormProps) {
               {isSaving ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               ) : null}
-              {isEdit ? "Save changes" : "Create vendor"}
+              {isEdit ? tp("Save changes") : tp("Create vendor")}
             </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={() => router.push("/admin/vendors")}
             >
-              Back to vendors
+              {tp("Back to vendors")}
             </Button>
           </>
         }
@@ -287,12 +289,12 @@ export function VendorForm({ vendorId }: VendorFormProps) {
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Store Profile</CardTitle>
-              <CardDescription>Public storefront details</CardDescription>
+              <CardTitle>{tp("Store Profile")}</CardTitle>
+              <CardDescription>{tp("Public storefront details")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="storeName">Store name *</Label>
+                <Label htmlFor="storeName">{tp("Store name *")}</Label>
                 <Input
                   id="storeName"
                   value={form.storeName}
@@ -300,7 +302,7 @@ export function VendorForm({ vendorId }: VendorFormProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="slug">Store slug</Label>
+                <Label htmlFor="slug">{tp("Store slug")}</Label>
                 <Input
                   id="slug"
                   value={form.slug}
@@ -309,7 +311,7 @@ export function VendorForm({ vendorId }: VendorFormProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
+                <Label htmlFor="description">{tp("Description")}</Label>
                 <Textarea
                   id="description"
                   value={form.description}
@@ -319,7 +321,7 @@ export function VendorForm({ vendorId }: VendorFormProps) {
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label>Store logo</Label>
+                  <Label>{tp("Store logo")}</Label>
                   <MediaUploader
                     value={
                       form.logo
@@ -355,7 +357,7 @@ export function VendorForm({ vendorId }: VendorFormProps) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Store banner</Label>
+                  <Label>{tp("Store banner")}</Label>
                   <MediaUploader
                     value={
                       form.banner
@@ -398,26 +400,23 @@ export function VendorForm({ vendorId }: VendorFormProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Access</CardTitle>
+              <CardTitle>{tp("Access")}</CardTitle>
               <CardDescription>
-                Nothing to configure here. A new vendor holds exactly what their
-                plan sells — or the commission-only baseline when no plan governs
-                them. Deviations are set per permission on the vendor&apos;s
-                Access tab after it is created.
+                {tp("Nothing to configure here. A new vendor holds exactly what their plan sells — or the commission-only baseline when no plan governs them. Deviations are set per permission on the vendor's Access tab after it is created.")}
               </CardDescription>
             </CardHeader>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Owner Account</CardTitle>
+              <CardTitle>{tp("Owner Account")}</CardTitle>
               <CardDescription>
-                User account linked to this vendor
+                {tp("User account linked to this vendor")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="ownerName">Owner name *</Label>
+                <Label htmlFor="ownerName">{tp("Owner name *")}</Label>
                 <Input
                   id="ownerName"
                   value={form.ownerName}
@@ -425,7 +424,7 @@ export function VendorForm({ vendorId }: VendorFormProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ownerEmail">Owner email *</Label>
+                <Label htmlFor="ownerEmail">{tp("Owner email *")}</Label>
                 <Input
                   id="ownerEmail"
                   type="email"
@@ -434,7 +433,7 @@ export function VendorForm({ vendorId }: VendorFormProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="ownerPhone">Owner phone</Label>
+                <Label htmlFor="ownerPhone">{tp("Owner phone")}</Label>
                 <Input
                   id="ownerPhone"
                   value={form.ownerPhone}
@@ -447,9 +446,9 @@ export function VendorForm({ vendorId }: VendorFormProps) {
           {isEdit && onboardingResponses.length > 0 ? (
             <Card>
               <CardHeader>
-                <CardTitle>Onboarding responses</CardTitle>
+                <CardTitle>{tp("Onboarding responses")}</CardTitle>
                 <CardDescription>
-                  Answers to custom onboarding fields
+                  {tp("Answers to custom onboarding fields")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -457,13 +456,13 @@ export function VendorForm({ vendorId }: VendorFormProps) {
                   {onboardingResponses.map((r) => (
                     <div key={r.key} className="flex gap-3 text-sm">
                       <dt className="w-40 shrink-0 text-muted-foreground">
-                        {r.label}
+                        {tp(r.label)}
                       </dt>
                       <dd className="min-w-0 flex-1 break-words">
                         {typeof r.value === "boolean"
                           ? r.value
-                            ? "Yes"
-                            : "No"
+                            ? tp("Yes")
+                            : tp("No")
                           : r.value || "—"}
                       </dd>
                     </div>
@@ -477,12 +476,12 @@ export function VendorForm({ vendorId }: VendorFormProps) {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Status</CardTitle>
-              <CardDescription>Approval and account state</CardDescription>
+              <CardTitle>{tp("Status")}</CardTitle>
+              <CardDescription>{tp("Approval and account state")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>Vendor status</Label>
+                <Label>{tp("Vendor status")}</Label>
                 <Select
                   value={form.status}
                   onValueChange={(value) => setField("status", value)}
@@ -492,29 +491,29 @@ export function VendorForm({ vendorId }: VendorFormProps) {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={VENDOR_STATUS.PENDING}>
-                      Pending
+                      {tp("Pending")}
                     </SelectItem>
                     <SelectItem
                       value={VENDOR_STATUS.PAYMENT_REQUIRED}
                       disabled={form.status !== VENDOR_STATUS.PAYMENT_REQUIRED}
                     >
-                      Payment Required
+                      {tp("Payment Required")}
                     </SelectItem>
                     <SelectItem value={VENDOR_STATUS.APPROVED}>
-                      Approved
+                      {tp("Approved")}
                     </SelectItem>
                     <SelectItem value={VENDOR_STATUS.SUSPENDED}>
-                      Suspended
+                      {tp("Suspended")}
                     </SelectItem>
                     <SelectItem value={VENDOR_STATUS.REJECTED}>
-                      Rejected
+                      {tp("Rejected")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
-                <Label>Owner account status</Label>
+                <Label>{tp("Owner account status")}</Label>
                 <Select
                   value={form.userStatus}
                   onValueChange={(value) =>
@@ -529,20 +528,20 @@ export function VendorForm({ vendorId }: VendorFormProps) {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={USER_ACCOUNT_STATUS.ACTIVE}>
-                      Active
+                      {tp("Active")}
                     </SelectItem>
                     <SelectItem value={USER_ACCOUNT_STATUS.INACTIVE}>
-                      Inactive
+                      {tp("Inactive")}
                     </SelectItem>
                     <SelectItem value={USER_ACCOUNT_STATUS.BANNED}>
-                      Banned
+                      {tp("Banned")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="commission">Commission %</Label>
+                <Label htmlFor="commission">{tp("Commission %")}</Label>
                 <NumberInput
                   id="commission"
                   min={0}
@@ -558,8 +557,8 @@ export function VendorForm({ vendorId }: VendorFormProps) {
           {isEdit ? (
             <Card>
               <CardHeader>
-                <CardTitle>Danger zone</CardTitle>
-                <CardDescription>Delete this vendor profile</CardDescription>
+                <CardTitle>{tp("Danger zone")}</CardTitle>
+                <CardDescription>{tp("Delete this vendor profile")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <Button
@@ -573,7 +572,7 @@ export function VendorForm({ vendorId }: VendorFormProps) {
                   ) : (
                     <Trash2 className="h-4 w-4 mr-2" />
                   )}
-                  Delete vendor
+                  {tp("Delete vendor")}
                 </Button>
               </CardContent>
             </Card>

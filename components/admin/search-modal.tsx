@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type NavItem = { label: string; href: string };
 
@@ -68,6 +69,7 @@ function useAdminNavItems(t: (key: string) => string): NavItem[] {
 }
 
 export function SearchModal() {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -119,7 +121,7 @@ export function SearchModal() {
               className="h-9 border-0 shadow-none focus-visible:ring-0"
             />
             <span className="ml-auto text-xs text-muted-foreground px-2 py-1 rounded-md bg-muted">
-              Esc
+              {tp("Esc")}
             </span>
           </div>
           <div className="max-h-[50vh] overflow-auto">
@@ -131,7 +133,7 @@ export function SearchModal() {
                 className="flex items-center justify-between px-4 py-3 border-b hover:bg-muted/50"
               >
                 <div className="flex flex-col">
-                  <span className="text-sm font-medium">{i.label}</span>
+                  <span className="text-sm font-medium">{tp(i.label)}</span>
                   <span className="text-xs text-muted-foreground">
                     {i.href}
                   </span>

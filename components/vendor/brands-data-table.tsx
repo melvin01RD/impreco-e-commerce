@@ -25,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce-table-header";
 import { useListNavigation } from "@/hooks/use-list-navigation";
 import { useCsvImportExport } from "@/hooks/use-csv-import-export";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type BrandApprovalStatus = "approved" | "pending" | "rejected";
 
@@ -65,6 +66,7 @@ export function VendorBrandsDataTable({
   data,
   pagination,
 }: VendorBrandsDataTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
 
@@ -86,7 +88,7 @@ export function VendorBrandsDataTable({
     () => [
       {
         id: "brand",
-        header: "Brand",
+        header: tp("Brand"),
         cell: (row) => (
           <ProductCell
             image={row.logo}
@@ -103,23 +105,23 @@ export function VendorBrandsDataTable({
       },
       {
         id: "products",
-        header: "Your products",
+        header: tp("Your products"),
         cell: (row) => <NumberCell value={row.productCount} />,
         className: "w-[130px]",
       },
       {
         id: "approval",
-        header: "Approval",
+        header: tp("Approval"),
         cell: (row) => {
           if (!row.isOwn) {
             return (
-              <span className="text-sm text-muted-foreground">Catalog</span>
+              <span className="text-sm text-muted-foreground">{tp("Catalog")}</span>
             );
           }
           if (row.approvalStatus === "pending") {
             return (
-              <Badge variant="secondary" title="Awaiting admin review">
-                Pending review
+              <Badge variant="secondary" title={tp("Awaiting admin review")}>
+                {tp("Pending review")}
               </Badge>
             );
           }
@@ -127,25 +129,25 @@ export function VendorBrandsDataTable({
             return (
               <Badge
                 variant="destructive"
-                title={row.rejectionReason || "Rejected by admin"}
+                title={row.rejectionReason || tp("Rejected by admin")}
               >
-                Rejected
+                {tp("Rejected")}
               </Badge>
             );
           }
-          return <Badge variant="default">Approved</Badge>;
+          return <Badge variant="default">{tp("Approved")}</Badge>;
         },
         className: "w-[150px]",
       },
       {
         id: "status",
-        header: "Status",
+        header: tp("Status"),
         cell: (row) => (
           <StatusCell
             status={row.isActive ? "active" : "inactive"}
             statusMap={{
-              active: { label: "Active", variant: "default" },
-              inactive: { label: "Inactive", variant: "outline" },
+              active: { label: tp("Active"), variant: "default" },
+              inactive: { label: tp("Inactive"), variant: "outline" },
             }}
           />
         ),
@@ -157,10 +159,10 @@ export function VendorBrandsDataTable({
 
   const tabs = useMemo<DataTableTab[]>(
     () => [
-      { id: "all", label: "All" },
-      { id: "active", label: "Active" },
-      { id: "featured", label: "Featured" },
-      { id: "inactive", label: "Inactive" },
+      { id: "all", label: tp("All") },
+      { id: "active", label: tp("Active") },
+      { id: "featured", label: tp("Featured") },
+      { id: "inactive", label: tp("Inactive") },
     ],
     [],
   );
@@ -170,7 +172,7 @@ export function VendorBrandsDataTable({
       const actions: DataTableAction[] = [
         {
           id: "view-products",
-          label: "View products",
+          label: tp("View products"),
           icon: <Eye className="h-4 w-4" />,
           href: `/vendor/products?search=${encodeURIComponent(row.name)}`,
         },
@@ -180,7 +182,7 @@ export function VendorBrandsDataTable({
       if (canEdit && row.isOwn) {
         actions.push({
           id: "edit",
-          label: "Edit",
+          label: tp("Edit"),
           icon: <Pencil className="h-4 w-4" />,
           href: `/vendor/brands/${row._id}/edit`,
         });
@@ -197,12 +199,12 @@ export function VendorBrandsDataTable({
   const tableHeader = useMemo(
     () =>
       buildAdminCommerceTableHeader({
-        title: "Brands",
+        title: tp("Brands"),
         ...(canCreate
           ? {
               addAction: {
                 id: "add",
-                label: "Add brand",
+                label: tp("Add brand"),
                 icon: <Plus className="h-4 w-4" />,
                 href: "/vendor/brands/new",
                 variant: "default" as const,
@@ -217,17 +219,17 @@ export function VendorBrandsDataTable({
           items: [
             {
               id: "toolbar-import",
-              label: "Import CSV",
+              label: tp("Import CSV"),
               icon: <Upload className="h-4 w-4" />,
               onClick: csv.openFilePicker,
               disabled: !canImport || csv.isImporting,
               hint: canImport
                 ? undefined
-                : "You do not have permission to import brands",
+                : tp("You do not have permission to import brands"),
             },
             {
               id: "toolbar-export",
-              label: "Export",
+              label: tp("Export"),
               icon: <Download className="h-4 w-4" />,
               onClick: csv.exportCsv,
               disabled: csv.isExporting,
@@ -253,7 +255,7 @@ export function VendorBrandsDataTable({
         type="file"
         accept=".csv,text/csv"
         className="hidden"
-        aria-label="Import brands from a CSV file"
+        aria-label={tp("Import brands from a CSV file")}
         onChange={csv.handleFileChange}
       />
       <DataTable
@@ -275,7 +277,7 @@ export function VendorBrandsDataTable({
         activeTab={list.activeTab}
         onTabChange={list.handleTabChange}
         searchable
-        searchPlaceholder="Search brands..."
+        searchPlaceholder={tp("Search brands...")}
         searchValue={list.search}
         onSearchChange={list.handleSearchChange}
         sortColumn={list.sortBy}
@@ -294,7 +296,7 @@ export function VendorBrandsDataTable({
               : `/${locale}/vendor/products?search=${encodeURIComponent(row.name)}`,
           )
         }
-        emptyMessage="No brands are available yet."
+        emptyMessage={tp("No brands are available yet.")}
         emptyIcon={<Tag className="h-8 w-8" />}
       />
     </>

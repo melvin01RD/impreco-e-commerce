@@ -20,6 +20,7 @@ import {
   transferPaths,
   type TransferArea,
 } from "@/components/admin/transfers/transfer-paths";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface TransferRow {
   _id: string;
@@ -86,7 +87,7 @@ export function TransfersList({
       row.status,
       String(row.itemCount),
       String(row.totalLines),
-      new Date(row.updatedAt).toLocaleString(),
+      new Date(row.updatedAt).toLocaleString(readerLocale()),
     ]);
     const csv = [headers, ...rows].map((row) => row.join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -244,7 +245,7 @@ export function TransfersList({
       {
         id: "updatedAt",
         header: t("admin.transfers.list.columns.updated"),
-        cell: (row) => <TextCell value={new Date(row.updatedAt).toLocaleString()} />,
+        cell: (row) => <TextCell value={new Date(row.updatedAt).toLocaleString(readerLocale())} />,
         className: "w-[220px]",
       },
     ],

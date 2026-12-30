@@ -21,6 +21,8 @@ import {
 import { toast } from "@/components/ui/toast-notification";
 import { apiClient } from "@/lib/api/client";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface VendorProductRow {
   _id: string;
@@ -72,6 +74,7 @@ export function ProductsTab({
   basePath,
   onTotalChange,
 }: ProductsTabProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const [rows, setRows] = useState<VendorProductRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -110,7 +113,7 @@ export function ProductsTab({
       .catch((error) => {
         if (!active) return;
         console.error("Failed to load vendor products:", error);
-        toast.error("Failed to load products");
+        toast.error(tp("Failed to load products"));
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -124,7 +127,7 @@ export function ProductsTab({
   const columns: DataTableColumn<VendorProductRow>[] = [
     {
       id: "product",
-      header: "Product",
+      header: tp("Product"),
       cell: (row) => {
         const thumb = productThumb(row);
         return (
@@ -162,21 +165,21 @@ export function ProductsTab({
     },
     {
       id: "price",
-      header: "Price",
+      header: tp("Price"),
       cell: (row) => <CurrencyCell value={row.price} />,
       className: "w-[130px]",
     },
     {
       id: "stock",
-      header: "Stock",
+      header: tp("Stock"),
       cell: (row) => (
-        <span className="tabular-nums">{(row.stock ?? 0).toLocaleString()}</span>
+        <span className="tabular-nums">{(row.stock ?? 0).toLocaleString(readerLocale())}</span>
       ),
       className: "w-[100px]",
     },
     {
       id: "status",
-      header: "Status",
+      header: tp("Status"),
       cell: (row) => (
         <StatusCell status={row.status} statusMap={PRODUCT_STATUS_MAP} />
       ),
@@ -187,9 +190,9 @@ export function ProductsTab({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Products</CardTitle>
+        <CardTitle>{tp("Products")}</CardTitle>
         <CardDescription>
-          Products owned by this vendor, newest first
+          {tp("Products owned by this vendor, newest first")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -204,7 +207,7 @@ export function ProductsTab({
           onRowClick={(row) => {
             router.push(`${basePath}/products/${row._id}`);
           }}
-          emptyMessage="This vendor has no products yet"
+          emptyMessage={tp("This vendor has no products yet")}
         />
       </CardContent>
     </Card>

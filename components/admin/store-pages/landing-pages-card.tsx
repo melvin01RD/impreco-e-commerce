@@ -36,6 +36,7 @@ import { apiClient, ApiClientError } from "@/lib/api/client";
 import { slugifyPageHandle } from "@/lib/storefront/pages/handles";
 import { lt } from "@/lib/storefront/sections/localized";
 import type { LocalizedText } from "@/lib/storefront/sections/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export interface LandingPageSummary {
   handle: string;
@@ -59,7 +60,7 @@ export function LandingPagesCard({
   initialPages: LandingPageSummary[];
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const router = useRouter();
 
   const [pages, setPages] = useState(initialPages);

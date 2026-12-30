@@ -2,13 +2,13 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import {
-  DndContext,
   PointerSensor,
   closestCenter,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   SortableContext,
   useSortable,
@@ -110,6 +110,7 @@ import {
   StoreBuilderScopeProvider,
   type StoreBuilderScopeKey,
 } from "./builder-scope";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The Customize page switcher: templates, landing pages, and the chrome
@@ -165,8 +166,9 @@ export function StorePageBuilder({
   /** Extra controls for the page bar, before the save state. */
   actions?: React.ReactNode;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const builderScope = STORE_BUILDER_SCOPES[scope];
   const isVendorPage = builderScope.kind === "vendor";
   const pageEndpoint = builderScope.pageEndpoint(handle);
@@ -703,7 +705,7 @@ export function StorePageBuilder({
       {demoMode.enabled ? (
         <div className="flex items-start gap-2 rounded-md border border-blue-300/60 bg-blue-50 p-3 text-xs leading-relaxed text-blue-900 dark:border-blue-500/30 dark:bg-blue-950/40 dark:text-blue-200">
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          {demoMode.message}
+          {tp(demoMode.message)}
         </div>
       ) : null}
 
@@ -1230,6 +1232,7 @@ function SaveStateBadge({
   state: SaveState;
   tSafe: ReturnType<typeof createTSafe>;
 }) {
+  const tp = useOfficePhrase();
   if (state === "idle") return null;
   const map = {
     dirty: {
@@ -1260,7 +1263,7 @@ function SaveStateBadge({
       className="gap-1.5 rounded-md px-2.5 py-1"
     >
       <Icon className={cn("h-3.5 w-3.5", map.spin && "animate-spin")} />
-      {map.label}
+      {tp(map.label)}
     </Badge>
   );
 }
@@ -1300,6 +1303,7 @@ function SortableSectionRow({
   inline?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const tp = useOfficePhrase();
   const opens = Boolean(entry) && !inline;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: section.id });
@@ -1348,7 +1352,7 @@ function SortableSectionRow({
           className="cursor-grab touch-none p-1 text-muted-foreground"
           {...attributes}
           {...listeners}
-          aria-label="Reorder"
+          aria-label={tp("Reorder")}
         >
           <GripVertical className="h-4 w-4" />
         </button>
@@ -1364,7 +1368,7 @@ function SortableSectionRow({
               {name}
             </span>
             <span className="block truncate text-xs text-muted-foreground">
-              {description}
+              {tp(description)}
             </span>
           </span>
           {opens ? (

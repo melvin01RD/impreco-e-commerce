@@ -2,7 +2,6 @@
 
 import { useMemo, useRef, useState } from "react";
 import {
-  DndContext,
   PointerSensor,
   closestCorners,
   useDroppable,
@@ -11,6 +10,7 @@ import {
   type DragEndEvent,
   type DragOverEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   SortableContext,
   useSortable,
@@ -66,6 +66,7 @@ import {
   type ProductDetailVisibility,
 } from "@/lib/storefront/sections/product-detail-style";
 import { Input } from "@/components/ui/input";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type TSafe = ReturnType<typeof createTSafe>;
 
@@ -139,8 +140,9 @@ export function ProductMainEditor({
   settings: Record<string, unknown>;
   onSettingChange: (key: string, value: unknown) => void;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const [addItemOpen, setAddItemOpen] = useState(false);
 
   const galleryLayout =
@@ -329,7 +331,7 @@ export function ProductMainEditor({
       case "discountChipOnImage":
         return (
           <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
-            10% OFF
+            {tp("10% OFF")}
           </span>
         );
       case "ratingCount":
@@ -471,7 +473,7 @@ export function ProductMainEditor({
                     onClick={() => addItem(key)}
                     className="flex w-full items-center rounded-md border border-transparent px-3 py-2 text-left text-sm font-medium transition-colors hover:border-border hover:bg-accent/40"
                   >
-                    {rowLabel(key)}
+                    {tp(rowLabel(key))}
                   </button>
                 ))}
               </div>
@@ -750,7 +752,7 @@ export function ProductMainEditor({
               <TextRow
                 label={tSafe("admin.storeBuilder.detailStyle.cartLabel", "Add to cart text")}
                 value={config.style.cartLabel}
-                placeholder="Add to Cart"
+                placeholder={tp("Add to Cart")}
                 onChange={(cartLabel) => patchStyle({ cartLabel })}
               />
               <ColorRow
@@ -778,7 +780,7 @@ export function ProductMainEditor({
               <TextRow
                 label={tSafe("admin.storeBuilder.detailStyle.buyLabel", "Buy now text")}
                 value={config.style.buyLabel}
-                placeholder="Buy Now"
+                placeholder={tp("Buy Now")}
                 onChange={(buyLabel) => patchStyle({ buyLabel })}
               />
               <ColorRow
@@ -1088,6 +1090,7 @@ function OrderRow({
   onPatch: (patch: Partial<ProductDetailRowItem>) => void;
   onRemove: () => void;
 }) {
+  const tp = useOfficePhrase();
   const repeatable = REPEATABLE_PRODUCT_DETAIL_ROWS.has(item.key);
   const {
     attributes,
@@ -1112,7 +1115,7 @@ function OrderRow({
         className="cursor-grab touch-none p-1 text-muted-foreground"
         {...attributes}
         {...listeners}
-        aria-label="Reorder"
+        aria-label={tp("Reorder")}
       >
         <GripVertical className="h-4 w-4" />
       </button>
@@ -1232,6 +1235,7 @@ function ChoiceRow<T extends string>({
   options: { key: T; label: string }[];
   onChange: (value: T) => void;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
       <span className="text-sm text-foreground">{label}</span>
@@ -1243,7 +1247,7 @@ function ChoiceRow<T extends string>({
       >
         {options.map((option) => (
           <option key={option.key} value={option.key}>
-            {option.label}
+            {tp(option.label)}
           </option>
         ))}
       </NativeSelect>
@@ -1363,6 +1367,7 @@ export function ColorRow({
   tokens?: readonly ColorToken[];
   onChange: (value: string) => void;
 }) {
+  const tp = useOfficePhrase();
   const token = tokens?.find((entry) => entry.value === value);
   const effective = value || fallback || "";
   // The picker reads a hex (#rrggbb or #rrggbbaa): a token or an odd stored
@@ -1381,8 +1386,8 @@ export function ColorRow({
           <button
             type="button"
             onClick={() => onChange("")}
-            aria-label={`${label}: clear`}
-            title="Reset to default"
+            aria-label={tp("{label}: clear", { label })}
+            title={tp("Reset to default")}
             className="text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             ×
@@ -1394,7 +1399,7 @@ export function ColorRow({
               <button
                 key={entry.key}
                 type="button"
-                title={entry.label}
+                title={tp(entry.label)}
                 aria-label={`${label}: ${entry.label}`}
                 aria-pressed={entry.value === value}
                 onClick={() => onChange(entry.value === value ? "" : entry.value)}
@@ -1415,7 +1420,7 @@ export function ColorRow({
             value ? "text-foreground" : "text-muted-foreground",
           )}
         >
-          {token ? token.label : effective}
+          {token ? tp(token.label) : effective}
         </span>
         {/* The Figma swatch: a color pill sitting inside a light frame,
             opening our picker. */}
@@ -1483,6 +1488,7 @@ export function TypographyRow({
   onChange: (patch: Partial<ProductDetailTypography>) => void;
   tSafe: TSafe;
 }) {
+  const tp = useOfficePhrase();
   const current = value ?? EMPTY_TYPOGRAPHY;
   const customized =
     Boolean(current.weight || current.style || current.color) ||
@@ -1503,9 +1509,9 @@ export function TypographyRow({
               customized ? "text-foreground" : "text-muted-foreground",
             )}
           >
-            {WEIGHT_LABELS[shownWeight] ?? shownWeight}
-            {shownSize > 0 ? ` · ${shownSize}px` : ""}
-            {shownStyle === "italic" ? " · Italic" : ""}
+            {tp(WEIGHT_LABELS[shownWeight]) ?? shownWeight}
+            {shownSize > 0 ? tp("· {shownSize}px", { shownSize }) : ""}
+            {shownStyle === "italic" ? tp("· Italic") : ""}
           </span>
         ) : null}
         <Popover>
@@ -1555,7 +1561,7 @@ export function TypographyRow({
                 {FONT_WEIGHTS.filter((weight) => weight || !defaults).map(
                   (weight) => (
                     <option key={weight} value={weight}>
-                      {WEIGHT_LABELS[weight]}
+                      {tp(WEIGHT_LABELS[weight])}
                     </option>
                   ),
                 )}
@@ -1570,9 +1576,9 @@ export function TypographyRow({
                 onChange={(event) => onChange({ style: event.target.value })}
                 className="w-36 rounded-lg"
               >
-                {defaults ? null : <option value="">Default</option>}
-                <option value="normal">Normal</option>
-                <option value="italic">Italic</option>
+                {defaults ? null : <option value="">{tp("Default")}</option>}
+                <option value="normal">{tp("Normal")}</option>
+                <option value="italic">{tp("Italic")}</option>
               </NativeSelect>
             </div>
             <SliderRow

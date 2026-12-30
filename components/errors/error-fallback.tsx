@@ -8,6 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface ErrorFallbackProps {
   title: string;
@@ -34,6 +35,7 @@ function ErrorFallbackImpl({
   route,
   className,
 }: ErrorFallbackProps) {
+  const tp = useStorePhrase();
   useErrorReporting(error, { digest: error.digest, locale, route });
 
   const showDetails = process.env.NODE_ENV !== "production";
@@ -81,7 +83,7 @@ function ErrorFallbackImpl({
               <div className="space-y-2">
                 {error.digest ? (
                   <p className="text-xs text-muted-foreground">
-                    Digest: <span className="font-mono">{error.digest}</span>
+                    {tp("Digest:")} <span className="font-mono">{error.digest}</span>
                   </p>
                 ) : null}
                 {error.stack ? (

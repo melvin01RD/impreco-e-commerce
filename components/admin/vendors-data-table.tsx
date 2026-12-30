@@ -39,6 +39,7 @@ import { apiClient } from "@/lib/api/client";
 import { useVendorAccountEmail } from "@/components/admin/vendors/use-vendor-account-email";
 import { useTranslations } from "next-intl";
 import { useAdminPhrase } from "@/hooks/use-admin-phrase";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface Vendor {
   _id: string;
@@ -86,6 +87,7 @@ export function VendorsDataTable({
   data,
   pagination,
 }: VendorsDataTableProps) {
+  const tp = useOfficePhrase();
   const tr = useAdminPhrase();
   const tVendors = useTranslations("admin.vendorsDataTable");
   const { confirm } = useConfirmation();
@@ -124,7 +126,7 @@ export function VendorsDataTable({
       }
       params.set("sortOrder", list.sortOrder);
       const res = await fetch(`/api/admin/vendors/export?${params.toString()}`);
-      if (!res.ok) throw new Error("Export failed");
+      if (!res.ok) throw new Error(tp("Export failed"));
 
       const url = URL.createObjectURL(await res.blob());
       const link = document.createElement("a");

@@ -39,6 +39,7 @@ import {
 import { useListNavigation } from "@/hooks/use-list-navigation";
 import { apiClient } from "@/lib/api/client";
 import type { ProductListItem as Product } from "@/types/product-list";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 
 interface VendorProductsTableProps {
@@ -74,6 +75,7 @@ export function VendorProductsTable({
   data,
   pagination,
 }: VendorProductsTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
   const { formatPrice } = useCurrency();
@@ -149,7 +151,7 @@ export function VendorProductsTable({
       const res = await fetch(
         `${PRODUCTS_IMPORT_ENDPOINT}?${params.toString()}`,
       );
-      if (!res.ok) throw new Error("Export failed");
+      if (!res.ok) throw new Error(tp("Export failed"));
 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -160,9 +162,9 @@ export function VendorProductsTable({
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      toast.success("Products exported successfully");
+      toast.success(tp("Products exported successfully"));
     } catch {
-      toast.error("Products could not be exported");
+      toast.error(tp("Products could not be exported"));
     }
   }, [buildImportExportParams]);
 
@@ -370,7 +372,7 @@ export function VendorProductsTable({
           id: "boost",
           label: t.has("boosts.addAction")
             ? t("boosts.addAction")
-            : "Boost a product",
+            : tp("Boost a product"),
           icon: <Rocket className="h-4 w-4" />,
           onClick: () =>
             setBoostTarget({

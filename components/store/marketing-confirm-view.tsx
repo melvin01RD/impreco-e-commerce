@@ -5,6 +5,7 @@ import Link from "@/components/language/link";
 import { Check, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast-notification";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * The double opt-in landing page's one control.
@@ -24,6 +25,7 @@ export function MarketingConfirmView({
   storeName: string;
   alreadyConfirmed: boolean;
 }) {
+  const tp = useStorePhrase();
   const [confirmed, setConfirmed] = useState(alreadyConfirmed);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -37,14 +39,14 @@ export function MarketingConfirmView({
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Could not confirm your subscription");
+        throw new Error(data.message || tp("Could not confirm your subscription"));
       }
       setConfirmed(true);
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Could not confirm your subscription",
+          : tp("Could not confirm your subscription"),
       );
     } finally {
       setIsSaving(false);
@@ -62,18 +64,18 @@ export function MarketingConfirmView({
       </div>
 
       <h1 className="mt-4 text-xl font-semibold">
-        {confirmed ? "Subscription confirmed" : "One last step"}
+        {confirmed ? tp("Subscription confirmed") : tp("One last step")}
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {confirmed
-          ? `Thanks — ${email} is on the list. You can leave any time from the link at the foot of every email.`
-          : `Confirm that ${email} should receive news and offers from ${storeName}.`}
+          ? tp("Thanks — {email} is on the list. You can leave any time from the link at the foot of every email.", { email })
+          : tp("Confirm that {email} should receive news and offers from {storeName}.", { email, storeName })}
       </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         {confirmed ? (
           <Button asChild className="rounded-full">
-            <Link href="/">Start shopping</Link>
+            <Link href="/">{tp("Start shopping")}</Link>
           </Button>
         ) : (
           <>
@@ -82,13 +84,13 @@ export function MarketingConfirmView({
               disabled={isSaving}
               onClick={confirm}
             >
-              Confirm subscription
+              {tp("Confirm subscription")}
             </Button>
             <Link
               href="/"
               className="text-sm font-medium text-muted-foreground underline-offset-4 hover:underline"
             >
-              Not now
+              {tp("Not now")}
             </Link>
           </>
         )}

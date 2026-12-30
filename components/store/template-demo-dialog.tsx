@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 export interface DemoTemplate {
   id: string;
@@ -56,6 +57,7 @@ export function TemplateDemoDialog({
   /** The tab that opened the dialog; focus goes back to it on close. */
   returnFocusRef: RefObject<HTMLButtonElement | null>;
 }) {
+  const tp = useStorePhrase();
   const close = () => onOpenChange(false);
 
   return (
@@ -81,7 +83,7 @@ export function TemplateDemoDialog({
           <div className="min-w-0">
             <div className="flex items-center gap-3">
               <DialogTitle className="text-2xl font-semibold tracking-tight sm:text-[28px] sm:leading-9">
-                Store templates
+                {tp("Store templates")}
               </DialogTitle>
               <span
                 aria-hidden="true"
@@ -91,9 +93,7 @@ export function TemplateDemoDialog({
               </span>
             </div>
             <DialogDescription className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-              Each demo is a separate store with its own sample products. You
-              can switch templates at any time without losing products, orders
-              or settings.
+              {tp("Each demo is a separate store with its own sample products. You can switch templates at any time without losing products, orders or settings.")}
             </DialogDescription>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -102,12 +102,12 @@ export function TemplateDemoDialog({
               onClick={close}
               className={cn("hidden h-10 px-5 sm:inline-flex", compareLinkClassName)}
             >
-              Compare all templates
+              {tp("Compare all templates")}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <DialogClose className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground/5 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <X className="h-5 w-5" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{tp("Close")}</span>
             </DialogClose>
           </div>
         </div>
@@ -144,7 +144,7 @@ export function TemplateDemoDialog({
               onClick={close}
               className={cn("flex h-11 w-full", compareLinkClassName)}
             >
-              Compare all templates
+              {tp("Compare all templates")}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -165,6 +165,7 @@ function TemplateCard({
   locale: string;
   onNavigate: () => void;
 }) {
+  const tp = useStorePhrase();
   const className =
     "group block rounded-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background";
   const body = (
@@ -214,17 +215,17 @@ function TemplateCard({
         <span className="min-w-0">
           <span className="flex items-center gap-2">
             <span className="truncate text-lg font-semibold tracking-tight">
-              {template.name}
+              {tp(template.name)}
             </span>
             {active ? (
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                Current
+                {tp("Current")}
               </span>
             ) : null}
           </span>
           <span className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-            {template.description}
+            {tp(template.description)}
           </span>
         </span>
         {active ? null : (

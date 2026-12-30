@@ -6,6 +6,7 @@ import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { useSuspenseResource } from "@/hooks/use-suspense-resource";
 import { formatCurrency } from "@/lib/intl/money";
 import { resolveCurrency } from "@/lib/intl/currencies";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type Balance = {
   currency: string;
@@ -39,6 +40,7 @@ function money(amount: number, currencyCode: string) {
  * failed read shows the empty state, as it always has.
  */
 export function CustomerStoreCredit() {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const tr = useFallbackTranslator(t);
   const locale = useLocale();

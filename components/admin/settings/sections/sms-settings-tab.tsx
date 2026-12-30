@@ -55,6 +55,7 @@ import { DeliveryLogs, type LogRetentionDays } from "../delivery-logs";
 import { SettingsTabHeader } from "./settings-tab-header";
 import { SmsMessagePreview } from "./sms-message-preview";
 import { StickySaveFooter } from "./sticky-save-footer";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const linkClass = "text-primary font-medium hover:underline";
 const cautionClass = "text-amber-700 dark:text-amber-400";
@@ -347,6 +348,7 @@ function SenderRow(props: {
   isDirty: boolean;
   updateNestedField: (path: string, value: unknown) => void;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.settings.sms");
   const { storeName } = useAppSettings();
   const { env, updateNestedField } = props;
@@ -430,7 +432,7 @@ function SenderRow(props: {
           }
           onBlur={() => setTouched(true)}
           aria-invalid={invalid || undefined}
-          placeholder={mode === "service" ? "MG…" : t("senderNumberPlaceholder", { senderId: senderIdExample(storeName) })}
+          placeholder={mode === "service" ? tp("MG…") : t("senderNumberPlaceholder", { senderId: senderIdExample(storeName) })}
           autoComplete="off"
           spellCheck={false}
         />
@@ -462,6 +464,7 @@ function TestRow(props: {
   setTo: (value: string) => void;
   onTest: () => Promise<SmsTestResult | undefined>;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.settings.sms");
   const [result, setResult] = useState<SmsTestResult | null>(null);
   const { blocked } = props;
@@ -518,7 +521,7 @@ function TestRow(props: {
           ) : (
             <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
           )}
-          <span>{result.ok ? t("testSent", { to: result.to || props.to }) : result.message}</span>
+          <span>{result.ok ? t("testSent", { to: result.to || props.to }) : tp(result.message)}</span>
         </p>
       ) : null}
     </div>

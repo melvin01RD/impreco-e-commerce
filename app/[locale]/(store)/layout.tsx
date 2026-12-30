@@ -39,6 +39,7 @@ import { getLocaleRouting } from "@/lib/i18n/locale-routing";
 import { storeScrollbarCss } from "@/lib/storefront/themes/scrollbar-css";
 import { getAuthPageSettings } from "@/lib/auth/auth-page-settings";
 import { demoLoginCredentials } from "@/lib/auth/demo-login";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -57,6 +58,7 @@ function renderedAt(): number {
 export default async function StoreLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tp = storePhraseFor(locale);
 
   // Everything here is a cached getter — one round trip on a cold cache.
   // The header's menu assembly moved into the header-bar SECTION
@@ -131,7 +133,7 @@ export default async function StoreLayout({ children, params }: LayoutProps) {
           ).map((manifest) => ({
             id: manifest.id,
             name: manifest.name,
-            description: manifest.description,
+            description: tp(manifest.description),
             // Versioned, like every other gallery: the capture is replaced in
             // place when a template is re-shot, and a bare path kept serving
             // the old one out of the image cache.

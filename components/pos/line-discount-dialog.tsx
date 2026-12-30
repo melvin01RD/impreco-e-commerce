@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { useCurrency } from "@/providers/currency-provider";
 import type { POSLineDiscount } from "@/components/pos/pos-types";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const QUICK_PERCENTS = [5, 10, 15, 20];
 
@@ -30,6 +31,7 @@ export function POSLineDiscountDialog({
   current,
   onApply,
 }: POSLineDiscountDialogProps) {
+  const tp = useOfficePhrase();
   const { currency, formatPrice } = useCurrency();
   const currencySymbol = currency?.symbol || currency?.code || "";
   const [type, setType] = React.useState<"percent" | "amount">("percent");
@@ -90,13 +92,13 @@ export function POSLineDiscountDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Line discount"
+        aria-label={tp("Line discount")}
         className="bg-background w-full max-w-md rounded-2xl border shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-2 duration-300"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b px-5 py-4">
           <div className="min-w-0 flex-1 pr-2">
-            <h2 className="text-base font-semibold">Line discount</h2>
+            <h2 className="text-base font-semibold">{tp("Line discount")}</h2>
             <p className="truncate text-xs text-muted-foreground">{itemName}</p>
           </div>
           <Button
@@ -123,7 +125,7 @@ export function POSLineDiscountDialog({
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              Percent
+              {tp("Percent")}
             </button>
             <button
               type="button"
@@ -135,7 +137,7 @@ export function POSLineDiscountDialog({
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              Amount
+              {tp("Amount")}
             </button>
           </div>
 
@@ -163,7 +165,7 @@ export function POSLineDiscountDialog({
           {/* Input */}
           <div>
             <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {type === "percent" ? "Percent off" : "Amount off"}
+              {type === "percent" ? tp("Percent off") : tp("Amount off")}
             </label>
             <div className="relative">
               {type === "percent" ? (
@@ -191,14 +193,14 @@ export function POSLineDiscountDialog({
           {/* New line total preview */}
           <div className="rounded-xl bg-muted/40 px-4 py-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">New line total</span>
+              <span className="text-muted-foreground">{tp("New line total")}</span>
               <span className="text-base font-semibold tabular-nums">
                 {formatPrice(newLineTotal)}
               </span>
             </div>
             {discountAmount > 0 ? (
               <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>You save</span>
+                <span>{tp("You save")}</span>
                 <span className="tabular-nums">
                   {formatPrice(discountAmount)}
                 </span>
@@ -215,7 +217,7 @@ export function POSLineDiscountDialog({
               onClick={handleRemove}
               className="rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
-              Remove
+              {tp("Remove")}
             </Button>
           ) : null}
           <Button
@@ -223,14 +225,14 @@ export function POSLineDiscountDialog({
             onClick={() => onOpenChange(false)}
             className="rounded-xl"
           >
-            Cancel
+            {tp("Cancel")}
           </Button>
           <Button
             onClick={handleApply}
             className="rounded-xl bg-primary px-5 text-white hover:bg-primary/90"
           >
             <Check className="mr-1 h-4 w-4" />
-            Apply
+            {tp("Apply")}
           </Button>
         </div>
       </div>

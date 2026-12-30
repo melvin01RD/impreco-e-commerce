@@ -24,6 +24,8 @@ import { useCurrency } from "@/providers/currency-provider";
 import { SummaryStat } from "../summary-stat";
 import type { CustomerStats } from "../customer-detail-types";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface CustomerOrderRow {
   _id: string;
@@ -78,6 +80,7 @@ const PAYMENT_STATUS_MAP = {
 };
 
 export function OrdersTab({ customerId, basePath, stats }: OrdersTabProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const { formatPrice } = useCurrency();
   const [rows, setRows] = useState<CustomerOrderRow[]>([]);
@@ -114,7 +117,7 @@ export function OrdersTab({ customerId, basePath, stats }: OrdersTabProps) {
       .catch((error) => {
         if (!active) return;
         console.error("Failed to load customer orders:", error);
-        toast.error("Failed to load orders");
+        toast.error(tp("Failed to load orders"));
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -128,7 +131,7 @@ export function OrdersTab({ customerId, basePath, stats }: OrdersTabProps) {
   const columns: DataTableColumn<CustomerOrderRow>[] = [
     {
       id: "orderNumber",
-      header: "Order",
+      header: tp("Order"),
       cell: (row) => (
         <Link
           href={`${basePath}/orders/${row._id}`}
@@ -142,13 +145,13 @@ export function OrdersTab({ customerId, basePath, stats }: OrdersTabProps) {
     },
     {
       id: "date",
-      header: "Date",
+      header: tp("Date"),
       cell: (row) => <DateCell date={row.createdAt} format="medium" />,
       className: "w-[140px]",
     },
     {
       id: "status",
-      header: "Status",
+      header: tp("Status"),
       cell: (row) => (
         <StatusCell status={row.status} statusMap={ORDER_STATUS_MAP} />
       ),
@@ -156,7 +159,7 @@ export function OrdersTab({ customerId, basePath, stats }: OrdersTabProps) {
     },
     {
       id: "payment",
-      header: "Payment",
+      header: tp("Payment"),
       cell: (row) => (
         <StatusCell
           status={row.paymentStatus}
@@ -167,13 +170,13 @@ export function OrdersTab({ customerId, basePath, stats }: OrdersTabProps) {
     },
     {
       id: "items",
-      header: "Items",
+      header: tp("Items"),
       cell: (row) => <span className="tabular-nums">{row.itemCount}</span>,
       className: "w-[90px]",
     },
     {
       id: "total",
-      header: "Total",
+      header: tp("Total"),
       cell: (row) => (
         <CurrencyCell value={row.total} />
       ),
@@ -185,22 +188,22 @@ export function OrdersTab({ customerId, basePath, stats }: OrdersTabProps) {
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryStat
-          label="Total orders"
-          value={(stats.totalOrders ?? 0).toLocaleString()}
+          label={tp("Total orders")}
+          value={(stats.totalOrders ?? 0).toLocaleString(readerLocale())}
         />
         <SummaryStat
-          label="Total spent"
+          label={tp("Total spent")}
           value={formatPrice(stats.totalSpent ?? 0)}
         />
         <SummaryStat
-          label="Avg. order value"
+          label={tp("Avg. order value")}
           value={formatPrice(stats.averageOrderValue ?? 0)}
         />
         <SummaryStat
-          label="Last order"
+          label={tp("Last order")}
           value={
             stats.lastOrderDate
-              ? new Date(stats.lastOrderDate).toLocaleDateString(undefined, {
+              ? new Date(stats.lastOrderDate).toLocaleDateString(readerLocale(), {
                   year: "numeric",
                   month: "short",
                   day: "numeric",
@@ -212,9 +215,9 @@ export function OrdersTab({ customerId, basePath, stats }: OrdersTabProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Order history</CardTitle>
+          <CardTitle>{tp("Order history")}</CardTitle>
           <CardDescription>
-            All orders placed by this customer, newest first
+            {tp("All orders placed by this customer, newest first")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -229,7 +232,7 @@ export function OrdersTab({ customerId, basePath, stats }: OrdersTabProps) {
             onRowClick={(row) => {
               router.push(`${basePath}/orders/${row._id}`);
             }}
-            emptyMessage="This customer has no orders yet"
+            emptyMessage={tp("This customer has no orders yet")}
           />
         </CardContent>
       </Card>

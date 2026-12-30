@@ -21,6 +21,7 @@ import {
   type ContentPagesSettings,
 } from "@/lib/site-config/content-pages-config";
 import { isRecord } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type SettingsResponse = {
   success?: boolean;
@@ -36,6 +37,7 @@ export function EditCustomPageForm({
   locale: string;
   pageId: string;
 }) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const { confirm } = useConfirmation();
 
@@ -66,7 +68,7 @@ export function EditCustomPageForm({
           payload.success !== true ||
           !isRecord(payload.data)
         ) {
-          throw new Error("Failed to load settings");
+          throw new Error(tp("Failed to load settings"));
         }
 
         const normalized = normalizeContentPagesSettings(
@@ -76,7 +78,7 @@ export function EditCustomPageForm({
 
         const page = normalized.customPages.find((item) => item.id === pageId);
         if (!page) {
-          toast.error("Custom page not found");
+          toast.error(tp("Custom page not found"));
           router.push("/admin/online-store/pages");
           return;
         }
@@ -89,7 +91,7 @@ export function EditCustomPageForm({
         setVisible(page.visible);
         setInitialSnapshot(JSON.stringify(page));
       } catch {
-        toast.error("Failed to load custom page");
+        toast.error(tp("Failed to load custom page"));
       } finally {
         setIsLoading(false);
       }
@@ -104,13 +106,13 @@ export function EditCustomPageForm({
     const normalized = slugifyContentPageHandle(effectiveHandle);
 
     if (!normalized) {
-      return { ok: false, message: "Handle is required" };
+      return { ok: false, message: tp("Handle is required") };
     }
 
     if (RESERVED_CONTENT_PAGE_HANDLES.has(normalized)) {
       return {
         ok: false,
-        message: "This handle is reserved. Use a different one.",
+        message: tp("This handle is reserved. Use a different one."),
       };
     }
 
@@ -120,11 +122,11 @@ export function EditCustomPageForm({
     if (exists) {
       return {
         ok: false,
-        message: "This handle already exists. Use a unique handle.",
+        message: tp("This handle already exists. Use a unique handle."),
       };
     }
 
-    return { ok: true, message: "Handle is available" };
+    return { ok: true, message: tp("Handle is available") };
   }, [effectiveHandle, existingPages, pageId]);
 
   const isDirty = useMemo(() => {
@@ -157,12 +159,12 @@ export function EditCustomPageForm({
     const normalizedHandle = slugifyContentPageHandle(effectiveHandle);
 
     if (!title.trim()) {
-      toast.error("Page title is required");
+      toast.error(tp("Page title is required"));
       return;
     }
 
     if (!normalizedHandle) {
-      toast.error("URL handle is required");
+      toast.error(tp("URL handle is required"));
       return;
     }
 
@@ -173,7 +175,7 @@ export function EditCustomPageForm({
 
     const current = existingPages.find((item) => item.id === pageId);
     if (!current) {
-      toast.error("Page not found");
+      toast.error(tp("Page not found"));
       return;
     }
 
@@ -208,7 +210,7 @@ export function EditCustomPageForm({
 
       const payload = (await response.json()) as SettingsResponse;
       if (!response.ok || payload.success !== true || !isRecord(payload.data)) {
-        throw new Error("Failed to save");
+        throw new Error(tp("Failed to save"));
       }
 
       const normalized = normalizeContentPagesSettings(
@@ -218,7 +220,7 @@ export function EditCustomPageForm({
 
       const savedPage = normalized.customPages.find((item) => item.id === pageId);
       if (!savedPage) {
-        throw new Error("Page not found after save");
+        throw new Error(tp("Page not found after save"));
       }
 
       setTitle(savedPage.title);
@@ -229,9 +231,9 @@ export function EditCustomPageForm({
       setVisible(savedPage.visible);
       setInitialSnapshot(JSON.stringify(savedPage));
 
-      toast.success("Page updated successfully");
+      toast.success(tp("Page updated successfully"));
     } catch {
-      toast.error("Failed to update page");
+      toast.error(tp("Failed to update page"));
     } finally {
       setIsSaving(false);
     }
@@ -240,15 +242,15 @@ export function EditCustomPageForm({
   const deletePage = async () => {
     const current = existingPages.find((item) => item.id === pageId);
     if (!current) {
-      toast.error("Page not found");
+      toast.error(tp("Page not found"));
       return;
     }
 
     const confirmed = await confirm({
-      title: "Delete Custom Page",
-      description: `Are you sure you want to delete "${current.title}"? This action cannot be undone.`,
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      title: tp("Delete Custom Page"),
+      description: tp("Are you sure you want to delete \"{title}\"? This action cannot be undone.", { title: current.title }),
+      confirmText: tp("Delete"),
+      cancelText: tp("Cancel"),
       confirmVariant: "destructive",
       type: "danger",
     });
@@ -270,14 +272,14 @@ export function EditCustomPageForm({
 
       const payload = (await response.json()) as SettingsResponse;
       if (!response.ok || payload.success !== true || !isRecord(payload.data)) {
-        throw new Error("Failed to delete");
+        throw new Error(tp("Failed to delete"));
       }
 
-      toast.success("Page deleted successfully");
+      toast.success(tp("Page deleted successfully"));
       router.push("/admin/online-store/pages");
       router.refresh();
     } catch {
-      toast.error("Failed to delete page");
+      toast.error(tp("Failed to delete page"));
     } finally {
       setIsDeleting(false);
     }
@@ -292,12 +294,12 @@ export function EditCustomPageForm({
     <div className="mx-auto w-full max-w-6xl space-y-4">
       <AdminFormStickyHeader
         className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
-        title="Edit custom page"
-        description="Update your custom page content, visibility, and search listing settings."
+        title={tp("Edit custom page")}
+        description={tp("Update your custom page content, visibility, and search listing settings.")}
         actions={
           <>
             <Button asChild type="button" variant="outline" size="sm">
-              <Link href="/admin/online-store/pages">Back to Pages</Link>
+              <Link href="/admin/online-store/pages">{tp("Back to Pages")}</Link>
             </Button>
             <Button
               type="button"
@@ -314,7 +316,7 @@ export function EditCustomPageForm({
               }
             >
               <ExternalLink className="mr-2 h-4 w-4" />
-              Preview
+              {tp("Preview")}
             </Button>
             <Button
               type="button"
@@ -326,12 +328,12 @@ export function EditCustomPageForm({
               {isDeleting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Deleting...
+                  {tp("Deleting...")}
                 </>
               ) : (
                 <>
                   <Trash2 className="mr-2 h-4 w-4" />
-                  Delete
+                  {tp("Delete")}
                 </>
               )}
             </Button>
@@ -344,12 +346,12 @@ export function EditCustomPageForm({
               {isSaving ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {tp("Saving...")}
                 </>
               ) : (
                 <>
                   <Save className="mr-2 h-4 w-4" />
-                  Save page
+                  {tp("Save page")}
                 </>
               )}
             </Button>
@@ -362,23 +364,23 @@ export function EditCustomPageForm({
           <div className="space-y-4">
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Title
+                {tp("Title")}
               </p>
               <Input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="About our brand"
+                placeholder={tp("About our brand")}
               />
             </div>
 
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Content
+                {tp("Content")}
               </p>
               <RichTextEditor
                 value={content}
                 onChange={setContent}
-                placeholder="Write page content..."
+                placeholder={tp("Write page content...")}
                 className="min-h-[340px]"
               />
             </div>
@@ -389,15 +391,15 @@ export function EditCustomPageForm({
           <Card className="rounded-sm border border-border bg-card p-4 shadow-[0_3px_14px_rgba(15,23,42,0.06)]">
             <div className="space-y-3">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Visibility
+                {tp("Visibility")}
               </p>
               <div className="flex items-center justify-between rounded-xl border border-border p-3">
                 <div>
                   <p className="text-sm font-medium text-foreground">
-                    Visible on storefront
+                    {tp("Visible on storefront")}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Hide to keep as draft.
+                    {tp("Hide to keep as draft.")}
                   </p>
                 </div>
                 <Switch checked={visible} onCheckedChange={setVisible} />
@@ -412,10 +414,10 @@ export function EditCustomPageForm({
             title={title}
             description={content}
             entityLabel="page"
-            emptyTitle="Untitled Page"
+            emptyTitle={tp("Untitled Page")}
             emptyHandle="page-handle"
             pathPrefix={[locale, "pages"]}
-            titlePlaceholder="SEO title (optional)"
+            titlePlaceholder={tp("SEO title (optional)")}
             metaDescriptionPlaceholder="Meta description (optional)"
             handlePlaceholder="page-handle"
             handleFeedback={handleStatus.message}

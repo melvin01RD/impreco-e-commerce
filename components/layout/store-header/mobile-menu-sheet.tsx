@@ -57,6 +57,7 @@ import type {
   CategoryNode,
   CollectionItem,
 } from "@/components/layout/store-header/types";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Hard ceiling on the drawer's category dropdown. The admin-facing
 // `categoryMenu.mobileLimit` can be set higher, but a drawer dropdown that
@@ -133,6 +134,7 @@ export function MobileMenuSheet({
   collectionsLimit,
   megaMenuRootLimit,
 }: MobileMenuSheetProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const pathname = usePathname();
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -263,7 +265,7 @@ export function MobileMenuSheet({
         showCloseButton={false}
         className="w-[min(92vw,380px)] gap-0 overflow-y-auto p-0"
       >
-        <SheetTitle className="sr-only">Menu</SheetTitle>
+        <SheetTitle className="sr-only">{tp("Menu")}</SheetTitle>
         <div className="flex min-h-full flex-col pb-[env(safe-area-inset-bottom)]">
           {/* Sticky brand bar. The sheet's default close button floated over
               whatever content happened to be under it at 70% opacity and
@@ -305,8 +307,8 @@ export function MobileMenuSheet({
                 className="inline-flex shrink-0 rounded-full border p-0.5"
               >
                 {[
-                  { mode: "light" as const, label: "Light", icon: Sun },
-                  { mode: "dark" as const, label: "Dark", icon: Moon },
+                  { mode: "light" as const, label: tp("Light"), icon: Sun },
+                  { mode: "dark" as const, label: tp("Dark"), icon: Moon },
                 ].map((item) => {
                   const Icon = item.icon;
                   const isSelected = theme === item.mode;
@@ -413,7 +415,7 @@ export function MobileMenuSheet({
                       <MobileNavRow
                         href={`/${locale}/track-order`}
                         icon={PackageSearch}
-                        label="Track Order"
+                        label={tp("Track Order")}
                         active={isActivePath(`/${locale}/track-order`)}
                         onNavigate={closeMobileMenu}
                       />

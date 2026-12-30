@@ -34,6 +34,7 @@ import {
 import { SettingsTabHeader } from "./settings-tab-header";
 import { StickySaveFooter } from "./sticky-save-footer";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type ShareToggleKey = Exclude<keyof SocialShareSettings, "custom">;
 
@@ -54,6 +55,7 @@ export function SocialSettingsTab(props: {
   updateNestedField: (path: string, value: unknown) => void;
   onSave: () => void | Promise<unknown>;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const { settings, isSaving, isDirty, updateNestedField, onSave } = props;
 
@@ -282,7 +284,7 @@ export function SocialSettingsTab(props: {
                   <ShareToggleRow
                     key={channel.key}
                     icon={channel.icon}
-                    label={channel.label}
+                    label={tp(channel.label)}
                     checked={Boolean(share[channel.key])}
                     disabled={!share.enabled}
                     onChange={(value) => setShare(channel.key, value)}

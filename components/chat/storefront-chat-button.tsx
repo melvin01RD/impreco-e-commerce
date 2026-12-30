@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getRoleDashboardPath } from "@/lib/access/role-dashboard";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * The guest's sign-in prompt. Only a guest who presses the button ever sees
@@ -73,6 +74,7 @@ export function StorefrontChatButton({
   compact = false,
   variant = "outline",
 }: StorefrontChatButtonProps) {
+  const tp = useStorePhrase();
   const { user, isLoading } = useAuth();
   const router = useRouter();
   // By its full key: storefront pages carry a few `chat` strings, not the
@@ -126,7 +128,7 @@ export function StorefrontChatButton({
         onClick={openChat}
         onPointerEnter={isGuest ? preloadSignInDialog : undefined}
         onFocus={isGuest ? preloadSignInDialog : undefined}
-        aria-label={compact ? resolvedLabel : undefined}
+        aria-label={compact ? tp(resolvedLabel) : undefined}
         className={cn(
           compact ? "size-9 rounded-full" : "h-9 rounded-sm",
           variant === "ghost" && "text-muted-foreground",
@@ -134,7 +136,7 @@ export function StorefrontChatButton({
         )}
       >
         <MessageCircle className="size-4" />
-        {compact ? null : resolvedLabel}
+        {compact ? null : tp(resolvedLabel)}
       </Button>
 
       {signInPromptUsed ? (

@@ -87,6 +87,8 @@ import type {
 } from "@/lib/products/modern-product";
 import { formatPreorderReleaseDate } from "@/lib/products/preorder-date";
 import { useRenderNow } from "@/components/store/render-clock";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import type { Phrase } from "@/lib/i18n/phrases/translate";
 
 // Re-exported so the many card consumers that import the product shape from
 // here keep working; the definition lives in lib/products/modern-product.ts.
@@ -187,12 +189,12 @@ function formatPreorderDate(
   return formatPreorderReleaseDate(value, { year: "auto", locale, now });
 }
 
-function getPreorderReserveLabel(preorder?: ProductPreorder) {
+function getPreorderReserveLabel(preorder: ProductPreorder | undefined, tp: Phrase) {
   const limit = Number(preorder?.limit || 0);
   if (!Number.isFinite(limit) || limit <= 0) return "";
   const reserved = Math.max(0, Number(preorder?.reservedQuantity || 0));
   const remaining = Math.max(0, limit - reserved);
-  return `${remaining} left`;
+  return tp("{remaining} left", { remaining });
 }
 
 // The 3D viewer, for the few products whose card shows a model: its code
@@ -322,6 +324,7 @@ export const ModernProductCard = memo(function ModernProductCard({
   showBadges = true,
   className,
 }: ModernProductCardProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const router = useRouter();
   const { currency, formatPrice } = useCurrency();
@@ -387,7 +390,7 @@ export const ModernProductCard = memo(function ModernProductCard({
     locale,
     now,
   );
-  const preorderReserveLabel = getPreorderReserveLabel(primaryPreorder);
+  const preorderReserveLabel = getPreorderReserveLabel(primaryPreorder, tp);
   const discountPercentage = quoteOnly
     ? 0
     : getProductDiscountPercentage(product);
@@ -713,7 +716,7 @@ export const ModernProductCard = memo(function ModernProductCard({
       {/* Preorder Line */}
       {hasPreorderLine ? (
         <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-blue-700 dark:text-blue-300 sm:text-xs">
-          {preorderDateLabel ? <span>Ships {preorderDateLabel}</span> : null}
+          {preorderDateLabel ? <span>{tp("Ships")} {preorderDateLabel}</span> : null}
           {preorderDateLabel && preorderReserveLabel ? (
             <span className="text-muted-foreground">/</span>
           ) : null}
@@ -792,7 +795,7 @@ export const ModernProductCard = memo(function ModernProductCard({
                   <span className="inline-flex items-center rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white shadow-sm backdrop-blur-sm">
                     {t.has("common.sponsored")
                       ? t("common.sponsored")
-                      : "Sponsored"}
+                      : tp("Sponsored")}
                   </span>
                 )}
                 {vis.discountChipOnImage && discountPercentage > 0 && (
@@ -1123,7 +1126,7 @@ export const ModernProductCard = memo(function ModernProductCard({
                   )}
                   style={cardDiscountChipCss(cardStyle)}
                 >
-                  {discountPercentage}% OFF
+                  {discountPercentage}{tp("% OFF")}
                 </span>
               )}
             </div>
@@ -1181,7 +1184,7 @@ export const ModernProductCard = memo(function ModernProductCard({
               <span className="border-s border-border ps-2">
                 {t.has("product.itemsSold")
                   ? t("product.itemsSold", { count: soldCount })
-                  : `${soldCount} sold`}
+                  : tp("{soldCount} sold", { soldCount })}
               </span>
             )}
           </div>

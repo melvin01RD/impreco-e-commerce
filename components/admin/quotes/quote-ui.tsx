@@ -12,6 +12,7 @@ import {
 } from "@/lib/quotes/quote-status";
 import type { QuoteLotLimit } from "@/lib/quotes/quote-lot-fit";
 import type { AdminQuoteRow } from "@/lib/quotes/quotes";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * The small pieces the Quotes table, the detail sheet and the price dialog
@@ -174,7 +175,7 @@ export function formatQuoteDate(value?: string | Date | null) {
   if (!value) return "";
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(readerLocale(), {
     day: "numeric",
     month: "short",
     year: "numeric",

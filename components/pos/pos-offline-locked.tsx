@@ -1,8 +1,9 @@
 "use client";
 
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "@/lib/intl/reader-date";
 import { Lock, Wifi } from "lucide-react";
 import type { POSOfflineSessionState } from "@/lib/pos/offline-session";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface POSOfflineLockedProps {
   session: POSOfflineSessionState;
@@ -23,6 +24,7 @@ export function POSOfflineLocked({
   session,
   queuedCount,
 }: POSOfflineLockedProps) {
+  const tp = useOfficePhrase();
   const lastSeen = session.lastAuthenticatedAt
     ? formatDistanceToNow(session.lastAuthenticatedAt, { addSuffix: true })
     : null;
@@ -34,26 +36,24 @@ export function POSOfflineLocked({
           <Lock className="h-6 w-6" aria-hidden />
         </div>
 
-        <h2 className="text-lg font-semibold">Reconnect to keep selling</h2>
+        <h2 className="text-lg font-semibold">{tp("Reconnect to keep selling")}</h2>
 
         <p className="mt-2 text-sm text-muted-foreground">
           {lastSeen
-            ? `This register last reached the server ${lastSeen}. For security it stays locked until it can sign in again.`
-            : "This register has not reached the server on this device yet, so it cannot be used offline."}
+            ? tp("This register last reached the server {lastSeen}. For security it stays locked until it can sign in again.", { lastSeen })
+            : tp("This register has not reached the server on this device yet, so it cannot be used offline.")}
         </p>
 
         {queuedCount > 0 && (
           <p className="mt-4 rounded-lg bg-muted/60 px-3 py-2 text-sm">
-            <strong>{queuedCount}</strong> offline sale
-            {queuedCount === 1 ? " is" : "s are"} still saved on this device and
-            will sync automatically once you are back online. Do not clear the
-            browser data.
+            <strong>{queuedCount}</strong> {tp("offline sale")}
+            {queuedCount === 1 ? " is" : tp("s are")} {tp("still saved on this device and will sync automatically once you are back online. Do not clear the browser data.")}
           </p>
         )}
 
         <div className="mt-6 flex items-center justify-center gap-2 text-xs text-muted-foreground">
           <Wifi className="h-3.5 w-3.5" aria-hidden />
-          Waiting for a connection…
+          {tp("Waiting for a connection…")}
         </div>
       </div>
     </div>

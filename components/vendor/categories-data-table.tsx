@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/data-table";
 import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce-table-header";
 import { useListNavigation } from "@/hooks/use-list-navigation";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface VendorCategory {
   _id: string;
@@ -52,6 +53,7 @@ export function VendorCategoriesDataTable({
   data,
   pagination,
 }: VendorCategoriesDataTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
 
@@ -82,10 +84,10 @@ export function VendorCategoriesDataTable({
       },
       {
         id: "featured",
-        header: "Featured",
+        header: tp("Featured"),
         cell: (row) =>
           row.featured ? (
-            <span className="text-sm">Featured</span>
+            <span className="text-sm">{tp("Featured")}</span>
           ) : (
             <span className="text-sm text-muted-foreground">-</span>
           ),
@@ -119,7 +121,7 @@ export function VendorCategoriesDataTable({
     () => [
       { id: "all", label: t("admin.categoriesDataTable.tabs.all") },
       { id: "active", label: t("admin.categoriesDataTable.tabs.active") },
-      { id: "featured", label: "Featured" },
+      { id: "featured", label: tp("Featured") },
       { id: "inactive", label: t("admin.categoriesDataTable.tabs.inactive") },
     ],
     [t],

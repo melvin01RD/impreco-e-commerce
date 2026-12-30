@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  DndContext,
   PointerSensor,
   closestCenter,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   SortableContext,
   rectSortingStrategy,
@@ -34,6 +34,7 @@ import {
   getMegaPromoMode,
   type MenuItem,
 } from "@/components/admin/menus/menu-form/helpers";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The canvas is the flyout. Instead of three abstract list panes, a merchant
@@ -262,6 +263,7 @@ function RailRow({
   onSelect: () => void;
   onRemove: () => void;
 }) {
+  const tp = useOfficePhrase();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id });
   const budget = getMegaCategoryBudget(item);
@@ -284,7 +286,7 @@ function RailRow({
       <button
         type="button"
         className="cursor-grab px-1 text-muted-foreground/60 hover:text-muted-foreground"
-        aria-label="Reorder"
+        aria-label={tp("Reorder")}
         {...attributes}
         {...listeners}
       >
@@ -354,6 +356,7 @@ export function MegaFlyoutCanvas({
   onRemove: (path: number[]) => void;
   onReorder: (parentPath: number[], from: number, to: number) => void;
 }) {
+  const tp = useOfficePhrase();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
   );
@@ -401,7 +404,7 @@ export function MegaFlyoutCanvas({
           </b>
         </span>
         <span className="tabular-nums">
-          {budget.columns} × {budget.rows} · {budget.linkLimit} links per column
+          {budget.columns} × {budget.rows} · {budget.linkLimit} {tp("links per column")}
         </span>
       </div>
 
@@ -455,7 +458,7 @@ export function MegaFlyoutCanvas({
                       {labels.addColumn}
                     </span>
                     <span className="text-[10px] uppercase tabular-nums tracking-wide">
-                      {budget.linkLimit} links
+                      {budget.linkLimit} {tp("links")}
                     </span>
                   </button>
                 ))}
@@ -465,7 +468,7 @@ export function MegaFlyoutCanvas({
             {promoMode === "side" ? (
               <PromoSlot
                 label={category.image || labels.addBanner}
-                caption="side · 236px"
+                caption={tp("side · 236px")}
                 filled={!!category.image}
                 isSelected={isCategorySelected}
                 onSelect={() => onSelect([categoryIndex])}
@@ -618,6 +621,7 @@ function CanvasColumn({
   onAdd: (parentPath: number[]) => void;
   onRemove: (path: number[]) => void;
 }) {
+  const tp = useOfficePhrase();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id });
   const [showPast, setShowPast] = useState(false);
@@ -645,7 +649,7 @@ function CanvasColumn({
         <button
           type="button"
           className="cursor-grab text-muted-foreground/50 opacity-0 transition-opacity hover:text-muted-foreground group-hover/col:opacity-100"
-          aria-label="Reorder column"
+          aria-label={tp("Reorder column")}
           {...attributes}
           {...listeners}
         >

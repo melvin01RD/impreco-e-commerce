@@ -8,6 +8,7 @@ import { cn, truncateByWords } from "@/lib/utils";
 import { useCurrency } from "@/providers/currency-provider";
 import { getPaymentMethodMeta } from "@/components/common/payment-method-meta";
 import type { RecentOrder } from "@/lib/admin/dashboard-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** Who the card names: nobody for a walk-in POS sale (lib/orders/pos-walk-in.ts). */
 function customerLabel(order: RecentOrder, t: ReturnType<typeof useTranslations>) {
@@ -90,6 +91,7 @@ function RecentOrderCard({
   t: ReturnType<typeof useTranslations>;
   formatPrice: (amount: number) => string;
 }) {
+  const tp = useOfficePhrase();
   const statusMeta = getStatusPill(t, order.status);
   const paymentMeta = getPaymentMethodMeta(t, order.paymentMethod);
   const productName = order.primaryItemName;

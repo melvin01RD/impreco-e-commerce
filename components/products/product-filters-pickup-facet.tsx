@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface ProductFiltersPickupFacetProps {
   /** Whether "Pickup near me" is on. Off is the absence of the param. */
@@ -21,6 +22,7 @@ export function ProductFiltersPickupFacet({
   pickupNearby,
   onChange,
 }: ProductFiltersPickupFacetProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const label = t.has("location.fulfillment")
     ? t("location.fulfillment")
@@ -44,7 +46,7 @@ export function ProductFiltersPickupFacet({
               : "bg-background shadow-sm"
           }`}
         >
-          {t.has("location.allSellers") ? t("location.allSellers") : "All sellers"}
+          {t.has("location.allSellers") ? t("location.allSellers") : tp("All sellers")}
         </button>
         <button
           type="button"
@@ -59,14 +61,14 @@ export function ProductFiltersPickupFacet({
         >
           {t.has("location.pickupNearMe")
             ? t("location.pickupNearMe")
-            : "Pickup near me"}
+            : tp("Pickup near me")}
         </button>
       </div>
       {pickupNearby ? (
         <p className="mt-2 text-xs text-muted-foreground">
           {t.has("location.pickupNearMeHint")
             ? t("location.pickupNearMeHint")
-            : "Only sellers with a shop you can collect from inside your radius."}
+            : tp("Only sellers with a shop you can collect from inside your radius.")}
         </p>
       ) : null}
     </>

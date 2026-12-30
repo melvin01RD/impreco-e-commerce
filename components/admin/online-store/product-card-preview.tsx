@@ -22,6 +22,7 @@ import {
   type ProductCardConfig,
   type ProductCardElement,
 } from "@/lib/products/product-card-config";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The configurator's live "Card Preview": a static mock product rendered
@@ -85,6 +86,7 @@ export function ProductCardPreview({
   chooseOptionsLabel?: string;
   className?: string;
 }) {
+  const tp = useOfficePhrase();
   const vis = config.visibility;
   const style = config.style;
   const typography = style.typography;
@@ -134,7 +136,7 @@ export function ProductCardPreview({
             >
               <AppImage
                 src="/product-card-shoe.png"
-                alt={MOCK.name}
+                alt={tp(MOCK.name)}
                 fill
                 sizes="360px"
                 className={cn(
@@ -258,7 +260,7 @@ export function ProductCardPreview({
             className="line-clamp-2 px-0.5 text-[13px] font-semibold leading-tight text-foreground sm:text-sm"
             style={cardTypographyCss(typography.product)}
           >
-            {MOCK.name}
+            {tp(MOCK.name)}
           </h3>
         );
 
@@ -308,7 +310,7 @@ export function ProductCardPreview({
                   )}
                   style={cardDiscountChipCss(style)}
                 >
-                  {MOCK.discount}% OFF
+                  {MOCK.discount}{tp("% OFF")}
                 </span>
               )}
             </div>
@@ -364,7 +366,7 @@ export function ProductCardPreview({
             {vis.ratingCount && <span>({MOCK.reviewCount})</span>}
             {vis.itemSold && (
               <span className="border-s border-border ps-2">
-                {MOCK.soldCount} sold
+                {MOCK.soldCount} {tp("sold")}
               </span>
             )}
           </div>
@@ -378,7 +380,7 @@ export function ProductCardPreview({
             className="flex items-center gap-1 px-0.5 text-[11px] text-muted-foreground sm:text-xs"
           >
             <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">{MOCK.delivery}</span>
+            <span className="truncate">{tp(MOCK.delivery)}</span>
           </div>
         );
 
@@ -402,7 +404,7 @@ export function ProductCardPreview({
               ...cardTypographyCss(typography.stock),
             }}
           >
-            Out of Stock
+            {tp("Out of Stock")}
           </div>
         );
 

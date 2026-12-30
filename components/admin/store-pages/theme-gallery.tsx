@@ -38,6 +38,7 @@ import {
 import { ThemeCustomCss } from "@/components/admin/store-pages/theme-custom-css";
 import { themePreviewSrc } from "@/lib/storefront/themes/preview";
 import type { ThemeManifest } from "@/lib/storefront/themes/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** Mirrors the activation API's `starter` modes — see its route doc. */
 type StarterMode = "keep" | "draft" | "publish";
@@ -67,8 +68,9 @@ export function ThemeGallery({
   /** The active theme's sheet, seeded server-side like the tab itself. */
   customCss?: string;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const [tab, setTab] = useState<ThemePageTab>(initialTab);
   const [activeId, setActiveId] = useState(activeThemeId);
   const [pendingTheme, setPendingTheme] = useState<string | null>(null);
@@ -402,10 +404,10 @@ export function ThemeGallery({
                 />
                 <span className="min-w-0">
                   <span className="block text-sm font-medium">
-                    {option.label}
+                    {tp(option.label)}
                   </span>
                   <span className="block text-xs text-muted-foreground">
-                    {option.hint}
+                    {tp(option.hint)}
                   </span>
                 </span>
               </label>

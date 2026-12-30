@@ -28,6 +28,7 @@ import { AdminFormStickyHeader } from "@/components/admin/admin-form-sticky-head
 import { CountrySelect } from "@/components/common/country-multi-select";
 import { USER_ACCOUNT_STATUS } from "@/config/app.config";
 import { computeLoyaltyTier, isLoyaltyEnabled } from "@/lib/customers/loyalty";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface CustomerFormProps {
   locale: string;
@@ -170,6 +171,7 @@ export function CustomerForm({
   readOnly,
   area = "admin",
 }: CustomerFormProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const { confirm } = useConfirmation();
   const basePath = `/${locale}/${area}`;
@@ -207,7 +209,7 @@ export function CustomerForm({
         const data = await res.json();
 
         if (!res.ok || !data.success) {
-          throw new Error(data.message || "Failed to load customer");
+          throw new Error(data.message || tp("Failed to load customer"));
         }
 
         if (!active) return;
@@ -236,7 +238,7 @@ export function CustomerForm({
       } catch (error) {
         if (!active) return;
         console.error("Failed to fetch customer:", error);
-        toast.error("Failed to load customer");
+        toast.error(tp("Failed to load customer"));
       } finally {
         if (active) setIsFetching(false);
       }
@@ -266,12 +268,12 @@ export function CustomerForm({
   const handleSubmit = async () => {
     if (readOnly) return;
     if (!form.name.trim()) {
-      toast.error("Name is required");
+      toast.error(tp("Name is required"));
       return;
     }
 
     if (!form.email.trim()) {
-      toast.error("Email is required");
+      toast.error(tp("Email is required"));
       return;
     }
 
@@ -281,7 +283,7 @@ export function CustomerForm({
       return;
     }
     if (!customerId && !shippingAddressPayload.value) {
-      toast.error("Shipping address is required to create a customer");
+      toast.error(tp("Shipping address is required to create a customer"));
       return;
     }
 
@@ -314,13 +316,13 @@ export function CustomerForm({
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to save customer");
+        throw new Error(data.message || tp("Failed to save customer"));
       }
 
       toast.success(
         isEdit
-          ? "Customer updated successfully"
-          : "Customer created successfully",
+          ? tp("Customer updated successfully")
+          : tp("Customer created successfully"),
       );
 
       if (isEdit) {
@@ -331,7 +333,7 @@ export function CustomerForm({
     } catch (error) {
       console.error("Save customer failed:", error);
       toast.error(
-        error instanceof Error ? error.message : "Failed to save customer",
+        error instanceof Error ? error.message : tp("Failed to save customer"),
       );
     } finally {
       setIsSaving(false);
@@ -343,11 +345,11 @@ export function CustomerForm({
     if (readOnly) return;
 
     const shouldDelete = await confirm({
-      title: "Delete customer",
+      title: tp("Delete customer"),
       description:
-        "This permanently removes the customer profile and user account.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+        tp("This permanently removes the customer profile and user account."),
+      confirmText: tp("Delete"),
+      cancelText: tp("Cancel"),
       variant: "destructive",
     });
 
@@ -361,16 +363,16 @@ export function CustomerForm({
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to delete customer");
+        throw new Error(data.message || tp("Failed to delete customer"));
       }
 
-      toast.success("Customer deleted successfully");
+      toast.success(tp("Customer deleted successfully"));
       router.push(`${basePath}/customers`);
       router.refresh();
     } catch (error) {
       console.error("Delete customer failed:", error);
       toast.error(
-        error instanceof Error ? error.message : "Failed to delete customer",
+        error instanceof Error ? error.message : tp("Failed to delete customer"),
       );
     } finally {
       setIsDeleting(false);
@@ -389,8 +391,8 @@ export function CustomerForm({
     <div className="mx-auto w-full max-w-6xl space-y-6">
       <AdminFormStickyHeader
         className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
-        title={pageTitle}
-        description={pageDescription}
+        title={tp(pageTitle)}
+        description={tp(pageDescription)}
         actions={
           <>
             {!readOnly && (
@@ -400,7 +402,7 @@ export function CustomerForm({
                 disabled={isSaving || isDeleting}
               >
                 {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {customerId ? "Save changes" : "Create customer"}
+                {customerId ? tp("Save changes") : tp("Create customer")}
               </Button>
             )}
             <Button
@@ -410,7 +412,7 @@ export function CustomerForm({
               onClick={() => router.push(`${basePath}/customers`)}
               disabled={isSaving || isDeleting}
             >
-              Back to customers
+              {tp("Back to customers")}
             </Button>
           </>
         }
@@ -420,37 +422,37 @@ export function CustomerForm({
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Basic Information</CardTitle>
+              <CardTitle>{tp("Basic Information")}</CardTitle>
               <CardDescription>
-                Customer account identity and contact fields
+                {tp("Customer account identity and contact fields")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="customer-name">Full name *</Label>
+                <Label htmlFor="customer-name">{tp("Full name *")}</Label>
                 <Input
                   id="customer-name"
                   value={form.name}
                   onChange={(e) => setField("name", e.target.value)}
-                  placeholder="e.g. Jane Doe"
+                  placeholder={tp("e.g. Jane Doe")}
                   disabled={readOnly}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="customer-email">Email *</Label>
+                <Label htmlFor="customer-email">{tp("Email *")}</Label>
                 <Input
                   id="customer-email"
                   type="email"
                   value={form.email}
                   onChange={(e) => setField("email", e.target.value)}
-                  placeholder="e.g. jane@example.com"
+                  placeholder={tp("e.g. jane@example.com")}
                   disabled={readOnly}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="customer-phone">Phone</Label>
+                <Label htmlFor="customer-phone">{tp("Phone")}</Label>
                 <Input
                   id="customer-phone"
                   value={form.phone}
@@ -461,7 +463,7 @@ export function CustomerForm({
               </div>
 
               <div className="space-y-2">
-                <Label>Account status</Label>
+                <Label>{tp("Account status")}</Label>
                 <Select
                   value={form.status}
                   disabled={readOnly}
@@ -470,17 +472,17 @@ export function CustomerForm({
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select status" />
+                    <SelectValue placeholder={tp("Select status")} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={USER_ACCOUNT_STATUS.ACTIVE}>
-                      Active
+                      {tp("Active")}
                     </SelectItem>
                     <SelectItem value={USER_ACCOUNT_STATUS.INACTIVE}>
-                      Inactive
+                      {tp("Inactive")}
                     </SelectItem>
                     <SelectItem value={USER_ACCOUNT_STATUS.BANNED}>
-                      Banned
+                      {tp("Banned")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -491,10 +493,10 @@ export function CustomerForm({
           <Card>
             <CardHeader>
               <CardTitle>
-                {loyaltyEnabled ? "Loyalty & Segmentation" : "Segmentation"}
+                {loyaltyEnabled ? tp("Loyalty & Segmentation") : tp("Segmentation")}
               </CardTitle>
               <CardDescription>
-                Profile settings used by support and marketing teams
+                {tp("Profile settings used by support and marketing teams")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -507,7 +509,7 @@ export function CustomerForm({
                     an adjustment's effect is visible before saving.
                   */}
                   <div className="space-y-2">
-                    <Label htmlFor="customer-loyalty-tier">Loyalty tier</Label>
+                    <Label htmlFor="customer-loyalty-tier">{tp("Loyalty tier")}</Label>
                     <Input
                       id="customer-loyalty-tier"
                       value={derivedTierLabel}
@@ -515,13 +517,13 @@ export function CustomerForm({
                       disabled
                     />
                     <p className="text-xs text-muted-foreground">
-                      Derived from the points balance
+                      {tp("Derived from the points balance")}
                     </p>
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="customer-loyalty-points">
-                      Loyalty points
+                      {tp("Loyalty points")}
                     </Label>
                     <NumberInput
                       id="customer-loyalty-points"
@@ -534,7 +536,7 @@ export function CustomerForm({
                       disabled={readOnly}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Overrides the balance earned from orders
+                      {tp("Overrides the balance earned from orders")}
                     </p>
                   </div>
                 </div>
@@ -542,7 +544,7 @@ export function CustomerForm({
 
               <div className="space-y-2">
                 <Label htmlFor="customer-acquisition-source">
-                  Acquisition source
+                  {tp("Acquisition source")}
                 </Label>
                 <Input
                   id="customer-acquisition-source"
@@ -550,22 +552,22 @@ export function CustomerForm({
                   onChange={(e) =>
                     setField("acquisitionSource", e.target.value)
                   }
-                  placeholder="e.g. instagram, organic, referral"
+                  placeholder={tp("e.g. instagram, organic, referral")}
                   disabled={readOnly}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="customer-tags">Tags</Label>
+                <Label htmlFor="customer-tags">{tp("Tags")}</Label>
                 <Input
                   id="customer-tags"
                   value={form.tagsInput}
                   onChange={(e) => setField("tagsInput", e.target.value)}
-                  placeholder="vip, repeat, b2b"
+                  placeholder={tp("vip, repeat, b2b")}
                   disabled={readOnly}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Separate tags with commas
+                  {tp("Separate tags with commas")}
                 </p>
               </div>
             </CardContent>
@@ -573,75 +575,75 @@ export function CustomerForm({
 
           <Card>
             <CardHeader>
-              <CardTitle>Shipping Address</CardTitle>
+              <CardTitle>{tp("Shipping Address")}</CardTitle>
               <CardDescription>
-                Default shipping address for quick order creation
+                {tp("Default shipping address for quick order creation")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="customer-shipping-first-name">First name</Label>
+                  <Label htmlFor="customer-shipping-first-name">{tp("First name")}</Label>
                   <Input
                     id="customer-shipping-first-name"
                     value={form.shippingFirstName}
                     onChange={(e) => setField("shippingFirstName", e.target.value)}
-                    placeholder="e.g. Jane"
+                    placeholder={tp("e.g. Jane")}
                     disabled={readOnly}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="customer-shipping-last-name">Last name</Label>
+                  <Label htmlFor="customer-shipping-last-name">{tp("Last name")}</Label>
                   <Input
                     id="customer-shipping-last-name"
                     value={form.shippingLastName}
                     onChange={(e) => setField("shippingLastName", e.target.value)}
-                    placeholder="e.g. Doe"
+                    placeholder={tp("e.g. Doe")}
                     disabled={readOnly}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="customer-shipping-street">Street</Label>
+                <Label htmlFor="customer-shipping-street">{tp("Street")}</Label>
                 <Input
                   id="customer-shipping-street"
                   value={form.shippingStreet}
                   onChange={(e) => setField("shippingStreet", e.target.value)}
-                  placeholder="House, road, area"
+                  placeholder={tp("House, road, area")}
                   disabled={readOnly}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="customer-shipping-apartment">Apartment, suite, etc.</Label>
+                <Label htmlFor="customer-shipping-apartment">{tp("Apartment, suite, etc.")}</Label>
                 <Input
                   id="customer-shipping-apartment"
                   value={form.shippingApartment}
                   onChange={(e) => setField("shippingApartment", e.target.value)}
-                  placeholder="Optional"
+                  placeholder={tp("Optional")}
                   disabled={readOnly}
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="customer-shipping-city">City</Label>
+                  <Label htmlFor="customer-shipping-city">{tp("City")}</Label>
                   <Input
                     id="customer-shipping-city"
                     value={form.shippingCity}
                     onChange={(e) => setField("shippingCity", e.target.value)}
-                    placeholder="City"
+                    placeholder={tp("City")}
                     disabled={readOnly}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="customer-shipping-state">State</Label>
+                  <Label htmlFor="customer-shipping-state">{tp("State")}</Label>
                   <Input
                     id="customer-shipping-state"
                     value={form.shippingState}
                     onChange={(e) => setField("shippingState", e.target.value)}
-                    placeholder="State"
+                    placeholder={tp("State")}
                     disabled={readOnly}
                   />
                 </div>
@@ -649,29 +651,29 @@ export function CustomerForm({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="customer-shipping-postal">Postal code</Label>
+                  <Label htmlFor="customer-shipping-postal">{tp("Postal code")}</Label>
                   <Input
                     id="customer-shipping-postal"
                     value={form.shippingPostalCode}
                     onChange={(e) => setField("shippingPostalCode", e.target.value)}
-                    placeholder="Postal code"
+                    placeholder={tp("Postal code")}
                     disabled={readOnly}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="customer-shipping-country">Country</Label>
+                  <Label htmlFor="customer-shipping-country">{tp("Country")}</Label>
                   <CountrySelect
                     id="customer-shipping-country"
                     value={form.shippingCountry}
                     onChange={(country) => setField("shippingCountry", country)}
-                    placeholder="Select country"
+                    placeholder={tp("Select country")}
                     disabled={readOnly}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="customer-shipping-phone">Phone</Label>
+                <Label htmlFor="customer-shipping-phone">{tp("Phone")}</Label>
                 <Input
                   id="customer-shipping-phone"
                   value={form.shippingPhone}
@@ -685,16 +687,16 @@ export function CustomerForm({
 
           <Card>
             <CardHeader>
-              <CardTitle>Internal Notes</CardTitle>
+              <CardTitle>{tp("Internal Notes")}</CardTitle>
               <CardDescription>
-                Private notes that are only visible to admins
+                {tp("Private notes that are only visible to admins")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Textarea
                 value={form.notes}
                 onChange={(e) => setField("notes", e.target.value)}
-                placeholder="Support context, buying behavior, escalation notes..."
+                placeholder={tp("Support context, buying behavior, escalation notes...")}
                 rows={6}
                 disabled={readOnly}
               />
@@ -706,11 +708,11 @@ export function CustomerForm({
           {readOnly && (
             <Card>
               <CardHeader>
-                <CardTitle>Access</CardTitle>
+                <CardTitle>{tp("Access")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  You have view-only access for this customer.
+                  {tp("You have view-only access for this customer.")}
                 </p>
               </CardContent>
             </Card>
@@ -719,9 +721,9 @@ export function CustomerForm({
           {customerId && !readOnly && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-destructive">Danger Zone</CardTitle>
+                <CardTitle className="text-destructive">{tp("Danger Zone")}</CardTitle>
                 <CardDescription>
-                  Delete this customer permanently
+                  {tp("Delete this customer permanently")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -737,7 +739,7 @@ export function CustomerForm({
                   ) : (
                     <Trash2 className="mr-2 h-4 w-4" />
                   )}
-                  Delete customer
+                  {tp("Delete customer")}
                 </Button>
               </CardContent>
             </Card>

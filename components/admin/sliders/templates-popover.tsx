@@ -17,6 +17,7 @@ import {
   type SlideTemplate,
   type SlideTemplatePreset,
 } from "@/lib/sliders/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Starting layouts: the built-in set every store has, and the ones a
@@ -149,6 +150,7 @@ export function TemplatesFields({
   onApply: (preset: SlideTemplatePreset) => void;
   labels: TemplateLabels;
 }) {
+  const tp = useOfficePhrase();
   const { sliders } = useStoreBuilderScope();
   const shelf = useSavedSlideTemplates(sliders.savedTemplates);
   const [name, setName] = useState("");
@@ -178,7 +180,7 @@ export function TemplatesFields({
       >
         <TemplateSketch preset={template.preset} />
         <span className="mt-1 block truncate text-[11px] font-medium">
-          {labels.names[template.id] ?? template.name}
+          {labels.names[template.id] ?? tp(template.name)}
         </span>
       </button>
       {removable ? (
@@ -208,7 +210,7 @@ export function TemplatesFields({
             {shelf.items.map((template) => card(template, true))}
           </div>
         ) : (
-          <p className="text-[11px] text-muted-foreground">{labels.empty}</p>
+          <p className="text-[11px] text-muted-foreground">{tp(labels.empty)}</p>
         )}
         <div className="flex items-center gap-1.5 border-t border-border pt-3">
           <Input

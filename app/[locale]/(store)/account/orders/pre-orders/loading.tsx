@@ -4,14 +4,16 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Route-level fallback for the pre-orders history page. Mirrors
 // orders/pre-orders/page.tsx (header row + card wrapping the list).
 export default function PreOrdersLoading() {
+  const tp = useStorePhrase();
   return (
     <div className="space-y-6" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading pre-orders...
+        {tp("Loading pre-orders...")}
       </p>
 
       <div className="flex items-center gap-3">

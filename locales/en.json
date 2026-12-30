@@ -227,7 +227,8 @@
       "remove": "Remove {country}",
       "lockedHint": "We deliver to {country} only.",
       "replaced": "Saved as {previous}, which is no longer one of the store's countries. Saving will change it to {current}."
-    }
+    },
+    "saving": "Saving..."
   },
   "ui": {
     "dataTable": {
@@ -1027,7 +1028,17 @@
     "quoteCompanyOptional": "Company (optional)",
     "quoteMessageOptional": "Message (optional)",
     "quoteMessagePlaceholder": "Quantities, delivery date, specification…",
-    "finalSale": "Final sale — this item can't be returned"
+    "finalSale": "Final sale — this item can't be returned",
+    "preorderWaitlist": {
+      "failed": "Could not add you to the list",
+      "available": "A spot has just opened — refresh the page to pre-order now.",
+      "closed": "This pre-order is no longer taking a waiting list.",
+      "joined": "You're on the list. We'll email you if a spot opens — pre-orders then go to whoever checks out first.",
+      "full": "All pre-order spots are taken",
+      "hint": "Spots open up when someone cancels. Join the list and we'll tell you.",
+      "emailPlaceholder": "Your email",
+      "join": "Notify me"
+    }
   },
   "reviews": {
     "basedOn": "Based on {count} reviews",
@@ -1165,7 +1176,12 @@
     "email": "Please enter a valid email address",
     "minLength": "Must be at least {min} characters",
     "phone": "Please enter a valid phone number",
-    "zipCode": "Postal code is required"
+    "zipCode": "Postal code is required",
+    "phoneUnresolvable": "Enter a full mobile number with its country code, or an email address",
+    "number": "Enter a number",
+    "date": "Enter a valid date",
+    "option": "Choose one of the options",
+    "tooLong": "This answer is too long"
   },
   "checkout": {
     "checkout": "Checkout",
@@ -1314,7 +1330,10 @@
         "gateway_refused_request": "The payment provider could not start this payment. Try again, or choose another payment method.",
         "processing_error": "The payment provider had a problem and could not finish. Nothing has been charged — please try again.",
         "unknown": "The payment did not go through. Nothing has been charged — try again, or use another payment method."
-      }
+      },
+      "noBalanceMethod": "This pre-order needs card or PayPal to collect its balance later. Contact the store to order it.",
+      "cannotCollectBalance": "Can't take the balance later — for full-payment orders only",
+      "emailRequired": "This payment method sends your receipt by email."
     },
     "billingSame": "Same as shipping address",
     "billingDifferent": "Use a different billing address",
@@ -1363,7 +1382,42 @@
       "hint": "To test checkout, sign out and use a different email."
     },
     "emailNotAllowed": "This email can't be used for checkout. Please use a different email.",
-    "storeNotReady": "This store can't take orders right now. Please try again later."
+    "storeNotReady": "This store can't take orders right now. Please try again later.",
+    "addressReview": {
+      "title": "Check your delivery address",
+      "description": "The courier couldn't find this address. A wrong address can delay or stop your delivery.",
+      "entered": "You entered",
+      "suggested": "Suggested",
+      "useSuggestion": "Use suggested address",
+      "edit": "Edit address",
+      "keep": "Keep the address I entered"
+    },
+    "account": {
+      "exists": "An account with this email already exists. Log in, or untick “Create an account”.",
+      "verifyFirst": "Account created. Verify your email, then log in to finish your order.",
+      "verifyLater": "Account created — verify your email to see this order in it.",
+      "loginRequiredTitle": "Log in to check out",
+      "loginRequired": "This store takes orders from signed-in customers. Log in or create an account to continue.",
+      "createToCheckout": "Create an account to check out",
+      "requiredHint": "Choose a password for your new account.",
+      "create": "Create an account for faster checkout next time",
+      "password": "Password"
+    },
+    "selectOption": "Select an option",
+    "guestTitle": "Checkout as Guest",
+    "logIn": "Log in",
+    "forFasterCheckout": "for faster checkout",
+    "contactDetails": "Contact details",
+    "email": "Email",
+    "emailOrPhoneAccountHint": "An account is created with an email address, so enter one here.",
+    "emailOrPhoneHint": "Enter an email or a phone number — we'll send order updates there.",
+    "smsOptIn": "Text me with news and offers",
+    "smsOptInFineprint": "Message and data rates may apply. Reply STOP to stop at any time.",
+    "marketingOptIn": "Email me with news and offers",
+    "additionalInformation": "Additional information",
+    "orderNote": "Order note",
+    "orderNotePlaceholder": "Special instructions for your order",
+    "dutiesCollectedNow": "Collected now — nothing to pay on delivery"
   },
   "orders": {
     "title": "My Orders",
@@ -1436,7 +1490,9 @@
       "reversed": "Your card was charged but the balance could not be applied to this order, so the payment was refunded. Please contact us.",
       "failed": "Payment failed",
       "deadline": "Pay by {date}, or we will cancel the pre-order and refund what you have paid.",
-      "autoCharge": "As you authorised, we will charge your saved card on or after {date} unless you pay first."
+      "autoCharge": "As you authorised, we will charge your saved card on or after {date} unless you pay first.",
+      "processingButton": "Processing…",
+      "processingNotice": "Your bank is still confirming the {amount} payment. We'll email you as soon as it clears — there's no need to pay again."
     },
     "payment": {
       "pending": "Payment pending",
@@ -1593,7 +1649,99 @@
     },
     "finalSale": "Final sale",
     "paidWithStoreCredit": "Paid with store credit",
-    "paidByReturn": "Paid by your return {returnNumber}"
+    "paidByReturn": "Paid by your return {returnNumber}",
+    "partiallyShipped": "Partially shipped",
+    "partiallyDelivered": "Partially delivered",
+    "copyTrackingNumber": "Copy tracking number",
+    "trackingNumberCopied": "Tracking number copied",
+    "showAllScans": "Show all scans",
+    "hideScans": "Hide scans",
+    "packagesShipped": "{shipped} of {total} packages shipped",
+    "track": "Track",
+    "shippedWithoutTracking": "This package was sent without a tracking number.",
+    "trackingAppearsOnceShipped": "Tracking number appears once shipped.",
+    "addressHold": {
+      "saveFailed": "The address could not be updated",
+      "stillUndeliverable": "The courier still can't find this address",
+      "checkAddress": "Check this address",
+      "didYouMean": "Did you mean",
+      "useSuggestion": "Use this address",
+      "fullName": "Full name",
+      "street": "Street address",
+      "apartment": "Apartment, suite",
+      "city": "City",
+      "postalCode": "Postal code",
+      "state": "State / region",
+      "country": "Country",
+      "phone": "Phone",
+      "lockedHint": "The country and region can't change here — delivery and tax were priced for them.",
+      "saveAnyway": "Save anyway",
+      "save": "Save address",
+      "confirmedToast": "Thanks — the store will check your address",
+      "actionFailed": "That didn't work — try again",
+      "confirmedAlready": "You told us this address is correct — the store is checking it.",
+      "addressIsCorrect": "My address is correct as it is",
+      "fixedToast": "Address updated — your order will ship",
+      "saved": "Address updated",
+      "customerTitle": "Action needed: we can't deliver to your address",
+      "customerChecking": "Shipping is paused while the store checks your address.",
+      "customerDeadline": "Shipping is paused. Please correct it by {date}.",
+      "customerPaused": "Shipping is paused until it's corrected.",
+      "fixAddress": "Fix address",
+      "fixTitle": "Fix your delivery address",
+      "releasedByCustomer": "The customer corrected the address and the courier accepts it.",
+      "releasedByEdit": "Staff corrected the address and the courier accepts it.",
+      "releasedByConfirm": "Staff confirmed the address is correct.",
+      "releasedTitle": "Address hold released — shipping resumed",
+      "cancelled": "Order cancelled",
+      "cancelFailed": "The order could not be cancelled",
+      "customerAsked": "Customer asked",
+      "notAsked": "Customer not asked yet",
+      "reminders": "reminder(s) sent",
+      "deadlinePassed": "deadline passed",
+      "title": "Shipping is on hold — the delivery address can't be delivered to",
+      "expiredConfirmedTitle": "The deadline passed — the customer says the address is correct",
+      "expiredTitle": "The customer didn't correct their address in time",
+      "customerConfirmed": "The customer says this address is correct as it is. Check it, then ship anyway or cancel.",
+      "editAddress": "Edit address",
+      "requestSent": "Request sent to the customer",
+      "resend": "Resend request to customer",
+      "ask": "Ask the customer",
+      "extended": "Deadline extended by 7 days",
+      "extend": "Give 7 more days",
+      "shipAnyway": "Address is correct — ship anyway",
+      "cancelRefund": "Cancel & refund",
+      "editTitle": "Correct the delivery address",
+      "savedReleased": "Address updated — shipping resumed",
+      "shipAnywayTitle": "Ship to this address anyway?",
+      "shipAnywayBody": "A courier couldn't deliver to it. Release the hold only if you've confirmed it — with the customer, or because it's new and not yet in the courier's records.",
+      "note": "How you confirmed it",
+      "notePlaceholder": "Called the customer — new building",
+      "resumed": "Shipping resumed",
+      "release": "Release hold",
+      "cancelTitle": "Cancel and refund this order?",
+      "cancelBody": "Stock goes back, any payment is refunded including delivery — no label was bought — and the customer is told why.",
+      "keep": "Keep the order"
+    },
+    "preorderAddress": {
+      "failed": "The address could not be updated",
+      "saved": "Delivery address updated",
+      "change": "Change delivery address",
+      "title": "Change delivery address",
+      "description": "You can change this until your pre-order ships. The country and region stay as they are, because shipping was priced for them.",
+      "save": "Save address"
+    },
+    "preorderManage": {
+      "cancelledRefundPending": "Pre-order cancelled. Your refund could not be sent automatically — we will return it to you.",
+      "expected": "Expected to ship",
+      "isCancelled": "This pre-order has been cancelled.",
+      "dateToBeConfirmed": "Date to be confirmed",
+      "cancelHint": "Changed your mind? Cancel until it is released for fulfilment for a full refund of anything you have paid.",
+      "cancel": "Cancel pre-order",
+      "confirmTitle": "Cancel this pre-order?",
+      "confirmBody": "Anything you have paid is refunded to the way you paid. This can't be undone.",
+      "confirmCancel": "Cancel and refund"
+    }
   },
   "adminProfile": {
     "title": "Profile",
@@ -2548,7 +2696,23 @@
         "voidConfirm": "The label will stop working and can't be used to ship. Whether the label cost is refunded depends on the carrier.",
         "voidFailed": "Could not cancel the label",
         "shipFromIncomplete": "Complete your ship-from address in Settings → Shipping before shipping with a carrier.",
-        "addressNotCarrierReady": "The delivery address is missing details the carrier requires."
+        "addressNotCarrierReady": "The delivery address is missing details the carrier requires.",
+        "heldForAddress": "Order put on hold — the customer was asked for a new address",
+        "holdFailed": "Could not put the order on hold",
+        "refunded": "Refund recorded",
+        "waitingForAddress": "Waiting for a deliverable address",
+        "returned": "Returned to sender",
+        "refundReturned": "Refund order",
+        "holdForAddress": "Hold for a new address",
+        "refundReturnedTitle": "Refund a returned parcel",
+        "refundReturnedBody": "The courier brought this parcel back. Put the items back in stock separately if they are resellable.",
+        "refundable": "Still refundable",
+        "returnShippingKept": "Return shipping kept",
+        "refundTotal": "Refund",
+        "keepReturnShipping": "Keep the return shipping",
+        "keepReturnShippingCurrency": "The label was paid in another currency, so it can't be taken off this refund.",
+        "refundConfirm": "Refund",
+        "nowOnHold": "Shipping for this order is now on hold. The customer has been asked to correct the address — or correct it yourself from the banner on this order."
       },
       "overrideStatus": "Override status",
       "overrideStatusTitle": "Override order status",
@@ -2586,7 +2750,10 @@
       "refundStoreCreditInvalid": "Enter how much to give as store credit, or leave it blank for all of it.",
       "refundToOriginalCreditFirst": "The {amount} paid with store credit goes back as store credit first.",
       "walkInCustomer": "Walk-in customer",
-      "soldBy": "Sold by {name}"
+      "soldBy": "Sold by {name}",
+      "paymentAttempts": {
+        "title": "Payment attempts"
+      }
     },
     "analyticsPage": {
       "subtitle": "Store performance & website traffic",
@@ -3183,7 +3350,8 @@
         "sizeUnit": "Size unit",
         "priceOnRequest": "Price on request",
         "quoteButtonLabel": "Quote button label",
-        "finalSale": "Final sale"
+        "finalSale": "Final sale",
+        "returnWindowDays": "Return window (days)"
       },
       "noBrand": "No brand",
       "placeholders": {
@@ -3275,7 +3443,9 @@
         "loadingCategories": "Loading categories…",
         "categoriesUnavailable": "Categories could not be loaded. Use Retry above.",
         "saveBlocked": "The product can be saved once the categories, brands and stock locations have loaded."
-      }
+      },
+      "returnWindowStore": "Store default",
+      "returnWindowHelp": "Only for this product. Where a collection sets one too, the shorter applies."
     },
     "settings": {
       "title": "Settings",
@@ -6291,7 +6461,13 @@
         "emptyColumn": "Drop an item here",
         "columnWidth": "{width} of the row",
         "flowStack": "Stacked",
-        "flowRow": "Side by side"
+        "flowRow": "Side by side",
+        "column": "Column",
+        "flow": {
+          "row": "Side by side",
+          "stack": "Stacked"
+        },
+        "empty": "Drop an item here"
       },
       "panel": {
         "title": "Properties",
@@ -6335,13 +6511,42 @@
         "showYear": "Show year",
         "showStoreName": "Show store name",
         "imageUrl": "Image URL",
-        "imageAlt": "Alt text"
+        "imageAlt": "Alt text",
+        "removeColumn": "Remove column",
+        "alignHorizontal": "Horizontal alignment",
+        "alignVertical": "Vertical alignment",
+        "paddingTop": "Padding top",
+        "paddingRight": "Padding right",
+        "paddingBottom": "Padding bottom",
+        "paddingLeft": "Padding left",
+        "paddingX": "Left and right",
+        "paddingY": "Top and bottom",
+        "paddingSides": "Edit each side",
+        "paddingPairs": "Edit as pairs",
+        "heading": "Title",
+        "inherit": "Inherit",
+        "clearColor": "Reset to inherit",
+        "borderColor": "Border colour",
+        "color": "Colour",
+        "menuNone": "Own links",
+        "manageMenus": "Manage menus",
+        "paymentsHint": "One strip of card marks, as a single image. Without artwork the block stays empty on the storefront."
       },
       "toast": {
         "saved": "Footer saved",
         "saveFailed": "Saving failed",
         "loadFailed": "Could not load the footer",
         "columnFull": "That column is full — remove an item first"
+      },
+      "justify": {
+        "start": "Start",
+        "center": "Center",
+        "end": "End",
+        "between": "Space Between"
+      },
+      "links": {
+        "label": "Label",
+        "url": "Url"
       }
     },
     "headerStudio": {
@@ -6957,7 +7162,158 @@
       },
       "brandNote": "Checkout reuses your store logo and theme colors automatically, so it can never drift off-brand.",
       "brandingLink": "Branding",
-      "themeLink": "Theme settings"
+      "themeLink": "Theme settings",
+      "tabs": {
+        "form": "Form fields",
+        "accounts": "Customer accounts",
+        "abandoned": "Abandoned checkouts",
+        "appearance": "Appearance"
+      },
+      "visibility": {
+        "required": "Required",
+        "optional": "Optional",
+        "hidden": "Hidden"
+      },
+      "contact": {
+        "modes": {
+          "email": "Email",
+          "emailHint": "Receipts and updates by email.",
+          "phone": "Phone",
+          "phoneHint": "No email asked. Updates by SMS; orders are tracked by phone.",
+          "emailOrPhone": "Email or phone",
+          "emailOrPhoneHint": "The shopper gives either one.",
+          "emailAndPhone": "Email and phone",
+          "emailAndPhoneHint": "Both are required."
+        },
+        "title": "Contact",
+        "description": "How shoppers are reached about their order.",
+        "emailLabel": "Email field label",
+        "emailPlaceholder": "Email",
+        "phoneLabel": "Phone field label",
+        "phonePlaceholder": "Phone",
+        "phoneModeHint": "Paystack, Pesapal, Orange Money and ioTec card payments still ask for an email — checkout requests it inside that payment option.",
+        "marketing": "Show the news & offers checkbox",
+        "marketingLabel": "Checkbox text",
+        "marketingPlaceholder": "Email me with news and offers",
+        "marketingPreselect": "Pre-tick the checkbox",
+        "preselectNever": "Never",
+        "preselectAuto": "Where the shopper's country allows it",
+        "preselectCountries": "In countries I choose",
+        "preselectAlways": "Everywhere",
+        "preselectAutoHint": "Off in the EU and EEA, the UK, Switzerland, Canada and Brazil, where consent has to be actively given, and off everywhere until a delivery country is entered.",
+        "marketingDefaultWarn": "In many countries (the EU and UK among them) marketing consent must be opt-in, not pre-ticked.",
+        "doubleOptIn": "Ask for confirmation by email (double opt-in)",
+        "doubleOptInHint": "The shopper stays pending until they open the link in a confirmation email, which carries no offers of its own. Nothing is sent to them before that.",
+        "smsOptIn": "Show the text me with news and offers checkbox",
+        "smsOptInLabel": "Checkbox text",
+        "smsOptInPlaceholder": "Text me with news and offers",
+        "smsOptInFineprint": "Small print under it",
+        "smsOptInFineprintPlaceholder": "Message and data rates may apply. Reply STOP to stop.",
+        "smsOptInHint": "Shown instead of the email box when the shopper gives a phone number rather than an email. It is never pre-ticked, wherever they are: text marketing is consent the shopper gives themselves.",
+        "smsOptInModeWarn": "Checkout asks for an email only, so this box will never appear. Set the contact method to a phone number or either one."
+      },
+      "fields": {
+        "country": "Country",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "address": "Street address",
+        "apartment": "Apartment, suite, etc.",
+        "city": "City",
+        "postalCode": "Postal code",
+        "state": "State / region",
+        "phone": "Delivery phone",
+        "title": "Address fields",
+        "description": "Rename any field, and choose whether it is required, optional or hidden. Applies to the delivery and the billing address. Leave a label empty to use the translated default.",
+        "alwaysRequired": "Always required",
+        "lockedHint": "Country, street and city stay required — shipping is priced from them and a courier cannot deliver without them.",
+        "nameWarn": "An order needs a recipient name, so the last name will be saved as required.",
+        "stateWarn": "Shipping zones that price by state or region cannot match an address without one.",
+        "postalWarn": "Some couriers (Shiprocket, Shippo) need a postal code to book a shipment.",
+        "label": "label"
+      },
+      "custom": {
+        "title": "Custom fields",
+        "description": "Ask for anything else — a delivery time, a gift message, a tax ID. Answers are saved on the order and shown to you, the vendor and the customer.",
+        "empty": "No custom fields yet.",
+        "add": "Add field",
+        "hint": "Fields without a label, and dropdowns without options, are dropped on save. Delivery fields are skipped for download-only orders.",
+        "types": {
+          "text": "Short text",
+          "textarea": "Long text",
+          "number": "Number",
+          "email": "Email",
+          "phone": "Phone",
+          "date": "Date",
+          "select": "Dropdown",
+          "checkbox": "Checkbox"
+        },
+        "placements": {
+          "contact": "Contact step",
+          "delivery": "Delivery step",
+          "additional": "Before payment"
+        },
+        "drag": "Drag to reorder",
+        "labelPlaceholder": "Field label, e.g. Gift message",
+        "label": "Field label",
+        "type": "Field type",
+        "remove": "Remove field",
+        "placement": "Shown in",
+        "visibility": "Visibility",
+        "placeholder": "Placeholder",
+        "helpText": "Help text",
+        "options": "Options (one per line)",
+        "requiredCheckboxHint": "A required checkbox must be ticked to order — useful for “I agree to …”."
+      },
+      "orderNote": {
+        "title": "Order note",
+        "description": "A free-text box for delivery instructions or special requests.",
+        "visibility": "Order note box",
+        "label": "Label",
+        "labelPlaceholder": "Order note",
+        "placeholder": "Placeholder",
+        "placeholderPlaceholder": "Special instructions for your order"
+      },
+      "accounts": {
+        "title": "Customer accounts",
+        "description": "Whether shoppers can order as guests, and whether checkout can create an account for them.",
+        "guestCheckout": "Allow guest checkout",
+        "guestCheckoutHint": "Off: only signed-in customers can place an order. The payment step refuses guests too.",
+        "signup": "Let shoppers create an account at checkout",
+        "signupPhoneOnly": "Accounts sign in by email, so this needs a contact mode that collects an email.",
+        "signupOptionalHint": "Guests see a “Create an account” tick-box and choose a password. The order is saved to the new account.",
+        "signupRequiredHint": "With guest checkout off, a new shopper creates their account right in checkout instead of leaving to register.",
+        "loginWallWarn": "Shoppers who are not signed in will be asked to log in or register before they see checkout.",
+        "verificationHint": "If email verification is required (Settings → Security), the account opens after the shopper verifies; the order is linked to it then."
+      },
+      "stockHold": {
+        "title": "Hold stock while a shopper is paying",
+        "description": "A cart reserves nothing — but from the moment a shopper is sent to a payment provider until their payment is answered, their items are held for them.",
+        "enabled": "Hold the items during payment",
+        "enabledHint": "Off: stock is only taken when the payment lands, so two shoppers can both pay for the last one — and the second is refunded afterwards.",
+        "minutes": "Hold them for",
+        "window": "Long enough for a bank's verification step and a second card; after that the items go back on sale, and a shopper who pays late is settled exactly as before."
+      },
+      "abandoned": {
+        "minutes": "{count} minutes",
+        "oneHour": "1 hour",
+        "hours": "{count} hours",
+        "title": "Abandoned checkouts",
+        "description": "Keep checkouts shoppers leave unfinished, and win them back with a recovery email.",
+        "enabled": "Track abandoned checkouts",
+        "enabledHint": "Off: nothing a shopper types at checkout is saved for recovery, and no recovery email is sent.",
+        "autoEmail": "Send recovery emails automatically",
+        "delay": "Send after the checkout has been idle for",
+        "followUpOne": "Then remind them again after",
+        "followUpTwo": "And one last time after",
+        "removeReminder": "Remove",
+        "addReminder": "Add another reminder",
+        "consentOnly": "Only email shoppers who subscribed to marketing",
+        "autoEmailHint": "Each reminder carries a link that restores the cart, and an unsubscribe link. The ladder stops as soon as the shopper comes back or unsubscribes. Needs working email (Settings → Email) and the scheduled job /api/cron/abandoned-checkouts running.",
+        "consentOnlyHint": "Matches the shopper's subscription on their customer record — so someone who subscribed on an earlier visit counts, and someone who has since unsubscribed does not. A tick on this very checkout counts too.",
+        "consentWarn": "The news & offers checkbox is switched off on the Form fields tab, so no shopper can consent at checkout — only those who subscribed elsewhere will be emailed.",
+        "manualHint": "You can still send a recovery email by hand from the abandoned checkouts list.",
+        "viewList": "View abandoned checkouts"
+      }
     },
     "footerCms": {
       "title": "Footer",
@@ -10107,7 +10463,9 @@
         "empty": "No categories found",
         "hidden": "This category is switched off, so the storefront does not show it.",
         "missing": "Deleted category",
-        "missingIssue": "This category no longer exists. Pick another one."
+        "missingIssue": "This category no longer exists. Pick another one.",
+        "notYours": "Category",
+        "notYoursIssue": "None of your products are in this category, so it shows nothing on your page."
       },
       "brand": {
         "placeholder": "Select a brand…",
@@ -10117,7 +10475,9 @@
         "unapproved": "This brand is not approved, so the storefront does not show it.",
         "inactive": "This brand is switched off, so the storefront does not show it.",
         "missing": "Deleted brand",
-        "missingIssue": "This brand no longer exists. Pick another one."
+        "missingIssue": "This brand no longer exists. Pick another one.",
+        "notYours": "Brand",
+        "notYoursIssue": "None of your products carry this brand, so it shows nothing on your page."
       },
       "collection": {
         "search": "Search collections…",
@@ -10125,7 +10485,9 @@
         "draft": "This collection is a draft, so the storefront does not show it.",
         "unpublished": "This collection is not published to the online store, so the storefront does not show it.",
         "missing": "Deleted collection",
-        "missingIssue": "This collection no longer exists. Pick another one."
+        "missingIssue": "This collection no longer exists. Pick another one.",
+        "notYours": "Collection",
+        "notYoursIssue": "None of your products are in this collection, so it shows nothing on your page."
       }
     },
     "collectionConditions": {
@@ -12056,7 +12418,15 @@
       "markRefundedDescription": "Records that you have already refunded the outstanding credit at the payment provider. This only updates the ledger — it does not move any money.",
       "creditLedger": "Credit ledger",
       "outstanding": "Outstanding",
-      "paymentAttempts": "Payment attempts"
+      "paymentAttempts": "Payment attempts",
+      "paidNotFulfilled": "This booking was paid for and never ran — the days were gone, or its terms no longer held, by the time the payment landed. The whole charge is owed back.",
+      "charged": "Charged",
+      "releasedDays": "Released days",
+      "undeliveredDays": "Undelivered days",
+      "settled": "Already settled",
+      "markRefundedHint": "Send the money at the payment provider first. This records the ledger; it moves nothing on its own.",
+      "nothingOwed": "Nothing outstanding on this booking.",
+      "noAttempts": "No payment attempt was ever created for this booking."
     },
     "performance": {
       "back": "All boosts",
@@ -12162,7 +12532,9 @@
       "deleteBlockedClaimed": "A paused, scheduled or unpaid booking still holds it — archive it instead.",
       "gapTitle": "Not defined",
       "gapHint": "Slot {position} shows a regular product every day — nothing below moves up into it.",
-      "gapRangeHint": "Slots {from}–{to} show a regular product every day — nothing below moves up into them."
+      "gapRangeHint": "Slots {from}–{to} show a regular product every day — nothing below moves up into them.",
+      "archiveTitle": "Archive this position?",
+      "archiveDescription": "New bookings can no longer be made on #{position}. Days already sold keep running at the price they were sold at, and the rung number stays reserved."
     },
     "cancel": {
       "action": "Cancel booking",
@@ -12312,7 +12684,11 @@
       "30d": "Last 30 days",
       "90d": "Last 90 days",
       "ytd": "This year",
-      "all": "All time"
+      "all": "All time",
+      "title": "Period",
+      "custom": "Custom range",
+      "days": "{count} days",
+      "pickTwo": "Pick a start and an end"
     },
     "account": {
       "cash_gateway": "Gateway balance",
@@ -12418,7 +12794,23 @@
       "emptyBody": "Balances appear as orders are paid: the platform holds a vendor's share until a payout clears, and a vendor who collects cash themselves owes the commission on it.",
       "collectNote": "Read from the ledger, so a sale counts from the moment its money arrives. Payouts shows what is payable today.",
       "overpaidTitle": "Paid out more than was ever held",
-      "overpaidHint": "A payout settled a sale whose money the vendor had collected themselves. New payouts can no longer do this; the balance already recorded is cleared with an adjustment on the Finance overview."
+      "overpaidHint": "A payout settled a sale whose money the vendor had collected themselves. New payouts can no longer do this; the balance already recorded is cleared with an adjustment on the Finance overview.",
+      "heldForVendors": "You are holding for vendors",
+      "commissionTheyOwe": "Commission they owe you",
+      "netToSettle": "Net still to settle",
+      "netHint": "What the books owe on balance — a payout sends only the delivered part",
+      "overpaidRow": "Paid more than was ever held",
+      "heldFor": "Held for them",
+      "theyOweYou": "they owe you",
+      "youOweAfter": "you owe them, after commission",
+      "youOweThem": "you owe them",
+      "postAdjustment": "Post adjustment",
+      "payOut": "Pay out",
+      "viewVendor": "View vendor",
+      "searchPlaceholder": "Search vendors…",
+      "everyone": "Everyone",
+      "youOwe": "You owe",
+      "owedToYou": "They owe you"
     },
     "statement": {
       "title": "Your finances",
@@ -12471,7 +12863,19 @@
       "taxNet": "Owed onward",
       "noTax": "No tax was charged in this period.",
       "exportLedger": "Ledger CSV",
-      "exportExpenses": "Expenses CSV"
+      "exportExpenses": "Expenses CSV",
+      "exportLedgerTitle": "Ledger",
+      "exportLedgerBody": "Every entry behind these figures — date, account, book, currency, and the order, payout or expense it came from.",
+      "exportExpensesTitle": "Expenses",
+      "exportExpensesBody": "What the store recorded as spent, with payee, category, what it was paid from and a link to each receipt.",
+      "forPeriod": "For {period}",
+      "currency": "Currency",
+      "taxCurrencyHint": "Each currency stands on its own line and is never added to another.",
+      "exports": "Hand to your accountant",
+      "exportsHint": "Both files cover the period above and open in Excel or Sheets.",
+      "downloadCsv": "Download CSV",
+      "monthEnd": "Month-end",
+      "monthEndHint": "Not affected by the period above"
     },
     "periods": {
       "title": "Closed months",
@@ -12490,7 +12894,17 @@
       "reopenFailed": "Could not reopen it",
       "closedThrough": "Everything up to {month} is closed.",
       "noneClosed": "Nothing is closed yet — every figure can still move.",
-      "empty": "No month has been closed. Closing one stops its figures moving when a late payment or a corrected expense arrives."
+      "empty": "No month has been closed. Closing one stops its figures moving when a late payment or a corrected expense arrives.",
+      "note": "Note",
+      "readyTitle": "{month} is ready to close",
+      "allClosed": "Everything is closed",
+      "olderHint": "Figures for an older month are recorded as they stand now.",
+      "noteHint": "— kept with the month, and shown in the list below",
+      "notePlaceholder": "e.g. VAT return filed 12 Aug",
+      "closeMonth": "Close {month}",
+      "closeNewest": "Close the newest month instead",
+      "closeOlder": "Close an older month instead",
+      "reopenRule": "Only the newest close can be reopened — reopening an older month would leave a closed month sitting behind an open one."
     },
     "adjustments": {
       "open": "Adjust balances",
@@ -12561,6 +12975,54 @@
       "collectionScope": "Customer money collected, including vendor collections",
       "estimatedCollections": "Includes {count} estimated historical receipts",
       "asOf": "Estimate as of {date}"
+    },
+    "payout": {
+      "updated": "Payout updated.",
+      "notFound": "Payout not found.",
+      "backToPayouts": "Payouts",
+      "ordersUpTo": "Orders up to {date}",
+      "orderCount": "{count} orders",
+      "howItWasWorkedOut": "How this payout was worked out",
+      "grossSales": "Gross sales",
+      "grossSalesHint": "the vendor's share of the orders below",
+      "commission": "Commission",
+      "ofGross": "of gross",
+      "shippingAmount": "Delivery charges",
+      "shippingAmountHint": "charged to shoppers for parcels the vendor delivered",
+      "commissionOffset": "Commission on cash sales",
+      "commissionOffsetHint": "owed on sales the vendor took the money for, deducted here instead of invoiced",
+      "commissionCredit": "Store promotions on cash sales",
+      "commissionCreditHint": "discounts the store paid for on sales the vendor collected, beyond the commission they owed",
+      "adjustments": "Adjustments",
+      "adjustmentsHint": "recovered from this payout — already paid on orders refunded since",
+      "noAdjustments": "none carried in from an earlier payout",
+      "netPayout": "Net payout",
+      "paidOn": "Paid {date}",
+      "reference": "Reference",
+      "noReference": "No payment reference recorded",
+      "returnedOn": "Came back {date} — the vendor is owed it again",
+      "statusTitle": "Status",
+      "notRecorded": "Not recorded",
+      "notYet": "Not yet",
+      "referencePlaceholder": "TRX-88213",
+      "accountUnset": "Not recorded",
+      "note": "Note",
+      "noteReturnedHint": "— required: why the money came back",
+      "noteHint": "— kept on the payout and visible to the vendor",
+      "returnedWarning": "Use this only when the bank sent the money back. The ledger entry is reversed, the vendor is owed it again, and these sales go back into the next payout.",
+      "saveWarning": "Marking a payout paid posts a ledger entry and settles the orders behind it. It cannot be unposted — a mistake is corrected with an adjustment.",
+      "noChanges": "No changes yet",
+      "ordersTitle": "Orders in this payout",
+      "ordersHint": "Everything delivered and unpaid up to {date}",
+      "order": "Order",
+      "placed": "Placed",
+      "orderStatus": "Order status",
+      "payment": "Payment",
+      "orderTotal": "Order total",
+      "vendorShare": "Vendor's share",
+      "vendorEarnings": "After commission",
+      "noOrders": "No orders linked to this payout.",
+      "shareNote": "The order total is what the buyer paid, including shipping and tax the store collected. The vendor's share of the goods is what gross sales adds up to; after commission it is what the net payout adds up to."
     }
   },
   "install": {
@@ -12659,5 +13121,21 @@
     "short": "Compare",
     "bar": "Compare {count}",
     "clear": "Clear"
-  }
+  },
+  "storage": {
+    "r2": {
+      "accountId": "storage.accountId"
+    }
+  },
+  "SUMMER10": "SUMMER10",
+  "cancelled": "cancelTransfer",
+  "ready_to_ship": "markReadyToShip",
+  "draft": "returnToDraft",
+  "in_transit": "markInTransit",
+  "editorial": "Editorial",
+  "centered": "Centered",
+  "split": "Product split",
+  "caption": "Bottom caption",
+  "poster": "Poster",
+  "couponOfferFreeShipping": "Free shipping"
 }

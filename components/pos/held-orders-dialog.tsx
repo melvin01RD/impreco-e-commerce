@@ -3,6 +3,8 @@
 import { X, Trash2, Clock, Loader2, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { HeldOrder } from "@/lib/pos/held-orders";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface POSHeldOrdersDialogProps {
   open: boolean;
@@ -46,6 +48,7 @@ export function POSHeldOrdersDialog({
   resumingId,
   locationName,
 }: POSHeldOrdersDialogProps) {
+  const tp = useOfficePhrase();
   if (!open) return null;
 
   const isBusy = Boolean(resumingId);
@@ -60,14 +63,14 @@ export function POSHeldOrdersDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Held orders"
+        aria-label={tp("Held orders")}
         className="bg-background w-full max-w-lg rounded-2xl border shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-2 duration-300"
       >
         {/* Header */}
         <div className="flex items-start justify-between px-5 pt-5 pb-2">
           <div>
             <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold">
-              Held orders
+              {tp("Held orders")}
               {locationName ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                   <Store className="h-3 w-3" />
@@ -77,8 +80,8 @@ export function POSHeldOrdersDialog({
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
               {locationName
-                ? `Resume a sale parked at ${locationName}. Sales held at another counter stay there.`
-                : "Resume a parked sale. Held orders stay on this register."}
+                ? tp("Resume a sale parked at {locationName}. Sales held at another counter stay there.", { locationName })
+                : tp("Resume a parked sale. Held orders stay on this register.")}
             </p>
           </div>
           <Button
@@ -95,7 +98,7 @@ export function POSHeldOrdersDialog({
         <div className="max-h-[60vh] overflow-y-auto px-5 pb-5 pt-3">
           {heldOrders.length === 0 ? (
             <div className="py-10 text-center text-sm text-muted-foreground">
-              No held orders.
+              {tp("No held orders.")}
             </div>
           ) : (
             <ul className="space-y-2">
@@ -112,7 +115,7 @@ export function POSHeldOrdersDialog({
                   >
                     <div className="flex items-center gap-2">
                       <span className="truncate text-sm font-medium">
-                        {order.label || "Untitled hold"}
+                        {order.label || tp("Untitled hold")}
                       </span>
                       {order.customer ? (
                         <span className="truncate text-xs text-muted-foreground">
@@ -120,18 +123,18 @@ export function POSHeldOrdersDialog({
                         </span>
                       ) : order.isWalkIn ? (
                         <span className="text-xs text-muted-foreground">
-                          · Walk-in
+                          {tp("· Walk-in")}
                         </span>
                       ) : null}
                     </div>
                     <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
                       <Clock className="h-3 w-3" />
                       <span>
-                        {new Date(order.heldAt).toLocaleString()}
+                        {new Date(order.heldAt).toLocaleString(readerLocale())}
                       </span>
                       <span>·</span>
                       <span>
-                        {itemCount(order)} item
+                        {itemCount(order)} {tp("item")}
                         {itemCount(order) === 1 ? "" : "s"}
                       </span>
                       <span>·</span>
@@ -150,10 +153,10 @@ export function POSHeldOrdersDialog({
                       {resumingId === order.id ? (
                         <>
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          Checking
+                          {tp("Checking")}
                         </>
                       ) : (
-                        "Resume"
+                        tp("Resume")
                       )}
                     </Button>
                     <Button
@@ -162,7 +165,7 @@ export function POSHeldOrdersDialog({
                       className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive"
                       onClick={() => onDelete(order.id)}
                       disabled={isBusy}
-                      aria-label="Delete held order"
+                      aria-label={tp("Delete held order")}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

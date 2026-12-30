@@ -29,6 +29,7 @@ import {
 } from "@/lib/locations/shopper-location";
 import type { StorefrontProductPriceRange } from "@/lib/products/storefront-product-filters";
 import { useCurrency } from "@/providers/currency-provider";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 export interface FilterOption {
   name: string;
@@ -484,6 +485,7 @@ function LocationFilterSections({
   resultCount?: number;
   onPickupChange: (pickupNearby: boolean) => void;
 }) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const searchParams = useSearchParams();
   const hasCoordinates = hasLocationCoordinates(
@@ -508,7 +510,7 @@ function LocationFilterSections({
           title={
             t.has("location.fulfillment")
               ? t("location.fulfillment")
-              : "Availability"
+              : tp("Availability")
           }
         >
           <ProductFiltersPickupFacet

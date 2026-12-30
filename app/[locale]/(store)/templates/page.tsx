@@ -7,15 +7,18 @@ import { themePreviewSrc } from "@/lib/storefront/themes/preview";
 import { THEME_MANIFESTS } from "@/lib/storefront/themes/registry";
 import { getDemoTemplateUrls } from "@/lib/storefront/demo-links";
 import { getStorefrontSettings } from "@/lib/storefront/storefront-settings";
+import { getStorePhrase } from "@/lib/i18n/phrases/server";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  const tp = await getStorePhrase();
   if (process.env.DEMO_TEMPLATES !== "1") return {};
   return {
-    title: "Store Templates",
+    title: tp("Store Templates"),
     robots: { index: false, follow: false },
   };
 }
@@ -39,6 +42,7 @@ export default async function TemplatesGalleryPage({ params }: PageProps) {
 
   const { locale } = await params;
   setRequestLocale(locale);
+  const tp = storePhraseFor(locale);
 
   // Request-deduped — rides along with the (store) layout's read.
   const { theme } = await getStorefrontSettings();
@@ -54,15 +58,13 @@ export default async function TemplatesGalleryPage({ params }: PageProps) {
     <div className="container mx-auto px-4 py-12 lg:py-16">
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-sm font-semibold uppercase tracking-wider text-primary">
-          One engine, many storefronts
+          {tp("One engine, many storefronts")}
         </p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
-          Pick a template, keep your catalog
+          {tp("Pick a template, keep your catalog")}
         </h1>
         <p className="mt-3 text-muted-foreground">
-          Every template restyles the whole storefront — home, product pages,
-          header and footer. Switching later replaces the layout only: your
-          products, orders and settings stay exactly where they are.
+          {tp("Every template restyles the whole storefront — home, product pages, header and footer. Switching later replaces the layout only: your products, orders and settings stay exactly where they are.")}
         </p>
       </div>
 
@@ -85,7 +87,7 @@ export default async function TemplatesGalleryPage({ params }: PageProps) {
                     <span className="relative block aspect-[4/3] overflow-hidden rounded-xl border border-border shadow-sm">
                       <Image
                         src={themePreviewSrc(manifest, "card")!}
-                        alt={`${manifest.name} on desktop`}
+                        alt={tp("{name} on desktop", { name: manifest.name })}
                         fill
                         unoptimized
                         sizes="(min-width: 1024px) 50vw, 100vw"
@@ -95,7 +97,7 @@ export default async function TemplatesGalleryPage({ params }: PageProps) {
                     <span className="absolute -bottom-6 right-4 block w-[22%] min-w-[96px] overflow-hidden rounded-lg border border-border bg-background shadow-xl">
                       <Image
                         src={themePreviewSrc(manifest, "mobile")!}
-                        alt={`${manifest.name} on mobile`}
+                        alt={tp("{name} on mobile", { name: manifest.name })}
                         width={390}
                         height={844}
                         unoptimized
@@ -114,7 +116,7 @@ export default async function TemplatesGalleryPage({ params }: PageProps) {
             <div className={index % 2 === 1 ? "lg:order-1" : undefined}>
               <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                 <MonitorSmartphone className="h-4 w-4" />
-                Desktop &amp; mobile
+                {tp("Desktop & mobile")}
               </p>
               <h2 className="mt-2 text-2xl font-bold">{manifest.name}</h2>
               <p className="mt-2 max-w-prose text-muted-foreground">
@@ -134,7 +136,7 @@ export default async function TemplatesGalleryPage({ params }: PageProps) {
                     : { target: "_blank", rel: "noopener noreferrer" })}
                   className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
                 >
-                  View live demo
+                  {tp("View live demo")}
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </div>

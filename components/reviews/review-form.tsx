@@ -11,6 +11,7 @@ import { InteractiveStarRating } from "./star-rating";
 import { toast } from "@/components/ui/toast-notification";
 import { AppImage } from "@/components/ui/app-image";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface ReviewFormProps {
   productId: string;
@@ -28,6 +29,7 @@ export function ReviewForm({
   onSuccess,
   onCancel,
 }: ReviewFormProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const submitInFlightRef = useRef(false);
@@ -282,13 +284,13 @@ export function ReviewForm({
                 className="relative h-20 w-20 overflow-hidden rounded-sm border bg-muted sm:h-20 sm:w-20"
               >
                 <div className="relative h-full w-full">
-                  <AppImage src={src} alt="Review" fill className="object-cover" />
+                  <AppImage src={src} alt={tp("Review")} fill className="object-cover" />
                 </div>
                 <button
                   type="button"
                   className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-background/90 text-foreground"
                   onClick={() => setImages((prev) => prev.filter((u) => u !== src))}
-                  aria-label="Remove image"
+                  aria-label={tp("Remove image")}
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>

@@ -6,6 +6,7 @@ import { Check, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast-notification";
 import type { MarketingConsentState } from "@/config/app.config";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * The unsubscribe page's one control.
@@ -27,6 +28,7 @@ export function UnsubscribeView({
   initialState: MarketingConsentState;
   storeName: string;
 }) {
+  const tp = useStorePhrase();
   const [state, setState] = useState<MarketingConsentState>(initialState);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -40,14 +42,14 @@ export function UnsubscribeView({
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Could not update your preferences");
+        throw new Error(data.message || tp("Could not update your preferences"));
       }
       setState(data.data?.state ?? (subscribe ? "subscribed" : "unsubscribed"));
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Could not update your preferences",
+          : tp("Could not update your preferences"),
       );
     } finally {
       setIsSaving(false);
@@ -73,23 +75,22 @@ export function UnsubscribeView({
 
       <h1 className="mt-4 text-xl font-semibold">
         {isOut
-          ? "You are unsubscribed"
+          ? tp("You are unsubscribed")
           : neverJoined
-            ? "Stop these emails?"
-            : "Leave our news and offers?"}
+            ? tp("Stop these emails?")
+            : tp("Leave our news and offers?")}
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {isOut
-          ? `${email} will no longer receive news, offers or checkout reminders from ${storeName}.`
+          ? tp("{email} will no longer receive news, offers or checkout reminders from {storeName}.", { email, storeName })
           : neverJoined
-            ? `${email} is not on our news and offers list, but may still get reminders about a checkout left unfinished at ${storeName}.`
-            : `${email} currently receives news and offers from ${storeName}.`}
+            ? tp("{email} is not on our news and offers list, but may still get reminders about a checkout left unfinished at {storeName}.", { email, storeName })
+            : tp("{email} currently receives news and offers from {storeName}.", { email, storeName })}
       </p>
 
       <div className="mt-4 rounded-xl border bg-muted/40 p-4">
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Order confirmations, delivery updates and returns are not affected —
-          those are sent for orders you place.
+          {tp("Order confirmations, delivery updates and returns are not affected — those are sent for orders you place.")}
         </p>
       </div>
 
@@ -101,7 +102,7 @@ export function UnsubscribeView({
             disabled={isSaving || state === "invalid" || state === "redacted"}
             onClick={() => submit(true)}
           >
-            Resubscribe
+            {tp("Resubscribe")}
           </Button>
         ) : (
           <Button
@@ -109,14 +110,14 @@ export function UnsubscribeView({
             disabled={isSaving}
             onClick={() => submit(false)}
           >
-            Unsubscribe
+            {tp("Unsubscribe")}
           </Button>
         )}
         <Link
           href="/"
           className="text-sm font-medium text-muted-foreground underline-offset-4 hover:underline"
         >
-          Back to the store
+          {tp("Back to the store")}
         </Link>
       </div>
     </div>

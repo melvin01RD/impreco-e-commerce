@@ -52,6 +52,7 @@ import {
 import { useStudioStrings } from "@/components/ai-authoring/studio/use-studio-strings";
 import { useAiEntityAllowed } from "@/components/ai-authoring/ai-availability-provider";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 // Rainbow frame around the menu. The hue rotates around the border to match
 // the reference: pastel green (top-left) → cyan (top-right) → orange
@@ -160,6 +161,7 @@ function AiGenerateMenuControl<T = string>({
   onApply,
   previewText,
 }: AiGenerateMenuProps<T>) {
+  const tp = useOfficePhrase();
   const strings = useStudioStrings();
   const menuId = useId();
   // Derived from the shared store: this menu is open iff it owns the store.
@@ -332,7 +334,7 @@ function AiGenerateMenuControl<T = string>({
       setAttachment(await uploadImageFile(file));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Could not attach image",
+        error instanceof Error ? error.message : tp("Could not attach image"),
       );
     } finally {
       setUploading(false);
@@ -390,13 +392,13 @@ function AiGenerateMenuControl<T = string>({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={attachment.url}
-                    alt="Reference"
+                    alt={tp("Reference")}
                     className="h-full w-full object-cover"
                   />
                   <button
                     type="button"
                     onClick={() => setAttachment(null)}
-                    aria-label="Remove image"
+                    aria-label={tp("Remove image")}
                     className="absolute right-0.5 top-0.5 grid h-4 w-4 place-items-center rounded-full bg-black/60 text-white"
                   >
                     <X className="h-2.5 w-2.5" />
@@ -469,8 +471,8 @@ function AiGenerateMenuControl<T = string>({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading || loading}
-                  aria-label="Attach image"
-                  title="Attach image"
+                  aria-label={tp("Attach image")}
+                  title={tp("Attach image")}
                   className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-foreground/70 transition hover:bg-muted disabled:opacity-50"
                 >
                   {uploading ? (
@@ -501,8 +503,8 @@ function AiGenerateMenuControl<T = string>({
                 type="button"
                 onClick={() => void run(false)}
                 disabled={loading}
-                aria-label="Generate"
-                title="Generate"
+                aria-label={tp("Generate")}
+                title={tp("Generate")}
                 className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-foreground text-background transition hover:opacity-90 disabled:opacity-50"
               >
                 {loading ? (

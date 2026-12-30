@@ -8,6 +8,7 @@ import { resolveBrand } from "@/lib/branding/brand";
 import { compileTheme } from "@/lib/storefront/themes/compile";
 import { resolveActiveTheme } from "@/lib/storefront/themes/registry";
 import { getSettings } from "@/models/settings.model";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -21,6 +22,7 @@ interface PageProps {
 export default async function VendorSlidersPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tp = officePhraseFor(locale);
 
   const access = await requireVendorAreaAccess({
     locale,
@@ -50,7 +52,7 @@ export default async function VendorSlidersPage({ params }: PageProps) {
         <WarningBanner icon={AlertCircle}>
           {t.has("vendor.landingPage.readOnly")
             ? t("vendor.landingPage.readOnly")
-            : "You can look around, but your store's access does not include changing the online store. Contact the marketplace team to have it turned on."}
+            : tp("You can look around, but your store's access does not include changing the online store. Contact the marketplace team to have it turned on.")}
         </WarningBanner>
       ) : null}
       <VendorSlidersManager

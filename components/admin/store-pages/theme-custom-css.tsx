@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast-notification";
 import { apiClient, ApiClientError } from "@/lib/api/client";
 import { CUSTOM_CSS_MAX_LENGTH } from "@/lib/storefront/themes/custom-css";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * The Themes page's Custom CSS tab: one sheet for the active theme, saved
@@ -95,8 +96,8 @@ export function ThemeCustomCss({
               "Scope rules to `.store-surface` so they never reach the admin.",
             )}{" "}
             <span className="tabular-nums">
-              {css.length.toLocaleString()} /{" "}
-              {CUSTOM_CSS_MAX_LENGTH.toLocaleString()}
+              {css.length.toLocaleString(readerLocale())} /{" "}
+              {CUSTOM_CSS_MAX_LENGTH.toLocaleString(readerLocale())}
             </span>
           </p>
           <Button onClick={() => void save()} disabled={!dirty || saving}>

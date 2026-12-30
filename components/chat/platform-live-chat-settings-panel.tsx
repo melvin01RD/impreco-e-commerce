@@ -27,6 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast-notification";
 import { useReportUnsavedPanel } from "@/components/admin/settings/admin-settings-context";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface BusinessHour {
   day: number;
@@ -56,6 +57,7 @@ export function PlatformLiveChatSettingsPanel({
   /** Read by the page on the server; absent only when that read failed. */
   initialSettings?: MessagingSettings;
 }) {
+  const tp = useStorePhrase();
   const t = useTranslations("chat");
   const locale = useLocale();
   const tr = useFallbackTranslator(t);
@@ -224,7 +226,7 @@ export function PlatformLiveChatSettingsPanel({
                   onChange={(event) =>
                     setSettings({ ...settings, timezone: event.target.value })
                   }
-                  placeholder="Asia/Dhaka"
+                  placeholder={tp("Asia/Dhaka")}
                 />
               </div>
               <div className="space-y-2">

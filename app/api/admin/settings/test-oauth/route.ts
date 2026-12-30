@@ -31,6 +31,7 @@ import {
   type OAuthProviderId,
 } from "@/lib/auth/oauth-callback";
 import * as z from "zod";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 /** A provider that is slow to answer must not hold an admin request open. */
 const TIMEOUT_MS = 10_000;
@@ -167,7 +168,7 @@ async function fetchFacebookAppName(
   }
 }
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session) {
@@ -243,3 +244,5 @@ async function runCheck(
   }
   return checkFacebook(appId, appSecret);
 }
+
+export const POST = withLocalizedMessages(postHandler);

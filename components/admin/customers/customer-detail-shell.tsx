@@ -52,6 +52,7 @@ import {
   soleAllowedCountry,
 } from "@/lib/intl/country-availability";
 import { useAppSettings } from "@/providers/app-settings-provider";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface CustomerDetailShellProps {
   locale: string;
@@ -213,6 +214,7 @@ export function CustomerDetailShell({
   emailLocked,
   canSendAccountEmail = false,
 }: CustomerDetailShellProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const { confirm } = useConfirmation();
   const basePath = `/${locale}/${area}`;
@@ -265,7 +267,7 @@ export function CustomerDetailShell({
         const data = await res.json();
 
         if (!res.ok || !data.success) {
-          throw new Error(data.message || "Failed to load customer");
+          throw new Error(data.message || tp("Failed to load customer"));
         }
 
         if (!active) return;
@@ -356,7 +358,7 @@ export function CustomerDetailShell({
       } catch (error) {
         if (!active) return;
         console.error("Failed to fetch customer:", error);
-        toast.error("Failed to load customer");
+        toast.error(tp("Failed to load customer"));
       } finally {
         if (active) setIsFetching(false);
       }
@@ -392,11 +394,11 @@ export function CustomerDetailShell({
   const confirmDiscard = useCallback(async () => {
     if (!isDirtyRef.current) return true;
     return confirm({
-      title: "Discard unsaved changes?",
+      title: tp("Discard unsaved changes?"),
       description:
-        "You have unsaved changes on this customer. Leaving now will lose them.",
-      confirmText: "Discard",
-      cancelText: "Keep editing",
+        tp("You have unsaved changes on this customer. Leaving now will lose them."),
+      confirmText: tp("Discard"),
+      cancelText: tp("Keep editing"),
       variant: "destructive",
     });
   }, [confirm]);
@@ -409,12 +411,12 @@ export function CustomerDetailShell({
   const handleSubmit = useCallback(async () => {
     if (readOnly) return;
     if (!isGuestProfile && !form.name.trim()) {
-      toast.error("Name is required");
+      toast.error(tp("Name is required"));
       setActiveTab("profile");
       return;
     }
     if (!isGuestProfile && !form.email.trim()) {
-      toast.error("Email is required");
+      toast.error(tp("Email is required"));
       setActiveTab("profile");
       return;
     }
@@ -465,10 +467,10 @@ export function CustomerDetailShell({
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to save customer");
+        throw new Error(data.message || tp("Failed to save customer"));
       }
 
-      toast.success("Customer updated successfully");
+      toast.success(tp("Customer updated successfully"));
       setSavedForm(form);
       setReplacedShippingCountry("");
       setHeader((prev) =>
@@ -488,7 +490,7 @@ export function CustomerDetailShell({
     } catch (error) {
       console.error("Save customer failed:", error);
       toast.error(
-        error instanceof Error ? error.message : "Failed to save customer",
+        error instanceof Error ? error.message : tp("Failed to save customer"),
       );
     } finally {
       setIsSaving(false);
@@ -499,11 +501,11 @@ export function CustomerDetailShell({
     if (!customerId || readOnly) return;
 
     const shouldDelete = await confirm({
-      title: "Delete customer",
+      title: tp("Delete customer"),
       description:
-        "This permanently removes the customer profile and user account.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+        tp("This permanently removes the customer profile and user account."),
+      confirmText: tp("Delete"),
+      cancelText: tp("Cancel"),
       variant: "destructive",
     });
     if (!shouldDelete) return;
@@ -515,17 +517,17 @@ export function CustomerDetailShell({
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to delete customer");
+        throw new Error(data.message || tp("Failed to delete customer"));
       }
 
-      toast.success("Customer deleted successfully");
+      toast.success(tp("Customer deleted successfully"));
       setSavedForm(form); // suppress the unsaved-changes guard on navigation
       router.push(`${basePath}/customers`);
       router.refresh();
     } catch (error) {
       console.error("Delete customer failed:", error);
       toast.error(
-        error instanceof Error ? error.message : "Failed to delete customer",
+        error instanceof Error ? error.message : tp("Failed to delete customer"),
       );
     } finally {
       setIsDeleting(false);
@@ -539,16 +541,16 @@ export function CustomerDetailShell({
     <div className="mx-auto w-full max-w-6xl space-y-6">
       <AdminFormStickyHeader
         className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
-        title="Customer Details"
+        title={tp("Customer Details")}
         description={
           loyaltyEnabled
-            ? "View and update customer profile, loyalty, and internal notes"
-            : "View and update customer profile and internal notes"
+            ? tp("View and update customer profile, loyalty, and internal notes")
+            : tp("View and update customer profile and internal notes")
         }
         status={
           isDirty && !readOnly ? (
             <span className="text-xs font-medium text-amber-600">
-              Unsaved changes
+              {tp("Unsaved changes")}
             </span>
           ) : null
         }
@@ -561,7 +563,7 @@ export function CustomerDetailShell({
                 disabled={isFetching || isSaving || isDeleting || !isDirty}
               >
                 {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save changes
+                {tp("Save changes")}
               </Button>
             )}
             <Button
@@ -571,7 +573,7 @@ export function CustomerDetailShell({
               onClick={navigateBack}
               disabled={isSaving || isDeleting}
             >
-              Back to customers
+              {tp("Back to customers")}
             </Button>
           </>
         }
@@ -594,14 +596,14 @@ export function CustomerDetailShell({
       <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-6">
         <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b bg-transparent p-0">
           {[
-            { value: "profile", label: "Profile", icon: User },
-            { value: "orders", label: "Orders", icon: ShoppingBag },
-            { value: "activity", label: "Activity", icon: Activity },
+            { value: "profile", label: tp("Profile"), icon: User },
+            { value: "orders", label: tp("Orders"), icon: ShoppingBag },
+            { value: "activity", label: tp("Activity"), icon: Activity },
             ...(loyaltyEnabled
-              ? [{ value: "loyalty", label: "Loyalty", icon: Award }]
+              ? [{ value: "loyalty", label: tp("Loyalty"), icon: Award }]
               : []),
-            { value: "store-credit", label: "Store credit", icon: Wallet },
-            { value: "notes", label: "Notes", icon: StickyNote },
+            { value: "store-credit", label: tp("Store credit"), icon: Wallet },
+            { value: "notes", label: tp("Notes"), icon: StickyNote },
           ].map((tab) => (
             <TabsTrigger
               key={tab.value}
@@ -609,7 +611,7 @@ export function CustomerDetailShell({
               className="flex-none gap-1.5 rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 py-2.5 font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent dark:data-[state=active]:border-primary"
             >
               <tab.icon className="h-4 w-4" />
-              {tab.label}
+              {tp(tab.label)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -677,9 +679,9 @@ export function CustomerDetailShell({
           {!isFetching && !readOnly && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-destructive">Danger Zone</CardTitle>
+                <CardTitle className="text-destructive">{tp("Danger Zone")}</CardTitle>
                 <CardDescription>
-                  Delete this customer permanently
+                  {tp("Delete this customer permanently")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -694,7 +696,7 @@ export function CustomerDetailShell({
                   ) : (
                     <Trash2 className="mr-2 h-4 w-4" />
                   )}
-                  Delete customer
+                  {tp("Delete customer")}
                 </Button>
               </CardContent>
             </Card>
@@ -704,7 +706,7 @@ export function CustomerDetailShell({
 
       {readOnly && (
         <p className="text-sm text-muted-foreground">
-          You have view-only access for this customer.
+          {tp("You have view-only access for this customer.")}
         </p>
       )}
     </div>

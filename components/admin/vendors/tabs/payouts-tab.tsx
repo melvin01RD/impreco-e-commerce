@@ -26,6 +26,8 @@ import { toast } from "@/components/ui/toast-notification";
 import { apiClient } from "@/lib/api/client";
 import { useCurrencyFormatter } from "@/providers/currency-provider";
 import { CommissionOwedCard } from "./commission-owed-card";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface VendorFinance {
   currency: string;
@@ -124,6 +126,7 @@ function MoneyStat({
 }
 
 export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const [finance, setFinance] = useState<VendorFinance | null>(null);
   const [financeLoading, setFinanceLoading] = useState(true);
@@ -150,7 +153,7 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
       .catch((error) => {
         if (!active) return;
         console.error("Failed to load vendor finance:", error);
-        toast.error("Failed to load payout summary");
+        toast.error(tp("Failed to load payout summary"));
       })
       .finally(() => {
         if (active) setFinanceLoading(false);
@@ -181,7 +184,7 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
       .catch((error) => {
         if (!active) return;
         console.error("Failed to load vendor payouts:", error);
-        toast.error("Failed to load payouts");
+        toast.error(tp("Failed to load payouts"));
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -205,7 +208,7 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
   const columns: DataTableColumn<PayoutRow>[] = [
     {
       id: "payoutNumber",
-      header: "Payout",
+      header: tp("Payout"),
       cell: (row) => (
         <Link
           href={`${basePath}/payouts/${row._id}`}
@@ -218,7 +221,7 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
     },
     {
       id: "period",
-      header: "Period",
+      header: tp("Period"),
       cell: (row) => (
         <span className="text-sm text-muted-foreground">
           <DateCell date={row.periodStart} format="medium" /> –{" "}
@@ -228,7 +231,7 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
     },
     {
       id: "status",
-      header: "Status",
+      header: tp("Status"),
       cell: (row) => (
         <StatusCell status={row.status} statusMap={PAYOUT_STATUS_MAP} />
       ),
@@ -236,7 +239,7 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
     },
     {
       id: "netAmount",
-      header: "Net amount",
+      header: tp("Net amount"),
       cell: (row) => (
         <span className="tabular-nums">{formatCurrency(row.netAmount, row.currency || "USD")}</span>
       ),
@@ -249,11 +252,9 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
       {!financeLoading && finance && !finance.bank.complete && (
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>No payout account on file</AlertTitle>
+          <AlertTitle>{tp("No payout account on file")}</AlertTitle>
           <AlertDescription>
-            Missing {finance.bank.missing.join(", ").toLowerCase()}. A payout can
-            still be recorded, but there is nowhere to send the money — add the
-            details on the Business tab first.
+            {tp("Missing")} {finance.bank.missing.join(", ").toLowerCase()}{tp(". A payout can still be recorded, but there is nowhere to send the money — add the details on the Business tab first.")}
           </AlertDescription>
         </Alert>
       )}
@@ -264,15 +265,14 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Wallet className="h-4 w-4" />
-                Owed now
+                {tp("Owed now")}
               </CardTitle>
               <CardDescription>
-                Delivered, paid orders not yet included in any payout — the
-                exact amount a payout created now would carry
+                {tp("Delivered, paid orders not yet included in any payout — the exact amount a payout created now would carry")}
               </CardDescription>
             </div>
             <Button asChild size="sm" variant="outline">
-              <Link href={`${basePath}/payouts`}>Create payout</Link>
+              <Link href={`${basePath}/payouts`}>{tp("Create payout")}</Link>
             </Button>
           </div>
         </CardHeader>
@@ -292,31 +292,28 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
               */}
               <p className="text-sm text-muted-foreground">
                 {!owed?.orderCount ? (
-                  "No delivered, paid orders are awaiting payout."
+                  tp("No delivered, paid orders are awaiting payout.")
                 ) : owed.amount === 0 ? (
                   <>
-                    {owed.orderCount.toLocaleString()} eligible order
-                    {owed.orderCount === 1 ? "" : "s"}, but refunds and
-                    order-level discounts leave nothing payable.
+                    {owed.orderCount.toLocaleString(readerLocale())} {tp("eligible order")}
+                    {owed.orderCount === 1 ? "" : "s"}{tp(", but refunds and order-level discounts leave nothing payable.")}
                   </>
                 ) : (
                   <>
-                    Across {owed.orderCount.toLocaleString()} order
+                    {tp("Across")} {owed.orderCount.toLocaleString(readerLocale())} {tp("order")}
                     {owed.orderCount === 1 ? "" : "s"} ·{" "}
-                    {format(owed.grossSales)} gross less{" "}
-                    {format(owed.commissionAmount)} commission. Refunds and
-                    order-level discounts are already deducted.
+                    {format(owed.grossSales)} {tp("gross less")}{" "}
+                    {format(owed.commissionAmount)} {tp("commission. Refunds and order-level discounts are already deducted.")}
                   </>
                 )}
               </p>
               {belowMinimum && (
                 <Alert>
                   <AlertTriangle className="h-4 w-4" />
-                  <AlertTitle>Below the minimum withdrawal</AlertTitle>
+                  <AlertTitle>{tp("Below the minimum withdrawal")}</AlertTitle>
                   <AlertDescription>
-                    Payouts must be at least{" "}
-                    {format(finance?.minWithdrawalAmount ?? 0)}. Creating one now
-                    would be rejected.
+                    {tp("Payouts must be at least")}{" "}
+                    {format(finance?.minWithdrawalAmount ?? 0)}{tp(". Creating one now would be rejected.")}
                   </AlertDescription>
                 </Alert>
               )}
@@ -329,12 +326,10 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
                 <Alert>
                   <AlertTriangle className="h-4 w-4" />
                   <AlertTitle>
-                    {format(finance.overpaid)} overpaid on refunded orders
+                    {format(finance.overpaid)} {tp("overpaid on refunded orders")}
                   </AlertTitle>
                   <AlertDescription>
-                    Already paid for sales that were refunded afterwards. It is
-                    recovered from the next payout, so one created now would
-                    carry {format(Math.max(0, (owed?.amount ?? 0) - finance.overpaid))}.
+                    {tp("Already paid for sales that were refunded afterwards. It is recovered from the next payout, so one created now would carry")} {format(Math.max(0, (owed?.amount ?? 0) - finance.overpaid))}.
                   </AlertDescription>
                 </Alert>
               ) : null}
@@ -348,13 +343,11 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
                 <Alert>
                   <AlertTriangle className="h-4 w-4" />
                   <AlertTitle>
-                    Balances in {finance.otherCurrencies.join(", ")}
+                    {tp("Balances in")} {finance.otherCurrencies.join(", ")}
                   </AlertTitle>
                   <AlertDescription>
-                    This vendor has also traded in{" "}
-                    {finance.otherCurrencies.join(", ")}. Those balances are not
-                    in the figures above and need a payout of their own —
-                    currencies are never added together.
+                    {tp("This vendor has also traded in")}{" "}
+                    {finance.otherCurrencies.join(", ")}{tp(". Those balances are not in the figures above and need a payout of their own — currencies are never added together.")}
                   </AlertDescription>
                 </Alert>
               ) : null}
@@ -372,30 +365,30 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
 
       <Card className="overflow-hidden">
         <CardHeader>
-          <CardTitle>Trade</CardTitle>
+          <CardTitle>{tp("Trade")}</CardTitle>
           <CardDescription>
-            What this vendor sold, across every non-cancelled order, in{" "}
-            {finance?.currency || "store currency"}
+            {tp("What this vendor sold, across every non-cancelled order, in")}{" "}
+            {finance?.currency || tp("store currency")}
           </CardDescription>
         </CardHeader>
         <div className="grid grid-cols-2 divide-x divide-y border-t lg:grid-cols-3 lg:divide-y-0">
           <MoneyStat
-            label="Gross sales"
+            label={tp("Gross sales")}
             value={format(finance?.lifetime.grossSales ?? 0)}
             loading={financeLoading}
           />
           <MoneyStat
-            label="Vendor earnings"
+            label={tp("Vendor earnings")}
             value={format(finance?.lifetime.vendorEarnings ?? 0)}
-            hint="gross less commission"
+            hint={tp("gross less commission")}
             loading={financeLoading}
           />
           <MoneyStat
-            label="Paid out"
+            label={tp("Paid out")}
             value={format(finance?.payouts.paidAmount ?? 0)}
             hint={
               finance?.payouts.pendingAmount
-                ? `${format(finance.payouts.pendingAmount)} pending`
+                ? tp("{pendingAmount} pending", { pendingAmount: format(finance.payouts.pendingAmount) })
                 : undefined
             }
             loading={financeLoading}
@@ -411,37 +404,36 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
       */}
       <Card className="overflow-hidden">
         <CardHeader>
-          <CardTitle>Platform revenue from this vendor</CardTitle>
+          <CardTitle>{tp("Platform revenue from this vendor")}</CardTitle>
           <CardDescription>
-            Commission and retained shipping from their sales, plus the
-            subscription fees they paid. Revenue before platform costs.
+            {tp("Commission and retained shipping from their sales, plus the subscription fees they paid. Revenue before platform costs.")}
           </CardDescription>
         </CardHeader>
         <div className="grid grid-cols-2 divide-x divide-y border-t lg:grid-cols-4 lg:divide-y-0">
           <MoneyStat
-            label="Commission"
+            label={tp("Commission")}
             value={format(finance?.platformRevenue.commission ?? 0)}
-            hint="on delivered, paid sales, net of refunds"
+            hint={tp("on delivered, paid sales, net of refunds")}
             loading={financeLoading}
           />
           <MoneyStat
-            label="Subscriptions"
+            label={tp("Subscriptions")}
             value={format(finance?.platformRevenue.subscriptions ?? 0)}
             hint={
               finance?.platformRevenue.invoiceCount
-                ? `${finance.platformRevenue.paidInvoiceCount} of ${finance.platformRevenue.invoiceCount} invoices paid`
-                : "no invoices"
+                ? tp("{paidInvoiceCount} of {invoiceCount} invoices paid", { paidInvoiceCount: finance.platformRevenue.paidInvoiceCount, invoiceCount: finance.platformRevenue.invoiceCount })
+                : tp("no invoices")
             }
             loading={financeLoading}
           />
           <MoneyStat
-            label="Shipping"
+            label={tp("Shipping")}
             value={format(finance?.platformRevenue.shipping ?? 0)}
-            hint="retained, not paid out"
+            hint={tp("retained, not paid out")}
             loading={financeLoading}
           />
           <MoneyStat
-            label="Total"
+            label={tp("Total")}
             value={format(finance?.platformRevenue.total ?? 0)}
             loading={financeLoading}
           />
@@ -452,10 +444,10 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Landmark className="h-4 w-4" />
-            Payout history
+            {tp("Payout history")}
           </CardTitle>
           <CardDescription>
-            Payouts recorded for this vendor, newest first
+            {tp("Payouts recorded for this vendor, newest first")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -468,7 +460,7 @@ export function PayoutsTab({ vendorId, basePath }: PayoutsTabProps) {
             pagination={pagination ?? undefined}
             onPageChange={setPage}
             onRowClick={openPayout}
-            emptyMessage="No payouts have been created for this vendor yet"
+            emptyMessage={tp("No payouts have been created for this vendor yet")}
           />
         </CardContent>
       </Card>

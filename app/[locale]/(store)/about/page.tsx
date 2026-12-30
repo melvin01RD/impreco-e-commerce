@@ -16,12 +16,14 @@ import {
 import { getLocaleRouting } from "@/lib/i18n/locale-routing";
 import { buildStorefrontUrl } from "@/lib/storefront/storefront-metadata";
 import { getStorefrontSettings } from "@/lib/storefront/storefront-settings";
+import { getStorePhrase } from "@/lib/i18n/phrases/server";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
 }
 
 export async function generateMetadata(): Promise<Metadata> {
+  const tp = await getStorePhrase();
   const { contentPages, returnWindowDays, storeName } = await getStorefrontSettings();
   const page = contentPages.about;
   const placeholders = {
@@ -31,11 +33,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 
   return {
-    title: page.metaTitle || page.title || "About Us",
+    title: page.metaTitle || page.title || tp("About Us"),
     description:
       page.metaDescription ||
       fillContentPlaceholders(page.description, placeholders) ||
-      `Learn about ${storeName}, the sellers on it, and how it works.`,
+      tp("Learn about {storeName}, the sellers on it, and how it works.", { storeName }),
   };
 }
 

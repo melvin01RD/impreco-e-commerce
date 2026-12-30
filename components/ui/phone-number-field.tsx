@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { PHONE_CODES } from "@/lib/intl/phone-codes";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface PhoneNumberFieldProps
   extends Omit<React.ComponentProps<"input">, "value" | "onChange"> {
@@ -38,6 +39,7 @@ export function PhoneNumberField({
   ref,
   ...inputProps
 }: PhoneNumberFieldProps) {
+  const tp = useStorePhrase();
   const options = React.useMemo(() => {
     if (!code || PHONE_CODES.some((c) => c.value === code)) return PHONE_CODES;
     return [{ value: code, label: code }, ...PHONE_CODES];
@@ -49,8 +51,8 @@ export function PhoneNumberField({
         options={options}
         value={code}
         onValueChange={onCodeChange}
-        searchPlaceholder="Search code..."
-        emptyText="No codes found"
+        searchPlaceholder={tp("Search code...")}
+        emptyText={tp("No codes found")}
         className="h-10 w-24 shrink-0"
         contentClassName="w-56"
         // Compact trigger: show only the dial code, not the full label.

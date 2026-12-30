@@ -34,6 +34,8 @@ import {
 } from "@/components/vendor/payment-method-picker";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { useGatewayWindow } from "@/hooks/use-gateway-window";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * The vendor's side of a commission invoice.
@@ -80,6 +82,7 @@ const POLL_INTERVAL_MS = 4000;
 const POLL_MAX_ATTEMPTS = 45;
 
 export function VendorCommissionCard({ locale }: { locale: string }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
@@ -357,9 +360,9 @@ export function VendorCommissionCard({ locale }: { locale: string }) {
                     {formatPrice(invoice.amount)}
                   </p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {invoice.orderCount.toLocaleString()} order
+                    {invoice.orderCount.toLocaleString(readerLocale())} {tp("order")}
                     {invoice.orderCount === 1 ? "" : "s"} ·{" "}
-                    {new Date(invoice.createdAt).toLocaleDateString()}
+                    {new Date(invoice.createdAt).toLocaleDateString(readerLocale())}
                     {invoice.note ? ` · ${invoice.note}` : ""}
                   </p>
                 </div>
@@ -402,9 +405,7 @@ export function VendorCommissionCard({ locale }: { locale: string }) {
             </DialogTitle>
             <DialogDescription>
               {payingInvoice
-                ? `${formatPrice(payingInvoice.amount)} · ${payingInvoice.orderCount.toLocaleString()} order${
-                    payingInvoice.orderCount === 1 ? "" : "s"
-                  }`
+                ? tp("{amount} · {orderCount} order{s}", { amount: formatPrice(payingInvoice.amount), orderCount: payingInvoice.orderCount.toLocaleString(readerLocale()), s: payingInvoice.orderCount === 1 ? "" : "s" })
                 : null}
             </DialogDescription>
           </DialogHeader>

@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface POSHoldOrderDialogProps {
   open: boolean;
@@ -21,6 +22,7 @@ export function POSHoldOrderDialog({
   onHold,
   itemCount,
 }: POSHoldOrderDialogProps) {
+  const tp = useOfficePhrase();
   const [label, setLabel] = React.useState("");
 
   useApplyOnChange([open], () => {
@@ -41,16 +43,15 @@ export function POSHoldOrderDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Hold this order"
+        aria-label={tp("Hold this order")}
         className="bg-background w-full max-w-md rounded-2xl border shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-2 duration-300"
       >
         {/* Header */}
         <div className="flex items-start justify-between px-5 pt-5 pb-2">
           <div>
-            <h2 className="text-base font-semibold">Hold this order</h2>
+            <h2 className="text-base font-semibold">{tp("Hold this order")}</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Optional label – table number, customer name, anything you&apos;ll
-              recognize.
+              {tp("Optional label – table number, customer name, anything you'll recognize.")}
             </p>
           </div>
           <Button
@@ -68,7 +69,7 @@ export function POSHoldOrderDialog({
           <Input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            placeholder="e.g. Table 5 · Mrs. Patel · Pickup order"
+            placeholder={tp("e.g. Table 5 · Mrs. Patel · Pickup order")}
             className="h-11 rounded-xl border-primary/50 text-sm focus-visible:border-primary focus-visible:ring-primary/30"
             autoFocus
             onKeyDown={(e) => {
@@ -86,7 +87,7 @@ export function POSHoldOrderDialog({
             onClick={() => onOpenChange(false)}
             className="rounded-xl"
           >
-            Cancel
+            {tp("Cancel")}
           </Button>
           <Button
             disabled={!canHold}
@@ -95,7 +96,7 @@ export function POSHoldOrderDialog({
             }}
             className="rounded-xl bg-primary px-5 text-white hover:bg-primary/90 disabled:opacity-50"
           >
-            Hold order
+            {tp("Hold order")}
           </Button>
         </div>
       </div>

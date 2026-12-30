@@ -32,6 +32,7 @@ import {
   normalizeRadiusKm,
   radiusFromIndex,
 } from "@/lib/locations/vendor-geo";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type MarketplaceCity = {
   city: string;
@@ -94,6 +95,7 @@ export function ProductFiltersLocation({
   resultCount,
   narrowsResults = false,
 }: ProductFiltersLocationProps = {}) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
@@ -552,7 +554,7 @@ export function ProductFiltersLocation({
           <p className="text-[11px] text-muted-foreground">
             {t.has("location.radiusAffectsPickupOnly")
               ? t("location.radiusAffectsPickupOnly")
-              : "Sets how far collection and distances are measured. All products stay listed."}
+              : tp("Sets how far collection and distances are measured. All products stay listed.")}
           </p>
         ) : countsLoading ? (
           // What the chosen step returns, once counted. The slider commits on

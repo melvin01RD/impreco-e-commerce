@@ -22,6 +22,7 @@ import {
 } from "@/lib/pos/register-location";
 import type { POSLocationOption } from "@/lib/pos/list-locations";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Which counter this register is standing at — the one control on the POS bar
@@ -78,6 +79,7 @@ export function POSLocationBadge({
   flashToken = 0,
   className,
 }: POSLocationBadgeProps) {
+  const tp = useOfficePhrase();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [isFlashing, setIsFlashing] = React.useState(false);
@@ -229,7 +231,7 @@ export function POSLocationBadge({
             {face}
           </div>
         </TooltipTrigger>
-        <TooltipContent>Finish or cancel the current sale first</TooltipContent>
+        <TooltipContent>{tp("Finish or cancel the current sale first")}</TooltipContent>
       </Tooltip>
     );
   }
@@ -243,7 +245,7 @@ export function POSLocationBadge({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`Selling from ${label}. Change counter`}
+          aria-label={tp("Selling from {label}. Change counter", { label })}
           className={cn(
             "cursor-pointer rounded-xl outline-none transition-all",
             "focus-visible:ring-2 focus-visible:ring-primary/30",
@@ -262,10 +264,10 @@ export function POSLocationBadge({
       >
         <div className="flex items-center justify-between px-3 pb-2 pt-1.5">
           <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-            Selling from
+            {tp("Selling from")}
           </span>
           <kbd className="rounded border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-            Alt B
+            {tp("Alt B")}
           </kbd>
         </div>
 
@@ -276,7 +278,7 @@ export function POSLocationBadge({
               ref={searchRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Find a counter..."
+              placeholder={tp("Find a counter...")}
               className="h-9 rounded-xl pl-9 text-sm"
             />
           </div>
@@ -294,7 +296,7 @@ export function POSLocationBadge({
           <div className="flex flex-col">
             {filtered.length === 0 ? (
               <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                No counter matches that.
+                {tp("No counter matches that.")}
               </p>
             ) : (
               filtered.map((location, index) => {
@@ -342,7 +344,7 @@ export function POSLocationBadge({
                       // Sales parked at another counter are invisible from here
                       // — say so before the cashier walks away from them.
                       <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
-                        {held} held
+                        {held} {tp("held")}
                       </span>
                     ) : index < MAX_NUMBER_SHORTCUTS ? (
                       <kbd className="shrink-0 rounded border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
@@ -358,11 +360,11 @@ export function POSLocationBadge({
 
         <div className="mt-1 flex items-center justify-between border-t border-border/60 px-3 pb-1 pt-2.5">
           <span className="text-xs text-muted-foreground">
-            {locations.length} active
+            {locations.length} {tp("active")}
           </span>
           {isStale ? (
             <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
-              Current counter was deactivated
+              {tp("Current counter was deactivated")}
             </span>
           ) : null}
         </div>

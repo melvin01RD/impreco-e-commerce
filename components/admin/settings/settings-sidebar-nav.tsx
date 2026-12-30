@@ -27,6 +27,7 @@ import {
   type AdminSettingsSectionId,
 } from "./settings-sections";
 import { useSettingsNavStatus } from "./settings-nav-status";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The dashboard sidebar's menu while a settings page is open: the settings
@@ -49,6 +50,7 @@ export function AdminSettingsSidebarNav({
   isRTL: boolean;
   isIconCollapsed: boolean;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const tSafe = useFallbackTranslator(t);
   const { isMobile, setOpenMobile } = useSidebar();
@@ -225,7 +227,7 @@ export function AdminSettingsSidebarNav({
                                 )}
                               </span>
                               <span className="line-clamp-2 min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-                                {section.label}
+                                {tp(section.label)}
                               </span>
                               {needsAttention && (
                                 <span

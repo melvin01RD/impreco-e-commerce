@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { ProductSkeleton } from "@/components/products/product-skeleton";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Route-level fallback shown instantly on navigation while the server resolves
 // filters + the product query. Mirrors the page layout (header, filter
@@ -10,10 +11,11 @@ import { ProductSkeleton } from "@/components/products/product-skeleton";
 // this grid skeleton also wrapped products/[slug], so a product detail page
 // flashed a filter sidebar + 9-card grid before its own detail fallback.
 export default function ProductsLoading() {
+  const tp = useStorePhrase();
   return (
     <div className="container mx-auto px-4 py-8" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading products...
+        {tp("Loading products...")}
       </p>
 
       {/* Breadcrumb, then the title row — same order and heights as the page,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "@/lib/intl/reader-date";
 import {
   Archive,
   BellRing,
@@ -28,6 +28,7 @@ import {
   invalidateResources,
   useSuspenseResource,
 } from "@/hooks/use-suspense-resource";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type TabType = "all" | "unread" | "archived";
 type NotificationAction = "read" | "archive" | "unarchive";
@@ -122,6 +123,7 @@ function getNotificationVisual(type: string) {
  * there and writes new snapshots into the same copy.
  */
 export function CustomerNotifications({ locale }: CustomerNotificationsProps) {
+  const tp = useStorePhrase();
   const [activeTab, setActiveTab] = useState<TabType>("all");
   const [isSwitchingTab, startTabSwitch] = useTransition();
   const [isMutating, setIsMutating] = useState(false);
@@ -140,9 +142,9 @@ export function CustomerNotifications({ locale }: CustomerNotificationsProps) {
   const tabs = useMemo(
     () =>
       [
-        { id: "all", label: "All", count: counts.all },
-        { id: "unread", label: "Unread", count: counts.unread },
-        { id: "archived", label: "Archived", count: counts.archived },
+        { id: "all", label: tp("All"), count: counts.all },
+        { id: "unread", label: tp("Unread"), count: counts.unread },
+        { id: "archived", label: tp("Archived"), count: counts.archived },
       ] satisfies { id: TabType; label: string; count: number }[],
     [counts],
   );
@@ -155,8 +157,8 @@ export function CustomerNotifications({ locale }: CustomerNotificationsProps) {
     const expired = error.status === 401 || error.status === 403;
     toast.error(
       expired
-        ? "Your session has expired. Sign in again to see your notifications."
-        : error.message || "Failed to load notifications",
+        ? tp("Your session has expired. Sign in again to see your notifications.")
+        : error.message || tp("Failed to load notifications"),
       {
         // One toast for this panel, replaced rather than stacked. Without a
         // stable id a resource that keeps failing — an expired session, an
@@ -214,11 +216,11 @@ export function CustomerNotifications({ locale }: CustomerNotificationsProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids, action }),
       });
-      if (!response.ok) throw new Error("Notification update failed");
+      if (!response.ok) throw new Error(tp("Notification update failed"));
       await refreshNotifications();
       emitStatsChanged();
     } catch {
-      toast.error("Failed to update notification");
+      toast.error(tp("Failed to update notification"));
     } finally {
       setIsMutating(false);
       setPendingId(undefined);
@@ -233,11 +235,11 @@ export function CustomerNotifications({ locale }: CustomerNotificationsProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ markAll: true }),
       });
-      if (!response.ok) throw new Error("Mark all failed");
+      if (!response.ok) throw new Error(tp("Mark all failed"));
       await refreshNotifications();
       emitStatsChanged();
     } catch {
-      toast.error("Failed to mark notifications as read");
+      toast.error(tp("Failed to mark notifications as read"));
     } finally {
       setIsMutating(false);
     }
@@ -249,11 +251,11 @@ export function CustomerNotifications({ locale }: CustomerNotificationsProps) {
       const response = await fetch(`/api/notifications?id=${notificationId}`, {
         method: "DELETE",
       });
-      if (!response.ok) throw new Error("Delete failed");
+      if (!response.ok) throw new Error(tp("Delete failed"));
       await refreshNotifications();
       emitStatsChanged();
     } catch {
-      toast.error("Failed to delete notification");
+      toast.error(tp("Failed to delete notification"));
     } finally {
       setPendingId(undefined);
     }
@@ -277,16 +279,16 @@ export function CustomerNotifications({ locale }: CustomerNotificationsProps) {
     <div className="overflow-hidden rounded-lg border bg-card">
       <div className="flex items-center justify-between border-b px-5 py-4">
         <div>
-          <h2 className="text-base font-semibold">Notifications</h2>
+          <h2 className="text-base font-semibold">{tp("Notifications")}</h2>
           <p className="text-sm text-muted-foreground">
-            Order updates and account alerts
+            {tp("Order updates and account alerts")}
           </p>
         </div>
         <Button
           variant="ghost"
           size="icon"
           className="h-8 w-8"
-          title="Mark all as read"
+          title={tp("Mark all as read")}
           onClick={() => void markAllAsRead()}
           disabled={isMutating || counts.unread === 0}
         >
@@ -312,7 +314,7 @@ export function CustomerNotifications({ locale }: CustomerNotificationsProps) {
                   : "text-muted-foreground hover:bg-muted",
               )}
             >
-              {tab.label}
+              {tp(tab.label)}
               <span
                 className={cn(
                   "rounded-md px-2 py-0.5 text-xs font-semibold",
@@ -338,7 +340,7 @@ export function CustomerNotifications({ locale }: CustomerNotificationsProps) {
         {notifications.length === 0 ? (
           <div className="flex h-60 flex-col items-center justify-center gap-2 px-8 text-center text-muted-foreground">
             <BellRing className="h-8 w-8" />
-            <p className="text-sm font-medium">No notifications</p>
+            <p className="text-sm font-medium">{tp("No notifications")}</p>
           </div>
         ) : (
           <div className="divide-y">
@@ -381,6 +383,7 @@ function NotificationItem({
   onArchive: () => void;
   onDelete: () => void;
 }) {
+  const tp = useStorePhrase();
   const visual = getNotificationVisual(notification.type);
   const Icon = visual.icon;
   const href = getLocalizedHref(notification.link, locale);
@@ -427,8 +430,8 @@ function NotificationItem({
               <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 {timeAgo && <span>{timeAgo}</span>}
                 {timeAgo && <span aria-hidden="true">-</span>}
-                <span>{visual.label}</span>
-                {notification.isArchived && <Badge variant="outline">Archived</Badge>}
+                <span>{tp(visual.label)}</span>
+                {notification.isArchived && <Badge variant="outline">{tp("Archived")}</Badge>}
               </div>
             </div>
           </button>
@@ -442,14 +445,14 @@ function NotificationItem({
                 onClick={onOpen}
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                Open
+                {tp("Open")}
               </Button>
             )}
             <Button
               variant="ghost"
               size="icon"
               className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
-              title={notification.isArchived ? "Unarchive" : "Archive"}
+              title={notification.isArchived ? tp("Unarchive") : tp("Archive")}
               onClick={onArchive}
               disabled={pending}
             >
@@ -463,7 +466,7 @@ function NotificationItem({
               variant="ghost"
               size="icon"
               className="h-8 w-8 rounded-lg text-muted-foreground hover:text-destructive"
-              title="Delete"
+              title={tp("Delete")}
               onClick={onDelete}
               disabled={pending}
             >

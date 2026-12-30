@@ -40,6 +40,7 @@ import {
   type PlatformGateway,
 } from "@/components/vendor/payment-method-picker";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface BillingSubscription {
   status: string | null;
@@ -114,6 +115,7 @@ export function VendorBillingContent({
   paymentMethods: PlatformGateway[];
   subscription: BillingSubscription | null;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
   const { formatPrice } = useCurrency();
@@ -331,7 +333,7 @@ export function VendorBillingContent({
                   {label("vendor.billing.payingWith", "Paying with")}
                 </dt>
                 <dd className="font-medium">
-                  {providerLabel(subscription.provider) || "—"}
+                  {tp(providerLabel(subscription.provider) ?? "") || "—"}
                 </dd>
               </div>
               <div>
@@ -560,7 +562,7 @@ export function VendorBillingContent({
                           ? `${formatDate(invoice.periodStart)} – ${formatDate(invoice.periodEnd)}`
                           : "—"}
                       </TableCell>
-                      <TableCell>{providerLabel(invoice.provider)}</TableCell>
+                      <TableCell>{tp(providerLabel(invoice.provider) ?? "")}</TableCell>
                       <TableCell>
                         <Badge
                           variant={STATUS_VARIANT[invoice.status] ?? "outline"}

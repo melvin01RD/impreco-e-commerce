@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getSwatchColor } from "@/lib/products/color-swatch";
 import { resolveOptionVisual } from "@/lib/products/option-visual";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface OptionValueLite {
   _id: string;
@@ -49,6 +50,7 @@ export function OptionValueSelector({
    */
   colorSwatchesOnly?: boolean;
 }) {
+  const tp = useStorePhrase();
   const visual = resolveOptionVisual(option);
   const values = option.values ?? [];
   const colorOf = (v: OptionValueLite) =>
@@ -73,7 +75,7 @@ export function OptionValueSelector({
         aria-label={option.name}
       >
         <option value="" disabled>
-          Select {option.name}
+          {tp("Select")} {option.name}
         </option>
         {values.map((v) => (
           <option key={v._id} value={v.value}>

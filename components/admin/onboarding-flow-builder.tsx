@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  DndContext,
   closestCenter,
   KeyboardSensor,
   PointerSensor,
@@ -10,6 +9,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   arrayMove,
   SortableContext,
@@ -53,6 +53,7 @@ import type {
 } from "@/lib/vendors/onboarding-template-editor";
 import type { PublicVendorPlan } from "@/lib/vendors/vendor-onboarding";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const WIDGET_LABELS: Record<string, string> = {
   text: "Text",
@@ -97,6 +98,7 @@ export function OnboardingFlowBuilder({
   plans: PublicVendorPlan[];
   defaultCommissionRate: number;
 }) {
+  const tp = useOfficePhrase();
   const [steps, setSteps] = useState<EditableStep[]>(
     normalizeOrder(initialTemplate.steps),
   );
@@ -225,12 +227,12 @@ export function OnboardingFlowBuilder({
       if (res.ok && data.success) {
         setSteps(normalizeOrder(data.data.template.steps));
         setIsDirty(false);
-        toast.success(data.message || "Onboarding flow saved");
+        toast.success(data.message || tp("Onboarding flow saved"));
       } else {
-        toast.error(data.message || "Failed to save");
+        toast.error(data.message || tp("Failed to save"));
       }
     } catch {
-      toast.error("Failed to save onboarding flow");
+      toast.error(tp("Failed to save onboarding flow"));
     } finally {
       setIsSaving(false);
     }
@@ -242,11 +244,11 @@ export function OnboardingFlowBuilder({
     <div className="space-y-4">
       <AdminFormStickyHeader
         className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
-        title="Onboarding flow"
+        title={tp("Onboarding flow")}
         status={
           isDirty ? (
             <Badge variant="outline" className="shrink-0 text-muted-foreground">
-              Unsaved changes
+              {tp("Unsaved changes")}
             </Badge>
           ) : undefined
         }
@@ -254,26 +256,24 @@ export function OnboardingFlowBuilder({
           <Button onClick={save} disabled={isSaving || !isDirty} size="sm">
             {isSaving ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving…
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {tp("Saving…")}
               </>
             ) : (
-              "Save changes"
+              tp("Save changes")
             )}
           </Button>
         }
       />
 
       <p className="text-sm text-muted-foreground">
-        Design the become-a-vendor wizard: rename steps, reorder and toggle
-        fields, mark them required, and add your own custom fields.
+        {tp("Design the become-a-vendor wizard: rename steps, reorder and toggle fields, mark them required, and add your own custom fields.")}
       </p>
 
       {!marketplaceEnabled && (
         <Card>
           <CardContent className="py-3">
             <p className="text-sm text-muted-foreground">
-              Marketplace mode is off. You can design the flow now; it becomes
-              live once multi-vendor mode is enabled.
+              {tp("Marketplace mode is off. You can design the flow now; it becomes live once multi-vendor mode is enabled.")}
             </p>
           </CardContent>
         </Card>
@@ -285,13 +285,13 @@ export function OnboardingFlowBuilder({
             value="builder"
             className="rounded-lg px-6 font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
           >
-            Builder
+            {tp("Builder")}
           </TabsTrigger>
           <TabsTrigger
             value="preview"
             className="rounded-lg px-6 font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm"
           >
-            Preview
+            {tp("Preview")}
           </TabsTrigger>
         </TabsList>
 
@@ -332,7 +332,7 @@ export function OnboardingFlowBuilder({
             onClick={addStep}
             className="w-full"
           >
-            <Plus className="mr-2 h-4 w-4" /> Add step
+            <Plus className="mr-2 h-4 w-4" /> {tp("Add step")}
           </Button>
         </TabsContent>
 
@@ -379,6 +379,7 @@ function StepCard({
   onAddField: () => void;
   onReorderFields: (activeId: string, overId: string) => void;
 }) {
+  const tp = useOfficePhrase();
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -421,7 +422,7 @@ function StepCard({
             className="h-9 flex-1"
           />
           <Badge variant={step.system ? "secondary" : "outline"}>
-            {step.system ? "System" : "Custom"}
+            {step.system ? tp("System") : tp("Custom")}
           </Badge>
           <div className="flex flex-col">
             <button
@@ -429,7 +430,7 @@ function StepCard({
               disabled={!canMoveUp}
               onClick={() => onMove(-1)}
               className="text-muted-foreground disabled:opacity-30"
-              aria-label="Move step up"
+              aria-label={tp("Move step up")}
             >
               <ChevronUp className="h-4 w-4" />
             </button>
@@ -438,7 +439,7 @@ function StepCard({
               disabled={!canMoveDown}
               onClick={() => onMove(1)}
               className="text-muted-foreground disabled:opacity-30"
-              aria-label="Move step down"
+              aria-label={tp("Move step down")}
             >
               <ChevronDown className="h-4 w-4" />
             </button>
@@ -452,7 +453,7 @@ function StepCard({
               isExpanded && "rotate-6 bg-blue-50 dark:bg-blue-500/15",
             )}
             onClick={onToggleExpand}
-            aria-label={isExpanded ? "Collapse step" : "Edit step"}
+            aria-label={isExpanded ? tp("Collapse step") : tp("Edit step")}
           >
             <PencilLine className="h-3.5 w-3.5" />
           </Button>
@@ -461,7 +462,7 @@ function StepCard({
               type="button"
               onClick={onRemove}
               className="text-destructive"
-              aria-label="Delete step"
+              aria-label={tp("Delete step")}
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -483,12 +484,11 @@ function StepCard({
             <div className="rounded-lg border border-border bg-muted/40 p-3.5">
               {isSubscription ? (
                 <p className="text-xs text-muted-foreground">
-                  Plan selection — shown when subscription plans are enabled.
-                  Manage plans under Vendor Plans.
+                  {tp("Plan selection — shown when subscription plans are enabled. Manage plans under Vendor Plans.")}
                 </p>
               ) : isReview ? (
                 <p className="text-xs text-muted-foreground">
-                  Automatic summary of everything the applicant entered.
+                  {tp("Automatic summary of everything the applicant entered.")}
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -517,7 +517,7 @@ function StepCard({
 
                   {step.fields.length === 0 && (
                     <p className="text-xs text-muted-foreground">
-                      No fields yet.
+                      {tp("No fields yet.")}
                     </p>
                   )}
 
@@ -529,7 +529,7 @@ function StepCard({
                       onClick={onAddField}
                       className="text-muted-foreground"
                     >
-                      <Plus className="mr-1.5 h-3.5 w-3.5" /> Add custom field
+                      <Plus className="mr-1.5 h-3.5 w-3.5" /> {tp("Add custom field")}
                     </Button>
                   )}
                 </div>
@@ -551,6 +551,7 @@ function SortableFieldRow({
   onPatch: (patch: Partial<EditableField>) => void;
   onRemove: () => void;
 }) {
+  const tp = useOfficePhrase();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: field.id });
   const style = {
@@ -571,7 +572,7 @@ function SortableFieldRow({
           className="cursor-grab text-muted-foreground touch-none"
           {...attributes}
           {...listeners}
-          aria-label="Drag field"
+          aria-label={tp("Drag field")}
         >
           <GripVertical className="h-4 w-4" />
         </button>
@@ -583,7 +584,7 @@ function SortableFieldRow({
         />
         {field.system ? (
           <Badge variant="outline" className="shrink-0 text-[10px]">
-            {WIDGET_LABELS[field.widget] || field.widget}
+            {tp(WIDGET_LABELS[field.widget]) || field.widget}
           </Badge>
         ) : (
           <NativeSelect
@@ -596,7 +597,7 @@ function SortableFieldRow({
           >
             {CUSTOM_FIELD_TYPES.map((w) => (
               <option key={w} value={w}>
-                {WIDGET_LABELS[w] || w}
+                {tp(WIDGET_LABELS[w]) || w}
               </option>
             ))}
           </NativeSelect>
@@ -608,7 +609,7 @@ function SortableFieldRow({
             type="button"
             onClick={() => onPatch({ visible: !field.visible })}
             className="shrink-0 text-muted-foreground"
-            aria-label={field.visible ? "Hide field" : "Show field"}
+            aria-label={field.visible ? tp("Hide field") : tp("Show field")}
           >
             {field.visible ? (
               <Eye className="h-4 w-4" />
@@ -622,7 +623,7 @@ function SortableFieldRow({
             type="button"
             onClick={onRemove}
             className="shrink-0 text-destructive"
-            aria-label="Delete field"
+            aria-label={tp("Delete field")}
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -636,10 +637,10 @@ function SortableFieldRow({
             disabled={field.locked || !field.visible}
             onCheckedChange={(v) => onPatch({ required: v })}
           />
-          Required
+          {tp("Required")}
         </label>
         {!field.visible && !field.locked && (
-          <span className="text-xs text-muted-foreground/70">Hidden</span>
+          <span className="text-xs text-muted-foreground/70">{tp("Hidden")}</span>
         )}
       </div>
 
@@ -649,14 +650,14 @@ function SortableFieldRow({
           {field.widget !== "checkbox" && (
             <Input
               value={field.placeholder}
-              placeholder="Placeholder text (optional)"
+              placeholder={tp("Placeholder text (optional)")}
               onChange={(e) => onPatch({ placeholder: e.target.value })}
               className="h-8"
             />
           )}
           <Input
             value={field.helpText}
-            placeholder="Help text (optional)"
+            placeholder={tp("Help text (optional)")}
             onChange={(e) => onPatch({ helpText: e.target.value })}
             className="h-8"
           />
@@ -679,6 +680,7 @@ function OptionsEditor({
   options: { label: string; value: string }[];
   onChange: (options: { label: string; value: string }[]) => void;
 }) {
+  const tp = useOfficePhrase();
   const setAt = (i: number, patch: Partial<{ label: string; value: string }>) =>
     onChange(options.map((o, idx) => (idx === i ? { ...o, ...patch } : o)));
   const add = () => onChange([...options, { label: "", value: "" }]);
@@ -686,12 +688,12 @@ function OptionsEditor({
 
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs text-muted-foreground">Options</Label>
+      <Label className="text-xs text-muted-foreground">{tp("Options")}</Label>
       {options.map((opt, i) => (
         <div key={i} className="flex items-center gap-2">
           <Input
             value={opt.label}
-            placeholder="Label"
+            placeholder={tp("Label")}
             onChange={(e) => {
               const label = e.target.value;
               // Default the stored value to the label until edited.
@@ -704,7 +706,7 @@ function OptionsEditor({
           />
           <Input
             value={opt.value}
-            placeholder="Value"
+            placeholder={tp("Value")}
             onChange={(e) => setAt(i, { value: e.target.value })}
             className="h-8 w-28"
           />
@@ -712,7 +714,7 @@ function OptionsEditor({
             type="button"
             onClick={() => remove(i)}
             className="text-destructive"
-            aria-label="Remove option"
+            aria-label={tp("Remove option")}
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -725,7 +727,7 @@ function OptionsEditor({
         onClick={add}
         className="text-muted-foreground"
       >
-        <Plus className="mr-1.5 h-3.5 w-3.5" /> Add option
+        <Plus className="mr-1.5 h-3.5 w-3.5" /> {tp("Add option")}
       </Button>
     </div>
   );

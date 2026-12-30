@@ -19,6 +19,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { NotFoundIllustration } from "@/components/errors/not-found-illustration";
 import { BackButton } from "@/components/errors/back-button";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 const popularLinks = [
   {
@@ -50,6 +51,7 @@ const popularLinks = [
  * only when a page is missing.
  */
 export function StoreNotFound() {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const router = useRouter();
 
@@ -143,7 +145,7 @@ export function StoreNotFound() {
                         {t(link.labelKey, { defaultMessage: link.defaultLabel })}
                       </p>
                       <p className="text-xs text-muted-foreground truncate">
-                        {link.description}
+                        {tp(link.description)}
                       </p>
                     </div>
                     <ChevronRight

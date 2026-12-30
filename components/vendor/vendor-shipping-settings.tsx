@@ -20,6 +20,7 @@ import type {
   VendorShippingRate,
   VendorZoneRates,
 } from "@/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type Profile = VendorShippingProfile;
 
@@ -87,19 +88,20 @@ function RateEditor({
   onChange: (patch: Partial<VendorShippingRate>) => void;
   onRemove: () => void;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="rounded-md border p-4 space-y-4">
       <div className="flex items-center justify-between gap-4">
         <div className="flex-1 grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Rate name</Label>
+            <Label>{tp("Rate name")}</Label>
             <Input
               value={rate.name}
               onChange={(e) => onChange({ name: e.target.value })}
             />
           </div>
           <div className="space-y-2">
-            <Label>Type</Label>
+            <Label>{tp("Type")}</Label>
             <Select
               value={rate.type}
               onValueChange={(v) =>
@@ -110,10 +112,10 @@ function RateEditor({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="flat">Flat rate</SelectItem>
-                <SelectItem value="free_over">Free over subtotal</SelectItem>
-                <SelectItem value="subtotal_range">Subtotal range</SelectItem>
-                <SelectItem value="weight_range">Weight range</SelectItem>
+                <SelectItem value="flat">{tp("Flat rate")}</SelectItem>
+                <SelectItem value="free_over">{tp("Free over subtotal")}</SelectItem>
+                <SelectItem value="subtotal_range">{tp("Subtotal range")}</SelectItem>
+                <SelectItem value="weight_range">{tp("Weight range")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -121,7 +123,7 @@ function RateEditor({
         <Button
           type="button"
           variant="ghost"
-          aria-label={`Remove ${rate.name || "rate"}`}
+          aria-label={tp("Remove {rate}", { rate: rate.name || "rate" })}
           onClick={onRemove}
         >
           <Trash2 className="h-4 w-4" />
@@ -130,7 +132,7 @@ function RateEditor({
 
       <div className="grid gap-4 md:grid-cols-4">
         <div className="space-y-2">
-          <Label>Price</Label>
+          <Label>{tp("Price")}</Label>
           <NumberInput
             min={0}
             value={rate.price ?? 0}
@@ -142,7 +144,7 @@ function RateEditor({
 
         {rate.type === "free_over" ? (
           <div className="space-y-2">
-            <Label>Free over</Label>
+            <Label>{tp("Free over")}</Label>
             <NumberInput
               min={0}
               value={rate.freeOver ?? 0}
@@ -155,7 +157,7 @@ function RateEditor({
         {rate.type === "subtotal_range" ? (
           <>
             <div className="space-y-2">
-              <Label>Min subtotal</Label>
+              <Label>{tp("Min subtotal")}</Label>
               <NumberInput
                 min={0}
                 value={rate.minSubtotal ?? 0}
@@ -164,7 +166,7 @@ function RateEditor({
               />
             </div>
             <div className="space-y-2">
-              <Label>Max subtotal</Label>
+              <Label>{tp("Max subtotal")}</Label>
               <NumberInput
                 min={0}
                 value={rate.maxSubtotal ?? 0}
@@ -178,7 +180,7 @@ function RateEditor({
         {rate.type === "weight_range" ? (
           <>
             <div className="space-y-2">
-              <Label>{`Min weight (${weightUnit})`}</Label>
+              <Label>{tp("Min weight ({weightUnit})", { weightUnit })}</Label>
               <NumberInput
                 min={0}
                 value={rate.minWeight ?? 0}
@@ -187,7 +189,7 @@ function RateEditor({
               />
             </div>
             <div className="space-y-2">
-              <Label>{`Max weight (${weightUnit})`}</Label>
+              <Label>{tp("Max weight ({weightUnit})", { weightUnit })}</Label>
               <NumberInput
                 min={0}
                 value={rate.maxWeight ?? 0}
@@ -196,7 +198,7 @@ function RateEditor({
               />
             </div>
             <div className="space-y-2">
-              <Label>{`Price per ${weightUnit}`}</Label>
+              <Label>{tp("Price per {weightUnit}", { weightUnit })}</Label>
               <NumberInput
                 min={0}
                 value={rate.pricePerWeightUnit ?? 0}
@@ -210,7 +212,7 @@ function RateEditor({
         ) : null}
 
         <div className="space-y-2">
-          <Label>Delivery days (min)</Label>
+          <Label>{tp("Delivery days (min)")}</Label>
           <NumberInput
             min={0}
             step={1}
@@ -221,7 +223,7 @@ function RateEditor({
           />
         </div>
         <div className="space-y-2">
-          <Label>Delivery days (max)</Label>
+          <Label>{tp("Delivery days (max)")}</Label>
           <NumberInput
             min={0}
             step={1}
@@ -232,7 +234,7 @@ function RateEditor({
           />
         </div>
         <div className="flex items-center justify-between md:col-span-2">
-          <p className="text-sm font-medium">Active</p>
+          <p className="text-sm font-medium">{tp("Active")}</p>
           <Switch
             checked={rate.active ?? true}
             onCheckedChange={(v) => onChange({ active: v })}
@@ -264,6 +266,7 @@ export function VendorShippingEditor({
   platformShipping: PlatformShippingSummary;
   onChange: (next: Profile) => void;
 }) {
+  const tp = useOfficePhrase();
   const profile = value;
   // The store's unit, not the vendor's: rate bounds are read against zones the
   // store owns, so two different units in one zone could not both be right.
@@ -343,11 +346,9 @@ export function VendorShippingEditor({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <p className="font-medium">Set my own shipping rates</p>
+          <p className="font-medium">{tp("Set my own shipping rates")}</p>
           <p className="text-sm text-muted-foreground">
-            When off, your items are charged the store&apos;s rates everywhere.
-            When on, you set your own prices for the store&apos;s zones — any
-            zone you leave alone still uses the store&apos;s rates.
+            {tp("When off, your items are charged the store's rates everywhere. When on, you set your own prices for the store's zones — any zone you leave alone still uses the store's rates.")}
           </p>
         </div>
         <Switch
@@ -358,9 +359,7 @@ export function VendorShippingEditor({
 
       {hasLegacyZones ? (
         <WarningBanner role="status">
-          This store now defines the shipping zones and you set your price
-          inside each one. Your previous zones are still being used until you
-          save prices below, which replaces them.
+          {tp("This store now defines the shipping zones and you set your price inside each one. Your previous zones are still being used until you save prices below, which replaces them.")}
         </WarningBanner>
       ) : null}
 
@@ -368,17 +367,17 @@ export function VendorShippingEditor({
 
       <div className="space-y-4">
         <div>
-          <p className="font-medium">Zone prices</p>
+          <p className="font-medium">{tp("Zone prices")}</p>
           <p className="text-sm text-muted-foreground">
             {platformZones.length === 0
-              ? "The store has not created any shipping zones yet."
-              : `Weights are in ${weightUnit}, set by the store. The most specific zone matching a customer's address is the one that prices their order.`}
+              ? tp("The store has not created any shipping zones yet.")
+              : tp("Weights are in {weightUnit}, set by the store. The most specific zone matching a customer's address is the one that prices their order.", { weightUnit })}
           </p>
         </div>
 
         {platformZones.length === 0 ? (
           <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-            Once the store adds zones they will appear here for you to price.
+            {tp("Once the store adds zones they will appear here for you to price.")}
           </div>
         ) : null}
 
@@ -392,11 +391,11 @@ export function VendorShippingEditor({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
                   <p className="font-medium">
-                    {zone.name || "Unnamed zone"}
-                    {zone.isFallback ? " (rest of the world)" : ""}
+                    {zone.name || tp("Unnamed zone")}
+                    {zone.isFallback ? tp("(rest of the world)") : ""}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {describeZone(zone)}
+                    {tp(describeZone(zone))}
                   </p>
                 </div>
                 {isOverridden ? (
@@ -405,7 +404,7 @@ export function VendorShippingEditor({
                     variant="outline"
                     onClick={() => inheritZone(zone.id)}
                   >
-                    Use store rates
+                    {tp("Use store rates")}
                   </Button>
                 ) : (
                   <Button
@@ -414,7 +413,7 @@ export function VendorShippingEditor({
                     disabled={!profile.enabled}
                     onClick={() => overrideZone(zone)}
                   >
-                    Set my own rates
+                    {tp("Set my own rates")}
                   </Button>
                 )}
               </div>
@@ -422,22 +421,22 @@ export function VendorShippingEditor({
               {!isOverridden ? (
                 <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
                   {zone.rates.length === 0
-                    ? "Using the store's rates — the store has none for this zone, so its fallback applies."
-                    : `Using the store's rates: ${zone.rates
+                    ? tp("Using the store's rates — the store has none for this zone, so its fallback applies.")
+                    : tp("Using the store's rates: {join}.", { join: zone.rates
                         .map((rate) => rate.name)
                         .filter(Boolean)
-                        .join(", ")}.`}
+                        .join(", ") })}
                 </div>
               ) : (
                 <>
                   <div className="flex items-center justify-between gap-4">
-                    <p className="font-medium">My rates</p>
+                    <p className="font-medium">{tp("My rates")}</p>
                     <Button
                       type="button"
                       variant="outline"
                       onClick={() => addRate(zone.id)}
                     >
-                      <Plus className="h-4 w-4 mr-2" /> Add rate
+                      <Plus className="h-4 w-4 mr-2" /> {tp("Add rate")}
                     </Button>
                   </div>
 
@@ -446,8 +445,7 @@ export function VendorShippingEditor({
                     // this zone" — and the shopper is told so at checkout, so
                     // it must not read as an unfinished form.
                     <WarningBanner>
-                      No rates here means your items cannot be delivered to this
-                      zone. Add a rate, or choose &quot;Use store rates&quot;.
+                      {tp("No rates here means your items cannot be delivered to this zone. Add a rate, or choose \"Use store rates\".")}
                     </WarningBanner>
                   ) : null}
 
@@ -471,15 +469,14 @@ export function VendorShippingEditor({
 
       <div className="space-y-4">
         <div>
-          <p className="font-medium">Processing time</p>
+          <p className="font-medium">{tp("Processing time")}</p>
           <p className="text-sm text-muted-foreground">
-            Days you need before handing an order to the carrier. Added to the
-            delivery estimate the customer sees.
+            {tp("Days you need before handing an order to the carrier. Added to the delivery estimate the customer sees.")}
           </p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Minimum days</Label>
+            <Label>{tp("Minimum days")}</Label>
             <NumberInput
               min={0}
               step={1}
@@ -500,7 +497,7 @@ export function VendorShippingEditor({
             />
           </div>
           <div className="space-y-2">
-            <Label>Maximum days</Label>
+            <Label>{tp("Maximum days")}</Label>
             <NumberInput
               min={0}
               step={1}

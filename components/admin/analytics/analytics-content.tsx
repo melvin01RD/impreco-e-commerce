@@ -53,6 +53,9 @@ import {
   type DashboardStatCardItem,
 } from "@/components/admin/dashboard-stat-card";
 import { DashboardPeriodPicker } from "@/components/admin/dashboard-period-picker";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
+import { countryNameForReader } from "@/lib/intl/country-name";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -87,7 +90,7 @@ function formatAxisNumber(n: number): string {
     return `${Number.isInteger(value) ? value : value.toFixed(1)}k`;
   }
 
-  return new Intl.NumberFormat("en", {
+  return new Intl.NumberFormat(readerLocale() ?? "en", {
     maximumFractionDigits: 0,
   }).format(n || 0);
 }
@@ -437,6 +440,7 @@ export function AdminAnalyticsContent({
   /** The selected period's overview, already loading on the server. */
   initialOverview?: Promise<TrafficOverview>;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const localeFromIntl = useLocale();
   const params = useParams<{ locale: string }>();
@@ -495,10 +499,10 @@ export function AdminAnalyticsContent({
         if (result.configured) {
           setOverview(result);
           setRealtimeVisitors(result.realtimeVisitors);
-          if (result.unavailable) setError("loadFailed");
+          if (result.unavailable) setError(tp("loadFailed"));
         }
       } catch {
-        if (load === latestLoad.current) setError("loadFailed");
+        if (load === latestLoad.current) setError(tp("loadFailed"));
       } finally {
         if (load === latestLoad.current) {
           setLoading(false);
@@ -902,7 +906,7 @@ export function AdminAnalyticsContent({
                       <span className="text-base leading-none">
                         {countryFlag(row.country || "")}
                       </span>
-                      {row.country || t("admin.analyticsPage.unknown")}
+                      {countryNameForReader(row.country) || t("admin.analyticsPage.unknown")}
                     </span>
                   )}
                   loading={loading}

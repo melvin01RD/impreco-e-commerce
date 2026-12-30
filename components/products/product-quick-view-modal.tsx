@@ -50,6 +50,7 @@ import {
   getProductCompareAtPrice,
   getProductPriceRange,
 } from "@/lib/products/price-display";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // ============================================
 // Types
@@ -317,6 +318,7 @@ export function ProductQuickViewModal({
   open,
   onClose,
 }: ProductQuickViewModalProps) {
+  const tp = useStorePhrase();
   // A card carries no option values or gallery; the full product follows the
   // card in (components/products/quick-view-product.ts).
   const { product, complete: detailLoaded } = useQuickViewProduct(cardProduct);
@@ -834,7 +836,7 @@ export function ProductQuickViewModal({
                 onClick={() => handleQuantityChange(-1)}
                 disabled={quantity <= 1}
                 className="flex h-full w-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
-                aria-label="Decrease quantity"
+                aria-label={tp("Decrease quantity")}
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
@@ -855,7 +857,7 @@ export function ProductQuickViewModal({
                 onClick={() => handleQuantityChange(1)}
                 disabled={quantity >= maxPurchasableQuantity}
                 className="flex h-full w-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
-                aria-label="Increase quantity"
+                aria-label={tp("Increase quantity")}
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -868,21 +870,21 @@ export function ProductQuickViewModal({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold">
                   {preorderDateLabel
-                    ? `Ships ${preorderDateLabel}`
+                    ? tp("Ships {preorderDateLabel}", { preorderDateLabel })
                     : tf("product.preorder", "Pre-order")}
                 </span>
                 {Number.isFinite(preorderRemaining) ? (
-                  <span>{Math.max(0, preorderRemaining)} left</span>
+                  <span>{Math.max(0, preorderRemaining)} {tp("left")}</span>
                 ) : null}
               </div>
               {preorderLimit > 0 ? (
                 <p>
-                  {preorderReserved} of {preorderLimit} reservations claimed
+                  {preorderReserved} of {preorderLimit} {tp("reservations claimed")}
                 </p>
               ) : null}
               <div className="grid grid-cols-2 gap-2 rounded-md bg-white/70 p-2">
-                <span>Due today {formatPrice(preorderTerms.dueNow)}</span>
-                <span>Later {formatPrice(preorderTerms.dueLater)}</span>
+                <span>{tp("Due today")} {formatPrice(preorderTerms.dueNow)}</span>
+                <span>{tp("Later")} {formatPrice(preorderTerms.dueLater)}</span>
                 {/* "Due today" covers the item alone — checkout still charges
                     shipping and tax. See the note in product-purchase-rows.tsx. */}
                 {preorderTerms.dueLater > 0 ? (
@@ -1184,7 +1186,7 @@ export function ProductQuickViewModal({
                       onClick={() => handleQuantityChange(1)}
                       disabled={quantity >= maxPurchasableQuantity}
                       className="flex h-4 w-6 items-center justify-center text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 sm:h-[22px] sm:w-8"
-                      aria-label="Increase quantity"
+                      aria-label={tp("Increase quantity")}
                     >
                       <ChevronUp className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                     </button>
@@ -1192,7 +1194,7 @@ export function ProductQuickViewModal({
                       onClick={() => handleQuantityChange(-1)}
                       disabled={quantity <= 1}
                       className="flex h-4 w-6 items-center justify-center border-t text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 sm:h-[22px] sm:w-8"
-                      aria-label="Decrease quantity"
+                      aria-label={tp("Decrease quantity")}
                     >
                       <ChevronDown className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                     </button>
@@ -1257,21 +1259,21 @@ export function ProductQuickViewModal({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold">
                         {preorderDateLabel
-                          ? `Ships ${preorderDateLabel}`
+                          ? tp("Ships {preorderDateLabel}", { preorderDateLabel })
                           : tf("product.preorder", "Pre-order")}
                       </span>
                       {Number.isFinite(preorderRemaining) ? (
-                        <span>{Math.max(0, preorderRemaining)} left</span>
+                        <span>{Math.max(0, preorderRemaining)} {tp("left")}</span>
                       ) : null}
                     </div>
                     {preorderLimit > 0 ? (
                       <p>
-                        {preorderReserved} of {preorderLimit} reservations claimed
+                        {preorderReserved} of {preorderLimit} {tp("reservations claimed")}
                       </p>
                     ) : null}
                     <div className="grid grid-cols-2 gap-2 rounded-md bg-white/70 p-2">
-                      <span>Due today {formatPrice(preorderTerms.dueNow)}</span>
-                      <span>Later {formatPrice(preorderTerms.dueLater)}</span>
+                      <span>{tp("Due today")} {formatPrice(preorderTerms.dueNow)}</span>
+                      <span>{tp("Later")} {formatPrice(preorderTerms.dueLater)}</span>
                       {preorderTerms.dueLater > 0 ? (
                         <span className="col-span-2 opacity-80">
                           {tf(

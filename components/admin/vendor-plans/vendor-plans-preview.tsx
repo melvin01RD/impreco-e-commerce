@@ -13,6 +13,7 @@ import {
   toPublicVendorPlan,
   type AdminVendorPlan,
 } from "@/components/admin/vendor-plans/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface VendorPlansPreviewProps {
   open: boolean;
@@ -31,6 +32,7 @@ export function VendorPlansPreview({
   onOpenChange,
   plans,
 }: VendorPlansPreviewProps) {
+  const tp = useOfficePhrase();
   const publicPlans = useMemo(() => plans.map(toPublicVendorPlan), [plans]);
   const defaultId = publicPlans.find((plan) => plan.isDefault)?.id ?? null;
   const [picked, setPicked] = useState<string | null>(null);
@@ -45,10 +47,9 @@ export function VendorPlansPreview({
     >
       <DialogContent className="max-h-[90vh] grid-cols-1 overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Vendor view</DialogTitle>
+          <DialogTitle>{tp("Vendor view")}</DialogTitle>
           <DialogDescription>
-            The plan step vendors see when they sign up. Archived plans are
-            hidden.
+            {tp("The plan step vendors see when they sign up. Archived plans are hidden.")}
           </DialogDescription>
         </DialogHeader>
         <div className="min-w-0 py-2">

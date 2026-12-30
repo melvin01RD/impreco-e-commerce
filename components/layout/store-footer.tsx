@@ -39,6 +39,7 @@ import {
   type FooterLayoutRow,
 } from "@/lib/site-config/footer-layout";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface FooterColumn {
   title: string;
@@ -70,6 +71,7 @@ export function StoreFooter({
   footerSettings,
   headerLogoWidths,
 }: StoreFooterProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const {
     storeName,
@@ -92,7 +94,7 @@ export function StoreFooter({
   const resolvedDescription =
     typeof storeDescription === "string" && storeDescription.trim()
       ? storeDescription
-      : appConfig.description;
+      : tp(appConfig.description);
   const footerBrand = footerSettings?.brand ?? getDefaultFooterSettings().brand;
   const footerLogoAlt = footerBrand.logoAlt.trim();
   const footerDescription = footerBrand.description.trim();
@@ -158,7 +160,7 @@ export function StoreFooter({
   const fallbackSupport: FooterColumn = {
     title: t("nav.help"),
     links: [
-      { label: "Track Order", href: "/track-order" },
+      { label: tp("Track Order"), href: "/track-order" },
       { label: t("nav.faq"), href: "/faq" },
       { label: t("footer.shippingInfo"), href: "/shipping" },
       { label: t("footer.returns"), href: "/returns" },
@@ -174,7 +176,7 @@ export function StoreFooter({
     ],
   };
   const fallbackLegal: FooterColumn = {
-    title: "Legal",
+    title: tp("Legal"),
     links: [
       { label: t("footer.termsOfService"), href: "/terms" },
       { label: t("footer.privacyPolicy"), href: "/privacy" },
@@ -193,32 +195,32 @@ export function StoreFooter({
     {
       icon: Facebook,
       href: footerSocialLinks?.facebookUrl || socialLinks.facebookUrl,
-      label: "Facebook",
+      label: tp("Facebook"),
     },
     {
       icon: Twitter,
       href: footerSocialLinks?.twitterUrl || socialLinks.twitterUrl,
-      label: "Twitter",
+      label: tp("Twitter"),
     },
     {
       icon: Instagram,
       href: footerSocialLinks?.instagramUrl || socialLinks.instagramUrl,
-      label: "Instagram",
+      label: tp("Instagram"),
     },
     {
       icon: Youtube,
       href: footerSocialLinks?.youtubeUrl || socialLinks.youtubeUrl,
-      label: "YouTube",
+      label: tp("YouTube"),
     },
     {
       icon: Linkedin,
       href: footerSocialLinks?.linkedinUrl || socialLinks.linkedinUrl,
-      label: "LinkedIn",
+      label: tp("LinkedIn"),
     },
     {
       icon: TikTokIcon,
       href: footerSocialLinks?.tiktokUrl || socialLinks.tiktokUrl,
-      label: "TikTok",
+      label: tp("TikTok"),
     },
   ].filter((s) => typeof s.href === "string" && s.href.trim().length > 0);
   // The render's year, in UTC on both sides: a cached page hydrates on a
@@ -406,7 +408,7 @@ export function StoreFooter({
           <AppImage
             key={item.id}
             src={item.imageUrl}
-            alt={item.imageAlt || "Payment methods"}
+            alt={item.imageAlt || tp("Payment methods")}
             width={240}
             height={40}
             className="h-8 max-w-[240px] object-contain"

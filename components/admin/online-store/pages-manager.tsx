@@ -42,6 +42,7 @@ import {
   type ContentPageKey,
   type ContentPagesSettings,
 } from "@/lib/site-config/content-pages-config";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 type SettingsResponse = {
   success?: boolean;
@@ -138,7 +139,7 @@ type PageEntry = {
 function formatUpdatedAt(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(readerLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",

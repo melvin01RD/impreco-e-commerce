@@ -22,6 +22,7 @@ import { toast } from "@/components/ui/toast-notification";
 import { apiClient } from "@/lib/api/client";
 import { useCurrency } from "@/providers/currency-provider";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface VendorOrderRow {
   _id: string;
@@ -89,13 +90,14 @@ const PAYMENT_STATUS_MAP = {
 };
 
 function OrderTotalCell({ row }: { row: VendorOrderRow }) {
+  const tp = useOfficePhrase();
   const { formatPrice: format } = useCurrency();
   return (
     <div className="min-w-0">
       <CurrencyCell value={row.total} />
       {row.isSplitOrder && (
         <p className="truncate text-xs text-muted-foreground">
-          of {format(row.orderTotal)} order
+          of {format(row.orderTotal)} {tp("order")}
         </p>
       )}
     </div>
@@ -107,6 +109,7 @@ export function OrdersTab({
   basePath,
   onTotalChange,
 }: OrdersTabProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const [rows, setRows] = useState<VendorOrderRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -143,7 +146,7 @@ export function OrdersTab({
       .catch((error) => {
         if (!active) return;
         console.error("Failed to load vendor orders:", error);
-        toast.error("Failed to load orders");
+        toast.error(tp("Failed to load orders"));
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -157,7 +160,7 @@ export function OrdersTab({
   const columns: DataTableColumn<VendorOrderRow>[] = [
     {
       id: "orderNumber",
-      header: "Order",
+      header: tp("Order"),
       cell: (row) => (
         <Link
           href={`${basePath}/orders/${row._id}`}
@@ -171,19 +174,19 @@ export function OrdersTab({
     },
     {
       id: "date",
-      header: "Date",
+      header: tp("Date"),
       cell: (row) => <DateCell date={row.createdAt} format="medium" />,
       className: "w-[140px]",
     },
     {
       id: "status",
-      header: "Status",
+      header: tp("Status"),
       cell: (row) => (
         <div className="min-w-0">
           <StatusCell status={row.status} statusMap={ORDER_STATUS_MAP} />
           {row.orderStatus !== row.status && (
             <p className="mt-0.5 truncate text-xs text-muted-foreground">
-              Order: {row.orderStatus}
+              {tp("Order:")} {row.orderStatus}
             </p>
           )}
         </div>
@@ -192,7 +195,7 @@ export function OrdersTab({
     },
     {
       id: "payment",
-      header: "Payment",
+      header: tp("Payment"),
       cell: (row) => (
         <StatusCell status={row.paymentStatus} statusMap={PAYMENT_STATUS_MAP} />
       ),
@@ -200,19 +203,19 @@ export function OrdersTab({
     },
     {
       id: "items",
-      header: "Items",
+      header: tp("Items"),
       cell: (row) => <span className="tabular-nums">{row.itemCount}</span>,
       className: "w-[80px]",
     },
     {
       id: "total",
-      header: "Vendor total",
+      header: tp("Vendor total"),
       cell: (row) => <OrderTotalCell row={row} />,
       className: "w-[150px]",
     },
     {
       id: "commission",
-      header: "Commission",
+      header: tp("Commission"),
       cell: (row) => (
         <CurrencyCell value={row.commission} />
       ),
@@ -220,7 +223,7 @@ export function OrdersTab({
     },
     {
       id: "earnings",
-      header: "Earnings",
+      header: tp("Earnings"),
       cell: (row) => (
         <CurrencyCell value={row.vendorEarnings} />
       ),
@@ -231,7 +234,7 @@ export function OrdersTab({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Order history</CardTitle>
+        <CardTitle>{tp("Order history")}</CardTitle>
         <CardDescription>
           All orders containing this vendor&apos;s items, newest first. Status,
           item count and money are this vendor&apos;s share of each order —
@@ -251,7 +254,7 @@ export function OrdersTab({
           onRowClick={(row) => {
             router.push(`${basePath}/orders/${row._id}`);
           }}
-          emptyMessage="This vendor has no orders yet"
+          emptyMessage={tp("This vendor has no orders yet")}
         />
       </CardContent>
     </Card>

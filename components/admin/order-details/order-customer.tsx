@@ -9,6 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPaymentMethodMeta } from "@/components/common/payment-method-meta";
 import { OrderCheckoutAnswers } from "@/components/common/order-checkout-answers";
 import { isPosWalkIn } from "@/lib/orders/pos-walk-in";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { countryNameForReader } from "@/lib/intl/country-name";
 
 interface OrderCustomerProps {
   order: IOrder & {
@@ -35,6 +37,7 @@ interface OrderCustomerProps {
 }
 
 export function OrderCustomer({ order }: OrderCustomerProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin");
   const tRoot = useTranslations();
   const payment = getPaymentMethodMeta(tRoot, order.paymentMethod);
@@ -144,7 +147,7 @@ export function OrderCustomer({ order }: OrderCustomerProps) {
                 <p>{shipping.street}</p>
                 {shipping.apartment ? <p>{shipping.apartment}</p> : null}
                 <p>{shipping.city}, {shipping.state} {shipping.postalCode}</p>
-                <p>{shipping.country}</p>
+                <p>{countryNameForReader(shipping.country)}</p>
                 {/* The number the courier rings. Contact info above prefers
                     the account's phone, so this one was shown nowhere. */}
                 {shipping.phone ? (
@@ -160,7 +163,7 @@ export function OrderCustomer({ order }: OrderCustomerProps) {
                 {order.addressHold?.state === "open" ? (
                   <p className="mt-2 flex items-start gap-1.5 text-xs text-destructive">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-                    <span>{order.addressHold.message || "The courier can't deliver to this address"}</span>
+                    <span>{order.addressHold.message || tp("The courier can't deliver to this address")}</span>
                   </p>
                 ) : null}
               </div>
@@ -176,7 +179,7 @@ export function OrderCustomer({ order }: OrderCustomerProps) {
               <p>{billing.street}</p>
               {billing.apartment ? <p>{billing.apartment}</p> : null}
               <p>{billing.city}, {billing.state} {billing.postalCode}</p>
-              <p>{billing.country}</p>
+              <p>{countryNameForReader(billing.country)}</p>
               {billing.phone ? (
                 <a
                   href={`tel:${billing.phone}`}

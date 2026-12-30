@@ -19,6 +19,8 @@ import { apiClient } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 import { useCurrency } from "@/providers/currency-provider";
 import type { StaffStats } from "../staff-detail-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface StaffOrderRow {
   _id: string;
@@ -79,7 +81,7 @@ function labelize(value?: string) {
 function formatDate(value: string) {
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return "—";
-  return parsed.toLocaleDateString(undefined, {
+  return parsed.toLocaleDateString(readerLocale(), {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -94,6 +96,7 @@ export function OrdersTab({
   orderBasePath,
   onStatsChange,
 }: OrdersTabProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const { formatPrice } = useCurrency();
   const [rows, setRows] = useState<StaffOrderRow[]>([]);
@@ -120,7 +123,7 @@ export function OrdersTab({
     } catch (error) {
       console.error("Failed to load staff orders:", error);
       setHasError(true);
-      toast.error("Failed to load orders");
+      toast.error(tp("Failed to load orders"));
     } finally {
       setIsLoading(false);
     }
@@ -136,9 +139,9 @@ export function OrdersTab({
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <CardTitle>Orders processed</CardTitle>
+            <CardTitle>{tp("Orders processed")}</CardTitle>
             <CardDescription>
-              Orders rung up or created by this staff member, newest first
+              {tp("Orders rung up or created by this staff member, newest first")}
             </CardDescription>
           </div>
           <div className="flex gap-2">
@@ -153,7 +156,7 @@ export function OrdersTab({
                   setPage(1);
                 }}
               >
-                {option.label}
+                {tp(option.label)}
               </Button>
             ))}
           </div>
@@ -169,17 +172,17 @@ export function OrdersTab({
         ) : hasError ? (
           <div className="flex flex-col items-center gap-3 py-10 text-center">
             <p className="text-sm text-muted-foreground">
-              Orders could not be loaded.
+              {tp("Orders could not be loaded.")}
             </p>
             <Button type="button" variant="outline" size="sm" onClick={load}>
-              Try again
+              {tp("Try again")}
             </Button>
           </div>
         ) : rows.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
             <ShoppingBag className="h-8 w-8 text-muted-foreground/50" />
             <p className="text-sm text-muted-foreground">
-              No orders recorded for this staff member yet
+              {tp("No orders recorded for this staff member yet")}
             </p>
           </div>
         ) : (
@@ -225,7 +228,7 @@ export function OrdersTab({
                               "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300",
                           )}
                         >
-                          {row.channel === "pos" ? "POS" : "Online"}
+                          {row.channel === "pos" ? tp("POS") : tp("Online")}
                         </Badge>
                       </td>
                       <td className="px-4 py-3 text-sm">
@@ -260,7 +263,7 @@ export function OrdersTab({
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-muted-foreground">
-                {total.toLocaleString()} order{total === 1 ? "" : "s"} · page{" "}
+                {total.toLocaleString(readerLocale())} {tp("order")}{total === 1 ? "" : "s"} {tp("· page")}{" "}
                 {page} of {totalPages}
               </p>
               <div className="flex gap-2">
@@ -271,7 +274,7 @@ export function OrdersTab({
                   disabled={page <= 1}
                   onClick={() => setPage((current) => Math.max(1, current - 1))}
                 >
-                  Previous
+                  {tp("Previous")}
                 </Button>
                 <Button
                   type="button"
@@ -282,7 +285,7 @@ export function OrdersTab({
                     setPage((current) => Math.min(totalPages, current + 1))
                   }
                 >
-                  Next
+                  {tp("Next")}
                 </Button>
               </div>
             </div>

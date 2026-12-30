@@ -27,6 +27,7 @@ import type { LoyaltyTier } from "@/types";
 import { isLoyaltyEnabled } from "@/lib/customers/loyalty";
 import type { PendingReview } from "@/lib/catalog/review-eligibility";
 import { PendingReviewsCard } from "./pending-reviews-card";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface CustomerDashboardProps {
   locale: string;
@@ -87,6 +88,7 @@ export function CustomerDashboard({
   recentOrders,
   pendingReviews = [],
 }: CustomerDashboardProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const { formatPrice } = useCurrency();
   const hasRecentOrders = recentOrders.length > 0;
@@ -120,7 +122,7 @@ export function CustomerDashboard({
       icon: MessageSquare,
       // Same fallback as the sidebar: `account.inbox` is a namespace object,
       // so only the .title leaf is safe to translate.
-      label: t.has("account.inbox.title") ? t("account.inbox.title") : "Inbox",
+      label: t.has("account.inbox.title") ? t("account.inbox.title") : tp("Inbox"),
       count: stats.inboxUnreadCount ?? 0,
     },
     {

@@ -24,6 +24,7 @@ import {
   PopoverContent,
 } from "@/components/ui/popover";
 import { AiStudioButton } from "@/components/ai-authoring/ai-studio-button";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 // Rainbow frame matching the AI Studio reference: cyan across the top, hot-pink
 // at the bottom-left and warm orange at the bottom-right. Stops sit at this wide
@@ -57,6 +58,7 @@ export function AiStudioMenu({
   subjectNoun = "product",
   height,
 }: AiStudioMenuProps) {
+  const tp = useOfficePhrase();
   const [open, setOpen] = useState(false);
 
   const handleOpenStudio = () => {
@@ -133,21 +135,20 @@ export function AiStudioMenu({
             <div className="flex items-center justify-between gap-2 border-b px-3 py-2.5 text-[11px] font-medium text-foreground/80">
               <span className="inline-flex items-center gap-1 whitespace-nowrap">
                 <ImageOff className="h-3.5 w-3.5" />
-                Remove Background
+                {tp("Remove Background")}
               </span>
               <span className="inline-flex items-center gap-1 whitespace-nowrap">
                 <Wand2 className="h-3.5 w-3.5" />
-                Enhance
+                {tp("Enhance")}
               </span>
               <span className="inline-flex items-center gap-1 whitespace-nowrap">
                 <Maximize2 className="h-3.5 w-3.5" />
-                Upscale
+                {tp("Upscale")}
               </span>
             </div>
             <div className="flex items-end justify-between gap-3 p-3">
               <p className="text-sm leading-snug text-foreground">
-                Remove the background, enhance, or upscale — or just describe the
-                edit you want. Your {subjectNoun} stays unchanged.
+                {tp("Remove the background, enhance, or upscale — or just describe the edit you want. Your")} {subjectNoun} {tp("stays unchanged.")}
               </p>
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-foreground text-background">
                 <ArrowUp className="h-4 w-4" />

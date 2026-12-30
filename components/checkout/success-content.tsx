@@ -31,6 +31,7 @@ import {
 } from "@/lib/analytics/events";
 import { RAZORPAY_RETURN_PARAM } from "@/lib/payments/razorpay-callback";
 import type { IOrder } from "@/types";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 const PAYMENT_VERIFY_ATTEMPTS = 10;
 const PAYMENT_VERIFY_DELAY_MS = 1500;
@@ -131,6 +132,7 @@ function isFailedCheckoutSessionStatus(status: string) {
 }
 
 export function CheckoutSuccessContent() {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const searchParams = useSearchParams();
   const { refreshCart } = useCartActions();
@@ -269,7 +271,7 @@ export function CheckoutSuccessContent() {
 
           if (!res.ok || !data?.success) {
             throw new Error(
-              data?.message || data?.error || "Payment verification failed",
+              data?.message || data?.error || tp("Payment verification failed"),
             );
           }
 
@@ -325,7 +327,7 @@ export function CheckoutSuccessContent() {
           }
 
           if (isFailedPayment) {
-            throw new Error("Payment was not completed");
+            throw new Error(tp("Payment was not completed"));
           }
 
           if (attempt < PAYMENT_VERIFY_ATTEMPTS - 1) {
@@ -336,8 +338,8 @@ export function CheckoutSuccessContent() {
           if (isFinalPayment || isPendingPayment) {
             setVerificationMessage(
               isFinalPayment
-                ? "Stripe confirmed the payment, but the order is still being finalized. Refresh this page in a moment or check My Orders."
-                : "Stripe is still processing the payment. We'll confirm the order once processing is complete.",
+                ? tp("Stripe confirmed the payment, but the order is still being finalized. Refresh this page in a moment or check My Orders.")
+                : tp("Stripe is still processing the payment. We'll confirm the order once processing is complete."),
             );
             setVerificationState("pending");
             return;
@@ -349,7 +351,7 @@ export function CheckoutSuccessContent() {
           setVerificationMessage(
             error instanceof Error
               ? error.message
-              : "Payment verification failed",
+              : tp("Payment verification failed"),
           );
           setVerificationState("failed");
         }
@@ -386,12 +388,12 @@ export function CheckoutSuccessContent() {
         }
 
         throw new Error(
-          data?.message || data?.error || "PayPal payment capture failed",
+          data?.message || data?.error || tp("PayPal payment capture failed"),
         );
       } catch (error) {
         console.error("Failed to capture PayPal order:", error);
         setVerificationMessage(
-          error instanceof Error ? error.message : "PayPal payment capture failed",
+          error instanceof Error ? error.message : tp("PayPal payment capture failed"),
         );
         setVerificationState("failed");
       }
@@ -443,7 +445,7 @@ export function CheckoutSuccessContent() {
           if (transient) {
             if (!cancelled) {
               setVerificationMessage(
-                "We could not confirm your Razorpay payment yet. Refresh this page in a moment or check My Orders.",
+                tp("We could not confirm your Razorpay payment yet. Refresh this page in a moment or check My Orders."),
               );
               setVerificationState("pending");
             }
@@ -451,7 +453,7 @@ export function CheckoutSuccessContent() {
           }
 
           throw new Error(
-            data?.message || data?.error || "Razorpay payment verification failed",
+            data?.message || data?.error || tp("Razorpay payment verification failed"),
           );
         }
       } catch (error) {
@@ -460,7 +462,7 @@ export function CheckoutSuccessContent() {
           setVerificationMessage(
             error instanceof Error
               ? error.message
-              : "Razorpay payment verification failed",
+              : tp("Razorpay payment verification failed"),
           );
           setVerificationState("failed");
         }
@@ -497,14 +499,14 @@ export function CheckoutSuccessContent() {
         }
 
         throw new Error(
-          data?.message || data?.error || "Paystack payment verification failed",
+          data?.message || data?.error || tp("Paystack payment verification failed"),
         );
       } catch (error) {
         console.error("Failed to verify Paystack transaction:", error);
         setVerificationMessage(
           error instanceof Error
             ? error.message
-            : "Paystack payment verification failed",
+            : tp("Paystack payment verification failed"),
         );
         setVerificationState("failed");
       }
@@ -539,7 +541,7 @@ export function CheckoutSuccessContent() {
             }
             if (!cancelled) {
               setVerificationMessage(
-                "Pesapal is still processing the payment. We'll confirm the order when the payment status changes.",
+                tp("Pesapal is still processing the payment. We'll confirm the order when the payment status changes."),
               );
               setVerificationState("pending");
             }
@@ -547,7 +549,7 @@ export function CheckoutSuccessContent() {
           }
           if (!res.ok || !data?.success) {
             throw new Error(
-              data?.message || data?.error || "Pesapal payment verification failed",
+              data?.message || data?.error || tp("Pesapal payment verification failed"),
             );
           }
 
@@ -563,7 +565,7 @@ export function CheckoutSuccessContent() {
           }
 
           if (["failed", "reversed", "invalid"].includes(status)) {
-            throw new Error(`Pesapal payment status: ${status}`);
+            throw new Error(tp("Pesapal payment status: {status}", { status }));
           }
 
           if (attempt < PAYMENT_VERIFY_ATTEMPTS - 1) {
@@ -573,7 +575,7 @@ export function CheckoutSuccessContent() {
 
           if (!cancelled) {
             setVerificationMessage(
-              "Pesapal is still processing the payment. We'll confirm the order when the payment status changes.",
+              tp("Pesapal is still processing the payment. We'll confirm the order when the payment status changes."),
             );
             setVerificationState("pending");
           }
@@ -584,7 +586,7 @@ export function CheckoutSuccessContent() {
           setVerificationMessage(
             error instanceof Error
               ? error.message
-              : "Pesapal payment verification failed",
+              : tp("Pesapal payment verification failed"),
           );
           setVerificationState("failed");
         }
@@ -625,7 +627,7 @@ export function CheckoutSuccessContent() {
             }
             if (!cancelled) {
               setVerificationMessage(
-                "We're still waiting for your payment confirmation. We'll confirm the order as soon as the payment goes through.",
+                tp("We're still waiting for your payment confirmation. We'll confirm the order as soon as the payment goes through."),
               );
               setVerificationState("pending");
             }
@@ -633,7 +635,7 @@ export function CheckoutSuccessContent() {
           }
           if (!res.ok || !data?.success) {
             throw new Error(
-              data?.message || data?.error || "ioTec payment verification failed",
+              data?.message || data?.error || tp("ioTec payment verification failed"),
             );
           }
 
@@ -649,7 +651,7 @@ export function CheckoutSuccessContent() {
           }
 
           if (["failed", "invalid"].includes(status)) {
-            throw new Error(`ioTec payment status: ${status}`);
+            throw new Error(tp("ioTec payment status: {status}", { status }));
           }
 
           if (attempt < IOTEC_VERIFY_ATTEMPTS - 1) {
@@ -659,7 +661,7 @@ export function CheckoutSuccessContent() {
 
           if (!cancelled) {
             setVerificationMessage(
-              "We're still waiting for your payment confirmation. We'll confirm the order as soon as the payment goes through.",
+              tp("We're still waiting for your payment confirmation. We'll confirm the order as soon as the payment goes through."),
             );
             setVerificationState("pending");
           }
@@ -670,7 +672,7 @@ export function CheckoutSuccessContent() {
           setVerificationMessage(
             error instanceof Error
               ? error.message
-              : "ioTec payment verification failed",
+              : tp("ioTec payment verification failed"),
           );
           setVerificationState("failed");
         }
@@ -710,7 +712,7 @@ export function CheckoutSuccessContent() {
             }
             if (!cancelled) {
               setVerificationMessage(
-                "We're still waiting for your payment confirmation. We'll confirm the order as soon as the payment goes through.",
+                tp("We're still waiting for your payment confirmation. We'll confirm the order as soon as the payment goes through."),
               );
               setVerificationState("pending");
             }
@@ -720,7 +722,7 @@ export function CheckoutSuccessContent() {
             throw new Error(
               data?.message ||
                 data?.error ||
-                "Orange Money payment verification failed",
+                tp("Orange Money payment verification failed"),
             );
           }
 
@@ -736,7 +738,7 @@ export function CheckoutSuccessContent() {
           }
 
           if (["failed", "invalid"].includes(status)) {
-            throw new Error(`Orange Money payment status: ${status}`);
+            throw new Error(tp("Orange Money payment status: {status}", { status }));
           }
 
           if (attempt < ORANGE_MONEY_VERIFY_ATTEMPTS - 1) {
@@ -746,7 +748,7 @@ export function CheckoutSuccessContent() {
 
           if (!cancelled) {
             setVerificationMessage(
-              "We're still waiting for your payment confirmation. We'll confirm the order as soon as the payment goes through.",
+              tp("We're still waiting for your payment confirmation. We'll confirm the order as soon as the payment goes through."),
             );
             setVerificationState("pending");
           }
@@ -757,7 +759,7 @@ export function CheckoutSuccessContent() {
           setVerificationMessage(
             error instanceof Error
               ? error.message
-              : "Orange Money payment verification failed",
+              : tp("Orange Money payment verification failed"),
           );
           setVerificationState("failed");
         }
@@ -793,7 +795,7 @@ export function CheckoutSuccessContent() {
             }
             if (!cancelled) {
               setVerificationMessage(
-                "We're still waiting for your payment confirmation. We'll confirm the order as soon as the payment goes through.",
+                tp("We're still waiting for your payment confirmation. We'll confirm the order as soon as the payment goes through."),
               );
               setVerificationState("pending");
             }
@@ -803,7 +805,7 @@ export function CheckoutSuccessContent() {
             throw new Error(
               data?.message ||
                 data?.error ||
-                "MTN MoMo payment verification failed",
+                tp("MTN MoMo payment verification failed"),
             );
           }
 
@@ -821,10 +823,10 @@ export function CheckoutSuccessContent() {
           if (status === "failed") {
             const reason = String(data.data?.reason || "").toUpperCase();
             throw new Error(
-              MTN_MOMO_FAILURE_MESSAGES[reason] ||
+              tp(MTN_MOMO_FAILURE_MESSAGES[reason]) ||
                 (reason
-                  ? `MTN MoMo payment failed: ${reason}`
-                  : "MTN MoMo payment failed"),
+                  ? tp("MTN MoMo payment failed: {reason}", { reason })
+                  : tp("MTN MoMo payment failed")),
             );
           }
 
@@ -835,7 +837,7 @@ export function CheckoutSuccessContent() {
 
           if (!cancelled) {
             setVerificationMessage(
-              "We're still waiting for your payment confirmation. We'll confirm the order as soon as the payment goes through.",
+              tp("We're still waiting for your payment confirmation. We'll confirm the order as soon as the payment goes through."),
             );
             setVerificationState("pending");
           }
@@ -846,7 +848,7 @@ export function CheckoutSuccessContent() {
           setVerificationMessage(
             error instanceof Error
               ? error.message
-              : "MTN MoMo payment verification failed",
+              : tp("MTN MoMo payment verification failed"),
           );
           setVerificationState("failed");
         }
@@ -886,7 +888,7 @@ export function CheckoutSuccessContent() {
               }),
             })
           : await fetch(`/api/orders/${invoiceId}/invoice`);
-      if (!res.ok) throw new Error("Failed to download invoice");
+      if (!res.ok) throw new Error(tp("Failed to download invoice"));
 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -934,11 +936,11 @@ export function CheckoutSuccessContent() {
           <CardContent className="pt-8 pb-8">
             <Clock3 className="h-16 w-16 mx-auto text-primary mb-4" />
             <h1 className="text-xl font-bold mb-2">
-              Payment confirmation pending
+              {tp("Payment confirmation pending")}
             </h1>
             <p className="text-muted-foreground mb-6">
               {verificationMessage ||
-                "We're still confirming your order. Please check back shortly."}
+                tp("We're still confirming your order. Please check back shortly.")}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button asChild>
@@ -966,11 +968,11 @@ export function CheckoutSuccessContent() {
           <CardContent className="pt-8 pb-8">
             <CircleAlert className="h-16 w-16 mx-auto text-destructive mb-4" />
             <h1 className="text-xl font-bold mb-2">
-              Payment could not be confirmed
+              {tp("Payment could not be confirmed")}
             </h1>
             <p className="text-muted-foreground mb-6">
               {verificationMessage ||
-                "We could not confirm this payment. Please try again."}
+                tp("We could not confirm this payment. Please try again.")}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button asChild>

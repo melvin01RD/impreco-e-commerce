@@ -51,6 +51,7 @@ import { getPreorderBalanceDue } from "@/lib/orders/order-payment-status";
 import { getFulfillmentPaymentBlock } from "@/lib/orders/fulfillment-payment-gate";
 import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce-table-header";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface PreorderItem {
   name: string;
@@ -389,6 +390,7 @@ export function PreordersDataTable({
   data,
   pagination,
 }: PreordersDataTableProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const { formatPrice } = useCurrency();
 
@@ -444,8 +446,8 @@ export function PreordersDataTable({
         action === "cancel" &&
         !window.confirm(
           scope === "vendor"
-            ? "Cancel your part of this pre-order and refund what the customer paid for it?"
-            : "Cancel this pre-order and refund everything the customer has paid?",
+            ? tp("Cancel your part of this pre-order and refund what the customer paid for it?")
+            : tp("Cancel this pre-order and refund everything the customer has paid?"),
         )
       ) {
         return;
@@ -461,14 +463,14 @@ export function PreordersDataTable({
           // has to act on, so it is a warning rather than a success line they
           // would scroll past.
           if (refund?.pending) {
-            toast.warning("Pre-order cancelled — the refund is still being processed");
+            toast.warning(tp("Pre-order cancelled — the refund is still being processed"));
           } else if (refund && !refund.refunded && refund.reason) {
-            toast.warning(`Pre-order cancelled — ${refund.reason}`);
+            toast.warning(tp("Pre-order cancelled — {reason}", { reason: refund.reason }));
           } else {
             toast.success(
               scope === "vendor"
-                ? "Your part of the pre-order was cancelled and refunded"
-                : "Pre-order cancelled and refunded",
+                ? tp("Your part of the pre-order was cancelled and refunded")
+                : tp("Pre-order cancelled and refunded"),
             );
           }
         } else {
@@ -477,20 +479,20 @@ export function PreordersDataTable({
           toast.success(
             result?.outcomeMessage ||
               (action === "withdraw_ready"
-                ? "Goods are no longer marked available"
+                ? tp("Goods are no longer marked available")
                 : action === "resend_notice"
-                  ? "Balance notice sent again"
+                  ? tp("Balance notice sent again")
                   : action === "retry"
-                    ? "Tried again"
+                    ? tp("Tried again")
                     : action === "ready"
-                      ? "Pre-order updated"
-                      : "Balance request sent"),
+                      ? tp("Pre-order updated")
+                      : tp("Balance request sent")),
           );
         }
         list.refetch();
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Failed to update pre-order",
+          error instanceof Error ? error.message : tp("Failed to update pre-order"),
         );
       }
     },
@@ -511,12 +513,12 @@ export function PreordersDataTable({
           ...(balanceNote.trim() ? { note: balanceNote.trim() } : {}),
         },
       );
-      toast.success(`Balance recorded on ${balanceTarget.orderNumber}`);
+      toast.success(tp("Balance recorded on {orderNumber}", { orderNumber: balanceTarget.orderNumber }));
       setBalanceTarget(null);
       list.refetch();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to record the balance",
+        error instanceof Error ? error.message : tp("Failed to record the balance"),
       );
     } finally {
       setIsBalanceSubmitting(false);
@@ -551,12 +553,12 @@ export function PreordersDataTable({
           const skipped = result?.skipped || [];
           if (skipped.length > 0) {
             toast.warning(
-              `${skipped.length} pre-order(s) kept their date: ${skipped
+              tp("{count} pre-order(s) kept their date: {join}", { count: skipped.length, join: skipped
                 .map((row) => `${row.orderNumber} (${row.reason})`)
-                .join("; ")}`,
+                .join("; ") }),
             );
           } else {
-            toast.success("Selected pre-orders updated");
+            toast.success(tp("Selected pre-orders updated"));
           }
           setDelayTarget(null);
           list.refetch();
@@ -564,7 +566,7 @@ export function PreordersDataTable({
           toast.error(
             error instanceof Error
               ? error.message
-              : "Failed to update pre-orders",
+              : tp("Failed to update pre-orders"),
           );
         }
         return;
@@ -575,12 +577,12 @@ export function PreordersDataTable({
           `/api/${scope}/preorders/${delayTarget.ids[0]}`,
           body,
         );
-        toast.success("Pre-order release date updated");
+        toast.success(tp("Pre-order release date updated"));
         setDelayTarget(null);
         list.refetch();
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Failed to update pre-order",
+          error instanceof Error ? error.message : tp("Failed to update pre-order"),
         );
       }
     } finally {
@@ -613,7 +615,7 @@ export function PreordersDataTable({
       if (
         action === "cancel" &&
         !window.confirm(
-          `Cancel ${items.length} selected pre-order(s) and refund everything the customers have paid?`,
+          tp("Cancel {count} selected pre-order(s) and refund everything the customers have paid?", { count: items.length }),
         )
       ) {
         return;
@@ -634,37 +636,37 @@ export function PreordersDataTable({
           // Named, with the reason: a silent "updated" over rows that were
           // refused leaves the admin believing shipped or unpaid orders moved.
           toast.warning(
-            `${skipped.length} pre-order(s) were left unchanged: ${skipped
+            tp("{count} pre-order(s) were left unchanged: {join}", { count: skipped.length, join: skipped
               .map((row) => `${row.orderNumber} (${row.reason})`)
-              .join("; ")}`,
+              .join("; ") }),
           );
         }
         if (action === "cancel" && needsAttention.length > 0) {
           // Named rather than counted: an admin has to go and refund these by
           // hand, and "3 failed" sends them hunting through the whole list.
           toast.warning(
-            `Cancelled, but ${needsAttention.length} refund(s) need to be issued by hand: ${needsAttention
+            tp("Cancelled, but {count} refund(s) need to be issued by hand: {join}", { count: needsAttention.length, join: needsAttention
               .map((row) => row.orderNumber)
               .filter(Boolean)
-              .join(", ")}`,
+              .join(", ") }),
           );
         } else if (action === "cancel") {
           toast.success(
-            `Cancelled and refunded ${result?.refunded ?? items.length} pre-order(s)`,
+            tp("Cancelled and refunded {count} pre-order(s)", { count: result?.refunded ?? items.length }),
           );
         } else if (waitingVendors.length > 0) {
           toast.success(
-            `Updated. ${waitingVendors.length} order(s) are still waiting for consignments to be marked available.`,
+            tp("Updated. {count} order(s) are still waiting for consignments to be marked available.", { count: waitingVendors.length }),
           );
         } else if (skipped.length === 0) {
-          toast.success("Selected pre-orders updated");
+          toast.success(tp("Selected pre-orders updated"));
         }
         list.refetch();
       } catch (error) {
         toast.error(
           error instanceof Error
             ? error.message
-            : "Failed to update pre-orders",
+            : tp("Failed to update pre-orders"),
         );
       }
     },
@@ -689,14 +691,14 @@ export function PreordersDataTable({
 
   const tabs = useMemo<DataTableTab[]>(
     () => [
-      { id: "all", label: "All" },
-      { id: "reserved", label: "Reserved" },
-      { id: "payment_due", label: "Payment due" },
-      { id: "delayed", label: "Delayed" },
-      { id: "ready", label: "Ready" },
-      { id: "due_soon", label: "Due soon" },
-      { id: "overdue", label: "Overdue" },
-      { id: "cancelled", label: "Cancelled" },
+      { id: "all", label: tp("All") },
+      { id: "reserved", label: tp("Reserved") },
+      { id: "payment_due", label: tp("Payment due") },
+      { id: "delayed", label: tp("Delayed") },
+      { id: "ready", label: tp("Ready") },
+      { id: "due_soon", label: tp("Due soon") },
+      { id: "overdue", label: tp("Overdue") },
+      { id: "cancelled", label: tp("Cancelled") },
     ],
     [],
   );
@@ -705,7 +707,7 @@ export function PreordersDataTable({
     () => [
       {
         id: "status",
-        label: "Status",
+        label: tp("Status"),
         type: "select",
         options: tabs.map((tab) => ({ label: tab.label, value: tab.id })),
       },
@@ -717,7 +719,7 @@ export function PreordersDataTable({
     () => [
       {
         id: "order",
-        header: "Pre-order",
+        header: tp("Pre-order"),
         className: "w-[126px] max-w-[126px] !px-4",
         headerClassName: "!px-4",
         cell: (row) => (
@@ -736,21 +738,21 @@ export function PreordersDataTable({
       },
       {
         id: "customer",
-        header: "Customer",
+        header: tp("Customer"),
         className: "w-[174px] max-w-[174px] !px-4",
         headerClassName: "!px-4",
         cell: (row) => (
           <div className="min-w-0">
             <TextCell value={row.customerId?.name || "Customer"} />
             <p className="truncate text-xs text-muted-foreground">
-              {row.customerId?.email || "No email"}
+              {row.customerId?.email || tp("No email")}
             </p>
           </div>
         ),
       },
       {
         id: "items",
-        header: "Items",
+        header: tp("Items"),
         className: "w-[230px] max-w-[230px] !px-4",
         headerClassName: "!px-4",
         cell: (row) => {
@@ -759,7 +761,7 @@ export function PreordersDataTable({
             <div className="min-w-0">
               <TextCell value={getPurchasedLabel(items)} truncate maxWidth="205px" />
               <p className="text-xs text-muted-foreground">
-                {getItemsCount(items)} reserved
+                {getItemsCount(items)} {tp("reserved")}
               </p>
             </div>
           );
@@ -767,14 +769,14 @@ export function PreordersDataTable({
       },
       {
         id: "release",
-        header: "Expected",
+        header: tp("Expected"),
         className: "w-[104px] max-w-[104px] !px-4",
         headerClassName: "!px-4",
         cell: (row) => <DateCell date={getReleaseDate(row, scope)} format="medium" />,
       },
       {
         id: "preorderStatus",
-        header: "Pre-order status",
+        header: tp("Pre-order status"),
         className: "w-[134px] max-w-[134px] !px-4",
         headerClassName: "!px-4",
         cell: (row) => {
@@ -784,11 +786,11 @@ export function PreordersDataTable({
             return (
               <div className="min-w-0">
                 <span className={`${STATUS_CHIP_CLASS} ${WORKFLOW_TONE[workflow.tone]}`}>
-                  {workflow.label}
+                  {tp(workflow.label)}
                 </span>
                 {workflow.detail ? (
-                  <p className="truncate text-xs text-muted-foreground" title={workflow.detail}>
-                    {workflow.detail}
+                  <p className="truncate text-xs text-muted-foreground" title={tp(workflow.detail)}>
+                    {tp(workflow.detail)}
                   </p>
                 ) : null}
               </div>
@@ -811,11 +813,11 @@ export function PreordersDataTable({
               <span
                 className={`${STATUS_CHIP_CLASS} ${getPreorderStatusStyles(status)}`}
               >
-                {PREORDER_STATUS_LABELS[status] || status}
+                {tp(PREORDER_STATUS_LABELS[status]) || status}
               </span>
               {chargeAt ? (
                 <p className="truncate text-xs text-muted-foreground">
-                  Card on or after {chargeAt}
+                  {tp("Card on or after")} {chargeAt}
                 </p>
               ) : null}
             </div>
@@ -824,31 +826,31 @@ export function PreordersDataTable({
       },
       {
         id: "fulfillment",
-        header: "Fulfillment",
+        header: tp("Fulfillment"),
         className: "w-[110px] max-w-[110px] !px-4",
         headerClassName: "!px-4",
         cell: (row) => (
           <span className={`${STATUS_CHIP_CLASS} ${getOrderStatusStyles(row.status)}`}>
-            {ORDER_STATUS_LABELS[row.status] || row.status}
+            {tp(ORDER_STATUS_LABELS[row.status]) || row.status}
           </span>
         ),
       },
       {
         id: "payment",
-        header: "Payment",
+        header: tp("Payment"),
         className: "w-[92px] max-w-[92px] !px-4",
         headerClassName: "!px-4",
         cell: (row) => (
           <span
             className={`${STATUS_CHIP_CLASS} ${getPaymentStatusStyles(row.paymentStatus)}`}
           >
-            {PAYMENT_STATUS_LABELS[row.paymentStatus] || row.paymentStatus}
+            {tp(PAYMENT_STATUS_LABELS[row.paymentStatus]) || row.paymentStatus}
           </span>
         ),
       },
       {
         id: "terms",
-        header: "Terms",
+        header: tp("Terms"),
         className: "w-[124px] max-w-[124px] !px-4",
         headerClassName: "!px-4",
         cell: (row) => {
@@ -867,7 +869,7 @@ export function PreordersDataTable({
           // column (cells are `whitespace-nowrap`) and printed over the Subtotal.
           return (
             <div className="min-w-0">
-              <div className="font-medium">{label}</div>
+              <div className="font-medium">{tp(label)}</div>
               {mode !== "full" ? (
                 <>
                   <p className="truncate text-xs text-muted-foreground" title={dueNow}>
@@ -886,7 +888,7 @@ export function PreordersDataTable({
       },
       {
         id: "total",
-        header: scope === "vendor" ? "Subtotal" : "Total",
+        header: scope === "vendor" ? tp("Subtotal") : tp("Total"),
         className: "w-[92px] max-w-[92px] !px-4",
         headerClassName: "!px-4",
         cell: (row) => {
@@ -902,7 +904,7 @@ export function PreordersDataTable({
   const tableHeader = useMemo(
     () =>
       buildAdminCommerceTableHeader({
-        title: "Pre-orders",
+        title: tp("Pre-orders"),
       }),
     [],
   );
@@ -922,7 +924,7 @@ export function PreordersDataTable({
       const actions: DataTableAction[] = [
         {
           id: "view",
-          label: "View order",
+          label: tp("View order"),
           icon: <Eye className="h-4 w-4" />,
           href: `/${scope}/orders/${row._id}`,
         },
@@ -954,9 +956,9 @@ export function PreordersDataTable({
         if (canEditPreorder && ownWaiting && !ownReady) {
           actions.push({
             id: "ready",
-            label: "Mark goods available",
+            label: tp("Mark goods available"),
             disabled: Boolean(paymentBlock),
-            hint: paymentBlock ? "Payment not received" : undefined,
+            hint: paymentBlock ? tp("Payment not received") : undefined,
             icon: <CheckCircle2 className="h-4 w-4" />,
             onClick: () => void runAction(row._id, "ready"),
           });
@@ -964,7 +966,7 @@ export function PreordersDataTable({
         if (canEditPreorder && ownWaiting && ownReady && !requestOpen) {
           actions.push({
             id: "withdraw_ready",
-            label: "Withdraw goods available",
+            label: tp("Withdraw goods available"),
             icon: <Undo2 className="h-4 w-4" />,
             onClick: () => void runAction(row._id, "withdraw_ready"),
           });
@@ -972,7 +974,7 @@ export function PreordersDataTable({
         if (canEditPreorder && collection?.state === "awaiting_payment" && hasOutstandingBalance) {
           actions.push({
             id: "payment_due",
-            label: "Send balance reminder",
+            label: tp("Send balance reminder"),
             icon: <CreditCard className="h-4 w-4" />,
             onClick: () => void runAction(row._id, "payment_due"),
           });
@@ -980,7 +982,7 @@ export function PreordersDataTable({
         if (canEditPreorder && ownWaiting) {
           actions.push({
             id: "delay",
-            label: "Update release date",
+            label: tp("Update release date"),
             icon: <Clock3 className="h-4 w-4" />,
             onClick: () => void runDelayAction(row._id),
           });
@@ -993,8 +995,8 @@ export function PreordersDataTable({
             // Declares every waiting consignment's goods available. With a
             // balance owed, it is requested (with its advance notice) once the
             // stock is allocated; with nothing owed, the goods are released.
-            label: hasOutstandingBalance ? "Request balance" : "Move to fulfillment",
-            hint: paymentBlock ? "Payment not received" : undefined,
+            label: hasOutstandingBalance ? tp("Request balance") : tp("Move to fulfillment"),
+            hint: paymentBlock ? tp("Payment not received") : undefined,
             icon: hasOutstandingBalance ? (
               <CreditCard className="h-4 w-4" />
             ) : (
@@ -1007,7 +1009,7 @@ export function PreordersDataTable({
         if (canEditPreorder && collection?.state === "attention") {
           actions.push({
             id: "resend_notice",
-            label: "Resend balance notice",
+            label: tp("Resend balance notice"),
             icon: <RotateCcw className="h-4 w-4" />,
             onClick: () => void runAction(row._id, "resend_notice"),
           });
@@ -1019,7 +1021,7 @@ export function PreordersDataTable({
         ) {
           actions.push({
             id: "payment_due",
-            label: "Send balance reminder",
+            label: tp("Send balance reminder"),
             icon: <CreditCard className="h-4 w-4" />,
             onClick: () => void runAction(row._id, "payment_due"),
           });
@@ -1030,7 +1032,7 @@ export function PreordersDataTable({
         if (canEditPreorder && (waiting || preorderStatus === "payment_due")) {
           actions.push({
             id: "delay",
-            label: "Update release date",
+            label: tp("Update release date"),
             icon: <Clock3 className="h-4 w-4" />,
             onClick: () => void runDelayAction(row._id),
           });
@@ -1047,7 +1049,7 @@ export function PreordersDataTable({
       ) {
         actions.push({
           id: "retry",
-          label: "Retry release",
+          label: tp("Retry release"),
           icon: <RotateCcw className="h-4 w-4" />,
           onClick: () => void runAction(row._id, "retry"),
         });
@@ -1059,7 +1061,7 @@ export function PreordersDataTable({
       if (scope === "admin" && canEditPreorder && hasOutstandingBalance) {
         actions.push({
           id: "record-balance",
-          label: "Record balance received",
+          label: tp("Record balance received"),
           icon: <Banknote className="h-4 w-4" />,
           onClick: () => {
             setBalanceTarget({
@@ -1094,7 +1096,7 @@ export function PreordersDataTable({
       ) {
         actions.push({
           id: "cancel",
-          label: "Cancel pre-order",
+          label: tp("Cancel pre-order"),
           icon: <XCircle className="h-4 w-4" />,
           variant: "destructive",
           onClick: () => void runAction(row._id, "cancel"),
@@ -1111,7 +1113,7 @@ export function PreordersDataTable({
       ...(tableHeader.toolbarActions || []),
       {
         id: "export",
-        label: "Export",
+        label: tp("Export"),
         icon: <Download className="h-4 w-4" />,
         onClick: exportCsv,
       },
@@ -1125,26 +1127,26 @@ export function PreordersDataTable({
         ? [
             {
               id: "ready",
-              label: "Move to fulfillment",
+              label: tp("Move to fulfillment"),
               icon: <CheckCircle2 className="h-4 w-4" />,
               onClick: (items: PreorderOrder[]) => runBulkAction(items, "ready"),
             },
             {
               id: "payment_due",
-              label: "Request balances",
+              label: tp("Request balances"),
               icon: <CreditCard className="h-4 w-4" />,
               onClick: (items: PreorderOrder[]) =>
                 runBulkAction(items, "payment_due"),
             },
             {
               id: "delay",
-              label: "Update release date",
+              label: tp("Update release date"),
               icon: <Clock3 className="h-4 w-4" />,
               onClick: (items: PreorderOrder[]) => runBulkAction(items, "delay"),
             },
             {
               id: "cancel",
-              label: "Cancel pre-orders",
+              label: tp("Cancel pre-orders"),
               icon: <XCircle className="h-4 w-4" />,
               variant: "destructive" as const,
               onClick: (items: PreorderOrder[]) => runBulkAction(items, "cancel"),
@@ -1172,7 +1174,7 @@ export function PreordersDataTable({
         activeTab={list.activeTab}
         onTabChange={list.handleTabChange}
         searchable
-        searchPlaceholder="Search order or product"
+        searchPlaceholder={tp("Search order or product")}
         searchValue={list.search}
         onSearchChange={list.handleSearchChange}
         filters={filters}
@@ -1187,7 +1189,7 @@ export function PreordersDataTable({
         onRowClick={(row) =>
           router.push(`/${scope}/orders/${row._id}`)
         }
-        emptyMessage="Pre-orders will appear here after customers reserve products marked for pre-order."
+        emptyMessage={tp("Pre-orders will appear here after customers reserve products marked for pre-order.")}
         emptyIcon={<PackageCheck className="h-6 w-6" />}
         actions={tableHeader.actions}
         toolbarActions={toolbarActions}
@@ -1209,18 +1211,18 @@ export function PreordersDataTable({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Update release date</DialogTitle>
+            <DialogTitle>{tp("Update release date")}</DialogTitle>
             <DialogDescription>
               {scope === "vendor"
-                ? "The customer is told the new date and your reason, and offered a full refund if it no longer works for them."
-                : "Customers are told the new expected ship date and the reason, and offered a full refund if it no longer works for them."}
+                ? tp("The customer is told the new date and your reason, and offered a full refund if it no longer works for them.")
+                : tp("Customers are told the new expected ship date and the reason, and offered a full refund if it no longer works for them.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <div className="space-y-2">
               <label className="text-sm font-medium" htmlFor="preorder-delay-date">
-                New expected ship date
+                {tp("New expected ship date")}
               </label>
               <Input
                 id="preorder-delay-date"
@@ -1234,7 +1236,7 @@ export function PreordersDataTable({
                 className="text-sm font-medium"
                 htmlFor="preorder-delay-reason"
               >
-                Delay reason
+                {tp("Delay reason")}
                 {scope === "vendor" ? (
                   <span className="text-destructive"> *</span>
                 ) : null}
@@ -1243,7 +1245,7 @@ export function PreordersDataTable({
                 id="preorder-delay-reason"
                 value={delayReason}
                 onChange={(event) => setDelayReason(event.target.value)}
-                placeholder="Supplier delay, customs hold, production update..."
+                placeholder={tp("Supplier delay, customs hold, production update...")}
                 rows={3}
               />
             </div>
@@ -1256,7 +1258,7 @@ export function PreordersDataTable({
               onClick={() => setDelayTarget(null)}
               disabled={isDelaySubmitting}
             >
-              Cancel
+              {tp("Cancel")}
             </Button>
             <Button
               type="button"
@@ -1269,7 +1271,7 @@ export function PreordersDataTable({
                 (scope === "vendor" && !delayReason.trim())
               }
             >
-              {isDelaySubmitting ? "Updating..." : "Update and notify"}
+              {isDelaySubmitting ? tp("Updating...") : tp("Update and notify")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1283,7 +1285,7 @@ export function PreordersDataTable({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Record balance received</DialogTitle>
+            <DialogTitle>{tp("Record balance received")}</DialogTitle>
             <DialogDescription>
               For money that reached you outside the store — a bank transfer,
               cash, or a payment link on another gateway. This settles the order
@@ -1302,8 +1304,7 @@ export function PreordersDataTable({
                 </span>
               </div>
               <p className="text-muted-foreground mt-1 text-xs">
-                The whole balance, or nothing — a part payment would mark the
-                order paid while it is not.
+                {tp("The whole balance, or nothing — a part payment would mark the order paid while it is not.")}
               </p>
             </div>
             <div className="space-y-2">
@@ -1311,17 +1312,17 @@ export function PreordersDataTable({
                 className="text-sm font-medium"
                 htmlFor="preorder-balance-method"
               >
-                How it was paid
+                {tp("How it was paid")}
               </label>
               <Input
                 id="preorder-balance-method"
                 value={balanceMethod}
                 onChange={(event) => setBalanceMethod(event.target.value)}
-                placeholder="Bank transfer, cash, mobile money..."
+                placeholder={tp("Bank transfer, cash, mobile money...")}
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Where it landed</label>
+              <label className="text-sm font-medium">{tp("Where it landed")}</label>
               <Select
                 value={balancePaidFrom}
                 onValueChange={(value) =>
@@ -1332,9 +1333,9 @@ export function PreordersDataTable({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="bank">Bank account</SelectItem>
-                  <SelectItem value="cash">Cash in hand</SelectItem>
-                  <SelectItem value="gateway">Gateway balance</SelectItem>
+                  <SelectItem value="bank">{tp("Bank account")}</SelectItem>
+                  <SelectItem value="cash">{tp("Cash in hand")}</SelectItem>
+                  <SelectItem value="gateway">{tp("Gateway balance")}</SelectItem>
                 </SelectContent>
               </Select>
               <p className="text-muted-foreground text-xs">
@@ -1347,13 +1348,13 @@ export function PreordersDataTable({
                 className="text-sm font-medium"
                 htmlFor="preorder-balance-reference"
               >
-                Reference
+                {tp("Reference")}
               </label>
               <Input
                 id="preorder-balance-reference"
                 value={balanceReference}
                 onChange={(event) => setBalanceReference(event.target.value)}
-                placeholder="Transfer id, receipt number..."
+                placeholder={tp("Transfer id, receipt number...")}
               />
             </div>
             <div className="space-y-2">
@@ -1361,13 +1362,13 @@ export function PreordersDataTable({
                 className="text-sm font-medium"
                 htmlFor="preorder-balance-note"
               >
-                Internal note (optional)
+                {tp("Internal note (optional)")}
               </label>
               <Textarea
                 id="preorder-balance-note"
                 value={balanceNote}
                 onChange={(event) => setBalanceNote(event.target.value)}
-                placeholder="Where the proof of payment lives, who confirmed it..."
+                placeholder={tp("Where the proof of payment lives, who confirmed it...")}
                 rows={3}
               />
             </div>
@@ -1380,7 +1381,7 @@ export function PreordersDataTable({
               onClick={() => setBalanceTarget(null)}
               disabled={isBalanceSubmitting}
             >
-              Cancel
+              {tp("Cancel")}
             </Button>
             <Button
               type="button"
@@ -1388,8 +1389,8 @@ export function PreordersDataTable({
               disabled={!balanceReference.trim() || isBalanceSubmitting}
             >
               {isBalanceSubmitting
-                ? "Recording..."
-                : `Record ${formatPrice(balanceTarget?.amount || 0)}`}
+                ? tp("Recording...")
+                : tp("Record {amount}", { amount: formatPrice(balanceTarget?.amount || 0) })}
             </Button>
           </DialogFooter>
         </DialogContent>

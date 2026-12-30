@@ -6,6 +6,7 @@ import { ReturnsStatsStrip } from "@/components/admin/returns-stats-strip";
 import { STAFF_PERMISSIONS } from "@/config/permissions.config";
 import { requireAdminOrStaffPageAccess } from "@/lib/access/staff-page-guard";
 import { canIssueRefunds } from "@/lib/access/rbac";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -14,6 +15,7 @@ interface PageProps {
 export default async function AdminReturnsPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tp = officePhraseFor(locale);
 
   const { session, staffScope } = await requireAdminOrStaffPageAccess({
     locale,
@@ -24,11 +26,10 @@ export default async function AdminReturnsPage({ params }: PageProps) {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
-          Returns and refunds
+          {tp("Returns and refunds")}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Review customer return requests, approve received items, and issue
-          refunds through the original payment method when available.
+          {tp("Review customer return requests, approve received items, and issue refunds through the original payment method when available.")}
         </p>
       </div>
       <Suspense fallback={<AdminStatsStripSkeleton items={4} />}>

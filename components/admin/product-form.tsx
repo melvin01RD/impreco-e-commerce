@@ -110,6 +110,7 @@ import type {
 } from "@/lib/products/form-options-types";
 import type { ProductFeatures } from "@/lib/products/product-features";
 import { MAX_PRODUCT_MEDIA } from "@/lib/products/media-limits";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface ProductFormProps {
   productId?: string;
@@ -174,6 +175,7 @@ export function ProductForm({
   area = "admin",
   productFeatures,
 }: ProductFormProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -1028,7 +1030,7 @@ export function ProductForm({
         }
       } catch (error) {
         console.error("Failed to fetch product:", error);
-        toast.error("Failed to load product");
+        toast.error(tp("Failed to load product"));
       } finally {
         setIsFetchingProduct(false);
       }
@@ -1069,7 +1071,7 @@ export function ProductForm({
         const ok = await confirm({
           title: t.has("admin.productForm.boostRelease.title")
             ? t("admin.productForm.boostRelease.title")
-            : "This product has booked sponsored days",
+            : tp("This product has booked sponsored days"),
           // Interpolation goes through t() itself — the ICU formatter throws on
           // a placeholder with no value — so the fallback gets the same
           // substitution by hand.
@@ -1084,16 +1086,16 @@ export function ProductForm({
                 ? t("admin.productForm.boostRelease.descriptionDaysOnly", {
                     days: impact.days.length,
                   })
-                : `Taking it off the storefront releases ${impact.days.length} booked day(s) back to the marketplace calendar straight away. They can be resold immediately, and re-publishing will not get them back. The days are credited back to you at each booking's own daily rate.`
+                : tp("Taking it off the storefront releases {count} booked day(s) back to the marketplace calendar straight away. They can be resold immediately, and re-publishing will not get them back. The days are credited back to you at each booking's own daily rate.", { count: impact.days.length })
               : t.has("admin.productForm.boostRelease.description")
                 ? t("admin.productForm.boostRelease.description", {
                     days: impact.days.length,
                     credit: impact.credit,
                     currency: impact.currency,
                   })
-                : `Taking it off the storefront releases ${impact.days.length} booked day(s) back to the marketplace calendar straight away. They can be resold immediately, and re-publishing will not get them back. ${impact.credit} ${impact.currency} is credited back to you.`,
-          confirmText: t.has("common.continue") ? t("common.continue") : "Continue",
-          cancelText: t.has("common.cancel") ? t("common.cancel") : "Cancel",
+                : tp("Taking it off the storefront releases {count} booked day(s) back to the marketplace calendar straight away. They can be resold immediately, and re-publishing will not get them back. {credit} {currency} is credited back to you.", { count: impact.days.length, credit: impact.credit, currency: impact.currency }),
+          confirmText: t.has("common.continue") ? t("common.continue") : tp("Continue"),
+          cancelText: t.has("common.cancel") ? t("common.cancel") : tp("Cancel"),
           type: "danger",
         });
         if (!ok) return;
@@ -1119,9 +1121,9 @@ export function ProductForm({
         Number(data.shipping.weight ?? 0) <= 0;
     if (shippingContext.usesWeightRates && missingRequiredWeight) {
       form.setError("shipping.weight", {
-        message: "Weight is required for products using weight-based rates",
+        message: tp("Weight is required for products using weight-based rates"),
       });
-      toast.error("Add a weight for every shippable product or variant");
+      toast.error(tp("Add a weight for every shippable product or variant"));
       return;
     }
 
@@ -1382,8 +1384,8 @@ export function ProductForm({
       }
       toast.success(
         productId
-          ? "Product updated successfully"
-          : "Product created successfully",
+          ? tp("Product updated successfully")
+          : tp("Product created successfully"),
       );
       router.push(basePath);
     } catch (error) {
@@ -1545,7 +1547,7 @@ export function ProductForm({
 
   const ensureTitleForAI = () => {
     if (watchedTitle.trim()) return true;
-    toast.error("Add a product title before using AI generation");
+    toast.error(tp("Add a product title before using AI generation"));
     return false;
   };
 
@@ -1812,11 +1814,11 @@ export function ProductForm({
     if (!productId) return;
 
     const ok = await confirm({
-      title: "Delete product",
+      title: tp("Delete product"),
       description:
-        "Are you sure you want to delete this product? This action cannot be undone.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+        tp("Are you sure you want to delete this product? This action cannot be undone."),
+      confirmText: tp("Delete"),
+      cancelText: tp("Cancel"),
       type: "danger",
       confirmVariant: "destructive",
     });
@@ -1826,13 +1828,13 @@ export function ProductForm({
     setIsDeleting(true);
     try {
       await apiClient.delete(`${apiPath}/${productId}`);
-      toast.success("Product deleted successfully");
+      toast.success(tp("Product deleted successfully"));
       router.push(basePath);
     } catch (error) {
       toast.error(
         error instanceof Error && error.message
           ? error.message
-          : "Failed to delete product",
+          : tp("Failed to delete product"),
       );
     } finally {
       setIsDeleting(false);
@@ -1959,8 +1961,8 @@ export function ProductForm({
               }
               summaryAiAction={
                 <AiGenerateMenu
-                  label="Generate"
-                  placeholder="Generate a short overview of the product under 50 words…"
+                  label={tp("Generate")}
+                  placeholder={tp("Generate a short overview of the product under 50 words…")}
                   minChars={SUMMARY_MIN_CHARS}
                   maxChars={SUMMARY_MAX_CHARS}
                   request={summaryRequest}
@@ -1977,8 +1979,8 @@ export function ProductForm({
               }
               descriptionAiAction={
                 <AiGenerateMenu
-                  label="Generate"
-                  placeholder="Write a detailed product description…"
+                  label={tp("Generate")}
+                  placeholder={tp("Write a detailed product description…")}
                   format="html"
                   minChars={DESCRIPTION_MIN_CHARS}
                   maxChars={DESCRIPTION_MAX_CHARS}
@@ -2176,15 +2178,15 @@ export function ProductForm({
               title={watchedTitle}
               description={watchedDescription}
               entityLabel="product"
-              emptyTitle="Untitled Product"
+              emptyTitle={tp("Untitled Product")}
               emptyHandle="product-handle"
               pathPrefix="products"
               titleMaxChars={SEO_TITLE_MAX_CHARS}
               descriptionMaxChars={SEO_DESCRIPTION_MAX_CHARS}
               aiGenerateAction={
                 <AiGenerateMenu<AIAuthoringSeoDraft>
-                  label="Improve SEO"
-                  placeholder="Describe the SEO you want — keywords to target, tone, focus…"
+                  label={tp("Improve SEO")}
+                  placeholder={tp("Describe the SEO you want — keywords to target, tone, focus…")}
                   allowAttachment={false}
                   request={seoRequest}
                   loading={aiAuthoring.isLoading("product-seo")}

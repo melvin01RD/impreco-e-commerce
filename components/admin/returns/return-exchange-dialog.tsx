@@ -22,6 +22,7 @@ import {
   exchangeSplit,
   priceExchange,
 } from "@/lib/returns/exchange";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Exchanging a return (R7): choosing what goes out instead of the money, and
@@ -102,6 +103,7 @@ export function ReturnExchangeDialog({
   /** Called with the return as the server left it, after a change. */
   onDone: (updated?: Record<string, unknown>) => void;
 }) {
+  const tp = useOfficePhrase();
   const [state, setState] = useState<ExchangeState | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [lines, setLines] = useState<ExchangeLineState[]>([]);
@@ -131,7 +133,7 @@ export function ReturnExchangeDialog({
         setDelivery(String(loaded.delivery || 0));
       } catch (error) {
         if (!cancelled) {
-          setLoadError((error instanceof Error && error.message) || "Could not load the exchange");
+          setLoadError((error instanceof Error && error.message) || tp("Could not load the exchange"));
         }
       }
     })();
@@ -158,7 +160,7 @@ export function ReturnExchangeDialog({
         setOptions((data.data as ExchangeOption[]).slice(0, 8));
       } catch (error) {
         if (requestId === requestRef.current) {
-          toast.error((error instanceof Error && error.message) || "Products could not be loaded");
+          toast.error((error instanceof Error && error.message) || tp("Products could not be loaded"));
         }
       } finally {
         if (requestId === requestRef.current) setSearching(false);
@@ -247,7 +249,7 @@ export function ReturnExchangeDialog({
     });
     const data = await res.json().catch(() => null);
     if (!res.ok || !data?.success) {
-      toast.error(data?.message || "The exchange items could not be saved");
+      toast.error(data?.message || tp("The exchange items could not be saved"));
       return false;
     }
     const saved = data.data as ExchangeState;
@@ -262,7 +264,7 @@ export function ReturnExchangeDialog({
     setBusy("save");
     try {
       if (await save()) {
-        toast.success(lines.length > 0 ? "Exchange items saved" : "Exchange removed");
+        toast.success(lines.length > 0 ? tp("Exchange items saved") : tp("Exchange removed"));
         onDone();
         onOpenChange(false);
       }
@@ -286,19 +288,19 @@ export function ReturnExchangeDialog({
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.success) {
-        toast.error(data?.message || "The exchange order could not be made");
+        toast.error(data?.message || tp("The exchange order could not be made"));
         return;
       }
       const made = data.data?.exchangeOrder as { orderNumber?: string; owed?: number } | undefined;
       if (data.data?.payLinkNotSent) {
         toast.warning(
-          `Exchange order #${made?.orderNumber} made, but its pay link could not be emailed. Send it from the order page.`,
+          tp("Exchange order #{orderNumber} made, but its pay link could not be emailed. Send it from the order page.", { orderNumber: made?.orderNumber }),
         );
       } else {
         toast.success(
           made && Number(made.owed || 0) > 0
-            ? `Exchange order #${made.orderNumber} made. The shopper was sent a link to pay ${money(Number(made.owed))}.`
-            : `Exchange order #${made?.orderNumber} made.`,
+            ? tp("Exchange order #{orderNumber} made. The shopper was sent a link to pay {owed}.", { orderNumber: made.orderNumber, owed: money(Number(made.owed)) })
+            : tp("Exchange order #{orderNumber} made.", { orderNumber: made?.orderNumber }),
         );
       }
       onDone(data.data);
@@ -314,9 +316,9 @@ export function ReturnExchangeDialog({
     <Dialog open onOpenChange={(next) => (busy ? null : onOpenChange(next))}>
       <DialogContent className="max-h-[92dvh] grid-cols-1 overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Exchange {returnRequest.returnNumber}</DialogTitle>
+          <DialogTitle>{tp("Exchange")} {returnRequest.returnNumber}</DialogTitle>
           <DialogDescription>
-            The return pays for a new order with these items. Stock is taken when you make it.
+            {tp("The return pays for a new order with these items. Stock is taken when you make it.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -338,14 +340,14 @@ export function ReturnExchangeDialog({
                       <p className="truncate text-sm font-medium">{line.name}</p>
                       {Number(line.unitPrice) < line.listPrice - 0.005 ? (
                         <p className="text-xs text-muted-foreground">
-                          {money(line.listPrice)} in the catalog
+                          {money(line.listPrice)} {tp("in the catalog")}
                         </p>
                       ) : line.sku ? (
                         <p className="truncate text-xs text-muted-foreground">{line.sku}</p>
                       ) : null}
                     </div>
                     <Input
-                      aria-label={`Quantity of ${line.name}`}
+                      aria-label={tp("Quantity of {name}", { name: line.name })}
                       type="number"
                       min={1}
                       step={1}
@@ -355,7 +357,7 @@ export function ReturnExchangeDialog({
                       onChange={(event) => editLine(line.key, { quantity: event.target.value })}
                     />
                     <Input
-                      aria-label={`Price of ${line.name}`}
+                      aria-label={tp("Price of {name}", { name: line.name })}
                       type="number"
                       min={0}
                       step="0.01"
@@ -370,7 +372,7 @@ export function ReturnExchangeDialog({
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8"
-                        aria-label={`Remove ${line.name}`}
+                        aria-label={tp("Remove {name}", { name: line.name })}
                         onClick={() => {
                           setLines((current) => current.filter((item) => item.key !== line.key));
                           setDirty(true);
@@ -391,9 +393,9 @@ export function ReturnExchangeDialog({
                   <Input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Add an item from this seller"
+                    placeholder={tp("Add an item from this seller")}
                     className="pl-9"
-                    aria-label="Search this seller's products"
+                    aria-label={tp("Search this seller's products")}
                   />
                   {searching ? (
                     <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
@@ -412,7 +414,7 @@ export function ReturnExchangeDialog({
                           <span className="min-w-0 truncate">{option.name}</span>
                           <span className="shrink-0 text-xs text-muted-foreground">
                             {option.available === 0
-                              ? "Out of stock"
+                              ? tp("Out of stock")
                               : `${money(option.price)}${
                                   option.available !== null ? ` · ${option.available} left` : ""
                                 }`}
@@ -423,8 +425,7 @@ export function ReturnExchangeDialog({
                   </ul>
                 ) : search.trim() && !searching ? (
                   <p className="px-1 text-xs text-muted-foreground">
-                    Nothing from this seller matches. Pre-orders, downloads and items priced on
-                    request can&apos;t be sent as an exchange.
+                    {tp("Nothing from this seller matches. Pre-orders, downloads and items priced on request can't be sent as an exchange.")}
                   </p>
                 ) : null}
               </div>
@@ -433,7 +434,7 @@ export function ReturnExchangeDialog({
             {lines.length > 0 ? (
               <>
                 <div className="grid gap-1.5">
-                  <Label htmlFor="exchange-delivery">Delivery charge</Label>
+                  <Label htmlFor="exchange-delivery">{tp("Delivery charge")}</Label>
                   <Input
                     id="exchange-delivery"
                     type="number"
@@ -450,20 +451,20 @@ export function ReturnExchangeDialog({
                 </div>
                 <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 rounded-md bg-muted/50 p-3 text-sm">
                   <dt className="text-muted-foreground">
-                    Exchange order{price.tax > 0 ? ` (with ${price.taxRate}% tax)` : ""}
+                    {tp("Exchange order")}{price.tax > 0 ? tp("(with {taxRate}% tax)", { taxRate: price.taxRate }) : ""}
                   </dt>
                   <dd className="text-right">{money(price.total)}</dd>
-                  <dt className="text-muted-foreground">The return pays</dt>
+                  <dt className="text-muted-foreground">{tp("The return pays")}</dt>
                   <dd className="text-right">{money(split.credit)}</dd>
                   {split.owed > 0 ? (
                     <>
-                      <dt className="font-medium">The shopper pays, by link</dt>
+                      <dt className="font-medium">{tp("The shopper pays, by link")}</dt>
                       <dd className="text-right font-medium">{money(split.owed)}</dd>
                     </>
                   ) : null}
                   {split.rest > 0 ? (
                     <>
-                      <dt className="font-medium">Left to refund</dt>
+                      <dt className="font-medium">{tp("Left to refund")}</dt>
                       <dd className="text-right font-medium">{money(split.rest)}</dd>
                     </>
                   ) : null}
@@ -474,7 +475,7 @@ export function ReturnExchangeDialog({
             {restockable && !problem ? (
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox checked={restock} onCheckedChange={(value) => setRestock(value === true)} />
-                Put the returned items back in stock
+                {tp("Put the returned items back in stock")}
               </label>
             ) : null}
 
@@ -492,7 +493,7 @@ export function ReturnExchangeDialog({
             disabled={!state || !editable || !dirty || busy !== null}
           >
             {busy === "save" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {lines.length === 0 && (state?.items.length || 0) > 0 ? "Remove exchange" : "Save"}
+            {lines.length === 0 && (state?.items.length || 0) > 0 ? tp("Remove exchange") : tp("Save")}
           </Button>
           <Button
             type="button"
@@ -500,7 +501,7 @@ export function ReturnExchangeDialog({
             disabled={!state || !editable || Boolean(problem) || busy !== null}
           >
             {busy === "process" ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            Make exchange order
+            {tp("Make exchange order")}
           </Button>
         </DialogFooter>
       </DialogContent>

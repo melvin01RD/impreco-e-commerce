@@ -3,13 +3,13 @@
 import type { Dispatch, SetStateAction } from "react";
 import { useEffect, useState } from "react";
 import {
-  DndContext,
   PointerSensor,
   closestCenter,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   SortableContext,
   useSortable,
@@ -87,6 +87,7 @@ import {
 } from "@/components/admin/menus/menu-form/helpers";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
 import { AppImage } from "@/components/ui/app-image";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 function ResourcePicker({
   currentType,
@@ -95,13 +96,14 @@ function ResourcePicker({
   currentType: MenuItem["type"];
   onPick: (resource: ResourceOption) => void;
 }) {
+  const tp = useOfficePhrase();
   const pickerTypes: Array<{ value: MenuItem["type"]; label: string }> = [
-    { value: "page", label: "Page" },
-    { value: "category", label: "Category" },
-    { value: "collection", label: "Collection" },
-    { value: "product", label: "Product" },
-    { value: "brand", label: "Brand" },
-    { value: "blog-post", label: "Blog post" },
+    { value: "page", label: tp("Page") },
+    { value: "category", label: tp("Category") },
+    { value: "collection", label: tp("Collection") },
+    { value: "product", label: tp("Product") },
+    { value: "brand", label: tp("Brand") },
+    { value: "blog-post", label: tp("Blog post") },
   ];
   const initialType = pickerTypes.some((type) => type.value === currentType)
     ? currentType
@@ -133,10 +135,10 @@ function ResourcePicker({
       setResources([
         {
           id: "blog",
-          label: "Blog",
+          label: tp("Blog"),
           url: "/blog",
           type: "blog",
-          subtitle: "Storefront page",
+          subtitle: tp("Storefront page"),
         },
       ]);
       return;
@@ -181,7 +183,7 @@ function ResourcePicker({
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" className="w-full justify-start gap-2">
           <PackageSearch className="h-4 w-4" />
-          Choose resource
+          {tp("Choose resource")}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[360px] p-3">
@@ -211,7 +213,7 @@ function ResourcePicker({
                 className="pl-9"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search..."
+                placeholder={tp("Search...")}
               />
             </div>
           </div>
@@ -219,11 +221,11 @@ function ResourcePicker({
             {isLoading ? (
               <div className="flex h-32 items-center justify-center text-sm text-muted-foreground">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Loading
+                {tp("Loading")}
               </div>
             ) : resources.length === 0 ? (
               <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
-                No resources found.
+                {tp("No resources found.")}
               </div>
             ) : (
               <div className="space-y-1">
@@ -275,10 +277,11 @@ export function MenuSettingsPanel({
   form: MenuFormState;
   setForm: Dispatch<SetStateAction<MenuFormState>>;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="space-y-4">
       <div>
-        <Label>Name *</Label>
+        <Label>{tp("Name *")}</Label>
         <Input
           className="mt-1"
           value={form.name}
@@ -288,11 +291,11 @@ export function MenuSettingsPanel({
         />
       </div>
       <div>
-        <Label>Handle</Label>
+        <Label>{tp("Handle")}</Label>
         <Input
           className="mt-1"
           value={form.handle}
-          placeholder="auto-generated from name"
+          placeholder={tp("auto-generated from name")}
           onChange={(event) =>
             setForm((previous) => ({
               ...previous,
@@ -304,7 +307,7 @@ export function MenuSettingsPanel({
         />
       </div>
       <div>
-        <Label>Location</Label>
+        <Label>{tp("Location")}</Label>
         <Select
           value={form.location}
           onValueChange={(value) =>
@@ -320,14 +323,14 @@ export function MenuSettingsPanel({
           <SelectContent>
             {LOCATION_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                {tp(option.label)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
       <div>
-        <Label>Description</Label>
+        <Label>{tp("Description")}</Label>
         <Textarea
           className="mt-1"
           rows={3}
@@ -341,7 +344,7 @@ export function MenuSettingsPanel({
         />
       </div>
       <div className="flex items-center justify-between rounded-md border p-3">
-        <Label className="m-0">Active</Label>
+        <Label className="m-0">{tp("Active")}</Label>
         <Switch
           checked={form.isActive}
           onCheckedChange={(value) =>
@@ -373,14 +376,15 @@ export function MenuItemInspector({
   onChange: (patch: Partial<MenuItem>) => void;
   onAddChild: () => void;
 }) {
+  const tp = useOfficePhrase();
   const isMegaMenu = location === "header-mega";
 
   if (!item || !path) {
     return (
       <div className="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground">
         {isMegaMenu
-          ? "Pick a category, group, or link above to edit it."
-          : "Select a menu item to edit its label, link, image, and promo settings."}
+          ? tp("Pick a category, group, or link above to edit it.")
+          : tp("Select a menu item to edit its label, link, image, and promo settings.")}
       </div>
     );
   }
@@ -405,19 +409,19 @@ export function MenuItemInspector({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{item.label || "Untitled item"}</p>
-          <p className="text-xs text-muted-foreground">{`Level ${depth}`}</p>
+          <p className="truncate text-sm font-medium">{item.label || tp("Untitled item")}</p>
+          <p className="text-xs text-muted-foreground">{tp("Level {depth}", { depth })}</p>
         </div>
         <Button type="button" size="sm" variant="outline" onClick={onAddChild}>
           <Plus className="mr-1 h-4 w-4" />
-          Child
+          {tp("Child")}
         </Button>
       </div>
 
       <Separator />
 
       <div>
-        <Label>Label *</Label>
+        <Label>{tp("Label *")}</Label>
         <Input
           className="mt-1"
           value={item.label}
@@ -425,7 +429,7 @@ export function MenuItemInspector({
         />
       </div>
       <div>
-        <Label>URL</Label>
+        <Label>{tp("URL")}</Label>
         <div className="relative mt-1">
           <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -451,7 +455,7 @@ export function MenuItemInspector({
       />
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label>Link type</Label>
+          <Label>{tp("Link type")}</Label>
           <Select
             value={item.type}
             onValueChange={(value) => onChange({ type: value as MenuItem["type"] })}
@@ -460,20 +464,20 @@ export function MenuItemInspector({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="custom">Custom URL</SelectItem>
-              <SelectItem value="page">Page</SelectItem>
-              <SelectItem value="product">Product</SelectItem>
-              <SelectItem value="category">Category</SelectItem>
-              <SelectItem value="collection">Collection</SelectItem>
-              <SelectItem value="brand">Brand</SelectItem>
-              <SelectItem value="blog">Blog</SelectItem>
-              <SelectItem value="blog-post">Blog post</SelectItem>
-              <SelectItem value="external">External</SelectItem>
+              <SelectItem value="custom">{tp("Custom URL")}</SelectItem>
+              <SelectItem value="page">{tp("Page")}</SelectItem>
+              <SelectItem value="product">{tp("Product")}</SelectItem>
+              <SelectItem value="category">{tp("Category")}</SelectItem>
+              <SelectItem value="collection">{tp("Collection")}</SelectItem>
+              <SelectItem value="brand">{tp("Brand")}</SelectItem>
+              <SelectItem value="blog">{tp("Blog")}</SelectItem>
+              <SelectItem value="blog-post">{tp("Blog post")}</SelectItem>
+              <SelectItem value="external">{tp("External")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div>
-          <Label>Open in</Label>
+          <Label>{tp("Open in")}</Label>
           <Select
             value={item.target}
             onValueChange={(value) =>
@@ -484,14 +488,14 @@ export function MenuItemInspector({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="_self">Same tab</SelectItem>
-              <SelectItem value="_blank">New tab</SelectItem>
+              <SelectItem value="_self">{tp("Same tab")}</SelectItem>
+              <SelectItem value="_blank">{tp("New tab")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
       <div>
-        <Label>Description</Label>
+        <Label>{tp("Description")}</Label>
         <Textarea
           className="mt-1"
           rows={2}
@@ -500,17 +504,17 @@ export function MenuItemInspector({
         />
       </div>
       <div>
-        <Label>Badge text</Label>
+        <Label>{tp("Badge text")}</Label>
         <Input
           className="mt-1"
-          placeholder="New, Sale..."
+          placeholder={tp("New, Sale...")}
           value={item.badge || ""}
           onChange={(event) => onChange({ badge: event.target.value })}
         />
       </div>
       <ImageUploadField
         id={`menu-item-image-${pathKey(path)}`}
-        label="Icon / image"
+        label={tp("Icon / image")}
         value={item.image || ""}
         onChange={(value) => onChange({ image: value })}
         previewAlt={item.label || "Menu item image"}
@@ -518,9 +522,9 @@ export function MenuItemInspector({
       />
       <div className="flex items-center justify-between rounded-md border p-3">
         <div>
-          <Label className="m-0">Featured</Label>
+          <Label className="m-0">{tp("Featured")}</Label>
           <p className="mt-1 text-xs text-muted-foreground">
-            The first featured item with an image becomes the right-side panel.
+            {tp("The first featured item with an image becomes the right-side panel.")}
           </p>
         </div>
         <Switch
@@ -568,6 +572,7 @@ function MegaItemFields({
   locale: string;
   onChange: (patch: Partial<MenuItem>) => void;
 }) {
+  const tp = useOfficePhrase();
   const level = MEGA_LEVELS[Math.min(depth, MEGA_LEVELS.length) - 1];
   const isCategory = depth === 1;
   const isColumn = depth === 2;
@@ -604,10 +609,10 @@ function MegaItemFields({
           {level.role}
         </p>
         <p className="truncate text-[15px] font-semibold leading-tight">
-          {item.label.trim() || "Untitled"}
+          {item.label.trim() || tp("Untitled")}
         </p>
         <p className="truncate font-mono text-[11px] text-muted-foreground">
-          {isCategory ? "Row in the header rail \u00b7 opens this panel" : trail}
+          {isCategory ? tp("Row in the header rail · opens this panel") : trail}
         </p>
         {isCategory ? (
           <span
@@ -618,13 +623,13 @@ function MegaItemFields({
                 : "bg-muted text-muted-foreground",
             )}
           >
-            {isSynced ? "Synced from Categories" : "Added by hand"}
+            {isSynced ? tp("Synced from Categories") : tp("Added by hand")}
           </span>
         ) : null}
       </div>
 
       <div>
-        <Label>{isLink ? "Link text" : `${level.role} name`} *</Label>
+        <Label>{isLink ? tp("Link text") : tp("{role} name", { role: level.role })} *</Label>
         <Input
           className="mt-1"
           value={item.label}
@@ -633,7 +638,7 @@ function MegaItemFields({
       </div>
 
       <div>
-        <Label>Links to</Label>
+        <Label>{tp("Links to")}</Label>
         <div className="relative mt-1">
           <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -659,15 +664,15 @@ function MegaItemFields({
 
       {isLink ? (
         <div>
-          <Label>Badge</Label>
+          <Label>{tp("Badge")}</Label>
           <Input
             className="mt-1"
-            placeholder="New, Sale..."
+            placeholder={tp("New, Sale...")}
             value={item.badge || ""}
             onChange={(event) => onChange({ badge: event.target.value })}
           />
           <p className="mt-1 text-xs text-muted-foreground">
-            Small pill beside the link. Leave empty for none.
+            {tp("Small pill beside the link. Leave empty for none.")}
           </p>
         </div>
       ) : null}
@@ -682,14 +687,14 @@ function MegaItemFields({
       {isCategory ? (
         <BudgetPanel
           rows={[
-            { label: "Grid", value: `${budget.columns} \u00d7 ${budget.rows}` },
+            { label: tp("Grid"), value: `${budget.columns} \u00d7 ${budget.rows}` },
             {
-              label: "Columns drawn",
+              label: tp("Columns drawn"),
               value: `${Math.min(columnCount, budget.groupLimit)} / ${budget.groupLimit}`,
             },
-            { label: "Links per column", value: `${budget.linkLimit}` },
+            { label: tp("Links per column"), value: `${budget.linkLimit}` },
             {
-              label: "Parked",
+              label: tp("Parked"),
               value: `${Math.max(columnCount - budget.groupLimit, 0)}`,
               warn: columnCount > budget.groupLimit,
             },
@@ -701,19 +706,19 @@ function MegaItemFields({
         <BudgetPanel
           rows={[
             {
-              label: "Links in this column",
+              label: tp("Links in this column"),
               value: `${linkCount} / ${budget.linkLimit}`,
               warn: linkCount > budget.linkLimit,
             },
             {
-              label: "Column position",
+              label: tp("Column position"),
               value: isParkedColumn
                 ? "parked"
                 : `${columnIndex + 1} of ${budget.groupLimit}`,
               warn: isParkedColumn,
             },
             {
-              label: "Budget set by",
+              label: tp("Budget set by"),
               value:
                 MEGA_PROMO_MODES.find(
                   (mode) => mode.value === getMegaPromoMode(category),
@@ -727,7 +732,7 @@ function MegaItemFields({
         <BudgetPanel
           rows={[
             {
-              label: "Position in column",
+              label: tp("Position in column"),
               value: `${linkIndex + 1} of ${budget.linkLimit}`,
               warn: isPastFold,
             },
@@ -750,26 +755,26 @@ function MegaItemFields({
 
       {isParkedColumn ? (
         <InspectorWarning>
-          {`Past the panel's ${budget.groupLimit} slots — saved, but not drawn. Drag it up, or use “Move into panel”.`}
+          {tp("Past the panel's {groupLimit} slots — saved, but not drawn. Drag it up, or use “Move into panel”.", { groupLimit: budget.groupLimit })}
         </InspectorWarning>
       ) : null}
 
       {isColumn && hiddenLinks > 0 ? (
         <InspectorWarning>
           {hiddenLinks === 1
-            ? "1 link sits below the fold. It stays saved and reachable through “View all”."
-            : `${hiddenLinks} links sit below the fold. They stay saved and reachable through “View all”.`}
+            ? tp("1 link sits below the fold. It stays saved and reachable through “View all”.")
+            : tp("{hiddenLinks} links sit below the fold. They stay saved and reachable through “View all”.", { hiddenLinks })}
         </InspectorWarning>
       ) : null}
 
       {isPastFold ? (
         <InspectorWarning>
-          {`Position ${linkIndex + 1} is below the fold of a ${budget.linkLimit}-link column. Drag it higher to have it drawn.`}
+          {tp("Position {linkIndex} is below the fold of a {linkLimit}-link column. Drag it higher to have it drawn.", { linkIndex: linkIndex + 1, linkLimit: budget.linkLimit })}
         </InspectorWarning>
       ) : null}
 
       <div>
-        <Label>Open in</Label>
+        <Label>{tp("Open in")}</Label>
         <Select
           value={item.target}
           onValueChange={(value) =>
@@ -780,8 +785,8 @@ function MegaItemFields({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="_self">Same tab</SelectItem>
-            <SelectItem value="_blank">New tab</SelectItem>
+            <SelectItem value="_self">{tp("Same tab")}</SelectItem>
+            <SelectItem value="_blank">{tp("New tab")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -801,11 +806,12 @@ function PanelLayoutPicker({
   value: MegaPromoMode;
   onChange: (value: MegaPromoMode) => void;
 }) {
+  const tp = useOfficePhrase();
   const hint = MEGA_PROMO_MODES.find((mode) => mode.value === value)?.hint;
 
   return (
     <div>
-      <Label>Panel layout</Label>
+      <Label>{tp("Panel layout")}</Label>
       <div className="mt-1.5 grid grid-cols-3 gap-2">
         {MEGA_PROMO_MODES.map((mode) => {
           const isActive = mode.value === value;
@@ -823,12 +829,12 @@ function PanelLayoutPicker({
               )}
             >
               <LayoutDiagram mode={mode.value} isActive={isActive} />
-              <span>{mode.label}</span>
+              <span>{tp(mode.label)}</span>
             </button>
           );
         })}
       </div>
-      {hint ? <p className="mt-2 text-xs text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-2 text-xs text-muted-foreground">{tp(hint)}</p> : null}
     </div>
   );
 }
@@ -1036,6 +1042,7 @@ function SortableMenuItemRow({
   onReorder: (parentPath: number[], fromIndex: number, toIndex: number) => void;
   onAddChild: (path: number[]) => void;
 }) {
+  const tp = useOfficePhrase();
   const {
     attributes,
     listeners,
@@ -1072,8 +1079,8 @@ function SortableMenuItemRow({
           {...attributes}
           {...listeners}
           className="grid h-8 w-6 shrink-0 cursor-grab place-items-center rounded-md text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
-          title={dragDisabled ? "Clear search to drag" : "Drag to reorder"}
-          aria-label={`Drag ${item.label || "menu item"} to reorder`}
+          title={dragDisabled ? tp("Clear search to drag") : tp("Drag to reorder")}
+          aria-label={tp("Drag {item} to reorder", { item: item.label || "menu item" })}
         >
           <GripVertical className="h-4 w-4" />
         </button>
@@ -1082,7 +1089,7 @@ function SortableMenuItemRow({
             type="button"
             onClick={() => onToggleCollapse(collapseKey)}
             className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-muted-foreground transition hover:bg-muted hover:text-foreground"
-            title={isCollapsed ? "Expand" : "Collapse"}
+            title={isCollapsed ? tp("Expand") : tp("Collapse")}
             aria-label={`${isCollapsed ? "Expand" : "Collapse"} ${item.label || "menu item"}`}
             aria-expanded={!isCollapsed}
           >
@@ -1105,7 +1112,7 @@ function SortableMenuItemRow({
             {roleLabel}
           </Badge>
           <Badge variant="secondary" className="shrink-0 text-[10px] capitalize">
-            {item.type === "blog-post" ? "Post" : item.type}
+            {item.type === "blog-post" ? tp("Post") : item.type}
           </Badge>
           {item.image || item.icon ? (
             <ImageIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
@@ -1125,10 +1132,10 @@ function SortableMenuItemRow({
             variant="ghost"
             className="h-7 gap-1 px-2"
             onClick={() => onAddChild(childPath)}
-            title="Child"
+            title={tp("Child")}
           >
             <Plus className="h-3.5 w-3.5" />
-            <span className="hidden text-xs xl:inline">Child</span>
+            <span className="hidden text-xs xl:inline">{tp("Child")}</span>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -1136,7 +1143,7 @@ function SortableMenuItemRow({
                 size="icon"
                 variant="ghost"
                 className="h-7 w-7"
-                title="More actions"
+                title={tp("More actions")}
               >
                 <MoreHorizontal className="h-3.5 w-3.5" />
               </Button>
@@ -1144,19 +1151,19 @@ function SortableMenuItemRow({
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => onEdit(childPath)}>
                 <Pencil className="h-4 w-4" />
-                Edit
+                {tp("Edit")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onMove(childPath, "up")}>
                 <ArrowUp className="h-4 w-4" />
-                Move up
+                {tp("Move up")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onMove(childPath, "down")}>
                 <ArrowDown className="h-4 w-4" />
-                Move down
+                {tp("Move down")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onDuplicate(childPath)}>
                 <Copy className="h-4 w-4" />
-                Duplicate
+                {tp("Duplicate")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -1164,7 +1171,7 @@ function SortableMenuItemRow({
                 onClick={() => onRemove(childPath)}
               >
                 <Trash2 className="h-4 w-4" />
-                Delete
+                {tp("Delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

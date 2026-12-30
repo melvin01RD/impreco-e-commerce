@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { messageTranslatorFor } from "@/lib/i18n/phrases/messages";
 import { getOrderTimeline } from "@/lib/orders/order-details";
 import type { StaffAccessScope } from "@/lib/access/staff-scope";
 import { OrderTimelineFeed } from "./order-timeline-feed";
@@ -32,10 +33,15 @@ export async function OrderTimeline({
   canModerate,
   currentUserId,
 }: OrderTimelineProps) {
-  const [t, entries] = await Promise.all([
+  const [t, locale, events] = await Promise.all([
     getTranslations("admin"),
+    getLocale(),
     getOrderTimeline(orderId, staffScope),
   ]);
+  const translate = messageTranslatorFor(locale);
+  const entries = events.map((entry) =>
+    entry.summary ? { ...entry, summary: translate(entry.summary) } : entry,
+  );
 
   return (
     <Card className="gap-2">

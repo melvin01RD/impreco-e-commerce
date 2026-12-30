@@ -20,6 +20,7 @@ import { DataTablePagination } from "./data-table-pagination";
 import { DataTableRowActions } from "./data-table-row-actions";
 import type { DataTableColumn, DataTableProps } from "./types";
 import { Card } from "../card";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 export function DataTable<T extends object>({
   data,
@@ -90,6 +91,7 @@ export function DataTable<T extends object>({
   className,
   dense = false,
 }: DataTableProps<T>) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const tt = useCallback(
     (key: string, fallback: string) => {
@@ -107,7 +109,7 @@ export function DataTable<T extends object>({
       try {
         return t("ui.dataTable.selectRow", { key: rowKey });
       } catch {
-        return `Select row ${rowKey}`;
+        return tp("Select row {rowKey}", { rowKey });
       }
     },
     [t],
@@ -426,7 +428,7 @@ export function DataTable<T extends object>({
                 >
                   <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
                     {emptyIcon || <Package className="h-8 w-8" />}
-                    <p className="text-sm">{emptyText}</p>
+                    <p className="text-sm">{tp(emptyText)}</p>
                     {emptyDescription ? (
                       <p className="max-w-sm text-center text-xs">
                         {emptyDescription}

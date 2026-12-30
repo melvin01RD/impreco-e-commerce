@@ -1,13 +1,15 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Route-level fallback shown instantly on navigation to an order, so the user
 // sees the page frame + skeleton immediately instead of a frozen previous page
 // while the segment loads. Mirrors order/[id]/page.tsx (back link + details).
 export default function OrderDetailLoading() {
+  const tp = useStorePhrase();
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading order...
+        {tp("Loading order...")}
       </p>
 
       <div className="mb-6">

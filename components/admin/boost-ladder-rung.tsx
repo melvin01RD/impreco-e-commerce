@@ -42,6 +42,7 @@ import {
   type SponsoredPlacementsEnabled,
 } from "@/lib/boosts/boost-placement-depths";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export interface BoostPositionRow {
   _id: string;
@@ -404,6 +405,7 @@ function RungIdentity({
   actions: ReactNode;
   className?: string;
 }) {
+  const tp = useOfficePhrase();
   const badges: Array<{ id: string; text: string; tone: string }> = [];
   if (archived) {
     badges.push({
@@ -457,7 +459,7 @@ function RungIdentity({
               archived && "text-muted-foreground",
             )}
           >
-            {row.label}
+            {tp(row.label)}
           </p>
           {badges.map((badge) => (
             <span
@@ -468,13 +470,13 @@ function RungIdentity({
               )}
             >
               <Circle className="size-2 fill-current stroke-0" aria-hidden />
-              {badge.text}
+              {tp(badge.text)}
             </span>
           ))}
         </div>
         {row.description ? (
-          <p className="truncate text-xs text-muted-foreground" title={row.description}>
-            {row.description}
+          <p className="truncate text-xs text-muted-foreground" title={tp(row.description)}>
+            {tp(row.description)}
           </p>
         ) : null}
         <ReachChips
@@ -583,6 +585,7 @@ function RungTrack({
   label: LadderLabel;
   className?: string;
 }) {
+  const tp = useOfficePhrase();
   const segments = useMemo(
     () => buildLadderSegments(row.bookedDays, today, windowDays),
     [row.bookedDays, today, windowDays],
@@ -627,7 +630,7 @@ function RungTrack({
                 free.short ? cn("hidden", free.longAt) : "block",
               )}
             >
-              {free.text}
+              {tp(free.text)}
               {unreachable ? (
                 <Link
                   href={`/${locale}/admin/settings/boosting`}
@@ -644,7 +647,7 @@ function RungTrack({
                   free.shortUntil,
                 )}
               >
-                {free.short}
+                {tp(free.short)}
               </span>
             ) : null}
           </span>
@@ -889,6 +892,7 @@ function RungActions({
   onDelete: () => void;
   className?: string;
 }) {
+  const tp = useOfficePhrase();
   const blockedReason =
     row.deleteBlocked === "booked"
       ? label(
@@ -961,7 +965,7 @@ function RungActions({
               <Trash2 className="mt-0.5" />
               <span className="flex flex-col gap-0.5">
                 <span>{label("common.delete", "Delete")}</span>
-                <span className="text-xs leading-snug">{blockedReason}</span>
+                <span className="text-xs leading-snug">{tp(blockedReason)}</span>
               </span>
             </DropdownMenuItem>
           ) : (

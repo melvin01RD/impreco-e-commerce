@@ -45,6 +45,7 @@ import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce
 import { periodPickerConfig } from "@/components/admin/period-picker-config";
 import { VendorFulfillmentBadge } from "@/components/vendor/vendor-fulfillment-badge";
 import { getOrderTimeLabel } from "@/lib/orders/order-time";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface VendorOrderItem {
   name: string;
@@ -167,6 +168,7 @@ export function VendorOrdersTable({
   data,
   pagination,
 }: VendorOrdersTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const tOr = useFallbackTranslator(t);
   const router = useRouter();
@@ -319,7 +321,7 @@ export function VendorOrdersTable({
       if (sortOrder) params.set("sortOrder", sortOrder);
 
       const res = await fetch(`/api/vendor/orders?${params.toString()}`);
-      if (!res.ok) throw new Error("Export failed");
+      if (!res.ok) throw new Error(tp("Export failed"));
 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);

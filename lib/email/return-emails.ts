@@ -2,6 +2,7 @@ import { sendEmail } from "@/lib/email/email";
 import { DEFAULT_STORE_NAME } from "@/config/branding.config";
 import type { ISettings } from "@/models/settings.model";
 import { escapeHtml } from "@/lib/email/escape-html";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 type ReturnRequestEmailItem = {
   name: string;
@@ -38,7 +39,7 @@ type ReturnRequestOwnerEmailData = {
 };
 
 function formatMoney(amount: number, currency: string) {
-  return new Intl.NumberFormat("en", {
+  return new Intl.NumberFormat(readerLocale() ?? "en", {
     style: "currency",
     currency: currency || "USD",
   }).format(amount);

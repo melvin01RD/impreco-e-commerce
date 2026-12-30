@@ -24,6 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { LocationInventoryManager } from "@/components/admin/location-inventory";
 import type { LocationInventory } from "@/types";
 import type { ProductFormData } from "@/components/admin/product-form/schema";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface InventoryCardProps {
   form: UseFormReturn<ProductFormData>;
@@ -50,6 +51,7 @@ export function InventoryCard({
   onLocationCreated,
   canManageLocations = true,
 }: InventoryCardProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
 
   return (
@@ -126,15 +128,15 @@ export function InventoryCard({
                 name="inventory.barcodeFormat"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Barcode standard</FormLabel>
+                    <FormLabel>{tp("Barcode standard")}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                       <SelectContent>
-                        <SelectItem value="auto">Auto-detect</SelectItem>
-                        <SelectItem value="ean13">EAN-13 / GTIN-13</SelectItem>
-                        <SelectItem value="upca">UPC-A / GTIN-12</SelectItem>
-                        <SelectItem value="gtin14">GTIN-14</SelectItem>
-                        <SelectItem value="code128">Code 128 (internal)</SelectItem>
+                        <SelectItem value="auto">{tp("Auto-detect")}</SelectItem>
+                        <SelectItem value="ean13">{tp("EAN-13 / GTIN-13")}</SelectItem>
+                        <SelectItem value="upca">{tp("UPC-A / GTIN-12")}</SelectItem>
+                        <SelectItem value="gtin14">{tp("GTIN-14")}</SelectItem>
+                        <SelectItem value="code128">{tp("Code 128 (internal)")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -146,18 +148,18 @@ export function InventoryCard({
                 name="inventory.barcodeSource"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Identifier source</FormLabel>
+                    <FormLabel>{tp("Identifier source")}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                       <SelectContent>
-                        <SelectItem value="unspecified">Not specified</SelectItem>
-                        <SelectItem value="manufacturer">Manufacturer assigned</SelectItem>
-                        <SelectItem value="gs1">GS1 issued</SelectItem>
-                        <SelectItem value="internal">Internal store code</SelectItem>
+                        <SelectItem value="unspecified">{tp("Not specified")}</SelectItem>
+                        <SelectItem value="manufacturer">{tp("Manufacturer assigned")}</SelectItem>
+                        <SelectItem value="gs1">{tp("GS1 issued")}</SelectItem>
+                        <SelectItem value="internal">{tp("Internal store code")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-muted-foreground">
-                      Amazon, Walmart and eBay identifiers must be manufacturer or GS1 issued.
+                      {tp("Amazon, Walmart and eBay identifiers must be manufacturer or GS1 issued.")}
                     </p>
                     <FormMessage />
                   </FormItem>

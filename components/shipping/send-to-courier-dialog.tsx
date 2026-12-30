@@ -35,6 +35,7 @@ import {
 } from "./carrier-label-actions";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * The manual "Send to courier" flow, shared by the admin and vendor order
@@ -141,6 +142,7 @@ export function SendToCourierDialog(props: {
   /** Shipping now waits on the address — shown under the refusal. */
   addressHoldOpen?: boolean;
 }) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const tSafe = useFallbackTranslator(t);
 
@@ -460,7 +462,7 @@ export function SendToCourierDialog(props: {
               {rates.packing.warnings.length > 0 ? (
                 <WarningBanner>
                   {rates.packing.warnings.map((warning) => (
-                    <p key={warning}>{WARNING_COPY[warning] || warning}</p>
+                    <p key={warning}>{tp(WARNING_COPY[warning]) || warning}</p>
                   ))}
                 </WarningBanner>
               ) : null}

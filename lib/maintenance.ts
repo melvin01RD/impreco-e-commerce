@@ -1,5 +1,6 @@
 import { ServiceUnavailableError } from "@/lib/api/errors";
 import { DEFAULT_STORE_NAME } from "@/config/branding.config";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 import { MAINTENANCE_COPY } from "@/lib/storefront/maintenance-copy";
 
 type MaintenanceSettingsInput = {
@@ -122,16 +123,22 @@ export function buildMaintenanceHtml(params: {
     typeof params.storeName === "string" && params.storeName.trim()
       ? params.storeName.trim()
       : DEFAULT_STORE_NAME;
+  const lang = normalizeOptionalText(params.lang) || "en";
+  // The headline and message may be the merchant's own, which no entry matches.
+  const tp = storePhraseFor(lang);
+  const ownTitle = normalizeOptionalText(params.title);
   const title =
-    normalizeOptionalText(params.title) || MAINTENANCE_COPY.title(storeName);
-  const message =
-    normalizeOptionalText(params.message) || MAINTENANCE_COPY.message;
+    ownTitle && ownTitle !== MAINTENANCE_COPY.title(storeName)
+      ? ownTitle
+      : tp("{storeName} is temporarily offline", { storeName });
+  const message = tp(
+    normalizeOptionalText(params.message) || MAINTENANCE_COPY.message,
+  );
   const countdownEndsAt = normalizeOptionalText(params.countdownEndsAt);
   const storeEmail = normalizeOptionalText(params.storeEmail);
   const logoUrl = normalizeOptionalText(params.logoUrl);
   const faviconUrl = normalizeOptionalText(params.faviconUrl);
   const backgroundImageUrl = normalizeOptionalText(params.backgroundImageUrl);
-  const lang = normalizeOptionalText(params.lang) || "en";
   const pageTitle = `${title} | ${storeName}`;
   const hasBackgroundImage = Boolean(backgroundImageUrl);
   const bodyClass = hasBackgroundImage ? ` class="has-background-image"` : "";
@@ -142,20 +149,20 @@ export function buildMaintenanceHtml(params: {
     ? `
       <section class="countdown-shell" aria-labelledby="maintenance-countdown-label">
         <div class="countdown-header">
-          <p id="maintenance-countdown-label" class="countdown-eyebrow">${MAINTENANCE_COPY.countdownLabel}</p>
-          <p id="countdown-status" class="countdown-note">We are on it.</p>
+          <p id="maintenance-countdown-label" class="countdown-eyebrow">${tp(MAINTENANCE_COPY.countdownLabel)}</p>
+          <p id="countdown-status" class="countdown-note">${tp("We are on it.")}</p>
         </div>
         <div id="countdown-grid" class="countdown-grid" data-end-at="${escapeHtml(countdownEndsAt)}">
-          <div class="countdown-box"><span id="countdown-days">00</span><label>Days</label></div>
-          <div class="countdown-box"><span id="countdown-hours">00</span><label>Hours</label></div>
-          <div class="countdown-box"><span id="countdown-minutes">00</span><label>Minutes</label></div>
-          <div class="countdown-box"><span id="countdown-seconds">00</span><label>Seconds</label></div>
+          <div class="countdown-box"><span id="countdown-days">00</span><label>${tp("Days")}</label></div>
+          <div class="countdown-box"><span id="countdown-hours">00</span><label>${tp("Hours")}</label></div>
+          <div class="countdown-box"><span id="countdown-minutes">00</span><label>${tp("Minutes")}</label></div>
+          <div class="countdown-box"><span id="countdown-seconds">00</span><label>${tp("Seconds")}</label></div>
         </div>
       </section>
     `
     : "";
   const contactMarkup = storeEmail
-    ? `<p class="support-copy">Need help sooner? Reach us at <a href="mailto:${escapeHtml(storeEmail)}">${escapeHtml(storeEmail)}</a>.</p>`
+    ? `<p class="support-copy">${tp("Need help sooner? Reach us at")} <a href="mailto:${escapeHtml(storeEmail)}">${escapeHtml(storeEmail)}</a>.</p>`
     : "";
   const brandMarkup = logoUrl
     ? `<img class="brand-logo" src="${escapeHtml(logoUrl)}" alt="${escapeHtml(storeName)}" />`
@@ -477,7 +484,7 @@ export function buildMaintenanceHtml(params: {
         <div class="content">
           <div class="brand-row">
             ${brandMarkup}
-            <div class="status-pill">${MAINTENANCE_COPY.status}</div>
+            <div class="status-pill">${tp(MAINTENANCE_COPY.status)}</div>
           </div>
           <h1 id="maintenance-title">${escapeHtml(title)}</h1>
           <p class="message">${formatMessageHtml(message)}</p>
@@ -511,7 +518,7 @@ export function buildMaintenanceHtml(params: {
             if (hoursEl) hoursEl.textContent = "00";
             if (minutesEl) minutesEl.textContent = "00";
             if (secondsEl) secondsEl.textContent = "00";
-            if (status) status.textContent = "We are wrapping up the final checks.";
+            if (status) status.textContent = ${JSON.stringify(tp("We are wrapping up the final checks."))};
             return;
           }
 
@@ -525,7 +532,7 @@ export function buildMaintenanceHtml(params: {
           if (hoursEl) hoursEl.textContent = pad(hours);
           if (minutesEl) minutesEl.textContent = pad(minutes);
           if (secondsEl) secondsEl.textContent = pad(seconds);
-          if (status) status.textContent = "Thanks for sticking with us.";
+          if (status) status.textContent = ${JSON.stringify(tp("Thanks for sticking with us."))};
         }
 
         render();

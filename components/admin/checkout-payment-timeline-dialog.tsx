@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export interface CheckoutPaymentEvent {
   gateway?: string;
@@ -217,6 +218,7 @@ export function CheckoutPaymentTimelineDialog({
   statusBadge,
   events,
 }: CheckoutPaymentTimelineDialogProps) {
+  const tp = useOfficePhrase();
   const days = useMemo(() => buildDays(events), [events]);
 
   const summary = useMemo(() => {
@@ -260,7 +262,7 @@ export function CheckoutPaymentTimelineDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[min(40rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
         <DialogHeader className="gap-1 border-b ps-6 pe-12 pt-5 pb-4 text-start sm:text-start">
-          <DialogTitle className="text-base">Payment timeline</DialogTitle>
+          <DialogTitle className="text-base">{tp("Payment timeline")}</DialogTitle>
           <DialogDescription className="truncate">
             {contact && contact !== customerName
               ? `${customerName} · ${contact}`
@@ -276,7 +278,7 @@ export function CheckoutPaymentTimelineDialog({
             )}
             {summary.failed > 0 && (
               <span className="font-medium text-rose-700 dark:text-rose-400">
-                {summary.failed} failed
+                {summary.failed} {tp("failed")}
               </span>
             )}
           </div>
@@ -288,7 +290,7 @@ export function CheckoutPaymentTimelineDialog({
               {/* Sticks while its day scrolls by, so a row far down a long
                   list still says which day it belongs to. */}
               <h3 className="sticky top-0 z-10 bg-background pt-4 pb-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-                {day.date ? formatters.day.format(day.date) : "Date unknown"}
+                {day.date ? formatters.day.format(day.date) : tp("Date unknown")}
               </h3>
               {/* Logical properties (border-s / ps / -inset-s-*) keep the
                   rail on the correct side in the Arabic admin, as the order
@@ -304,10 +306,10 @@ export function CheckoutPaymentTimelineDialog({
                       <div className="flex items-start justify-between gap-3">
                         <p className="min-w-0 text-sm leading-5">
                           <span className="font-medium text-foreground">
-                            {getGatewayLabel(row.gateway)}
+                            {tp(getGatewayLabel(row.gateway))}
                           </span>
                           <span className={`ms-1.5 ${meta.textClass}`}>
-                            {meta.label}
+                            {tp(meta.label)}
                           </span>
                           {row.count > 1 && (
                             <span className="ms-1.5 rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
@@ -333,7 +335,7 @@ export function CheckoutPaymentTimelineDialog({
                               : "bg-muted text-muted-foreground"
                           }`}
                         >
-                          {row.reason}
+                          {tp(row.reason)}
                         </p>
                       )}
                       {row.paymentId && (

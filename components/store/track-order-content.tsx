@@ -4,7 +4,7 @@ import { useStoreDefaultLocale } from "@/hooks/use-locale-navigation";
 import { type CSSProperties, FormEvent, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { format } from "date-fns";
+import { format } from "@/lib/intl/reader-date";
 import {
   AlertCircle,
   Check,
@@ -53,6 +53,7 @@ import {
   type ShipmentProgress,
 } from "@/lib/orders/shipment-progress";
 import { formatPickupWindow } from "@/lib/checkout/pickup-fulfillment-shared";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type TrackingEvent = {
   key: string;
@@ -179,6 +180,7 @@ function getCurrentTrackingStatus(
 export function TrackOrderContent({
   initialOrderNumber = "",
 }: TrackOrderContentProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const storeDefault = useStoreDefaultLocale();
   const locale = useParams().locale as string;
@@ -227,14 +229,14 @@ export function TrackOrderContent({
         setError(
           data.message ||
             data.error ||
-            "We could not find an order with those details.",
+            tp("We could not find an order with those details."),
         );
         return;
       }
 
       setOrder(data.data);
     } catch {
-      setError("Tracking is temporarily unavailable. Please try again.");
+      setError(tp("Tracking is temporarily unavailable. Please try again."));
     } finally {
       setIsLoading(false);
     }
@@ -252,7 +254,7 @@ export function TrackOrderContent({
       });
 
       if (!response.ok) {
-        throw new Error("Unable to download invoice");
+        throw new Error(tp("Unable to download invoice"));
       }
 
       const blob = await response.blob();
@@ -265,7 +267,7 @@ export function TrackOrderContent({
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
     } catch {
-      toast.error("Invoice download failed");
+      toast.error(tp("Invoice download failed"));
     } finally {
       setIsDownloadingInvoice(false);
     }
@@ -283,11 +285,10 @@ export function TrackOrderContent({
 
         <header className="mx-auto max-w-2xl text-center">
           <h1 className="text-3xl font-semibold tracking-normal md:text-4xl">
-            Order Tracking
+            {tp("Order Tracking")}
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Enter your order number and checkout contact to see the latest
-            delivery status.
+            {tp("Enter your order number and checkout contact to see the latest delivery status.")}
           </p>
         </header>
 
@@ -297,18 +298,18 @@ export function TrackOrderContent({
         >
           <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
             <div className="space-y-2">
-              <Label htmlFor="order-number">Order number</Label>
+              <Label htmlFor="order-number">{tp("Order number")}</Label>
               <Input
                 id="order-number"
                 value={orderNumber}
                 onChange={(event) => setOrderNumber(event.target.value)}
-                placeholder="ORD-MABC-123456"
+                placeholder={tp("ORD-MABC-123456")}
                 required
                 className="h-11"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="identifier">Email or phone</Label>
+              <Label htmlFor="identifier">{tp("Email or phone")}</Label>
               <Input
                 id="identifier"
                 value={identifier}
@@ -324,7 +325,7 @@ export function TrackOrderContent({
               ) : (
                 <Search className="h-4 w-4" />
               )}
-              Track
+              {tp("Track")}
             </Button>
           </div>
           {error ? (
@@ -339,34 +340,34 @@ export function TrackOrderContent({
           <main className="mt-10 space-y-8">
             <section>
               <div className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-center sm:justify-between">
-                <h2 className="text-xl font-semibold">Order Details</h2>
+                <h2 className="text-xl font-semibold">{tp("Order Details")}</h2>
                 <Button onClick={handleDownloadInvoice} disabled={isDownloadingInvoice}>
                   {isDownloadingInvoice ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Download className="h-4 w-4" />
                   )}
-                  Download Invoice
+                  {tp("Download Invoice")}
                 </Button>
               </div>
 
               <div className="grid gap-4 border-b py-5 sm:grid-cols-2 lg:grid-cols-5">
-                <Detail label="Order Number" value={order.orderNumber} />
-                <Detail label="Order Placed" value={formatDate(order.placedAt)} />
+                <Detail label={tp("Order Number")} value={order.orderNumber} />
+                <Detail label={tp("Order Placed")} value={formatDate(order.placedAt)} />
                 {progress ? (
                   <Detail
-                    label="Packages"
+                    label={tp("Packages")}
                     value={`${progress.shipped} of ${progress.total} shipped`}
                   />
                 ) : (
-                  <Detail label="Order Delivered" value={getDeliveredDate(order)} />
+                  <Detail label={tp("Order Delivered")} value={getDeliveredDate(order)} />
                 )}
                 <Detail
-                  label="No. of Items"
+                  label={tp("No. of Items")}
                   value={`${order.itemCount} ${order.itemCount === 1 ? "item" : "items"}`}
                 />
                 <Detail
-                  label="Status"
+                  label={tp("Status")}
                   value={currentTrackingStatus}
                   className={cn(partialShipmentState(progress) && "text-primary")}
                 />
@@ -375,9 +376,9 @@ export function TrackOrderContent({
 
             <section>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <h2 className="text-xl font-semibold">Order Tracking</h2>
+                <h2 className="text-xl font-semibold">{tp("Order Tracking")}</h2>
                 <p className="text-sm font-medium text-muted-foreground">
-                  Order ID: {order.orderNumber}
+                  {tp("Order ID:")} {order.orderNumber}
                 </p>
               </div>
 
@@ -442,7 +443,7 @@ export function TrackOrderContent({
                             )}
                           </div>
                           <div className="min-w-0 md:mt-1.5">
-                            <h3 className="text-sm font-semibold">{event.title}</h3>
+                            <h3 className="text-sm font-semibold">{tp(event.title)}</h3>
                             <p
                               className={cn(
                                 "mt-1 text-xs text-muted-foreground",
@@ -450,8 +451,8 @@ export function TrackOrderContent({
                               )}
                             >
                               {reached !== null && !isComplete
-                                ? `${reached} of ${progress!.total} packages`
-                                : formatEventDate(event)}
+                                ? tp("{reached} of {total} packages", { reached, total: progress!.total })
+                                : tp(formatEventDate(event))}
                             </p>
                           </div>
                         </div>
@@ -462,12 +463,11 @@ export function TrackOrderContent({
 
                 {progress ? (
                   <p className="mt-5 rounded-md bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-                    Your order ships in{" "}
+                    {tp("Your order ships in")}{" "}
                     <span className="font-semibold text-foreground">
-                      {packages.length} packages
+                      {packages.length} {tp("packages")}
                     </span>{" "}
-                    from different sellers. Each one has its own tracking number
-                    below.
+                    {tp("from different sellers. Each one has its own tracking number below.")}
                   </p>
                 ) : null}
 
@@ -480,12 +480,12 @@ export function TrackOrderContent({
                   <div className="mt-5 rounded-md bg-muted/40 px-4 py-3 text-sm">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span>
-                        <span className="font-medium">Shipment:</span>{" "}
-                        {order.carrier || "Carrier pending"}
+                        <span className="font-medium">{tp("Shipment:")}</span>{" "}
+                        {order.carrier || tp("Carrier pending")}
                       </span>
                       {order.trackingNumber ? (
                         <span className="text-muted-foreground">
-                          | Tracking no. {order.trackingNumber}
+                          {tp("| Tracking no.")} {order.trackingNumber}
                         </span>
                       ) : null}
                       {order.trackingUrl ? (
@@ -495,7 +495,7 @@ export function TrackOrderContent({
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                         >
-                          Track with carrier
+                          {tp("Track with carrier")}
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
                       ) : null}
@@ -510,7 +510,7 @@ export function TrackOrderContent({
                     <div className="flex items-start gap-2">
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                       <div>
-                        <p className="font-medium">Pickup details</p>
+                        <p className="font-medium">{tp("Pickup details")}</p>
                         {formatPickupWindow(undefined, order.pickup) ? (
                           <p className="mt-1">
                             {formatPickupWindow(undefined, order.pickup)}
@@ -540,7 +540,7 @@ export function TrackOrderContent({
 
             {packages.length ? (
               <section>
-                <h2 className="text-xl font-semibold">Packages</h2>
+                <h2 className="text-xl font-semibold">{tp("Packages")}</h2>
                 <div className="mt-5 space-y-4">
                   {packages.map((shipment, index) => (
                     <PackageCard
@@ -556,17 +556,17 @@ export function TrackOrderContent({
               </section>
             ) : (
             <section>
-              <h2 className="text-xl font-semibold">Items from the order</h2>
+              <h2 className="text-xl font-semibold">{tp("Items from the order")}</h2>
               <div className="mt-5 overflow-hidden rounded-lg border bg-card shadow-sm [&_[data-slot=table-container]]:overflow-hidden [&_td]:px-3 [&_th]:px-3 sm:[&_td]:px-4 sm:[&_th]:px-4">
                 <Table className="table-fixed">
                   <TableHeader className="bg-muted/40">
                     <TableRow>
-                      <TableHead>Product</TableHead>
+                      <TableHead>{tp("Product")}</TableHead>
                       <TableHead className="w-16 text-center sm:w-28">
-                        Quantity
+                        {tp("Quantity")}
                       </TableHead>
                       <TableHead className="w-24 text-right sm:w-32">
-                        Price
+                        {tp("Price")}
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -597,7 +597,7 @@ export function TrackOrderContent({
                                 {truncateWords(item.name, 1)}
                               </p>
                               <p className="mt-1 text-xs text-muted-foreground">
-                                Product ID: {item.sku || "Not available"}
+                                {tp("Product ID:")} {item.sku || tp("Not available")}
                               </p>
                             </div>
                           </div>
@@ -620,23 +620,23 @@ export function TrackOrderContent({
 
             <section className="grid gap-4 md:grid-cols-2">
               <div className="rounded-lg border bg-card p-5 shadow-sm">
-                <TotalRow label="Discount" value={`-${formatPrice(order.discount)}`} />
+                <TotalRow label={tp("Discount")} value={`-${formatPrice(order.discount)}`} />
                 <Separator className="my-3" />
                 <TotalRow
-                  label={order.pickup ? "Local pickup" : "Delivery"}
+                  label={order.pickup ? tp("Local pickup") : tp("Delivery")}
                   value={formatPrice(order.shippingCost)}
                 />
               </div>
               <div className="rounded-lg border bg-card p-5 shadow-sm">
-                <TotalRow label="Subtotal" value={formatPrice(order.subtotal)} />
+                <TotalRow label={tp("Subtotal")} value={formatPrice(order.subtotal)} />
                 {order.tax > 0 ? (
                   <>
                     <Separator className="my-3" />
-                    <TotalRow label="Tax" value={formatPrice(order.tax)} />
+                    <TotalRow label={tp("Tax")} value={formatPrice(order.tax)} />
                   </>
                 ) : null}
                 <Separator className="my-3" />
-                <TotalRow label="Total" value={formatPrice(order.total)} strong />
+                <TotalRow label={tp("Total")} value={formatPrice(order.total)} strong />
               </div>
             </section>
           </main>
@@ -649,6 +649,7 @@ export function TrackOrderContent({
 const SHIPPED_STATUSES = ["shipped", "delivered"];
 
 function PackageStatusBadge({ shipment }: { shipment: TrackedShipment }) {
+  const tp = useStorePhrase();
   const base =
     "inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold";
 
@@ -656,7 +657,7 @@ function PackageStatusBadge({ shipment }: { shipment: TrackedShipment }) {
     return (
       <span className={cn(base, "bg-destructive/10 text-destructive")}>
         <XCircle className="h-3.5 w-3.5" />
-        Cancelled
+        {tp("Cancelled")}
       </span>
     );
   }
@@ -664,7 +665,7 @@ function PackageStatusBadge({ shipment }: { shipment: TrackedShipment }) {
     return (
       <span className={cn(base, "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300")}>
         <Check className="h-3.5 w-3.5" />
-        Delivered
+        {tp("Delivered")}
         {shipment.deliveredAt ? ` · ${formatDate(shipment.deliveredAt)}` : ""}
       </span>
     );
@@ -673,15 +674,15 @@ function PackageStatusBadge({ shipment }: { shipment: TrackedShipment }) {
     return (
       <span className={cn(base, "bg-primary/10 text-primary")}>
         <Truck className="h-3.5 w-3.5" />
-        In transit
-        {shipment.shippedAt ? ` · shipped ${formatDate(shipment.shippedAt)}` : ""}
+        {tp("In transit")}
+        {shipment.shippedAt ? tp("· shipped {shippedAt}", { shippedAt: formatDate(shipment.shippedAt) }) : ""}
       </span>
     );
   }
   return (
     <span className={cn(base, "bg-amber-500/10 text-amber-800 dark:text-amber-300")}>
       <Clock className="h-3.5 w-3.5" />
-      Preparing · not shipped yet
+      {tp("Preparing · not shipped yet")}
     </span>
   );
 }
@@ -700,6 +701,7 @@ function PackageCard({
   items: TrackedOrder["items"];
   formatPrice: (value: number) => string;
 }) {
+  const tp = useStorePhrase();
   const hasShipped = SHIPPED_STATUSES.includes(shipment.status);
   const isCancelled = shipment.status === "cancelled";
   const carrierName = shipment.carrier || "carrier";
@@ -710,10 +712,10 @@ function PackageCard({
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
           <Package className="h-4 w-4 shrink-0 text-muted-foreground" />
           <span className="font-semibold">
-            Package {position} of {count}
+            {tp("Package")} {position} of {count}
           </span>
           <span className="text-muted-foreground">
-            · Sold by {shipment.vendorName || `Seller ${position}`}
+            {tp("· Sold by")} {shipment.vendorName || tp("Seller {position}", { position })}
           </span>
         </div>
         <PackageStatusBadge shipment={shipment} />
@@ -739,7 +741,7 @@ function PackageCard({
                   <div className="min-w-0">
                     <p className="line-clamp-2 text-sm font-medium">{item.name}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      Qty {item.quantity} · {formatPrice(item.price * item.quantity)}
+                      {tp("Qty")} {item.quantity} · {formatPrice(item.price * item.quantity)}
                     </p>
                   </div>
                 </li>
@@ -748,7 +750,7 @@ function PackageCard({
           </ul>
           <LatestScan
             events={shipment.events}
-            title={`Latest from ${carrierName}`}
+            title={tp("Latest from {carrierName}", { carrierName })}
             className="border-t border-dashed pt-4"
           />
           <DeliveryException exception={shipment.exception} className="mt-0" />
@@ -758,12 +760,12 @@ function PackageCard({
           <div className="h-fit space-y-3 rounded-md border p-4 text-sm">
             {shipment.carrier ? (
               <div className="flex items-center justify-between gap-3">
-                <span className="text-muted-foreground">Carrier</span>
+                <span className="text-muted-foreground">{tp("Carrier")}</span>
                 <span className="font-semibold">{shipment.carrier}</span>
               </div>
             ) : null}
             <div className="space-y-1.5">
-              <p className="text-muted-foreground">Tracking number</p>
+              <p className="text-muted-foreground">{tp("Tracking number")}</p>
               <div className="flex items-center justify-between gap-2 rounded-md bg-muted/50 py-1.5 pl-3 pr-1.5">
                 <span className="min-w-0 break-all font-mono text-xs sm:text-sm">
                   {shipment.trackingNumber}
@@ -774,7 +776,7 @@ function PackageCard({
             {shipment.trackingUrl ? (
               <Button asChild variant="outline" className="w-full">
                 <a href={shipment.trackingUrl} target="_blank" rel="noopener noreferrer">
-                  Track on {carrierName}
+                  {tp("Track on")} {carrierName}
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </Button>
@@ -785,8 +787,8 @@ function PackageCard({
             <Truck className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
               {hasShipped
-                ? "This package was sent without a tracking number."
-                : "The seller is getting this package ready. Its tracking number shows up here once it ships."}
+                ? tp("This package was sent without a tracking number.")
+                : tp("The seller is getting this package ready. Its tracking number shows up here once it ships.")}
             </p>
           </div>
         )}

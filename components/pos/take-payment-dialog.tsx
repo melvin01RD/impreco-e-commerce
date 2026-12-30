@@ -29,6 +29,7 @@ import type { POSSettings } from "@/lib/pos/build-pos-settings";
 import type { POSDiscount } from "@/components/pos/discount-dialog";
 import { roundMoney } from "@/lib/intl/money";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type PaymentMethodId = "cash" | "card" | "bank" | "manual";
 type CardSubMethod = "touch" | "stripe";
@@ -122,6 +123,7 @@ export function POSTakePaymentDialog({
   isOffline = false,
   fp,
 }: POSTakePaymentDialogProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const [selectedMethod, setSelectedMethod] =
     React.useState<PaymentMethodId>("cash");
@@ -158,8 +160,8 @@ export function POSTakePaymentDialog({
     () => [
       {
         id: "touch",
-        label: "Touch",
-        description: "Tap or insert card on reader",
+        label: tp("Touch"),
+        description: tp("Tap or insert card on reader"),
         icon: <Nfc className="h-4 w-4" />,
       },
       // Dropped entirely rather than shown disabled: a greyed-out button at the
@@ -170,8 +172,8 @@ export function POSTakePaymentDialog({
         : [
             {
               id: "stripe" as const,
-              label: "Stripe",
-              description: "Card details form",
+              label: tp("Stripe"),
+              description: tp("Card details form"),
               icon: <Wallet className="h-4 w-4" />,
             },
           ]),
@@ -204,25 +206,25 @@ export function POSTakePaymentDialog({
       list.push({
         id: "cash",
         label: t("pos.cash"),
-        description: "With change",
+        description: tp("With change"),
         icon: <Banknote className="h-4 w-4" />,
       });
     }
     if (settings.paymentMethods.includes("card")) {
       list.push({
         id: "card",
-        label: "Card",
+        label: tp("Card"),
         // Offline the Stripe form is gone, so promising it here would send the
         // cashier looking for a button that is not on the screen.
-        description: isOffline ? "Reader only" : "Touch or Stripe",
+        description: isOffline ? tp("Reader only") : tp("Touch or Stripe"),
         icon: <CreditCard className="h-4 w-4" />,
       });
     }
     if (settings.paymentMethods.includes("bank")) {
       list.push({
         id: "bank",
-        label: "Bank Transfer",
-        description: "With reference",
+        label: tp("Bank Transfer"),
+        description: tp("With reference"),
         icon: <Building2 className="h-4 w-4" />,
       });
     }
@@ -230,7 +232,7 @@ export function POSTakePaymentDialog({
       list.push({
         id: "manual",
         label: t("pos.manual"),
-        description: "Custom method",
+        description: tp("Custom method"),
         icon: <Tag className="h-4 w-4" />,
       });
     }
@@ -280,7 +282,7 @@ export function POSTakePaymentDialog({
         const stripe = await loadStripe(publishableKey as string);
         if (!active) return;
         if (!stripe) {
-          setStripeElementError("Stripe is not configured");
+          setStripeElementError(tp("Stripe is not configured"));
           setStripeElementReady(false);
           return;
         }
@@ -297,11 +299,11 @@ export function POSTakePaymentDialog({
         });
         const cardExpiry = elements.create("cardExpiry", {
           style: stripeElementStyle,
-          placeholder: "MM / YY",
+          placeholder: tp("MM / YY"),
         });
         const cardCvc = elements.create("cardCvc", {
           style: stripeElementStyle,
-          placeholder: "CVC",
+          placeholder: tp("CVC"),
         });
 
         cardNumber.on("change", (event) => {
@@ -335,7 +337,7 @@ export function POSTakePaymentDialog({
         if (!active) return;
         setStripeElementReady(false);
         setStripeElementError(
-          error instanceof Error ? error.message : "Failed to load Stripe",
+          error instanceof Error ? error.message : tp("Failed to load Stripe"),
         );
       }
     })();
@@ -385,12 +387,12 @@ export function POSTakePaymentDialog({
 
     if (selectedMethod === "card" && cardSubMethod === "stripe") {
       if (!settings.stripe?.enabled || !settings.stripe.configured) {
-        setStripeElementError("Stripe is not configured");
+        setStripeElementError(tp("Stripe is not configured"));
         return;
       }
       const stripe = stripeRef.current;
       if (!stripe || !cardNumberElementRef.current || !stripeElementReady) {
-        setStripeElementError("Stripe is not ready");
+        setStripeElementError(tp("Stripe is not ready"));
         return;
       }
 
@@ -403,7 +405,7 @@ export function POSTakePaymentDialog({
         // card it can no longer read ("make sure the Element you are
         // attempting to use is mounted"). Nothing is charged either way.
         const cardNumber = cardNumberElementRef.current;
-        if (!cardNumber) throw new Error("Stripe is not ready");
+        if (!cardNumber) throw new Error(tp("Stripe is not ready"));
         const confirmation = await stripe.confirmCardPayment(
           intent.clientSecret,
           {
@@ -414,12 +416,12 @@ export function POSTakePaymentDialog({
         );
 
         if (confirmation.error) {
-          throw new Error(confirmation.error.message || "Payment failed");
+          throw new Error(confirmation.error.message || tp("Payment failed"));
         }
 
         const status = confirmation.paymentIntent?.status;
         if (status !== "succeeded" && status !== "processing") {
-          throw new Error("Payment was not completed");
+          throw new Error(tp("Payment was not completed"));
         }
 
         const paymentIntentId =
@@ -433,7 +435,7 @@ export function POSTakePaymentDialog({
         );
       } catch (error) {
         setStripeElementError(
-          error instanceof Error ? error.message : "Stripe payment failed",
+          error instanceof Error ? error.message : tp("Stripe payment failed"),
         );
       } finally {
         setStripeProcessing(false);
@@ -497,17 +499,17 @@ export function POSTakePaymentDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Take payment"
+        aria-label={tp("Take payment")}
         className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border bg-background shadow-2xl animate-in slide-in-from-bottom-4 duration-300 sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:zoom-in-95"
       >
         {/* Header */}
         <div className="flex shrink-0 items-start justify-between gap-3 border-b px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="min-w-0">
             <h2 className="text-base font-semibold tracking-tight">
-              Take payment
+              {tp("Take payment")}
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Draft · {itemCount} {itemCount === 1 ? "item" : "items"}
+              {tp("Draft ·")} {itemCount} {itemCount === 1 ? "item" : "items"}
             </p>
           </div>
           <Button
@@ -516,7 +518,7 @@ export function POSTakePaymentDialog({
             className="-mr-1 h-8 w-8 shrink-0 rounded-full"
             onClick={() => onOpenChange(false)}
             disabled={isCurrentlyProcessing}
-            aria-label="Close"
+            aria-label={tp("Close")}
           >
             <X className="h-4 w-4" />
           </Button>
@@ -559,10 +561,10 @@ export function POSTakePaymentDialog({
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium leading-tight">
-                          {m.label}
+                          {tp(m.label)}
                         </span>
                         <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                          {m.description}
+                          {tp(m.description)}
                         </span>
                       </span>
                       {active ? (
@@ -579,7 +581,7 @@ export function POSTakePaymentDialog({
               {/* Total due */}
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Total due
+                  {tp("Total due")}
                 </span>
                 <span className="text-2xl font-semibold tabular-nums tracking-tight">
                   {fp(total)}
@@ -592,8 +594,8 @@ export function POSTakePaymentDialog({
                   <Tag className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     {discount.type === "percent"
-                      ? `${discount.value}% discount applied`
-                      : `${fp(discount.value)} discount applied`}
+                      ? tp("{value}% discount applied", { value: discount.value })
+                      : tp("{value} discount applied", { value: fp(discount.value) })}
                   </span>
                 </div>
               ) : null}
@@ -603,7 +605,7 @@ export function POSTakePaymentDialog({
                 <>
                   <div>
                     <label className={fieldLabel} htmlFor="pos-cash-given">
-                      Cash given
+                      {tp("Cash given")}
                     </label>
                     <div className="relative">
                       <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
@@ -652,7 +654,7 @@ export function POSTakePaymentDialog({
                       carries the state. */}
                   <div className="flex items-center justify-between gap-3 rounded-xl border bg-muted/40 px-4 py-3">
                     <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      {cashShort ? "Still owed" : "Change due"}
+                      {cashShort ? tp("Still owed") : tp("Change due")}
                     </span>
                     <span
                       className={cn(
@@ -699,10 +701,10 @@ export function POSTakePaymentDialog({
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-medium leading-tight">
-                              {opt.label}
+                              {tp(opt.label)}
                             </span>
                             <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                              {opt.description}
+                              {tp(opt.description)}
                             </span>
                           </span>
                         </button>
@@ -717,21 +719,21 @@ export function POSTakePaymentDialog({
                           <Nfc className="h-5 w-5 animate-pulse text-muted-foreground" />
                         </span>
                         <p className="mt-3 text-sm font-medium">
-                          Ready for tap or insert
+                          {tp("Ready for tap or insert")}
                         </p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Customer taps or inserts their card on the reader.
+                          {tp("Customer taps or inserts their card on the reader.")}
                         </p>
                       </div>
                       <div>
                         <label className={fieldLabel} htmlFor="pos-card-ref">
-                          Reference (optional)
+                          {tp("Reference (optional)")}
                         </label>
                         <Input
                           id="pos-card-ref"
                           value={reference}
                           onChange={(e) => setReference(e.target.value)}
-                          placeholder="Transaction ID, auth code, etc."
+                          placeholder={tp("Transaction ID, auth code, etc.")}
                           className="h-11 rounded-xl text-sm"
                         />
                       </div>
@@ -739,7 +741,7 @@ export function POSTakePaymentDialog({
                   ) : (
                     <div className="space-y-3">
                       <div>
-                        <label className={fieldLabel}>Card number</label>
+                        <label className={fieldLabel}>{tp("Card number")}</label>
                         <div
                           className="relative cursor-text"
                           onClick={() => cardNumberElementRef.current?.focus()}
@@ -752,7 +754,7 @@ export function POSTakePaymentDialog({
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className={fieldLabel}>Expiry</label>
+                          <label className={fieldLabel}>{tp("Expiry")}</label>
                           <div
                             className="relative cursor-text"
                             onClick={() =>
@@ -766,7 +768,7 @@ export function POSTakePaymentDialog({
                           </div>
                         </div>
                         <div>
-                          <label className={fieldLabel}>CVC</label>
+                          <label className={fieldLabel}>{tp("CVC")}</label>
                           <div
                             className="relative cursor-text"
                             onClick={() => cardCvcElementRef.current?.focus()}
@@ -784,16 +786,15 @@ export function POSTakePaymentDialog({
                         </p>
                       ) : !stripeConfigured ? (
                         <p className="text-xs text-destructive">
-                          Stripe is not configured in payment settings.
+                          {tp("Stripe is not configured in payment settings.")}
                         </p>
                       ) : !stripeElementReady ? (
                         <p className="text-xs text-muted-foreground">
-                          Loading secure card fields…
+                          {tp("Loading secure card fields…")}
                         </p>
                       ) : null}
                       <p className="text-xs text-muted-foreground">
-                        Secured by Stripe — card details are tokenized on
-                        submit.
+                        {tp("Secured by Stripe — card details are tokenized on submit.")}
                       </p>
                     </div>
                   )}
@@ -804,13 +805,13 @@ export function POSTakePaymentDialog({
               {selectedMethod === "bank" || selectedMethod === "manual" ? (
                 <div>
                   <label className={fieldLabel} htmlFor="pos-payment-ref">
-                    Reference (optional)
+                    {tp("Reference (optional)")}
                   </label>
                   <Input
                     id="pos-payment-ref"
                     value={reference}
                     onChange={(e) => setReference(e.target.value)}
-                    placeholder="Transaction ID, authorization code, etc."
+                    placeholder={tp("Transaction ID, authorization code, etc.")}
                     className="h-11 rounded-xl text-sm"
                     autoFocus
                   />
@@ -833,7 +834,7 @@ export function POSTakePaymentDialog({
             ) : selectedMethod === "card" && cardSubMethod === "touch" ? (
               <Nfc className="mr-2 h-4 w-4" />
             ) : null}
-            {confirmLabel}
+            {tp(confirmLabel)}
           </Button>
         </div>
       </div>

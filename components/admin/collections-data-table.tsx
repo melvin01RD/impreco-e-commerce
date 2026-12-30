@@ -34,6 +34,7 @@ import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce-table-header";
 import { useListNavigation } from "@/hooks/use-list-navigation";
 import { apiClient } from "@/lib/api/client";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface Collection {
   _id: string;
@@ -70,6 +71,7 @@ export function CollectionsDataTable({
   data,
   pagination,
 }: CollectionsDataTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
   const { confirm } = useConfirmation();
@@ -104,7 +106,7 @@ export function CollectionsDataTable({
       const res = await fetch(
         `/api/admin/collections/import-export?${params.toString()}`,
       );
-      if (!res.ok) throw new Error("Export failed");
+      if (!res.ok) throw new Error(tp("Export failed"));
 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -115,9 +117,9 @@ export function CollectionsDataTable({
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      toast.success("Collections exported successfully");
+      toast.success(tp("Collections exported successfully"));
     } catch {
-      toast.error("Collections could not be exported");
+      toast.error(tp("Collections could not be exported"));
     }
   }, [buildImportExportParams]);
 

@@ -24,6 +24,8 @@ import {
   type CorrectableAddress,
 } from "@/components/orders/address-correction-form";
 import type { AddressHold } from "@/lib/orders/address-hold-policy";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * The store's view of an address hold, above the order.
@@ -42,7 +44,7 @@ const RELEASED_BANNER_DAYS = 3;
 
 function day(value?: Date | string) {
   if (!value) return "";
-  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat(readerLocale() ?? "en", { month: "short", day: "numeric" }).format(new Date(value));
 }
 
 export function OrderAddressHoldBanner(props: {
@@ -57,6 +59,7 @@ export function OrderAddressHoldBanner(props: {
   canCancel?: boolean;
   onChanged?: () => void;
 }) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const tf = useFallbackTranslator(t);
   const router = useRouter();
@@ -93,7 +96,7 @@ export function OrderAddressHoldBanner(props: {
           {tf("orders.addressHold.releasedTitle", "Address hold released — shipping resumed")}
         </p>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          {why} {day(hold.releasedAt)}
+          {tp(why)} {day(hold.releasedAt)}
         </p>
       </div>
     );
@@ -170,7 +173,7 @@ export function OrderAddressHoldBanner(props: {
         }
       >
         <div className="space-y-1">
-          {hold.message ? <p>{hold.message}</p> : null}
+          {hold.message ? <p>{tp(hold.message)}</p> : null}
           <p>{facts.join(" · ")}</p>
           {hold.customerConfirmedAt ? (
             <p className="font-medium">

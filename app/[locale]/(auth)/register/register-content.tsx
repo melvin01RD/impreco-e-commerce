@@ -23,6 +23,7 @@ import {
   RegisterTermsNotice,
   useRegisterForm,
 } from "@/components/auth/register-form";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface RegisterPageProps {
   /** Resolved on the server so the buttons render in the initial HTML. */
@@ -110,11 +111,12 @@ function RegisterContent({
 }
 
 function RegisterFallback() {
+  const tp = useStorePhrase();
   return (
     <Card className="shadow-lg">
       <CardContent className="flex flex-col items-center justify-center py-12">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mb-4" />
-        <p className="text-muted-foreground">Loading...</p>
+        <p className="text-muted-foreground">{tp("Loading...")}</p>
       </CardContent>
     </Card>
   );

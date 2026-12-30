@@ -23,6 +23,8 @@ import { type Locale } from "@/config/i18n.config";
 import { readableForegroundColor } from "@/lib/site-config/appearance-colors";
 import type { TopVendorCard } from "@/lib/storefront/section-data/top-vendors";
 import type { TopVendorsDisplay } from "@/lib/storefront/sections/top-vendors";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 export type { TopVendorCard };
 
@@ -55,7 +57,7 @@ const CARD_STYLE_CLASS: Record<TopVendorsDisplay["cardStyle"], string> = {
 function formatCount(value: number): string {
   if (!Number.isFinite(value) || value <= 0) return "0";
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return value.toLocaleString();
+  if (value >= 1_000) return value.toLocaleString(readerLocale());
   return String(value);
 }
 
@@ -237,6 +239,7 @@ function VendorCard({
   labels: TopVendorsLabels;
   display: TopVendorsDisplay;
 }) {
+  const tp = useStorePhrase();
   const [isFavorite, setIsFavorite] = useState(false);
 
   const shopHref = useMemo(
@@ -322,7 +325,7 @@ function VendorCard({
           {vendor.logo ? (
             <AppImage
               src={vendor.logo}
-              alt={`${vendor.storeName} logo`}
+              alt={tp("{storeName} logo", { storeName: vendor.storeName })}
               width={48}
               height={48}
               className="h-full w-full object-cover"
@@ -360,8 +363,8 @@ function VendorCard({
               )}
               aria-label={
                 isFavorite
-                  ? `Unfavorite ${vendor.storeName}`
-                  : `Favorite ${vendor.storeName}`
+                  ? tp("Unfavorite {storeName}", { storeName: vendor.storeName })
+                  : tp("Favorite {storeName}", { storeName: vendor.storeName })
               }
               aria-pressed={isFavorite}
             >

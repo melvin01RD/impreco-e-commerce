@@ -21,6 +21,7 @@ import { apiClient } from "@/lib/api/client";
 import { formatCurrency } from "@/lib/intl/money";
 import { closableMonths, formatMonthLabel } from "@/lib/finance/months";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 export interface PeriodSnapshotLine {
   currency: string;
@@ -194,7 +195,7 @@ export function PeriodClosePanel({
         header: label("finance.periods.closedAt", "Closed"),
         cell: (row) => (
           <span className="text-muted-foreground">
-            {new Date(row.closedAt).toLocaleDateString(undefined, {
+            {new Date(row.closedAt).toLocaleDateString(readerLocale(), {
               day: "numeric",
               month: "short",
               year: "numeric",

@@ -39,6 +39,7 @@ import {
 } from "@/components/account/account-type-fields";
 import { FacebookIcon, GoogleIcon } from "@/components/auth/oauth-icons";
 import type { OAuthEnabled } from "@/components/auth/login-form";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * Sign-up, minus any chrome — the counterpart to `login-form.tsx`. Shared by
@@ -69,6 +70,7 @@ export function useRegisterForm({
   onAttempt,
   onSuccess,
 }: UseRegisterFormOptions) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const router = useRouter();
 
@@ -180,7 +182,7 @@ export function useRegisterForm({
       });
       // OAuth redirects automatically
     } catch {
-      setError("Failed to sign in with Google");
+      setError(tp("Failed to sign in with Google"));
       setIsGoogleLoading(false);
     }
   };
@@ -198,7 +200,7 @@ export function useRegisterForm({
       });
       // OAuth redirects automatically
     } catch {
-      setError("Failed to sign in with Facebook");
+      setError(tp("Failed to sign in with Facebook"));
       setIsFacebookLoading(false);
     }
   };
@@ -288,6 +290,7 @@ export function RegisterOAuthButtons({
 }
 
 export function RegisterFields({ state }: { state: RegisterFormState }) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const { form, isLoading } = state;
 
@@ -313,7 +316,7 @@ export function RegisterFields({ state }: { state: RegisterFormState }) {
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     {...field}
-                    placeholder="John Doe"
+                    placeholder={tp("John Doe")}
                     className="pl-10"
                     disabled={isLoading}
                   />

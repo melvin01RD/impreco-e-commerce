@@ -15,6 +15,7 @@ import {
   getSliderGrid,
   type SliderGrid,
 } from "@/lib/storefront/sections/slider-grids";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type TSafe = ReturnType<typeof createTSafe>;
 
@@ -290,11 +291,12 @@ export function SliderSetupDialog({
   tSafe: TSafe;
   grids?: SliderGrid[];
 }) {
+  const tp = useOfficePhrase();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{sliderSetupTitle(kind, tSafe)}</DialogTitle>
+          <DialogTitle>{tp(sliderSetupTitle(kind, tSafe))}</DialogTitle>
         </DialogHeader>
         <SliderSetupPanel
           kind={kind}

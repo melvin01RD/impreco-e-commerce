@@ -51,6 +51,7 @@ import {
   type UnitPriceMeasureUnit,
   type UnitPriceSnapshot,
 } from "@/components/admin/product-form/schema";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface PricingCardProps {
   form: UseFormReturn<ProductFormData>;
@@ -93,6 +94,7 @@ export function PricingCard({
   showPriceOnRequest,
   priceOnRequestSwitchedOff,
 }: PricingCardProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const [unitPriceSnapshot, setUnitPriceSnapshot] =
     useState<UnitPriceSnapshot>();
@@ -151,9 +153,9 @@ export function PricingCard({
             <div className="mt-1 text-muted-foreground">
               {variantPriceRange && variantPriceRange.min !== Infinity
                 ? variantPriceRange.min === variantPriceRange.max
-                  ? `${currencySymbol}${variantPriceRange.min.toFixed(2)} across ${variantCount} variant${variantCount === 1 ? "" : "s"}`
-                  : `${currencySymbol}${variantPriceRange.min.toFixed(2)} – ${currencySymbol}${variantPriceRange.max.toFixed(2)} across ${variantCount} variants`
-                : `Set prices for each of your ${variantCount} variant${variantCount === 1 ? "" : "s"} in the Variants section below.`}
+                  ? tp("{currencySymbol}{min} across {variantCount} variant{s}", { currencySymbol, min: variantPriceRange.min.toFixed(2), variantCount, s: variantCount === 1 ? "" : "s" })
+                  : tp("{currencySymbol}{min} – {currencySymbol}{max} across {variantCount} variants", { currencySymbol, min: variantPriceRange.min.toFixed(2), max: variantPriceRange.max.toFixed(2), variantCount })
+                : tp("Set prices for each of your {variantCount} variant{s} in the Variants section below.", { variantCount, s: variantCount === 1 ? "" : "s" })}
             </div>
           </div>
         ) : (
@@ -365,7 +367,7 @@ export function PricingCard({
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="item">
-                                  item
+                                  {tp("item")}
                                 </SelectItem>
                                 <SelectItem value="g">g</SelectItem>
                                 <SelectItem value="kg">kg</SelectItem>
@@ -416,7 +418,7 @@ export function PricingCard({
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="item">
-                                  item
+                                  {tp("item")}
                                 </SelectItem>
                                 <SelectItem value="g">g</SelectItem>
                                 <SelectItem value="kg">kg</SelectItem>

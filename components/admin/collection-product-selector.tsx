@@ -15,13 +15,13 @@ import {
 } from "lucide-react";
 import {
   closestCenter,
-  DndContext,
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   arrayMove,
   SortableContext,
@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils";
 import { useCurrency } from "@/providers/currency-provider";
 import { apiClient } from "@/lib/api/client";
 import type { ProductPickerItem as Product } from "@/types/product-list";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 
 interface CollectionProductSelectorProps {
@@ -76,11 +77,12 @@ export function CollectionProductSelector({
   selectedProducts,
   onChange,
   initialProducts,
-  title = "Products in Collection",
+  title,
   max,
   query: extraQuery,
   endpoint = "/api/admin/products",
 }: CollectionProductSelectorProps) {
+  const tp = useOfficePhrase();
   const { formatPrice } = useCurrency();
   const [searchValue, setSearchValue] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
@@ -213,7 +215,7 @@ export function CollectionProductSelector({
   return (
     <div className="overflow-hidden rounded-[10px] border bg-card">
       <div className="flex items-center justify-between gap-3 border-b bg-muted/40 px-3 py-2">
-        <span className="text-sm font-semibold">{title}</span>
+        <span className="text-sm font-semibold">{title ?? tp("Products in Collection")}</span>
         <span className="rounded-full bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground ring-1 ring-border">
           {max !== undefined
             ? `${selectedProducts.length} / ${max}`
@@ -225,7 +227,7 @@ export function CollectionProductSelector({
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search products to add..."
+            placeholder={tp("Search products to add...")}
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             className="h-9 pl-9"
@@ -238,11 +240,11 @@ export function CollectionProductSelector({
             <div className="max-h-[200px] overflow-y-auto">
               {isSearching ? (
                 <div className="p-4 text-center text-sm text-muted-foreground">
-                  Searching...
+                  {tp("Searching...")}
                 </div>
               ) : products.length === 0 ? (
                 <div className="p-4 text-center text-sm text-muted-foreground">
-                  No products found
+                  {tp("No products found")}
                 </div>
               ) : (
                 <div className="space-y-0.5 p-1.5">
@@ -301,7 +303,7 @@ export function CollectionProductSelector({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-foreground/60">
-              Selected
+              {tp("Selected")}
             </span>
             {selectedProducts.length > 0 && (
               <Button
@@ -311,14 +313,14 @@ export function CollectionProductSelector({
                 className="h-7 px-2 text-xs text-muted-foreground"
                 onClick={() => onChange([])}
               >
-                Clear all
+                {tp("Clear all")}
               </Button>
             )}
           </div>
 
           {selectedProducts.length === 0 ? (
             <div className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
-              No products selected. Search and add products above.
+              {tp("No products selected. Search and add products above.")}
             </div>
           ) : (
             <DndContext
@@ -376,6 +378,7 @@ function SortableProductRow({
   onMove: (from: number, to: number) => void;
   onRemove: () => void;
 }) {
+  const tp = useOfficePhrase();
   const {
     attributes,
     listeners,
@@ -396,7 +399,7 @@ function SortableProductRow({
     >
       <button
         type="button"
-        aria-label={`Reorder ${product?.title || product?.name || "product"}`}
+        aria-label={tp("Reorder {product}", { product: product?.title || product?.name || "product" })}
         className="shrink-0 cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
         {...attributes}
         {...listeners}
@@ -429,7 +432,7 @@ function SortableProductRow({
             </div>
           </>
         ) : (
-          <div className="text-sm text-muted-foreground">Loading...</div>
+          <div className="text-sm text-muted-foreground">{tp("Loading...")}</div>
         )}
       </div>
       <div className="flex items-center gap-0.5">
@@ -438,7 +441,7 @@ function SortableProductRow({
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Move up"
+          aria-label={tp("Move up")}
           className="text-muted-foreground"
           disabled={index === 0}
           onClick={() => onMove(index, index - 1)}
@@ -449,7 +452,7 @@ function SortableProductRow({
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Move down"
+          aria-label={tp("Move down")}
           className="text-muted-foreground"
           disabled={index === total - 1}
           onClick={() => onMove(index, index + 1)}
@@ -460,7 +463,7 @@ function SortableProductRow({
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Remove"
+          aria-label={tp("Remove")}
           className="text-muted-foreground hover:text-destructive"
           onClick={onRemove}
         >

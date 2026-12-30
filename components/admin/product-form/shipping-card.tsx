@@ -26,6 +26,7 @@ import type {
   ProductFormData,
   ShippingFormContext,
 } from "@/components/admin/product-form/schema";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface ShippingCardProps {
   form: UseFormReturn<ProductFormData>;
@@ -44,6 +45,7 @@ export function ShippingCard({
   shippingContext,
   watchedMissingShippingWeight,
 }: ShippingCardProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   // next-intl throws on a missing key, and the dimension labels are new — so
   // they render their English fallback on a locale that has not caught up yet.
@@ -79,7 +81,7 @@ export function ShippingCard({
                   : `/${locale}/admin/settings/shipping`
               }
             >
-              Shipping and delivery
+              {tp("Shipping and delivery")}
             </Link>
           </Button>
         </div>
@@ -87,15 +89,13 @@ export function ShippingCard({
       <CardContent className="space-y-4">
         {!shippingContext.enabled && (
           <p className="text-sm text-muted-foreground">
-            Shipping rates are currently disabled. Product shipping
-            data will be ready when rates are enabled.
+            {tp("Shipping rates are currently disabled. Product shipping data will be ready when rates are enabled.")}
           </p>
         )}
         {shippingContext.usesWeightRates &&
           watchedMissingShippingWeight && (
             <p className="text-sm text-destructive">
-              A product or variant weight is required by your active
-              weight-based rates.
+              {tp("A product or variant weight is required by your active weight-based rates.")}
             </p>
           )}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -300,8 +300,7 @@ export function ShippingCard({
           (!watchedCountryOfOrigin?.trim() ||
             !watchedHsCode?.trim()) && (
             <p className="text-sm text-muted-foreground">
-              Add country of origin and HS code for more complete
-              international customs records.
+              {tp("Add country of origin and HS code for more complete international customs records.")}
             </p>
           )}
       </CardContent>

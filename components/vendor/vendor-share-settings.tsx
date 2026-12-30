@@ -30,6 +30,7 @@ import {
   type ShareSettings,
 } from "@/lib/site-config/share-config";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type ShareToggleKey = Exclude<keyof ShareSettings, "custom">;
 
@@ -52,6 +53,7 @@ export function VendorShareSettings({
   value,
   onChange,
 }: VendorShareSettingsProps) {
+  const tp = useOfficePhrase();
   const share = resolveShareSettings(value);
   const disabledCls = share.enabled
     ? "opacity-100"
@@ -89,29 +91,29 @@ export function VendorShareSettings({
     label: string;
     icon: LucideIcon;
   }> = [
-    { key: "facebook", label: "Facebook", icon: Facebook },
-    { key: "twitter", label: "X / Twitter", icon: Share2 },
-    { key: "whatsapp", label: "WhatsApp", icon: MessageCircle },
-    { key: "telegram", label: "Telegram", icon: Send },
-    { key: "pinterest", label: "Pinterest", icon: ImageDown },
-    { key: "linkedin", label: "LinkedIn", icon: Linkedin },
-    { key: "email", label: "Email", icon: Mail },
+    { key: "facebook", label: tp("Facebook"), icon: Facebook },
+    { key: "twitter", label: tp("X / Twitter"), icon: Share2 },
+    { key: "whatsapp", label: tp("WhatsApp"), icon: MessageCircle },
+    { key: "telegram", label: tp("Telegram"), icon: Send },
+    { key: "pinterest", label: tp("Pinterest"), icon: ImageDown },
+    { key: "linkedin", label: tp("LinkedIn"), icon: Linkedin },
+    { key: "email", label: tp("Email"), icon: Mail },
   ];
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Share Buttons</CardTitle>
+        <CardTitle>{tp("Share Buttons")}</CardTitle>
         <CardDescription>
-          Choose which share buttons appear on your public vendor store profile.
+          {tp("Choose which share buttons appear on your public vendor store profile.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
           <div className="space-y-1">
-            <h4 className="font-medium">Enable share buttons</h4>
+            <h4 className="font-medium">{tp("Enable share buttons")}</h4>
             <p className="text-sm text-muted-foreground">
-              Show share actions on your storefront vendor profile.
+              {tp("Show share actions on your storefront vendor profile.")}
             </p>
           </div>
           <Switch
@@ -125,11 +127,11 @@ export function VendorShareSettings({
           aria-disabled={!share.enabled}
         >
           <div className="space-y-3">
-            <p className="text-sm font-medium text-foreground/80">Link</p>
+            <p className="text-sm font-medium text-foreground/80">{tp("Link")}</p>
             <ShareToggleRow
               icon={Link2}
-              label="Copy link"
-              description="A button that copies your vendor store URL."
+              label={tp("Copy link")}
+              description={tp("A button that copies your vendor store URL.")}
               checked={share.copyLink}
               disabled={!share.enabled}
               onChange={(checked) => setShare("copyLink", checked)}
@@ -138,14 +140,14 @@ export function VendorShareSettings({
 
           <div className="space-y-3">
             <p className="text-sm font-medium text-foreground/80">
-              Social networks
+              {tp("Social networks")}
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               {channels.map((channel) => (
                 <ShareToggleRow
                   key={channel.key}
                   icon={channel.icon}
-                  label={channel.label}
+                  label={tp(channel.label)}
                   checked={Boolean(share[channel.key])}
                   disabled={!share.enabled}
                   onChange={(checked) => setShare(channel.key, checked)}
@@ -157,10 +159,10 @@ export function VendorShareSettings({
           <div className="space-y-3">
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground/80">
-                Custom platforms
+                {tp("Custom platforms")}
               </p>
               <p className="text-xs text-muted-foreground">
-                Add another share destination with its own URL template.
+                {tp("Add another share destination with its own URL template.")}
               </p>
             </div>
 
@@ -186,7 +188,7 @@ export function VendorShareSettings({
               onClick={addCustom}
             >
               <Plus className="h-4 w-4" />
-              Add platform
+              {tp("Add platform")}
             </Button>
           </div>
         </div>
@@ -234,6 +236,7 @@ function CustomShareRow(props: {
   onChange: (patch: Partial<CustomShareButton>) => void;
   onRemove: () => void;
 }) {
+  const tp = useOfficePhrase();
   const { item, disabled, onChange, onRemove } = props;
   const [expanded, setExpanded] = useState(() => !item.label.trim());
   const hasLabel = Boolean(item.label.trim());
@@ -266,7 +269,7 @@ function CustomShareRow(props: {
               hasLabel ? "text-foreground" : "text-muted-foreground",
             )}
           >
-            {hasLabel ? item.label : "Untitled platform"}
+            {hasLabel ? item.label : tp("Untitled platform")}
           </span>
           <ChevronDown
             className={cn(
@@ -286,8 +289,8 @@ function CustomShareRow(props: {
             variant="ghost"
             size="icon-sm"
             disabled={disabled}
-            aria-label="Remove platform"
-            title="Remove platform"
+            aria-label={tp("Remove platform")}
+            title={tp("Remove platform")}
             onClick={onRemove}
             className="text-muted-foreground hover:text-destructive"
           >
@@ -299,17 +302,17 @@ function CustomShareRow(props: {
       {expanded ? (
         <div className="space-y-3 border-t p-3">
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">Label</Label>
+            <Label className="text-xs text-muted-foreground">{tp("Label")}</Label>
             <Input
               value={item.label}
               disabled={disabled}
-              placeholder="e.g. Reddit"
+              placeholder={tp("e.g. Reddit")}
               onChange={(event) => onChange({ label: event.target.value })}
             />
           </div>
 
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">Share link</Label>
+            <Label className="text-xs text-muted-foreground">{tp("Share link")}</Label>
             <Input
               value={item.urlTemplate}
               disabled={disabled}
@@ -319,7 +322,7 @@ function CustomShareRow(props: {
               }
             />
             <p className="text-xs text-muted-foreground">
-              Insert the vendor store link and title with{" "}
+              {tp("Insert the vendor store link and title with")}{" "}
               <code className="rounded bg-muted px-1 py-0.5 text-[11px]">
                 {"{url}"}
               </code>{" "}
@@ -330,7 +333,7 @@ function CustomShareRow(props: {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs text-muted-foreground">Icon</Label>
+            <Label className="text-xs text-muted-foreground">{tp("Icon")}</Label>
             <MediaUploader
               maxFiles={1}
               acceptTypes={["image"]}
@@ -356,8 +359,7 @@ function CustomShareRow(props: {
               }}
             />
             <p className="text-xs text-muted-foreground">
-              Optional. Upload a square image, or leave it empty for the share
-              icon.
+              {tp("Optional. Upload a square image, or leave it empty for the share icon.")}
             </p>
           </div>
         </div>

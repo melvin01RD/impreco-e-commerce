@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  DndContext,
   PointerSensor,
   closestCorners,
   useDroppable,
@@ -11,6 +10,7 @@ import {
   type DragEndEvent,
   type DragOverEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   SortableContext,
   useSortable,
@@ -101,6 +101,7 @@ import {
   type OutOfStockDisplay,
 } from "@/lib/catalog/catalog-display";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type TSafe = ReturnType<typeof createTSafe>;
 
@@ -219,8 +220,9 @@ export function ProductCardBuilder({
     attributes: Record<string, string>;
   };
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
 
   const [config, setConfig] = useState<ProductCardConfig>(() =>
     getDefaultProductCardConfig(),
@@ -287,7 +289,7 @@ export function ProductCardBuilder({
       });
       const payload = (await response.json()) as SettingsPayload;
       if (!response.ok || payload.success !== true) {
-        throw new Error("save failed");
+        throw new Error(tp("save failed"));
       }
       const saved = normalizeProductCardConfig(payload.data?.productCard);
       setConfig(saved);
@@ -454,13 +456,13 @@ export function ProductCardBuilder({
       case "discountChipOnImage":
         return (
           <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
-            10% OFF
+            {tp("10% OFF")}
           </span>
         );
       case "itemSold":
         return (
           <span className="border-s border-border ps-2 text-[11px] text-muted-foreground">
-            3 sold
+            {tp("3 sold")}
           </span>
         );
       case "ratingCount":
@@ -1458,7 +1460,7 @@ export function ProductCardBuilder({
                 onClick={() => addItem(key)}
                 className="flex w-full items-center rounded-md border border-transparent px-3 py-2 text-left text-sm font-medium transition-colors hover:border-border hover:bg-accent/40"
               >
-                {elementLabel(key)}
+                {tp(elementLabel(key))}
               </button>
             ))}
           </div>
@@ -1511,6 +1513,7 @@ function SelectRow<T extends string>({
   disabled?: boolean;
   onChange: (value: T) => void;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="min-w-0 truncate text-sm text-foreground">{label}</span>
@@ -1522,7 +1525,7 @@ function SelectRow<T extends string>({
       >
         {options.map((option) => (
           <option key={option.key} value={option.key}>
-            {option.label}
+            {tp(option.label)}
           </option>
         ))}
       </NativeSelect>
@@ -1609,6 +1612,7 @@ function OrderRow({
   label: string;
   onToggle: (on: boolean) => void;
 }) {
+  const tp = useOfficePhrase();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: item.key });
 
@@ -1623,7 +1627,7 @@ function OrderRow({
         className="cursor-grab touch-none p-1 text-muted-foreground"
         {...attributes}
         {...listeners}
-        aria-label="Reorder"
+        aria-label={tp("Reorder")}
       >
         <GripVertical className="h-4 w-4" />
       </button>

@@ -12,6 +12,7 @@ import {
   Loader2,
   X,
 } from "lucide-react";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * Confirmation Dialog Types
@@ -108,6 +109,7 @@ export function ConfirmDialog({
   loading = false,
   children,
 }: ConfirmDialogProps) {
+  const tp = useStorePhrase();
   const btnVariant =
     confirmVariant || variant || (type === "danger" ? "destructive" : "default");
   const config = typeConfig[type];
@@ -142,7 +144,7 @@ export function ConfirmDialog({
             className="absolute right-3 top-3 rounded-md p-1 text-muted-foreground/60 transition-colors hover:bg-muted hover:text-muted-foreground"
           >
             <X className="h-4 w-4" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{tp("Close")}</span>
           </button>
 
           <div className="p-6 pb-0">

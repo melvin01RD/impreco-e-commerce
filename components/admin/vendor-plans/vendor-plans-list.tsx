@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import {
-  DndContext,
   closestCenter,
   KeyboardSensor,
   PointerSensor,
@@ -10,6 +9,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   SortableContext,
   sortableKeyboardCoordinates,
@@ -43,6 +43,7 @@ import type {
   AdminVendorPlan,
   CommissionOnlySummary,
 } from "@/components/admin/vendor-plans/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface VendorPlansListProps {
   /** Offered plans, in the order vendors see them; these can be dragged. */
@@ -83,6 +84,7 @@ export function VendorPlansList({
   onAction,
   onReorder,
 }: VendorPlansListProps) {
+  const tp = useOfficePhrase();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, {
@@ -158,14 +160,14 @@ export function VendorPlansList({
         ))}
         <div className="bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
           <p className="text-[13px] font-semibold text-foreground/80">
-            Commission only
+            {tp("Commission only")}
           </p>
           <p className="mt-0.5">
             {commissionOnly.vendorCount === 0
-              ? `${commissionOnly.rate}% store commission for vendors not on any plan`
-              : `${commissionOnly.rate}% store commission · ${vendorsLabel(
+              ? tp("{rate}% store commission for vendors not on any plan", { rate: commissionOnly.rate })
+              : tp("{rate}% store commission · {vendorCount} not on any plan", { rate: commissionOnly.rate, vendorCount: vendorsLabel(
                   commissionOnly.vendorCount,
-                )} not on any plan`}
+                ) })}
           </p>
         </div>
       </div>,
@@ -178,17 +180,17 @@ export function VendorPlansList({
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">
             <TableHead className="w-10 pr-0">
-              <span className="sr-only">Order</span>
+              <span className="sr-only">{tp("Order")}</span>
             </TableHead>
-            <TableHead className="min-w-[200px]">Plan</TableHead>
-            <TableHead className="w-[140px]">Price</TableHead>
-            <TableHead className="w-[100px]">Commission</TableHead>
-            <TableHead className={LIMITS_COL}>Limits</TableHead>
-            <TableHead className={TOOLS_COL}>Tools</TableHead>
-            <TableHead className="w-[80px] text-right">Vendors</TableHead>
-            <TableHead className="w-[96px]">Status</TableHead>
+            <TableHead className="min-w-[200px]">{tp("Plan")}</TableHead>
+            <TableHead className="w-[140px]">{tp("Price")}</TableHead>
+            <TableHead className="w-[100px]">{tp("Commission")}</TableHead>
+            <TableHead className={LIMITS_COL}>{tp("Limits")}</TableHead>
+            <TableHead className={TOOLS_COL}>{tp("Tools")}</TableHead>
+            <TableHead className="w-[80px] text-right">{tp("Vendors")}</TableHead>
+            <TableHead className="w-[96px]">{tp("Status")}</TableHead>
             <TableHead className="w-[52px]">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{tp("Actions")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -200,12 +202,12 @@ export function VendorPlansList({
           <TableRow className="bg-muted/30 text-muted-foreground hover:bg-muted/30">
             <TableCell className="pr-0" />
             <TableCell>
-              <p className="font-semibold text-foreground/80">Commission only</p>
-              <p>Vendors not on any plan</p>
+              <p className="font-semibold text-foreground/80">{tp("Commission only")}</p>
+              <p>{tp("Vendors not on any plan")}</p>
             </TableCell>
             <TableCell>—</TableCell>
             <TableCell>{commissionOnly.rate}%</TableCell>
-            <TableCell className={LIMITS_COL}>No limits</TableCell>
+            <TableCell className={LIMITS_COL}>{tp("No limits")}</TableCell>
             <TableCell className={TOOLS_COL}>
               <PlanToolsSummary plan={{ packs: COMMISSION_ONLY_PACKS }} />
             </TableCell>
@@ -280,6 +282,7 @@ interface PlanRowProps {
 }
 
 function PlanRowCells({ plan, handle, basePath, busy, onAction }: PlanRowProps) {
+  const tp = useOfficePhrase();
   const dim = plan.status === "archived" && "opacity-55";
   const paid = plan.billingInterval !== "none" && plan.price > 0;
 
@@ -310,7 +313,7 @@ function PlanRowCells({ plan, handle, basePath, busy, onAction }: PlanRowProps) 
         <PlanPrice plan={plan} />
         {paid && plan.trialDays > 0 ? (
           <p className="mt-0.5 text-muted-foreground">
-            {plan.trialDays}-day trial
+            {plan.trialDays}{tp("-day trial")}
           </p>
         ) : null}
         {plan.stripeMissing ? (
@@ -319,8 +322,8 @@ function PlanRowCells({ plan, handle, basePath, busy, onAction }: PlanRowProps) 
       </TableCell>
       <TableCell className={cn(dim)}>{plan.commissionRate}%</TableCell>
       <TableCell className={cn(LIMITS_COL, dim)}>
-        <span className="block truncate" title={planLimitsSummary(plan.limits)}>
-          {planLimitsSummary(plan.limits)}
+        <span className="block truncate" title={tp(planLimitsSummary(plan.limits))}>
+          {tp(planLimitsSummary(plan.limits))}
         </span>
       </TableCell>
       <TableCell className={cn(TOOLS_COL, dim)}>
@@ -342,6 +345,7 @@ function PlanRowCells({ plan, handle, basePath, busy, onAction }: PlanRowProps) 
 }
 
 function CompactPlanRow({ plan, handle, basePath, busy, onAction }: PlanRowProps) {
+  const tp = useOfficePhrase();
   const archived = plan.status === "archived";
   const facts = [
     planLimitsSummary(plan.limits),
@@ -363,7 +367,7 @@ function CompactPlanRow({ plan, handle, basePath, busy, onAction }: PlanRowProps
           {archived ? <PlanStatusBadge status="archived" /> : null}
         </div>
         <p className="text-[13px] text-foreground">
-          <PlanPrice plan={plan} /> · {plan.commissionRate}% commission
+          <PlanPrice plan={plan} /> · {plan.commissionRate}{tp("% commission")}
         </p>
         {plan.stripeMissing ? (
           <PlanStripeMissing className="text-xs" />

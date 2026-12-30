@@ -16,6 +16,7 @@ import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { getRoleDashboardPath } from "@/lib/access/role-dashboard";
 import { isStaffRole } from "@/lib/access/staff-role";
 import { signOutAndReload } from "@/lib/auth/auth-client";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * What checkout shows an admin, a team member or a seller in place of the
@@ -35,6 +36,7 @@ export function StaffCheckoutNotice({
   locale: string;
   role: string;
 }) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const tr = useFallbackTranslator(t);
   const [signingOut, setSigningOut] = useState(false);
@@ -69,7 +71,7 @@ export function StaffCheckoutNotice({
     <div className="mx-auto w-full max-w-lg px-4 py-16">
       <Card className="w-full gap-5 text-center">
         <CardHeader className="gap-2">
-          <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{tp(title)}</h1>
           <CardDescription className="text-base">
             {tr(
               "checkout.staffNotice.body",

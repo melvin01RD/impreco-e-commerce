@@ -34,6 +34,7 @@ import { isRecord } from "@/lib/utils";
 import { resolveReturnPolicy, type ReturnPolicySettingsLike } from "@/lib/returns/return-policy";
 import { returnPolicyCopyWarnings } from "@/lib/site-config/return-policy-copy";
 import { ReturnCopyWarnings } from "@/components/admin/online-store/return-copy-warnings";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type SettingsResponse = {
   success?: boolean;
@@ -52,6 +53,7 @@ function createFaqItem(index: number): FaqItem {
 }
 
 export function FaqPageEditor({ locale }: { locale: string }) {
+  const tp = useOfficePhrase();
   const pageMeta = CONTENT_PAGE_META.faq;
 
   const [title, setTitle] = useState("");
@@ -93,7 +95,7 @@ export function FaqPageEditor({ locale }: { locale: string }) {
           payload.success !== true ||
           !isRecord(payload.data)
         ) {
-          throw new Error("Failed to load settings");
+          throw new Error(tp("Failed to load settings"));
         }
 
         const normalized = normalizeContentPagesSettings(
@@ -110,7 +112,7 @@ export function FaqPageEditor({ locale }: { locale: string }) {
         setInitialItems(normalized.faq.items);
         setWindowDays(resolveReturnPolicy({ orders: payload.data.orders }).windowDays);
       } catch {
-        toast.error("Failed to load FAQ editor");
+        toast.error(tp("Failed to load FAQ editor"));
       } finally {
         setIsLoading(false);
       }
@@ -197,7 +199,7 @@ export function FaqPageEditor({ locale }: { locale: string }) {
 
       const payload = (await response.json()) as SettingsResponse;
       if (!response.ok || payload.success !== true || !isRecord(payload.data)) {
-        throw new Error("Failed to save");
+        throw new Error(tp("Failed to save"));
       }
 
       const normalized = normalizeContentPagesSettings(
@@ -213,9 +215,9 @@ export function FaqPageEditor({ locale }: { locale: string }) {
       setInitialVisible(normalized.faq.visible);
       setInitialItems(normalized.faq.items);
 
-      toast.success("FAQ saved successfully");
+      toast.success(tp("FAQ saved successfully"));
     } catch {
-      toast.error("Failed to save FAQ");
+      toast.error(tp("Failed to save FAQ"));
     } finally {
       setIsSaving(false);
     }
@@ -237,11 +239,11 @@ export function FaqPageEditor({ locale }: { locale: string }) {
       <AdminFormStickyHeader
         className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
         title={pageMeta.adminTitle}
-        description={pageMeta.description}
+        description={tp(pageMeta.description)}
         actions={
           <>
             <Button asChild type="button" variant="outline" size="sm">
-              <Link href="/admin/online-store/pages">Back to Pages</Link>
+              <Link href="/admin/online-store/pages">{tp("Back to Pages")}</Link>
             </Button>
             <Button
               type="button"
@@ -250,7 +252,7 @@ export function FaqPageEditor({ locale }: { locale: string }) {
               onClick={openPreview}
             >
               <ExternalLink className="mr-2 h-4 w-4" />
-              Preview
+              {tp("Preview")}
             </Button>
             <Button
               type="button"
@@ -261,12 +263,12 @@ export function FaqPageEditor({ locale }: { locale: string }) {
               {isSaving ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {tp("Saving...")}
                 </>
               ) : (
                 <>
                   <Save className="mr-2 h-4 w-4" />
-                  Save
+                  {tp("Save")}
                 </>
               )}
             </Button>
@@ -281,37 +283,37 @@ export function FaqPageEditor({ locale }: { locale: string }) {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Page Title
+                {tp("Page Title")}
               </p>
               <Input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="Frequently Asked Questions"
+                placeholder={tp("Frequently Asked Questions")}
               />
             </div>
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Subtitle
+                {tp("Subtitle")}
               </p>
               <Input
                 value={subtitle}
                 onChange={(event) => setSubtitle(event.target.value)}
-                placeholder="Short helper text for your shoppers"
+                placeholder={tp("Short helper text for your shoppers")}
               />
             </div>
           </div>
 
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Visibility
+              {tp("Visibility")}
             </p>
             <div className="flex items-center justify-between rounded-xl border border-border p-3">
               <div>
                 <p className="text-sm font-medium text-foreground">
-                  Visible on storefront
+                  {tp("Visible on storefront")}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Hide to temporarily unpublish this page.
+                  {tp("Hide to temporarily unpublish this page.")}
                 </p>
               </div>
               <Switch checked={visible} onCheckedChange={setVisible} />
@@ -320,11 +322,11 @@ export function FaqPageEditor({ locale }: { locale: string }) {
 
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Questions & Answers
+              {tp("Questions & Answers")}
             </p>
             <Button type="button" variant="outline" size="sm" onClick={addItem}>
               <Plus className="mr-2 h-4 w-4" />
-              Add Question
+              {tp("Add Question")}
             </Button>
           </div>
 
@@ -336,7 +338,7 @@ export function FaqPageEditor({ locale }: { locale: string }) {
               >
                 <div className="mb-3 flex items-center justify-between">
                   <p className="text-sm font-semibold text-foreground">
-                    Question {index + 1}
+                    {tp("Question")} {index + 1}
                   </p>
                   <div className="flex items-center gap-1">
                     <Button
@@ -378,14 +380,14 @@ export function FaqPageEditor({ locale }: { locale: string }) {
                     onChange={(event) =>
                       updateItem(item.id, "question", event.target.value)
                     }
-                    placeholder="Write a customer question"
+                    placeholder={tp("Write a customer question")}
                   />
                   <Textarea
                     value={item.answer}
                     onChange={(event) =>
                       updateItem(item.id, "answer", event.target.value)
                     }
-                    placeholder="Write a helpful answer"
+                    placeholder={tp("Write a helpful answer")}
                     rows={4}
                   />
                 </div>
@@ -397,7 +399,7 @@ export function FaqPageEditor({ locale }: { locale: string }) {
 
       <Card className="rounded-2xl border border-border bg-card p-4 shadow-[0_3px_14px_rgba(15,23,42,0.06)] md:p-6">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          Live Preview
+          {tp("Live Preview")}
         </p>
         <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground">
           {title}
@@ -414,10 +416,10 @@ export function FaqPageEditor({ locale }: { locale: string }) {
           {items.map((item) => (
             <AccordionItem key={item.id} value={item.id}>
               <AccordionTrigger className="text-base font-medium hover:no-underline">
-                {item.question || "Untitled question"}
+                {item.question || tp("Untitled question")}
               </AccordionTrigger>
               <AccordionContent className="text-sm text-muted-foreground">
-                {item.answer || "No answer yet."}
+                {item.answer || tp("No answer yet.")}
               </AccordionContent>
             </AccordionItem>
           ))}
@@ -426,7 +428,7 @@ export function FaqPageEditor({ locale }: { locale: string }) {
 
       {!isDirty && (
         <p className="text-sm text-muted-foreground">
-          All changes are saved. FAQ is synced with storefront content.
+          {tp("All changes are saved. FAQ is synced with storefront content.")}
         </p>
       )}
     </div>

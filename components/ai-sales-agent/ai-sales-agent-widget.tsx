@@ -18,6 +18,7 @@ import type {
   PublicAISalesAgentConfig,
 } from "@/lib/ai-sales-agent/types";
 import type { Locale } from "@/config/i18n.config";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Drawn only in the open panel, so they load with it rather than with the
 // button every page carries — from the moment a pointer or focus reaches the
@@ -86,6 +87,7 @@ export function AISalesAgentWidget({
    */
   config: PublicAISalesAgentConfig;
 }) {
+  const tp = useStorePhrase();
   const pathname = usePathname();
   const accountPath = `/${locale}/account`;
   const isAccountRoute =
@@ -178,7 +180,7 @@ export function AISalesAgentWidget({
       const contentType = res.headers.get("content-type") || "";
       if (!res.ok || !res.body || !contentType.includes("application/x-ndjson")) {
         const json = await res.json().catch(() => null);
-        throw new Error(json?.message || "Chat failed");
+        throw new Error(json?.message || tp("Chat failed"));
       }
 
       let cartUpdated = false;

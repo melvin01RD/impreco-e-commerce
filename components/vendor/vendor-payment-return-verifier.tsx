@@ -5,8 +5,10 @@ import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/hooks/use-locale-navigation";
 import { toast } from "@/components/ui/toast-notification";
 import { RAZORPAY_RETURN_PARAM } from "@/lib/payments/razorpay-callback";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export function VendorPaymentReturnVerifier({ locale }: { locale: string }) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const searchParams = useSearchParams();
   const paymentReturn = searchParams.get("vendor_payment");
@@ -39,11 +41,11 @@ export function VendorPaymentReturnVerifier({ locale }: { locale: string }) {
       .then(({ ok, body }) => {
         if (!active) return;
         if (ok && body?.data?.paymentStatus === "paid") {
-          toast.success("Payment confirmed. Your vendor store is active.");
+          toast.success(tp("Payment confirmed. Your vendor store is active."));
         } else {
           toast.error(
             body?.message ||
-              "The payment was received, but synchronization is still pending.",
+              tp("The payment was received, but synchronization is still pending."),
           );
         }
         router.replace("/vendor/dashboard");
@@ -51,7 +53,7 @@ export function VendorPaymentReturnVerifier({ locale }: { locale: string }) {
       })
       .catch(() => {
         if (active) {
-          toast.error("Could not synchronize the payment yet.");
+          toast.error(tp("Could not synchronize the payment yet."));
         }
       });
 

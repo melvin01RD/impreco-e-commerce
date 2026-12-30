@@ -22,6 +22,7 @@ import {
   useRegisterForm,
 } from "@/components/auth/register-form";
 import { type Locale } from "@/config/i18n.config";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface AccountDrawerContentProps {
   locale: Locale;
@@ -48,6 +49,7 @@ export function AccountDrawerContent({
   demoCredentials,
   emailVerificationRequired,
 }: AccountDrawerContentProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
 
   const loginState = useLoginForm({ locale, onSuccess: close });
@@ -119,10 +121,10 @@ export function AccountDrawerContent({
                 <Separator className="my-5" />
                 <div className="mb-2">
                   <p className="text-sm font-semibold">
-                    Demo account login credentials
+                    {tp("Demo account login credentials")}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Select a role to fill the login form.
+                    {tp("Select a role to fill the login form.")}
                   </p>
                 </div>
                 <DemoCredentialsList

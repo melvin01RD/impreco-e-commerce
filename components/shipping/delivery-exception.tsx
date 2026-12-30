@@ -1,7 +1,8 @@
-import { format } from "date-fns";
+import { format } from "@/lib/intl/reader-date";
 
 import { WarningBanner } from "@/components/ui/warning-banner";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /** Delivery going wrong, as the API serialises it. */
 export type DeliveryException = {
@@ -36,13 +37,14 @@ export function DeliveryException({
   exception?: DeliveryException;
   className?: string;
 }) {
+  const tp = useStorePhrase();
   if (!exception) return null;
 
   const title = exceptionTitles[exception.code] || "Delivery issue";
 
   return (
-    <WarningBanner title={title} className={cn("mt-3", className)}>
-      <p>{exception.message}</p>
+    <WarningBanner title={tp(title)} className={cn("mt-3", className)}>
+      <p>{tp(exception.message)}</p>
       <p className="text-muted-foreground">
         {format(new Date(exception.at), "MMM d, yyyy 'at' h:mm a")}
       </p>

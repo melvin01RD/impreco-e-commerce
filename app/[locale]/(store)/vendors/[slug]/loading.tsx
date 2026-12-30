@@ -1,5 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductSkeleton } from "@/components/products/product-skeleton";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Route-level fallback shown instantly on navigation while the server resolves
 // the vendor + product query. Mirrors the page layout — capped banner with an
@@ -8,10 +9,11 @@ import { ProductSkeleton } from "@/components/products/product-skeleton";
 // this in step with page.tsx and vendor-storefront-header.tsx: a skeleton that
 // disagrees with the real layout reads as a flash, not as loading.
 export default function VendorStorefrontLoading() {
+  const tp = useStorePhrase();
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading store...
+        {tp("Loading store...")}
       </p>
 
       <Skeleton className="mb-4 h-5 w-56 max-w-full" />

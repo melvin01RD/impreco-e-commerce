@@ -8,6 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrency } from "@/providers/currency-provider";
 import { cn } from "@/lib/utils";
 import type { StaffHeaderData, StaffStats } from "./staff-detail-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface StaffDetailHeaderProps {
   data: StaffHeaderData;
@@ -58,7 +60,7 @@ function relativeDate(value?: string | null) {
   const days = Math.round(hours / 24);
   if (days < 7) return `${days}d ago`;
 
-  return parsed.toLocaleDateString(undefined, {
+  return parsed.toLocaleDateString(readerLocale(), {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -110,6 +112,7 @@ export function StaffDetailHeader({
   invitePending = false,
   inviteDisabled = false,
 }: StaffDetailHeaderProps) {
+  const tp = useOfficePhrase();
   const { formatPrice } = useCurrency();
   const status = STATUS_META[data.status] ?? STATUS_META.active;
   const kpiLoading = statsLoading ?? loading;
@@ -127,7 +130,7 @@ export function StaffDetailHeader({
               {data.image ? (
                 <Image
                   src={data.image}
-                  alt={data.name || "Staff member"}
+                  alt={data.name || tp("Staff member")}
                   fill
                   sizes="56px"
                   className="object-cover"
@@ -150,19 +153,19 @@ export function StaffDetailHeader({
               <>
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="truncate text-xl font-semibold">
-                    {data.name || "Unnamed staff member"}
+                    {data.name || tp("Unnamed staff member")}
                   </h2>
                   <Badge variant={status.variant} className="gap-1.5">
                     <span
                       className={cn("h-1.5 w-1.5 rounded-full", status.dot)}
                     />
-                    {status.label}
+                    {tp(status.label)}
                   </Badge>
                   {/* Access is its own switch: an active account whose staff
                       access is off still cannot open the dashboard. */}
                   {!accessEnabled && (
                     <Badge variant="outline" className="gap-1">
-                      Access off
+                      {tp("Access off")}
                     </Badge>
                   )}
                   {data.department && (
@@ -174,7 +177,7 @@ export function StaffDetailHeader({
                       className="gap-1 border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300"
                     >
                       <ShieldCheck className="h-3.5 w-3.5" />
-                      POS access
+                      {tp("POS access")}
                     </Badge>
                   )}
                 </div>
@@ -202,7 +205,7 @@ export function StaffDetailHeader({
               ) : (
                 <Send className="h-4 w-4" />
               )}
-              {data.hasPassword ? "Send password link" : "Send invite email"}
+              {data.hasPassword ? tp("Send password link") : tp("Send invite email")}
             </Button>
           </div>
         ) : null}
@@ -211,39 +214,39 @@ export function StaffDetailHeader({
       {statsError && !kpiLoading && (
         <div className="flex items-center gap-2 border-t bg-destructive/5 px-4 py-2 text-xs text-destructive">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-          Order figures could not be loaded. Refresh to try again.
+          {tp("Order figures could not be loaded. Refresh to try again.")}
         </div>
       )}
 
       <div className="grid grid-cols-2 divide-x divide-y border-t sm:grid-cols-4 sm:divide-y-0">
         <KpiCell
-          label="Orders processed"
-          value={(counts?.orderCount ?? 0).toLocaleString()}
+          label={tp("Orders processed")}
+          value={(counts?.orderCount ?? 0).toLocaleString(readerLocale())}
           hint={
             counts
-              ? `${counts.posOrderCount.toLocaleString()} POS · ${counts.onlineOrderCount.toLocaleString()} online`
+              ? tp("{posOrderCount} POS · {onlineOrderCount} online", { posOrderCount: counts.posOrderCount.toLocaleString(readerLocale()), onlineOrderCount: counts.onlineOrderCount.toLocaleString(readerLocale()) })
               : undefined
           }
           loading={kpiLoading}
           unavailable={statsError && !counts}
         />
         <KpiCell
-          label="Sales handled"
+          label={tp("Sales handled")}
           value={formatPrice(counts?.totalSales ?? 0)}
-          hint="Paid orders"
+          hint={tp("Paid orders")}
           loading={kpiLoading}
           unavailable={statsError && !counts}
         />
         <KpiCell
-          label="Permissions"
+          label={tp("Permissions")}
           value={`${permissionCount} / ${totalPermissions}`}
-          hint={permissionCount === 0 ? "No access granted" : undefined}
+          hint={permissionCount === 0 ? tp("No access granted") : undefined}
           loading={loading}
         />
         <KpiCell
-          label="Last order"
+          label={tp("Last order")}
           value={lastOrder ?? "—"}
-          hint={lastOrder ? undefined : "No orders yet"}
+          hint={lastOrder ? undefined : tp("No orders yet")}
           loading={kpiLoading}
           unavailable={statsError && !counts}
         />

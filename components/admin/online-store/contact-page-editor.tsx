@@ -43,6 +43,7 @@ import {
 import { FieldRow, SwitchRow } from "@/components/admin/online-store/editor-fields";
 import { PageEditorSkeleton } from "@/components/admin/online-store/online-store-skeletons";
 import { isRecord } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type SettingsResponse = {
   success?: boolean;
@@ -56,6 +57,7 @@ function cloneContact(value: ContactPageData): ContactPageData {
 }
 
 export function ContactPageEditor({ locale }: { locale: string }) {
+  const tp = useOfficePhrase();
   const pageMeta = CONTENT_PAGE_META.contact;
   const [contact, setContact] = useState<ContactPageData | null>(null);
   const [initialContact, setInitialContact] = useState<ContactPageData | null>(
@@ -76,7 +78,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
           payload.success !== true ||
           !isRecord(payload.data)
         ) {
-          throw new Error("Failed to load settings");
+          throw new Error(tp("Failed to load settings"));
         }
 
         const normalized = normalizeContentPagesSettings(
@@ -85,7 +87,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
         setContact(cloneContact(normalized.contact));
         setInitialContact(cloneContact(normalized.contact));
       } catch {
-        toast.error("Failed to load Contact Us editor");
+        toast.error(tp("Failed to load Contact Us editor"));
       } finally {
         setIsLoading(false);
       }
@@ -126,7 +128,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
 
       const payload = (await response.json()) as SettingsResponse;
       if (!response.ok || payload.success !== true || !isRecord(payload.data)) {
-        throw new Error("Failed to save");
+        throw new Error(tp("Failed to save"));
       }
 
       const normalized = normalizeContentPagesSettings(
@@ -134,9 +136,9 @@ export function ContactPageEditor({ locale }: { locale: string }) {
       );
       setContact(cloneContact(normalized.contact));
       setInitialContact(cloneContact(normalized.contact));
-      toast.success("Contact Us page saved successfully");
+      toast.success(tp("Contact Us page saved successfully"));
     } catch {
-      toast.error("Failed to save Contact Us page");
+      toast.error(tp("Failed to save Contact Us page"));
     } finally {
       setIsSaving(false);
     }
@@ -158,16 +160,16 @@ export function ContactPageEditor({ locale }: { locale: string }) {
       <AdminFormStickyHeader
         className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
         title={pageMeta.adminTitle}
-        description={pageMeta.description}
+        description={tp(pageMeta.description)}
         status={
           <Badge variant={isDirty ? "secondary" : "default"}>
-            {isDirty ? "Unsaved" : "Live"}
+            {isDirty ? tp("Unsaved") : tp("Live")}
           </Badge>
         }
         actions={
           <>
             <Button asChild type="button" variant="outline" size="sm">
-              <Link href="/admin/online-store/pages">Back to Pages</Link>
+              <Link href="/admin/online-store/pages">{tp("Back to Pages")}</Link>
             </Button>
             <Button
               type="button"
@@ -176,7 +178,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
               onClick={openPreview}
             >
               <ExternalLink className="mr-2 h-4 w-4" />
-              Preview
+              {tp("Preview")}
             </Button>
             <Button
               type="button"
@@ -189,7 +191,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
               ) : (
                 <Save className="mr-2 h-4 w-4" />
               )}
-              Save
+              {tp("Save")}
             </Button>
           </>
         }
@@ -201,21 +203,20 @@ export function ContactPageEditor({ locale }: { locale: string }) {
         <div className="space-y-4">
           <Card className="gap-4">
             <CardHeader>
-              <CardTitle>Hero</CardTitle>
+              <CardTitle>{tp("Hero")}</CardTitle>
               <CardDescription>
-                Control the page header, description, hero image, and storefront
-                visibility.
+                {tp("Control the page header, description, hero image, and storefront visibility.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <FieldRow label="Page title">
+              <FieldRow label={tp("Page title")}>
                 <Input
                   value={contact.title}
                   onChange={(event) => updateField("title", event.target.value)}
-                  placeholder="Contact Us"
+                  placeholder={tp("Contact Us")}
                 />
               </FieldRow>
-              <FieldRow label="Page description">
+              <FieldRow label={tp("Page description")}>
                 <Textarea
                   value={contact.description}
                   onChange={(event) =>
@@ -226,15 +227,15 @@ export function ContactPageEditor({ locale }: { locale: string }) {
               </FieldRow>
               <ImageUploadField
                 id="contact-hero-image"
-                label="Hero image"
+                label={tp("Hero image")}
                 value={contact.heroImageUrl}
                 onChange={(value) => updateField("heroImageUrl", value)}
                 previewAlt="Contact page hero"
                 previewClassName="h-full w-full object-cover"
               />
               <SwitchRow
-                label="Visible on storefront"
-                description="Hide to temporarily unpublish the contact page."
+                label={tp("Visible on storefront")}
+                description={tp("Hide to temporarily unpublish the contact page.")}
                 checked={contact.visible}
                 onChange={(value) => updateField("visible", value)}
               />
@@ -243,13 +244,13 @@ export function ContactPageEditor({ locale }: { locale: string }) {
 
           <Card className="gap-4">
             <CardHeader>
-              <CardTitle>Get in Touch</CardTitle>
+              <CardTitle>{tp("Get in Touch")}</CardTitle>
               <CardDescription>
-                Customize the left-side contact panel labels and support hours.
+                {tp("Customize the left-side contact panel labels and support hours.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <FieldRow label="Section title">
+              <FieldRow label={tp("Section title")}>
                 <Input
                   value={contact.getInTouchTitle}
                   onChange={(event) =>
@@ -257,7 +258,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                   }
                 />
               </FieldRow>
-              <FieldRow label="Section description">
+              <FieldRow label={tp("Section description")}>
                 <Textarea
                   value={contact.getInTouchDescription}
                   onChange={(event) =>
@@ -267,7 +268,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                 />
               </FieldRow>
               <div className="grid gap-3 md:grid-cols-2">
-                <FieldRow label="Address label">
+                <FieldRow label={tp("Address label")}>
                   <Input
                     value={contact.headOfficeTitle}
                     onChange={(event) =>
@@ -275,7 +276,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                     }
                   />
                 </FieldRow>
-                <FieldRow label="Email label">
+                <FieldRow label={tp("Email label")}>
                   <Input
                     value={contact.emailTitle}
                     onChange={(event) =>
@@ -283,7 +284,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                     }
                   />
                 </FieldRow>
-                <FieldRow label="Phone label">
+                <FieldRow label={tp("Phone label")}>
                   <Input
                     value={contact.phoneTitle}
                     onChange={(event) =>
@@ -291,7 +292,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                     }
                   />
                 </FieldRow>
-                <FieldRow label="Hours label">
+                <FieldRow label={tp("Hours label")}>
                   <Input
                     value={contact.hoursTitle}
                     onChange={(event) =>
@@ -300,7 +301,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                   />
                 </FieldRow>
               </div>
-              <FieldRow label="Support hours">
+              <FieldRow label={tp("Support hours")}>
                 <Input
                   value={contact.supportHours}
                   onChange={(event) =>
@@ -309,8 +310,8 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                 />
               </FieldRow>
               <SwitchRow
-                label="Show social links"
-                description="Uses social links from Settings."
+                label={tp("Show social links")}
+                description={tp("Uses social links from Settings.")}
                 checked={contact.showSocialLinks}
                 onChange={(value) => updateField("showSocialLinks", value)}
               />
@@ -321,13 +322,13 @@ export function ContactPageEditor({ locale }: { locale: string }) {
         <div className="space-y-4">
           <Card className="gap-4">
             <CardHeader>
-              <CardTitle>Message Form</CardTitle>
+              <CardTitle>{tp("Message Form")}</CardTitle>
               <CardDescription>
-                Customize the form heading and helper text.
+                {tp("Customize the form heading and helper text.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <FieldRow label="Form title">
+              <FieldRow label={tp("Form title")}>
                 <Input
                   value={contact.formTitle}
                   onChange={(event) =>
@@ -335,7 +336,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                   }
                 />
               </FieldRow>
-              <FieldRow label="Form description">
+              <FieldRow label={tp("Form description")}>
                 <Textarea
                   value={contact.formDescription}
                   onChange={(event) =>
@@ -349,20 +350,19 @@ export function ContactPageEditor({ locale }: { locale: string }) {
 
           <Card className="gap-4">
             <CardHeader>
-              <CardTitle>Map</CardTitle>
+              <CardTitle>{tp("Map")}</CardTitle>
               <CardDescription>
-                Manage the map provider, exact location, embed behavior, and
-                storefront display.
+                {tp("Manage the map provider, exact location, embed behavior, and storefront display.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               <SwitchRow
-                label="Show map section"
-                description="Hide only the map area while keeping the rest of Contact Us live."
+                label={tp("Show map section")}
+                description={tp("Hide only the map area while keeping the rest of Contact Us live.")}
                 checked={contact.showMap}
                 onChange={(value) => updateField("showMap", value)}
               />
-              <FieldRow label="Map title">
+              <FieldRow label={tp("Map title")}>
                 <Input
                   value={contact.mapTitle}
                   onChange={(event) =>
@@ -370,7 +370,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                   }
                 />
               </FieldRow>
-              <FieldRow label="Map description">
+              <FieldRow label={tp("Map description")}>
                 <Textarea
                   value={contact.mapDescription}
                   onChange={(event) =>
@@ -379,7 +379,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                   rows={4}
                 />
               </FieldRow>
-              <FieldRow label="Map provider">
+              <FieldRow label={tp("Map provider")}>
                 <Select
                   value={contact.mapProvider}
                   onValueChange={(value) =>
@@ -395,36 +395,36 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                   <SelectContent>
                     <SelectItem
                       value="google"
-                      description="Use address or coordinates in a Google Maps embed."
+                      description={tp("Use address or coordinates in a Google Maps embed.")}
                     >
-                      Google Maps
+                      {tp("Google Maps")}
                     </SelectItem>
                     <SelectItem
                       value="openstreetmap"
-                      description="Use address or coordinates in an OpenStreetMap embed."
+                      description={tp("Use address or coordinates in an OpenStreetMap embed.")}
                     >
-                      OpenStreetMap
+                      {tp("OpenStreetMap")}
                     </SelectItem>
                     <SelectItem
                       value="custom"
-                      description="Paste a full iframe embed URL from any map provider."
+                      description={tp("Paste a full iframe embed URL from any map provider.")}
                     >
-                      Custom embed
+                      {tp("Custom embed")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
               </FieldRow>
-              <FieldRow label="Address or search query">
+              <FieldRow label={tp("Address or search query")}>
                 <Input
                   value={contact.mapAddress}
                   onChange={(event) =>
                     updateField("mapAddress", event.target.value)
                   }
-                  placeholder="Leave empty to use the store address"
+                  placeholder={tp("Leave empty to use the store address")}
                 />
               </FieldRow>
               <div className="grid gap-3 md:grid-cols-2">
-                <FieldRow label="Latitude">
+                <FieldRow label={tp("Latitude")}>
                   <Input
                     value={contact.mapLatitude}
                     onChange={(event) =>
@@ -433,7 +433,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                     placeholder="40.7128"
                   />
                 </FieldRow>
-                <FieldRow label="Longitude">
+                <FieldRow label={tp("Longitude")}>
                   <Input
                     value={contact.mapLongitude}
                     onChange={(event) =>
@@ -442,7 +442,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                     placeholder="-74.0060"
                   />
                 </FieldRow>
-                <FieldRow label="Zoom level">
+                <FieldRow label={tp("Zoom level")}>
                   <NumberInput
                     min={1}
                     max={20}
@@ -455,7 +455,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                     }}
                   />
                 </FieldRow>
-                <FieldRow label="Map height">
+                <FieldRow label={tp("Map height")}>
                   <NumberInput
                     min={220}
                     max={720}
@@ -469,7 +469,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                   />
                 </FieldRow>
               </div>
-              <FieldRow label="Custom embed URL">
+              <FieldRow label={tp("Custom embed URL")}>
                 <Textarea
                   value={contact.mapEmbedUrl}
                   onChange={(event) =>
@@ -479,13 +479,13 @@ export function ContactPageEditor({ locale }: { locale: string }) {
                   rows={3}
                 />
               </FieldRow>
-              <FieldRow label="Map button label">
+              <FieldRow label={tp("Map button label")}>
                 <Input
                   value={contact.mapButtonLabel}
                   onChange={(event) =>
                     updateField("mapButtonLabel", event.target.value)
                   }
-                  placeholder="Open in Google Maps"
+                  placeholder={tp("Open in Google Maps")}
                 />
               </FieldRow>
             </CardContent>
@@ -495,7 +495,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
 
       {!isDirty ? (
         <p className="text-sm text-muted-foreground">
-          All changes are saved. Contact Us is synced with storefront content.
+          {tp("All changes are saved. Contact Us is synced with storefront content.")}
         </p>
       ) : null}
     </div>
@@ -503,6 +503,7 @@ export function ContactPageEditor({ locale }: { locale: string }) {
 }
 
 function ContactPreview({ contact }: { contact: ContactPageData }) {
+  const tp = useOfficePhrase();
   return (
     <Card className="overflow-hidden p-0 rounded-sm border-border bg-card shadow-[0_3px_14px_rgba(15,23,42,0.06)]">
       <div className="relative h-52 overflow-hidden bg-slate-950">
@@ -519,13 +520,13 @@ function ContactPreview({ contact }: { contact: ContactPageData }) {
         <div className="absolute inset-0 bg-primary/20 mix-blend-multiply" />
         <div className="relative z-10 flex h-full flex-col items-center justify-center px-5 text-center text-white">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">
-            Live Preview
+            {tp("Live Preview")}
           </p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight">
-            {contact.title || "Contact Us"}
+            {contact.title || tp("Contact Us")}
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-white/85">
-            {contact.description || "Add a page description."}
+            {contact.description || tp("Add a page description.")}
           </p>
         </div>
       </div>
@@ -533,16 +534,16 @@ function ContactPreview({ contact }: { contact: ContactPageData }) {
       <CardContent className="grid gap-5 p-5 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="rounded-md bg-muted/50 p-4">
           <h3 className="text-lg font-semibold">
-            {contact.getInTouchTitle || "Get in Touch"}
+            {contact.getInTouchTitle || tp("Get in Touch")}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">
-            {contact.getInTouchDescription || "Add contact helper text."}
+            {contact.getInTouchDescription || tp("Add contact helper text.")}
           </p>
           <div className="mt-5 space-y-3 text-sm">
             <PreviewRow
               icon={MapPin}
               title={contact.headOfficeTitle}
-              value="Store address"
+              value={tp("Store address")}
             />
             <PreviewRow
               icon={Mail}
@@ -563,10 +564,10 @@ function ContactPreview({ contact }: { contact: ContactPageData }) {
         </div>
         <div className="rounded-md border border-border p-4">
           <h3 className="text-lg font-semibold">
-            {contact.formTitle || "Send us a message"}
+            {contact.formTitle || tp("Send us a message")}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">
-            {contact.formDescription || "Add form helper text."}
+            {contact.formDescription || tp("Add form helper text.")}
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div className="h-9 rounded-md border bg-muted/40" />
@@ -580,18 +581,18 @@ function ContactPreview({ contact }: { contact: ContactPageData }) {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <h3 className="text-lg font-semibold">
-                  {contact.mapTitle || "Visit Our Store"}
+                  {contact.mapTitle || tp("Visit Our Store")}
                 </h3>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  {contact.mapDescription || "Add map helper text."}
+                  {contact.mapDescription || tp("Add map helper text.")}
                 </p>
               </div>
               <Badge variant="secondary" className="w-fit">
                 {contact.mapProvider === "google"
-                  ? "Google Maps"
+                  ? tp("Google Maps")
                   : contact.mapProvider === "openstreetmap"
-                    ? "OpenStreetMap"
-                    : "Custom embed"}
+                    ? tp("OpenStreetMap")
+                    : tp("Custom embed")}
               </Badge>
             </div>
             <div
@@ -605,10 +606,10 @@ function ContactPreview({ contact }: { contact: ContactPageData }) {
                 <p>
                   {contact.mapLatitude && contact.mapLongitude
                     ? `${contact.mapLatitude}, ${contact.mapLongitude}`
-                    : contact.mapAddress || "Store address"}
+                    : contact.mapAddress || tp("Store address")}
                 </p>
                 <p className="mt-1 text-xs">
-                  Zoom {contact.mapZoom} · Storefront height {contact.mapHeight}
+                  {tp("Zoom")} {contact.mapZoom} {tp("· Storefront height")} {contact.mapHeight}
                   px
                 </p>
               </div>
@@ -629,14 +630,15 @@ function PreviewRow({
   title: string;
   value: string;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="flex gap-3">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
         <Icon className="h-4 w-4" />
       </span>
       <span>
-        <span className="block font-medium">{title || "Label"}</span>
-        <span className="text-muted-foreground">{value || "Value"}</span>
+        <span className="block font-medium">{title || tp("Label")}</span>
+        <span className="text-muted-foreground">{value || tp("Value")}</span>
       </span>
     </div>
   );

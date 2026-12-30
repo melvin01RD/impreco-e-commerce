@@ -1,5 +1,6 @@
 import Link from "@/components/language/link";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * "home" is the vendor's own landing page (Vendor CMS). It exists only once
@@ -95,6 +96,7 @@ export function VendorStorefrontTabs({
   landingTab: landingTabProp,
   hidden = [],
 }: VendorStorefrontTabsProps) {
+  const tp = useStorePhrase();
   const tabs = VENDOR_TABS.filter(
     (tab) =>
       (tab !== "home" || showHome) &&
@@ -128,7 +130,7 @@ export function VendorStorefrontTabs({
                 : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
             )}
           >
-            {label}
+            {tp(label)}
             {typeof count === "number" && count > 0 ? (
               <span
                 className={cn(

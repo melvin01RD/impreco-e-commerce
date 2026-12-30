@@ -20,6 +20,7 @@ import {
   type SlideGradient,
 } from "@/lib/sliders/types";
 import { ColorPickerPanel } from "./color-picker";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Multi-stop gradient picker (the design's Frame 575, extended Figma-style):
@@ -63,6 +64,7 @@ export function GradientPickerPanel({
   onChange: (gradient: SlideGradient) => void;
   directionLabel: string;
 }) {
+  const tp = useOfficePhrase();
   const gradient = value ?? DEFAULT_GRADIENT;
   const [selectedStop, setSelectedStop] = useState(0);
   const barRef = useRef<HTMLDivElement | null>(null);
@@ -153,7 +155,7 @@ export function GradientPickerPanel({
                 : "border-white",
             )}
             style={{ left: `${stop.at}%`, backgroundColor: stop.color }}
-            aria-label={`Gradient stop at ${stop.at}%`}
+            aria-label={tp("Gradient stop at {at}%", { at: stop.at })}
           />
         ))}
       </div>
@@ -166,7 +168,7 @@ export function GradientPickerPanel({
             className="h-7 gap-1 px-2 text-xs text-muted-foreground"
             onClick={() => removeStop(selectedStop)}
           >
-            <Minus className="h-3.5 w-3.5" /> Remove stop
+            <Minus className="h-3.5 w-3.5" /> {tp("Remove stop")}
           </Button>
         </div>
       ) : null}
@@ -201,7 +203,7 @@ export function GradientPickerPanel({
                     : "border-border bg-muted/60 text-muted-foreground hover:bg-muted",
                 )}
                 aria-label={
-                  angle === "radial" ? "Radial gradient" : `Angle ${angle}°`
+                  angle === "radial" ? tp("Radial gradient") : tp("Angle {angle}°", { angle })
                 }
               >
                 <Icon className={cn("h-4 w-4", angle === "radial" && "h-2.5 w-2.5 fill-current")} />

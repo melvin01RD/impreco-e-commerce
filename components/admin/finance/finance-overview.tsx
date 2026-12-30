@@ -21,6 +21,8 @@ import {
   type LedgerAnomaly,
   type ProfitAndLoss,
 } from "@/lib/finance/reports";
+import { getOfficePhrase } from "@/lib/i18n/phrases/server";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** English fallbacks; the UI prefers `finance.account.<key>`. */
 const ACCOUNT_LABELS: Record<LedgerAccount, string> = {
@@ -130,6 +132,7 @@ export async function FinanceOverview({
    */
   books?: { own: ProfitAndLoss[]; marketplace: ProfitAndLoss[] } | null;
 }) {
+  const tp = await getOfficePhrase();
   const t = await getTranslations({ locale });
   const label = (key: string, fallback: string) =>
     t.has(key) ? t(key) : fallback;
@@ -492,7 +495,7 @@ export async function FinanceOverview({
                   className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm"
                 >
                   <span>
-                    {accountLabel(fault.account)}
+                    {tp(accountLabel(fault.account))}
                     {/* `ms-`, not `ml-`: a left margin does not flip, so in
                         Arabic the account name and its explanation ran
                         straight into each other with no gap at all. */}
@@ -789,7 +792,7 @@ export async function FinanceOverview({
                         line.amount < 0 && "text-muted-foreground",
                       )}
                     >
-                      {lineLabel(line)}
+                      {tp(lineLabel(line))}
                       {/* Not money handed back — the balance never arrived. */}
                       {line.part === CANCELLED_BALANCES_PART ? (
                         <span className="mt-0.5 block text-xs">
@@ -854,7 +857,7 @@ export async function FinanceOverview({
                     <div key={`${line.account}:${line.part ?? ""}`}>
                       <div className="flex items-baseline justify-between gap-3">
                         <span className="text-sm">
-                          {lineLabel(line)}
+                          {tp(lineLabel(line))}
                         </span>
                         <span className="text-sm font-medium tabular-nums">
                           {money(line.amount)}
@@ -949,7 +952,7 @@ export async function FinanceOverview({
                       {row.icon}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm">{row.label}</p>
+                      <p className="text-sm">{tp(row.label)}</p>
                       {impossible ? (
                         <p className="mt-0.5 text-xs text-destructive">
                           {label(
@@ -959,7 +962,7 @@ export async function FinanceOverview({
                         </p>
                       ) : row.hint ? (
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          {row.hint}
+                          {tp(row.hint)}
                         </p>
                       ) : null}
                     </div>
@@ -1067,17 +1070,18 @@ function OwedRow({
   row: { label: string; hint: string; amount: number; fault: boolean };
   money: (value: number) => string;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="flex items-center gap-3 py-2.5">
       <div className="min-w-0 flex-1">
-        <p className="text-sm">{row.label}</p>
+        <p className="text-sm">{tp(row.label)}</p>
         <p
           className={cn(
             "mt-0.5 text-xs",
             row.fault ? "text-destructive" : "text-muted-foreground",
           )}
         >
-          {row.hint}
+          {tp(row.hint)}
         </p>
       </div>
       <span

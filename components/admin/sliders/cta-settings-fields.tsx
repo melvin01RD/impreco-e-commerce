@@ -12,6 +12,7 @@ import {
   type SlideTextStyle,
 } from "@/lib/sliders/types";
 import { ColorPickerPanel } from "./color-picker";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export interface CtaSettingsLabels {
   title: string;
@@ -53,6 +54,7 @@ export function CtaSettingsFields({
   onVariantChange: (variant: SlideCtaVariant) => void;
   onStyleChange: (style: SlideTextStyle) => void;
 }) {
+  const tp = useOfficePhrase();
   const [showFill, setShowFill] = useState(false);
   const fill = ownStyle.fill ?? DEFAULT_CTA_FILL;
 
@@ -160,7 +162,7 @@ export function CtaSettingsFields({
           />
         ) : null}
         <p className="text-[11px] leading-snug text-muted-foreground">
-          {labels.hint}
+          {tp(labels.hint)}
         </p>
     </div>
   );

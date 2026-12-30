@@ -22,6 +22,7 @@ import {
   TRAFFIC_PERIODS,
   type TrafficQuery,
 } from "@/lib/analytics/traffic-overview";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 const DateParam = z
   .string()
@@ -62,7 +63,7 @@ const QuerySchema = z
  *   - period: day | 7d | 30d | month | 6mo | 12mo | all | custom (default: 30d)
  *   - from/to: YYYY-MM-DD, required when period is custom
  */
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   try {
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session) throw new AuthenticationError();
@@ -88,3 +89,5 @@ export async function GET(request: NextRequest) {
     return handleApiError(error);
   }
 }
+
+export const GET = withLocalizedMessages(getHandler);

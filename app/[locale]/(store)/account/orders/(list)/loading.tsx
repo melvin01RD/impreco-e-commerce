@@ -4,6 +4,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Route-level fallback shown instantly on navigation to the order history page.
 // Mirrors orders/page.tsx (header row + card wrapping the list).
@@ -12,10 +13,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 // history skeleton also wrapped orders/[id] and orders/pre-orders, so those
 // pages painted the order list before their own fallback took over.
 export default function OrdersLoading() {
+  const tp = useStorePhrase();
   return (
     <div className="space-y-6" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading orders...
+        {tp("Loading orders...")}
       </p>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

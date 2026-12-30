@@ -17,6 +17,7 @@ import {
   hashChatGuestToken,
 } from "@/lib/conversations/guest-session";
 import { resolveConversationViewer } from "@/lib/conversations/viewer";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 /**
  * The form's fields, checked as the app's POST /contact/messages checks them,
@@ -26,7 +27,7 @@ const ContactMessageSchema = ContactMessageRequest.extend({
   website: z.string().trim().max(200).optional().default(""),
 });
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = await request.json();
     const parsed = ContactMessageSchema.safeParse(body);
@@ -99,3 +100,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withLocalizedMessages(postHandler);

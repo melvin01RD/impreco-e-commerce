@@ -35,6 +35,7 @@ import {
   type Translate,
 } from "@/lib/auth/auth-error-message";
 import { FacebookIcon, GoogleIcon } from "@/components/auth/oauth-icons";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * Sign-in, minus any chrome. The /login page wraps these in its card layout and
@@ -82,6 +83,7 @@ export function useLoginForm({
   onAttempt,
   onSuccess,
 }: UseLoginFormOptions) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const router = useRouter();
 
@@ -236,7 +238,7 @@ export function useLoginForm({
       });
       // OAuth redirects automatically
     } catch {
-      setError("Failed to sign in with Google");
+      setError(tp("Failed to sign in with Google"));
       setIsGoogleLoading(false);
     }
   };
@@ -254,7 +256,7 @@ export function useLoginForm({
       });
       // OAuth redirects automatically
     } catch {
-      setError("Failed to sign in with Facebook");
+      setError(tp("Failed to sign in with Facebook"));
       setIsFacebookLoading(false);
     }
   };
@@ -277,7 +279,7 @@ export function useLoginForm({
                 verifyResult.error as unknown as AuthErrorPayload,
                 t as unknown as Translate,
               )
-            : verifyResult.error.message || "Invalid 2FA code",
+            : verifyResult.error.message || tp("Invalid 2FA code"),
         );
         return;
       }
@@ -288,7 +290,7 @@ export function useLoginForm({
       )?.role;
       await redirectAfterLogin(userRole);
     } catch {
-      setError("An error occurred. Please try again.");
+      setError(tp("An error occurred. Please try again."));
     } finally {
       setIs2FALoading(false);
     }
@@ -595,6 +597,7 @@ export function DemoCredentialsList({
   state: LoginFormState;
   credentials: DemoCredential[];
 }) {
+  const tp = useStorePhrase();
   return (
     <div className="grid gap-2">
       {credentials.map((item) => {
@@ -605,7 +608,7 @@ export function DemoCredentialsList({
             className="rounded-md border border-border/70 bg-card/60 p-2"
           >
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">{item.label}</span>
+              <span className="text-sm font-semibold">{tp(item.label)}</span>
               <Button
                 type="button"
                 variant="outline"
@@ -617,22 +620,22 @@ export function DemoCredentialsList({
                 {isActive ? (
                   <>
                     <Loader2 className="mr-1 h-3 w-3 animate-spin" />
-                    Logging in
+                    {tp("Logging in")}
                   </>
                 ) : (
-                  "Fill & quick login"
+                  tp("Fill & quick login")
                 )}
               </Button>
             </div>
             <div className="grid text-xs">
               <div className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-start gap-2">
-                <span className="pt-1 text-muted-foreground">Email</span>
+                <span className="pt-1 text-muted-foreground">{tp("Email")}</span>
                 <span className="min-w-0 break-all rounded-md border border-border/60 bg-muted/50 px-2 py-1 font-mono leading-relaxed text-foreground">
                   {item.email}
                 </span>
               </div>
               <div className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-start gap-2">
-                <span className="pt-1 text-muted-foreground">Password</span>
+                <span className="pt-1 text-muted-foreground">{tp("Password")}</span>
                 <span className="min-w-0 break-all rounded-md border border-border/60 bg-muted/50 px-2 py-1 font-mono leading-relaxed text-foreground">
                   {item.password}
                 </span>

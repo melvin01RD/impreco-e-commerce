@@ -13,6 +13,7 @@ import {
   vendorWhatsAppUrl,
   type VendorMessagingSettings,
 } from "@/lib/notifications/vendor-messaging";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface VendorExternalChannelsProps {
   settings: VendorMessagingSettings;
@@ -48,12 +49,13 @@ export function VendorExternalChannels({
   whatsappStoreMessage = "Hello {vendor}, I have a question about your store.",
   variant = "outline",
 }: VendorExternalChannelsProps) {
+  const tp = useStorePhrase();
   // One row per public click-to-chat destination, so a channel is added here by
   // adding a link rather than by copying a button block.
   const links = [
     {
       key: "whatsapp",
-      label: "WhatsApp",
+      label: tp("WhatsApp"),
       href: vendorWhatsAppUrl(
         settings,
         productName
@@ -66,19 +68,19 @@ export function VendorExternalChannels({
     },
     {
       key: "messenger",
-      label: "Messenger",
+      label: tp("Messenger"),
       href: vendorMessengerUrl(settings),
       icon: <Send className="text-blue-600" />,
     },
     {
       key: "telegram",
-      label: "Telegram",
+      label: tp("Telegram"),
       href: vendorTelegramUrl(settings),
       icon: <SendHorizontal className="text-sky-500" />,
     },
     {
       key: "instagram",
-      label: "Instagram",
+      label: tp("Instagram"),
       href: vendorInstagramUrl(settings),
       icon: <Instagram className="text-pink-600" />,
     },

@@ -5,6 +5,8 @@ import Link from "@/components/language/link";
 import { ChevronRight, CreditCard, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast-notification";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface VendorFeatureLockedProps {
   locale: string;
@@ -27,6 +29,7 @@ export function VendorFeatureLocked({
   paymentDueAt,
   suggestions = [],
 }: VendorFeatureLockedProps) {
+  const tp = useOfficePhrase();
   const [loading, setLoading] = useState(false);
 
   async function startPayment() {
@@ -39,12 +42,12 @@ export function VendorFeatureLocked({
       });
       const body = await response.json().catch(() => null);
       if (!response.ok || !body?.data?.url) {
-        toast.error(body?.message || "Could not start Stripe Checkout");
+        toast.error(body?.message || tp("Could not start Stripe Checkout"));
         return;
       }
       window.location.assign(body.data.url);
     } catch {
-      toast.error("Could not start Stripe Checkout");
+      toast.error(tp("Could not start Stripe Checkout"));
     } finally {
       setLoading(false);
     }
@@ -62,8 +65,8 @@ export function VendorFeatureLocked({
         </p>
         {paymentDueAt ? (
           <p className="mt-2 text-sm text-muted-foreground">
-            Your setup period ends on{" "}
-            {new Date(paymentDueAt).toLocaleString()}.
+            {tp("Your setup period ends on")}{" "}
+            {new Date(paymentDueAt).toLocaleString(readerLocale())}.
           </p>
         ) : null}
         <Button
@@ -73,7 +76,7 @@ export function VendorFeatureLocked({
           className="mt-6"
         >
           <CreditCard className="mr-2 size-4" />
-          {loading ? "Opening Stripe..." : "Complete payment"}
+          {loading ? tp("Opening Stripe...") : tp("Complete payment")}
         </Button>
       </section>
 
@@ -81,7 +84,7 @@ export function VendorFeatureLocked({
         <section className="overflow-hidden border bg-card">
           <div className="border-b px-5 py-4">
             <h3 className="font-semibold text-foreground">
-              What you can do now
+              {tp("What you can do now")}
             </h3>
           </div>
           <div className="divide-y">

@@ -1,10 +1,11 @@
 "use client";
 
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "@/lib/intl/reader-date";
 import { CloudOff, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { OfflineSale } from "@/lib/pos/offline-db";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface POSOfflineBannerProps {
   isOffline: boolean;
@@ -35,6 +36,7 @@ export function POSOfflineBanner({
   isSyncing,
   onSync,
 }: POSOfflineBannerProps) {
+  const tp = useOfficePhrase();
   const pending = queued.filter((sale) => sale.status !== "needs_review").length;
   const needsReview = queued.filter(
     (sale) => sale.status === "needs_review",
@@ -62,30 +64,30 @@ export function POSOfflineBanner({
       {isOffline ? (
         <>
           <CloudOff className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="font-medium">Offline — sales are being queued</span>
+          <span className="font-medium">{tp("Offline — sales are being queued")}</span>
           {snapshotAge && (
             <span className="text-xs opacity-80">
-              Stock shown is from {snapshotAge}
+              {tp("Stock shown is from")} {snapshotAge}
             </span>
           )}
         </>
       ) : (
         <>
           <RefreshCw className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="font-medium">Back online</span>
+          <span className="font-medium">{tp("Back online")}</span>
         </>
       )}
 
       {pending > 0 && (
         <span className="rounded-full bg-background/70 px-2 py-0.5 text-xs font-medium">
-          {pending} sale{pending === 1 ? "" : "s"} waiting to sync
+          {pending} {tp("sale")}{pending === 1 ? "" : "s"} {tp("waiting to sync")}
         </span>
       )}
 
       {needsReview > 0 && (
         <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium">
           <TriangleAlert className="h-3 w-3" aria-hidden />
-          {needsReview} need{needsReview === 1 ? "s" : ""} review
+          {needsReview} {tp("need")}{needsReview === 1 ? "s" : ""} {tp("review")}
         </span>
       )}
 
@@ -99,7 +101,7 @@ export function POSOfflineBanner({
           disabled={isSyncing}
         >
           {isSyncing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          Sync now
+          {tp("Sync now")}
         </Button>
       )}
     </div>

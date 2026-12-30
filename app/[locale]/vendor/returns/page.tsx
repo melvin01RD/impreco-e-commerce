@@ -5,6 +5,7 @@ import { requireVendorAreaAccess } from "@/lib/access/vendor-area-guard";
 import { AdminStatsStripSkeleton } from "@/components/admin/admin-stats-strip";
 import { ReturnsDataTable } from "@/components/admin/returns-data-table";
 import { ReturnsStatsStrip } from "@/components/admin/returns-stats-strip";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -13,6 +14,7 @@ interface PageProps {
 export default async function VendorReturnsPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tp = officePhraseFor(locale);
 
   const access = await requireVendorAreaAccess({
     locale,
@@ -23,11 +25,10 @@ export default async function VendorReturnsPage({ params }: PageProps) {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
-          Returns and refunds
+          {tp("Returns and refunds")}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Review return requests for your products, approve them, and record
-          what came back. The store admin issues the refund.
+          {tp("Review return requests for your products, approve them, and record what came back. The store admin issues the refund.")}
         </p>
       </div>
       <Suspense fallback={<AdminStatsStripSkeleton items={4} />}>

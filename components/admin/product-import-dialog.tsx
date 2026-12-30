@@ -30,6 +30,7 @@ import {
 } from "@/lib/products/import-limits";
 import { MAX_PRODUCT_MEDIA } from "@/lib/products/media-limits";
 import { cn } from "@/lib/utils";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 type ProductImportResult = {
   created: number;
@@ -433,7 +434,7 @@ export function ProductImportDialog({
                 <UploadCloud className="h-7 w-7 text-muted-foreground" />
                 <span className="text-sm font-medium">{t("dropTitle")}</span>
                 <span className="text-xs text-muted-foreground">
-                  {t("dropHint", { rows: MAX_IMPORT_ROWS.toLocaleString(), size: MAX_FILE_MB })}
+                  {t("dropHint", { rows: MAX_IMPORT_ROWS.toLocaleString(readerLocale()), size: MAX_FILE_MB })}
                 </span>
               </label>
             )}

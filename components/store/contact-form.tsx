@@ -5,6 +5,7 @@ import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type FormState = {
   name: string;
@@ -27,6 +28,7 @@ const initialState: FormState = {
 };
 
 export function ContactForm() {
+  const tp = useStorePhrase();
   const [form, setForm] = useState<FormState>(initialState);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">(
     "idle",
@@ -51,18 +53,18 @@ export function ContactForm() {
       const payload = await response.json();
 
       if (!response.ok || !payload.success) {
-        throw new Error(payload.message || "Unable to send your message.");
+        throw new Error(payload.message || tp("Unable to send your message."));
       }
 
       setStatus("success");
-      setMessage(payload.message || "Thanks, your message has been sent.");
+      setMessage(payload.message || tp("Thanks, your message has been sent."));
       setForm(initialState);
     } catch (error) {
       setStatus("error");
       setMessage(
         error instanceof Error
           ? error.message
-          : "Unable to send your message right now.",
+          : tp("Unable to send your message right now."),
       );
     }
   };
@@ -83,13 +85,13 @@ export function ContactForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <label htmlFor="contact-name" className="text-sm font-medium">
-            Name
+            {tp("Name")}
           </label>
           <Input
             id="contact-name"
             value={form.name}
             onChange={(event) => updateField("name", event.target.value)}
-            placeholder="Your name"
+            placeholder={tp("Your name")}
             required
             minLength={2}
             maxLength={100}
@@ -97,13 +99,13 @@ export function ContactForm() {
         </div>
         <div className="space-y-2">
           <label htmlFor="contact-company" className="text-sm font-medium">
-            Company
+            {tp("Company")}
           </label>
           <Input
             id="contact-company"
             value={form.company}
             onChange={(event) => updateField("company", event.target.value)}
-            placeholder="Company"
+            placeholder={tp("Company")}
             maxLength={100}
           />
         </div>
@@ -112,27 +114,27 @@ export function ContactForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <label htmlFor="contact-phone" className="text-sm font-medium">
-            Phone
+            {tp("Phone")}
           </label>
           <Input
             id="contact-phone"
             type="tel"
             value={form.phone}
             onChange={(event) => updateField("phone", event.target.value)}
-            placeholder="Phone"
+            placeholder={tp("Phone")}
             maxLength={40}
           />
         </div>
         <div className="space-y-2">
           <label htmlFor="contact-email" className="text-sm font-medium">
-            Email
+            {tp("Email")}
           </label>
           <Input
             id="contact-email"
             type="email"
             value={form.email}
             onChange={(event) => updateField("email", event.target.value)}
-            placeholder="Email"
+            placeholder={tp("Email")}
             required
             maxLength={160}
           />
@@ -141,13 +143,13 @@ export function ContactForm() {
 
       <div className="space-y-2">
         <label htmlFor="contact-subject" className="text-sm font-medium">
-          Subject
+          {tp("Subject")}
         </label>
         <Input
           id="contact-subject"
           value={form.subject}
           onChange={(event) => updateField("subject", event.target.value)}
-          placeholder="Subject"
+          placeholder={tp("Subject")}
           required
           minLength={3}
           maxLength={140}
@@ -156,13 +158,13 @@ export function ContactForm() {
 
       <div className="space-y-2">
         <label htmlFor="contact-message" className="text-sm font-medium">
-          Message
+          {tp("Message")}
         </label>
         <Textarea
           id="contact-message"
           value={form.message}
           onChange={(event) => updateField("message", event.target.value)}
-          placeholder="How can we help?"
+          placeholder={tp("How can we help?")}
           required
           minLength={10}
           maxLength={2000}
@@ -189,7 +191,7 @@ export function ContactForm() {
         ) : (
           <Send className="h-4 w-4" />
         )}
-        Send Message
+        {tp("Send Message")}
       </Button>
     </form>
   );

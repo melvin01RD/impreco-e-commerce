@@ -7,6 +7,8 @@ import {
 } from "@/lib/api/rate-limit-middleware";
 import { rateLimitMessage } from "@/lib/api/rate-limit-message";
 import { withApi } from "@/lib/api/handler";
+import { messageTranslatorFor } from "@/lib/i18n/phrases/messages";
+import { getApiLocale } from "@/lib/i18n/phrases/request";
 import { validateOptionalBody } from "@/lib/api/validate";
 import { TrackOrderBodySchema } from "@/lib/validations";
 import {
@@ -45,8 +47,18 @@ export const POST = withApi(
         throw new ValidationError("Order number and email or phone are required");
       case "not_found":
         return notFoundResponse("Order");
-      case "found":
-        return successResponse(await buildGuestTrackingView(lookup.order));
+      case "found": {
+        const view = await buildGuestTrackingView(lookup.order);
+        const translate = messageTranslatorFor(await getApiLocale(request));
+        return successResponse({
+          ...view,
+          timeline: view.timeline.map((event) => ({
+            ...event,
+            title: translate(event.title),
+            description: translate(event.description),
+          })),
+        });
+      }
     }
   },
 );

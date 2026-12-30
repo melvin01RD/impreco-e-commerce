@@ -82,6 +82,7 @@ import { ChannelConnectionsPanel } from "@/components/chat/channel-connections-p
 import { CountrySelect } from "@/components/common/country-multi-select";
 import { settleCountryForPolicy } from "@/lib/intl/country-availability";
 import { useAppSettings } from "@/providers/app-settings-provider";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type SettingsTab =
   | "store"
@@ -241,6 +242,7 @@ export function VendorSettingsForm({
   canEdit = false,
   canManageChannels = false,
 }: VendorSettingsFormProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const [activeTab, setActiveTab] = useState<SettingsTab>(
     normalizeTab(initialTab),
@@ -323,7 +325,7 @@ export function VendorSettingsForm({
 
         if (!res.ok || !json.success || !json.data) {
           throw new Error(
-            json.message || json.error || "Failed to load vendor settings",
+            json.message || json.error || tp("Failed to load vendor settings"),
           );
         }
 
@@ -356,7 +358,7 @@ export function VendorSettingsForm({
         toast.error(
           error instanceof Error
             ? error.message
-            : "Failed to load vendor settings",
+            : tp("Failed to load vendor settings"),
         );
       } finally {
         setIsLoading(false);
@@ -390,7 +392,7 @@ export function VendorSettingsForm({
       };
 
       if (!res.ok || !json.success || !json.data) {
-        throw new Error(json.message || json.error || "Failed to save settings");
+        throw new Error(json.message || json.error || tp("Failed to save settings"));
       }
 
       setVendorShippingEnabled(Boolean(json.data.vendorShippingEnabled));
@@ -420,7 +422,7 @@ export function VendorSettingsForm({
       return true;
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to save settings",
+        error instanceof Error ? error.message : tp("Failed to save settings"),
       );
       return false;
     } finally {
@@ -535,10 +537,10 @@ export function VendorSettingsForm({
       };
 
       if (!res.ok || !json.success) {
-        throw new Error(json.message || json.error || "Failed to update password");
+        throw new Error(json.message || json.error || tp("Failed to update password"));
       }
 
-      toast.success(json.message || "Password updated successfully");
+      toast.success(json.message || tp("Password updated successfully"));
       setPasswordForm({
         currentPassword: "",
         newPassword: "",
@@ -546,7 +548,7 @@ export function VendorSettingsForm({
       });
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to update password",
+        error instanceof Error ? error.message : tp("Failed to update password"),
       );
     } finally {
       setIsChangingPassword(false);
@@ -697,7 +699,7 @@ export function VendorSettingsForm({
                       isActive ? "text-primary" : "text-muted-foreground",
                     )}
                   />
-                  {tab.label}
+                  {tp(tab.label)}
                 </TabsTrigger>
               );
             })}
@@ -1163,9 +1165,9 @@ export function VendorSettingsForm({
             <CardContent className="space-y-5">
               <div className="flex items-start justify-between gap-4 rounded-xl border p-4">
                 <div className="space-y-1">
-                  <Label>Live chat</Label>
+                  <Label>{tp("Live chat")}</Label>
                   <p className="text-xs text-muted-foreground">
-                    Buyers can message your vendor inbox without leaving the store.
+                    {tp("Buyers can message your vendor inbox without leaving the store.")}
                   </p>
                 </div>
                 <Switch
@@ -1189,9 +1191,9 @@ export function VendorSettingsForm({
               <div className="space-y-4 rounded-xl border p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
-                    <Label>WhatsApp</Label>
+                    <Label>{tp("WhatsApp")}</Label>
                     <p className="text-xs text-muted-foreground">
-                      Opens a direct chat with your own WhatsApp number.
+                      {tp("Opens a direct chat with your own WhatsApp number.")}
                     </p>
                   </div>
                   <Switch
@@ -1216,7 +1218,7 @@ export function VendorSettingsForm({
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="vendor-whatsapp-number">
-                    International phone number
+                    {tp("International phone number")}
                   </Label>
                   <Input
                     id="vendor-whatsapp-number"
@@ -1240,8 +1242,7 @@ export function VendorSettingsForm({
                     disabled={!canManageChannels}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Include the country code. This number is used only for the
-                    WhatsApp contact button.
+                    {tp("Include the country code. This number is used only for the WhatsApp contact button.")}
                   </p>
                 </div>
               </div>
@@ -1249,9 +1250,9 @@ export function VendorSettingsForm({
               <div className="space-y-4 rounded-xl border p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
-                    <Label>Messenger</Label>
+                    <Label>{tp("Messenger")}</Label>
                     <p className="text-xs text-muted-foreground">
-                      Opens a direct conversation with your Facebook Page.
+                      {tp("Opens a direct conversation with your Facebook Page.")}
                     </p>
                   </div>
                   <Switch
@@ -1276,7 +1277,7 @@ export function VendorSettingsForm({
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="vendor-messenger-page">
-                    Facebook Page username
+                    {tp("Facebook Page username")}
                   </Label>
                   <Input
                     id="vendor-messenger-page"
@@ -1296,7 +1297,7 @@ export function VendorSettingsForm({
                         },
                       }))
                     }
-                    placeholder="your.page or https://m.me/your.page"
+                    placeholder={tp("your.page or https://m.me/your.page")}
                     disabled={!canManageChannels}
                   />
                 </div>
@@ -1305,10 +1306,9 @@ export function VendorSettingsForm({
               <div className="space-y-4 rounded-xl border p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
-                    <Label>Instagram</Label>
+                    <Label>{tp("Instagram")}</Label>
                     <p className="text-xs text-muted-foreground">
-                      Opens a direct message with your Instagram professional
-                      account.
+                      {tp("Opens a direct message with your Instagram professional account.")}
                     </p>
                   </div>
                   <Switch
@@ -1333,7 +1333,7 @@ export function VendorSettingsForm({
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="vendor-instagram-username">
-                    Instagram username
+                    {tp("Instagram username")}
                   </Label>
                   <Input
                     id="vendor-instagram-username"
@@ -1353,7 +1353,7 @@ export function VendorSettingsForm({
                         },
                       }))
                     }
-                    placeholder="your.handle or https://ig.me/m/your.handle"
+                    placeholder={tp("your.handle or https://ig.me/m/your.handle")}
                     disabled={!canManageChannels}
                   />
                 </div>
@@ -1362,9 +1362,9 @@ export function VendorSettingsForm({
               <div className="space-y-4 rounded-xl border p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
-                    <Label>Telegram</Label>
+                    <Label>{tp("Telegram")}</Label>
                     <p className="text-xs text-muted-foreground">
-                      Opens a chat with your Telegram bot.
+                      {tp("Opens a chat with your Telegram bot.")}
                     </p>
                   </div>
                   <Switch
@@ -1389,7 +1389,7 @@ export function VendorSettingsForm({
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="vendor-telegram-username">
-                    Telegram bot username
+                    {tp("Telegram bot username")}
                   </Label>
                   <Input
                     id="vendor-telegram-username"
@@ -1409,7 +1409,7 @@ export function VendorSettingsForm({
                         },
                       }))
                     }
-                    placeholder="your_store_bot or https://t.me/your_store_bot"
+                    placeholder={tp("your_store_bot or https://t.me/your_store_bot")}
                     disabled={!canManageChannels}
                   />
                 </div>
@@ -1787,8 +1787,8 @@ export function VendorSettingsForm({
 
         <TabsContent value="account" className="space-y-6">
         {demoMode.enabled && (
-          <WarningBanner icon={Lock} title="Demo mode" className="shadow-sm">
-            {demoMode.message}
+          <WarningBanner icon={Lock} title={tp("Demo mode")} className="shadow-sm">
+            {tp(demoMode.message)}
           </WarningBanner>
         )}
 

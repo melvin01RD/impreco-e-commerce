@@ -1,6 +1,7 @@
-import { format } from "date-fns";
+import { format } from "@/lib/intl/reader-date";
 
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /** One scan reported by the courier itself, as the API serialises it. */
 export type ScanEvent = {
@@ -55,6 +56,7 @@ export function ScanHistory({
    */
   highlightLatest?: boolean;
 }) {
+  const tp = useStorePhrase();
   if (!events?.length) return null;
 
   return (

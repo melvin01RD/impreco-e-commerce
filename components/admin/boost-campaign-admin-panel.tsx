@@ -10,6 +10,7 @@ import { useCurrencyFormatter } from "@/providers/currency-provider";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { useBoostCampaignActions } from "@/components/admin/boost-campaign-actions";
 import type { BoostCampaignListRow } from "@/lib/boosts/boost-campaign-list";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export interface BoostPaymentAttemptRow {
   _id: string;
@@ -54,6 +55,7 @@ export function BoostCampaignAdminPanel({
   /** Fractional days the storefront could not render, summed. */
   unservedShare: number;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const label = useFallbackTranslator(t);
   const formatPrice = useCurrencyFormatter(campaign.currency);
@@ -209,9 +211,9 @@ export function BoostCampaignAdminPanel({
                       {attempt.note ? (
                         <p
                           className="truncate text-xs text-muted-foreground"
-                          title={attempt.note}
+                          title={tp(attempt.note)}
                         >
-                          {label("boosts.booking.note", "Note")}: {attempt.note}
+                          {label("boosts.booking.note", "Note")}: {tp(attempt.note)}
                         </p>
                       ) : null}
                     </div>

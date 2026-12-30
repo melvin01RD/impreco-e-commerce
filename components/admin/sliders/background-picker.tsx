@@ -22,6 +22,7 @@ import { uploadMediaAsset } from "@/components/ai-authoring/upload-image";
 import type { SlideBackground } from "@/lib/sliders/types";
 import { ColorPickerPanel } from "./color-picker";
 import { DEFAULT_GRADIENT, GradientPickerPanel } from "./gradient-picker";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The background editor for one slide (the design's Frames 527/575/604):
@@ -83,6 +84,7 @@ export function BackgroundPicker({
    */
   modes?: readonly SlideBackground["type"][];
 }) {
+  const tp = useOfficePhrase();
   const [uploading, setUploading] = useState<"image" | "video" | null>(null);
   const [library, setLibrary] = useState<"image" | "video" | "poster" | null>(null);
   const [showTint, setShowTint] = useState(false);
@@ -128,7 +130,7 @@ export function BackgroundPicker({
         ...(slot === "video" && uploaded.size ? { videoSize: uploaded.size } : {}),
       });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Upload failed");
+      toast.error(error instanceof Error ? error.message : tp("Upload failed"));
     } finally {
       setUploading(null);
     }

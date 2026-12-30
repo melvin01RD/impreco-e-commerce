@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export type POSDiscountType = "percent" | "amount";
 
@@ -50,6 +51,7 @@ export function POSDiscountDialog({
   onApply,
   fp,
 }: POSDiscountDialogProps) {
+  const tp = useOfficePhrase();
   const [type, setType] = React.useState<POSDiscountType>("percent");
   const [value, setValue] = React.useState<string>("");
   const [reason, setReason] = React.useState<string>("");
@@ -116,12 +118,12 @@ export function POSDiscountDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Order-level discount"
+        aria-label={tp("Order-level discount")}
         className="bg-background w-full max-w-md rounded-2xl border shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-2 duration-300"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b px-5 py-4">
-          <h2 className="text-base font-semibold">Order-level discount</h2>
+          <h2 className="text-base font-semibold">{tp("Order-level discount")}</h2>
           <Button
             variant="ghost"
             size="icon"
@@ -146,7 +148,7 @@ export function POSDiscountDialog({
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              Percent
+              {tp("Percent")}
             </button>
             <button
               type="button"
@@ -158,7 +160,7 @@ export function POSDiscountDialog({
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              Amount
+              {tp("Amount")}
             </button>
           </div>
 
@@ -186,7 +188,7 @@ export function POSDiscountDialog({
           {/* Input */}
           <div>
             <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {type === "percent" ? "Percent off" : "Amount off"}
+              {type === "percent" ? tp("Percent off") : tp("Amount off")}
             </label>
             <div className="relative">
               {type === "percent" ? (
@@ -214,14 +216,14 @@ export function POSDiscountDialog({
           {/* New total preview */}
           <div className="rounded-xl bg-muted/40 px-4 py-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">New total</span>
+              <span className="text-muted-foreground">{tp("New total")}</span>
               <span className="text-base font-semibold tabular-nums">
                 {fp(newTotal)}
               </span>
             </div>
             {discountAmount > 0 ? (
               <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>You save</span>
+                <span>{tp("You save")}</span>
                 <span className="tabular-nums">{fp(discountAmount)}</span>
               </div>
             ) : null}
@@ -230,7 +232,7 @@ export function POSDiscountDialog({
           {/* Reason */}
           <div>
             <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Reason
+              {tp("Reason")}
             </label>
             <select
               value={reason}
@@ -239,7 +241,7 @@ export function POSDiscountDialog({
             >
               {REASON_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {tp(opt.label)}
                 </option>
               ))}
             </select>
@@ -248,12 +250,12 @@ export function POSDiscountDialog({
           {/* Note */}
           <div>
             <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Note (optional)
+              {tp("Note (optional)")}
             </label>
             <Input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. price match with competitor"
+              placeholder={tp("e.g. price match with competitor")}
               className="h-11 rounded-xl text-sm"
             />
           </div>
@@ -267,7 +269,7 @@ export function POSDiscountDialog({
               onClick={handleRemove}
               className="rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
-              Remove
+              {tp("Remove")}
             </Button>
           ) : null}
           <Button
@@ -275,16 +277,16 @@ export function POSDiscountDialog({
             onClick={() => onOpenChange(false)}
             className="rounded-xl"
           >
-            Cancel
+            {tp("Cancel")}
           </Button>
           <Button
             onClick={handleApply}
             disabled={needsReason}
-            title={needsReason ? "Choose a reason for the discount" : undefined}
+            title={needsReason ? tp("Choose a reason for the discount") : undefined}
             className="rounded-xl bg-primary px-5 text-white hover:bg-primary/90"
           >
             <span className="mr-1">✓</span>
-            Apply
+            {tp("Apply")}
           </Button>
         </div>
       </div>

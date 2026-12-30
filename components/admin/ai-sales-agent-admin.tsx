@@ -82,6 +82,8 @@ import {
   DashboardStatsGrid,
   DashboardStatsGridSkeleton,
 } from "@/components/admin/dashboard-stat-card";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 type ConversationSummary = {
   id: string;
@@ -193,14 +195,14 @@ function formatRelativeTime(
     return t("time.hoursAgo", { count: Math.floor(diff / 3600) });
   if (diff < 86400 * 7)
     return t("time.daysAgo", { count: Math.floor(diff / 86400) });
-  return date.toLocaleDateString();
+  return date.toLocaleDateString(readerLocale());
 }
 
 function formatFullDate(value?: string) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString();
+  return date.toLocaleString(readerLocale());
 }
 
 type TestChatMessage = AISalesChatMessage & { streaming?: boolean };
@@ -242,6 +244,7 @@ async function* readStreamEvents(
 }
 
 export function AISalesAgentAdmin({ locale }: { locale: string }) {
+  const tp = useOfficePhrase();
   const { confirm } = useConfirmation();
   const t = useTranslations("aiSalesAgentAdmin");
   // The widget preview shows real product prices, so it formats them exactly as
@@ -305,7 +308,7 @@ export function AISalesAgentAdmin({ locale }: { locale: string }) {
         cache: "no-store",
       });
       const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.message || "Failed");
+      if (!res.ok || !json.success) throw new Error(json.message || tp("Failed"));
       const data = json.data as AdminPayload;
       setSettings(normalizeSettings(data.settings));
       setConfigured(Boolean(data.configured));
@@ -354,7 +357,7 @@ export function AISalesAgentAdmin({ locale }: { locale: string }) {
         { cache: "no-store" },
       );
       const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.message || "Failed");
+      if (!res.ok || !json.success) throw new Error(json.message || tp("Failed"));
       const payload = json.data;
       setConversationList((payload?.data as ConversationListItem[]) || []);
       setConversationTotalPages(payload?.pagination?.totalPages || 1);
@@ -389,7 +392,7 @@ export function AISalesAgentAdmin({ locale }: { locale: string }) {
         cache: "no-store",
       });
       const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.message || "Failed");
+      if (!res.ok || !json.success) throw new Error(json.message || tp("Failed"));
       setActiveConversation(json.data as ConversationDetail);
     } catch {
       toast.error(t("toast.loadConversationFailed"));
@@ -412,7 +415,7 @@ export function AISalesAgentAdmin({ locale }: { locale: string }) {
         method: "DELETE",
       });
       const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.message || "Failed");
+      if (!res.ok || !json.success) throw new Error(json.message || tp("Failed"));
       toast.success(t("toast.deleteSuccess"));
       setConversationOpen(false);
       setActiveConversation(null);
@@ -440,7 +443,7 @@ export function AISalesAgentAdmin({ locale }: { locale: string }) {
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
-        throw new Error(json.message || "Failed to save settings");
+        throw new Error(json.message || tp("Failed to save settings"));
       }
       setSettings(normalizeSettings(json.data.settings));
       setConfigured(Boolean(json.data.configured));
@@ -763,21 +766,21 @@ export function AISalesAgentAdmin({ locale }: { locale: string }) {
               {
                 id: "conversations",
                 label: t("overview.stats.totalConversations"),
-                value: stats.totalConversations.toLocaleString(),
+                value: stats.totalConversations.toLocaleString(readerLocale()),
                 subLabel: t("overview.stats.totalConversationsSub"),
                 icon: <MessagesSquare />,
               },
               {
                 id: "active",
                 label: t("overview.stats.activeConversations"),
-                value: stats.activeConversations.toLocaleString(),
+                value: stats.activeConversations.toLocaleString(readerLocale()),
                 subLabel: t("overview.stats.activeConversationsSub"),
                 icon: <CircleDot />,
               },
               {
                 id: "messages",
                 label: t("overview.stats.messagesExchanged"),
-                value: stats.totalMessages.toLocaleString(),
+                value: stats.totalMessages.toLocaleString(readerLocale()),
                 subLabel: t("overview.stats.messagesExchangedSub"),
                 icon: <MessageCircle />,
               },
@@ -796,14 +799,14 @@ export function AISalesAgentAdmin({ locale }: { locale: string }) {
               {
                 id: "actions",
                 label: t("overview.stats.aiActions"),
-                value: stats.totalActions.toLocaleString(),
+                value: stats.totalActions.toLocaleString(readerLocale()),
                 subLabel: t("overview.stats.aiActionsSub"),
                 icon: <Zap />,
               },
               {
                 id: "last-7-days",
                 label: t("overview.stats.last7Days"),
-                value: stats.conversationsLast7Days.toLocaleString(),
+                value: stats.conversationsLast7Days.toLocaleString(readerLocale()),
                 subLabel: t("overview.stats.last30Days", {
                   count: stats.conversationsLast30Days,
                 }),
@@ -995,7 +998,7 @@ export function AISalesAgentAdmin({ locale }: { locale: string }) {
                   <SelectContent>
                     {MODELS.map((model) => (
                       <SelectItem key={model.id} value={model.id}>
-                        {model.label}
+                        {tp(model.label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -1097,8 +1100,8 @@ export function AISalesAgentAdmin({ locale }: { locale: string }) {
                   >
                     {t("configuration.modelRuntime.monthlyTokenUsage", {
                       month: usage.month,
-                      tokens: usage.totalTokens.toLocaleString(),
-                      requests: usage.requests.toLocaleString(),
+                      tokens: usage.totalTokens.toLocaleString(readerLocale()),
+                      requests: usage.requests.toLocaleString(readerLocale()),
                     })}
                     {usage.exhausted &&
                       ` ${t("configuration.modelRuntime.monthlyTokenBudgetReached")}`}

@@ -31,6 +31,7 @@ import { useTranslations } from "next-intl";
 import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce-table-header";
 import { apiClient } from "@/lib/api/client";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface BlogPost {
   _id: string;
@@ -276,7 +277,7 @@ export function BlogPostsDataTable({
           const d = row.publishedAt || row.scheduledFor;
           return (
             <span className="text-sm text-muted-foreground">
-              {d ? new Date(d).toLocaleDateString() : "—"}
+              {d ? new Date(d).toLocaleDateString(readerLocale()) : "—"}
             </span>
           );
         },

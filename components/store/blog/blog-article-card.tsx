@@ -2,6 +2,8 @@ import Link from "@/components/language/link";
 import { ArrowRight } from "lucide-react";
 import { AppImage } from "@/components/ui/app-image";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 export interface BlogArticleCardData {
   _id: string;
@@ -19,7 +21,7 @@ function formatDate(iso: string) {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(readerLocale() ?? "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -33,6 +35,7 @@ export function BlogArticleCard({
   article: BlogArticleCardData;
   className?: string;
 }) {
+  const tp = useStorePhrase();
   const href = `/blog/${article.slug}`;
 
   return (
@@ -55,7 +58,7 @@ export function BlogArticleCard({
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground">
-            No image
+            {tp("No image")}
           </div>
         )}
       </Link>
@@ -104,7 +107,7 @@ export function BlogArticleCard({
             data-slot="button"
             className="group inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-foreground/80 bg-background px-3 text-[11px] font-semibold text-foreground transition-colors hover:border-primary hover:text-primary sm:h-9 sm:gap-2 sm:px-5 sm:text-xs"
           >
-            Read More
+            {tp("Read More")}
             <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 sm:h-3.5 sm:w-3.5" />
           </Link>
         </div>

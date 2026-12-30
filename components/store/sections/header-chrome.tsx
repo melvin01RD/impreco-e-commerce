@@ -1,3 +1,4 @@
+import { localizeShippedCopy } from "@/lib/i18n/phrases/shipped";
 import { type Locale } from "@/config/i18n.config";
 import { StoreHeader } from "@/components/layout/store-header";
 import { StoreFooter } from "@/components/layout/store-footer";
@@ -283,9 +284,9 @@ export async function HeaderBar({ locale }: { locale: Locale }) {
   return (
     <StoreHeader
       locale={locale}
-      menuItems={combinedHeaderMenuItems}
-      megaMenuItems={headerMegaMenuItems}
-      linkedMenus={linkedMenus}
+      menuItems={localizeShippedCopy(combinedHeaderMenuItems, locale)}
+      megaMenuItems={localizeShippedCopy(headerMegaMenuItems, locale)}
+      linkedMenus={localizeShippedCopy(linkedMenus, locale)}
       headerSettings={headerSettings}
       initialCategories={categoriesResult.categories}
       initialCollections={collectionsResult.data}
@@ -296,7 +297,10 @@ export async function HeaderBar({ locale }: { locale: Locale }) {
 export async function FooterBar({ locale }: { locale: Locale }) {
   const { footerSettings, headerSettings, isMultiVendorEnabled } =
     await getStorefrontSettings();
-  const resolved = await resolveFooterMenuColumns(footerSettings);
+  const resolved = localizeShippedCopy(
+    await resolveFooterMenuColumns(footerSettings),
+    locale,
+  );
   return (
     <StoreFooter
       locale={locale}

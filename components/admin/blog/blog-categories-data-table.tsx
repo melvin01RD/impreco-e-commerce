@@ -13,6 +13,7 @@ import { useRouter } from "@/hooks/use-locale-navigation";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce-table-header";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface BlogCategory {
   _id: string;
@@ -24,6 +25,7 @@ interface BlogCategory {
 }
 
 export function BlogCategoriesDataTable({ locale }: { locale: string }) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const { confirm } = useConfirmation();
 
@@ -54,7 +56,7 @@ export function BlogCategoriesDataTable({ locale }: { locale: string }) {
         }));
       }
     } catch {
-      toast.error("Failed to load categories");
+      toast.error(tp("Failed to load categories"));
     } finally {
       setIsLoading(false);
     }
@@ -70,22 +72,22 @@ export function BlogCategoriesDataTable({ locale }: { locale: string }) {
   const handleDelete = useCallback(
     async (cat: BlogCategory) => {
       const ok = await confirm({
-        title: "Delete category?",
-        description: `"${cat.name}" will be removed.`,
-        confirmText: "Delete",
-        cancelText: "Cancel",
+        title: tp("Delete category?"),
+        description: tp("\"{name}\" will be removed.", { name: cat.name }),
+        confirmText: tp("Delete"),
+        cancelText: tp("Cancel"),
         variant: "destructive",
       });
       if (!ok) return;
       const res = await fetch(`/api/blog-categories/${cat._id}`, { method: "DELETE" });
       if (res.ok) {
-        toast.success("Category deleted");
+        toast.success(tp("Category deleted"));
         fetchItems();
       } else {
         // Prefer the server's reason — a refusal can be "in use by 3 posts" or
         // the demo-mode notice, and "Failed to delete" explains neither.
         const json = await res.json().catch(() => null);
-        toast.error(json?.message || "Failed to delete");
+        toast.error(json?.message || tp("Failed to delete"));
       }
     },
     [confirm, fetchItems],
@@ -95,7 +97,7 @@ export function BlogCategoriesDataTable({ locale }: { locale: string }) {
     () => [
       {
         id: "name",
-        header: "Name",
+        header: tp("Name"),
         cell: (row) => (
           <div>
             <p className="font-medium">{row.name}</p>
@@ -106,13 +108,13 @@ export function BlogCategoriesDataTable({ locale }: { locale: string }) {
       },
       {
         id: "posts",
-        header: "Posts",
+        header: tp("Posts"),
         cell: (row) => <span className="text-sm">{row.postCount ?? 0}</span>,
         className: "w-[80px]",
       },
       {
         id: "status",
-        header: "Status",
+        header: tp("Status"),
         cell: (row) => <StatusCell status={row.isActive ? "active" : "inactive"} />,
         className: "w-[120px]",
       },
@@ -123,10 +125,10 @@ export function BlogCategoriesDataTable({ locale }: { locale: string }) {
   const tableHeader = useMemo(
     () =>
       buildAdminCommerceTableHeader({
-        title: "Blog categories",
+        title: tp("Blog categories"),
         addAction: {
           id: "add",
-          label: "Add category",
+          label: tp("Add category"),
           href: "/admin/content/blog-categories/new",
           icon: <Plus className="h-4 w-4" />,
           variant: "default",
@@ -139,13 +141,13 @@ export function BlogCategoriesDataTable({ locale }: { locale: string }) {
     (row: BlogCategory): DataTableAction[] => [
       {
         id: "edit",
-        label: "Edit",
+        label: tp("Edit"),
         icon: <Pencil className="h-4 w-4" />,
         href: `/admin/content/blog-categories/${row._id}/edit`,
       },
       {
         id: "delete",
-        label: "Delete",
+        label: tp("Delete"),
         icon: <Trash2 className="h-4 w-4" />,
         variant: "destructive",
         onClick: () => handleDelete(row),
@@ -181,7 +183,7 @@ export function BlogCategoriesDataTable({ locale }: { locale: string }) {
       onRowClick={(row) =>
         router.push(`/admin/content/blog-categories/${row._id}/edit`)
       }
-      emptyMessage="No categories yet."
+      emptyMessage={tp("No categories yet.")}
       emptyIcon={<Tags className="h-8 w-8" />}
     />
   );

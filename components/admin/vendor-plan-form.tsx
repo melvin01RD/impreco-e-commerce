@@ -54,6 +54,7 @@ import {
   type VendorPermissionPack,
   type VendorPlanCapabilityInput,
 } from "@/config/permissions.config";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** One line on what each pack buys, for the plan author rather than the vendor. */
 const PACK_BLURBS: Record<VendorPermissionPack, string> = {
@@ -142,6 +143,7 @@ interface VendorPlanFormProps {
 }
 
 export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const basePath = `/${locale}/admin/vendors/plans`;
   // Plans are billed in the store currency, so the price field is prefixed with
@@ -207,7 +209,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
         }
       } catch (error) {
         console.error("Failed to fetch plan:", error);
-        toast.error("Failed to load plan");
+        toast.error(tp("Failed to load plan"));
       } finally {
         setIsFetching(false);
       }
@@ -265,14 +267,14 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
 
       if (res.ok && result.success) {
         toast.success(
-          planId ? "Plan updated successfully" : "Plan created successfully",
+          planId ? tp("Plan updated successfully") : tp("Plan created successfully"),
         );
         router.push(basePath);
       } else {
-        toast.error(result.message || "Failed to save plan");
+        toast.error(result.message || tp("Failed to save plan"));
       }
     } catch {
-      toast.error("An error occurred");
+      toast.error(tp("An error occurred"));
     } finally {
       setIsLoading(false);
     }
@@ -321,7 +323,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
       >
         <AdminFormStickyHeader
           className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
-          title={watchedName || (planId ? "Edit Plan" : "Add plan")}
+          title={watchedName || (planId ? tp("Edit Plan") : tp("Add plan"))}
           status={
             <>
               <Badge
@@ -332,7 +334,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
               </Badge>
               {watchedDefault ? (
                 <Badge variant="secondary" className="shrink-0">
-                  Default
+                  {tp("Default")}
                 </Badge>
               ) : null}
             </>
@@ -343,7 +345,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                 {isLoading ? (
                   <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
                 ) : null}
-                Save
+                {tp("Save")}
               </Button>
               <Button
                 type="button"
@@ -353,7 +355,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                 className="shrink-0"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Back
+                {tp("Back")}
               </Button>
             </>
           }
@@ -363,7 +365,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
           <div className="space-y-4 lg:col-span-2">
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Details</CardTitle>
+                <CardTitle>{tp("Details")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -371,9 +373,9 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Name *</FormLabel>
+                      <FormLabel>{tp("Name *")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Starter" {...field} />
+                        <Input placeholder={tp("Starter")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -385,10 +387,10 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Description</FormLabel>
+                      <FormLabel>{tp("Description")}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Describe this plan..."
+                          placeholder={tp("Describe this plan...")}
                           rows={4}
                           {...field}
                         />
@@ -406,16 +408,16 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   name="featuresText"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Features</FormLabel>
+                      <FormLabel>{tp("Features")}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder={"Unlimited products\nPriority support"}
+                          placeholder={tp("Unlimited products\nPriority support")}
                           rows={4}
                           {...field}
                         />
                       </FormControl>
                       <FormDescription>
-                        One feature per line. Shown as bullet points on the plan.
+                        {tp("One feature per line. Shown as bullet points on the plan.")}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -426,7 +428,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
 
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Pricing</CardTitle>
+                <CardTitle>{tp("Pricing")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -434,34 +436,34 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   name="billingInterval"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Billing</FormLabel>
+                      <FormLabel>{tp("Billing")}</FormLabel>
                       <Select
                         value={field.value}
                         onValueChange={field.onChange}
                       >
                         <FormControl>
                           <SelectTrigger className="w-full text-start">
-                            <SelectValue placeholder="Select billing" />
+                            <SelectValue placeholder={tp("Select billing")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent position="popper" sideOffset={4}>
                           <SelectItem
                             value="none"
-                            description="Free — no recurring charge"
+                            description={tp("Free — no recurring charge")}
                           >
-                            Free
+                            {tp("Free")}
                           </SelectItem>
                           <SelectItem
                             value="monthly"
-                            description="Billed every month"
+                            description={tp("Billed every month")}
                           >
-                            Monthly
+                            {tp("Monthly")}
                           </SelectItem>
                           <SelectItem
                             value="yearly"
-                            description="Billed every year"
+                            description={tp("Billed every year")}
                           >
-                            Yearly
+                            {tp("Yearly")}
                           </SelectItem>
                         </SelectContent>
                       </Select>
@@ -476,7 +478,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                     name="price"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Price ({currency.code})</FormLabel>
+                        <FormLabel>{tp("Price (")}{currency.code})</FormLabel>
                         <FormControl>
                           <CurrencyInput
                             currencySymbol={currencySymbol}
@@ -491,7 +493,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                           />
                         </FormControl>
                         <FormDescription>
-                          Recurring charge per billing period.
+                          {tp("Recurring charge per billing period.")}
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -504,7 +506,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   name="commissionRate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Commission rate (%) *</FormLabel>
+                      <FormLabel>{tp("Commission rate (%) *")}</FormLabel>
                       <FormControl>
                         <NumberInput
                           min={0}
@@ -516,7 +518,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                         />
                       </FormControl>
                       <FormDescription>
-                        Percentage kept from each vendor sale.
+                        {tp("Percentage kept from each vendor sale.")}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -528,7 +530,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   name="trialDays"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Trial days</FormLabel>
+                      <FormLabel>{tp("Trial days")}</FormLabel>
                       <FormControl>
                         <NumberInput
                           min={0}
@@ -543,8 +545,8 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                       </FormControl>
                       <FormDescription>
                         {isFree
-                          ? "A free plan has no charge to defer, so it has no trial."
-                          : "Days of full selling access before the first charge. The vendor picks no payment method until the trial ends."}
+                          ? tp("A free plan has no charge to defer, so it has no trial.")
+                          : tp("Days of full selling access before the first charge. The vendor picks no payment method until the trial ends.")}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -555,7 +557,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
 
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Limits</CardTitle>
+                <CardTitle>{tp("Limits")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -563,20 +565,19 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   name="maxProducts"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Max products</FormLabel>
+                      <FormLabel>{tp("Max products")}</FormLabel>
                       <FormControl>
                         <NumberInput
                           min={0}
                           step={1}
-                          placeholder="Unlimited"
+                          placeholder={tp("Unlimited")}
                           value={field.value}
                           normalize={Math.trunc}
                           onValueChange={(next) => field.onChange(next ?? null)}
                         />
                       </FormControl>
                       <FormDescription>
-                        Maximum products a vendor on this plan can publish. Leave
-                        blank for unlimited.
+                        {tp("Maximum products a vendor on this plan can publish. Leave blank for unlimited.")}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -588,20 +589,19 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   name="maxStaff"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Max staff</FormLabel>
+                      <FormLabel>{tp("Max staff")}</FormLabel>
                       <FormControl>
                         <NumberInput
                           min={0}
                           step={1}
-                          placeholder="Unlimited"
+                          placeholder={tp("Unlimited")}
                           value={field.value}
                           normalize={Math.trunc}
                           onValueChange={(next) => field.onChange(next ?? null)}
                         />
                       </FormControl>
                       <FormDescription>
-                        Maximum staff members a vendor on this plan can add. Leave
-                        blank for unlimited.
+                        {tp("Maximum staff members a vendor on this plan can add. Leave blank for unlimited.")}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -613,17 +613,16 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
             <Card className="gap-2">
               <CardHeader>
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <CardTitle>Capability packs</CardTitle>
+                  <CardTitle>{tp("Capability packs")}</CardTitle>
                   <Badge
                     variant="outline"
                     className="border-primary/30 bg-primary/10 text-primary"
                   >
-                    {watchedPacks.length} of {ALL_VENDOR_PACKS.length} packs
+                    {watchedPacks.length} of {ALL_VENDOR_PACKS.length} {tp("packs")}
                   </Badge>
                 </div>
                 <FormDescription>
-                  What this plan sells. A vendor on it holds exactly these —
-                  nothing is granted by default.
+                  {tp("What this plan sells. A vendor on it holds exactly these — nothing is granted by default.")}
                 </FormDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -667,14 +666,14 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className="block text-sm font-medium">
-                                  {VENDOR_PACK_LABELS[pack]}
+                                  {tp(VENDOR_PACK_LABELS[pack])}
                                 </span>
                                 <span className="block text-xs text-muted-foreground">
-                                  {PACK_BLURBS[pack]}
+                                  {tp(PACK_BLURBS[pack])}
                                 </span>
                               </span>
                               <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-                                {VENDOR_PERMISSION_PACKS[pack].length} perms
+                                {VENDOR_PERMISSION_PACKS[pack].length} {tp("perms")}
                               </span>
                             </button>
                           );
@@ -695,11 +694,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   <div className="flex items-start gap-2.5 rounded-lg border border-destructive/35 bg-destructive/5 p-3 text-[13px] leading-relaxed text-destructive">
                     <TriangleAlert className="mt-0.5 size-4 shrink-0" />
                     <p className="text-pretty">
-                      This plan sells {watchedPacks.length} packs. Commission-only
-                      vendors hold {COMMISSION_ONLY_PACKS.length}, so a paying
-                      vendor would get less access than one paying nothing.
-                      Either add packs, or price the plan on commission rate and
-                      caps rather than features.
+                      {tp("This plan sells")} {watchedPacks.length} {tp("packs. Commission-only vendors hold")} {COMMISSION_ONLY_PACKS.length}{tp(", so a paying vendor would get less access than one paying nothing. Either add packs, or price the plan on commission rate and caps rather than features.")}
                     </p>
                   </div>
                 )}
@@ -708,9 +703,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   <div className="flex items-start gap-2.5 rounded-lg border bg-muted/40 p-3 text-[13px] leading-relaxed text-muted-foreground">
                     <Info className="mt-0.5 size-4 shrink-0" />
                     <p className="text-pretty">
-                      AI Studio spends the store&apos;s own OpenAI key and usage
-                      is counted, not billed back. Set a daily cap in Settings →
-                      AI before selling it broadly.
+                      {tp("AI Studio spends the store's own OpenAI key and usage is counted, not billed back. Set a daily cap in Settings → AI before selling it broadly.")}
                     </p>
                   </div>
                 )}
@@ -721,7 +714,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
           <div className="space-y-4">
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Status</CardTitle>
+                <CardTitle>{tp("Status")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -729,28 +722,28 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   name="status"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Status</FormLabel>
+                      <FormLabel>{tp("Status")}</FormLabel>
                       <Select
                         value={field.value}
                         onValueChange={field.onChange}
                       >
                         <FormControl>
                           <SelectTrigger className="w-full text-start">
-                            <SelectValue placeholder="Select status" />
+                            <SelectValue placeholder={tp("Select status")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent position="popper" sideOffset={4}>
                           <SelectItem
                             value="active"
-                            description="Offered to vendors"
+                            description={tp("Offered to vendors")}
                           >
-                            Active
+                            {tp("Active")}
                           </SelectItem>
                           <SelectItem
                             value="archived"
-                            description="Hidden from new vendors"
+                            description={tp("Hidden from new vendors")}
                           >
-                            Archived
+                            {tp("Archived")}
                           </SelectItem>
                         </SelectContent>
                       </Select>
@@ -765,10 +758,9 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   render={({ field }) => (
                     <FormItem className="flex items-center justify-between rounded-lg border p-3">
                       <div className="space-y-0.5">
-                        <FormLabel>Default plan</FormLabel>
+                        <FormLabel>{tp("Default plan")}</FormLabel>
                         <FormDescription>
-                          Shown to new vendors as Recommended and pre-selected
-                          when they sign up. Only one plan can be the default.
+                          {tp("Shown to new vendors as Recommended and pre-selected when they sign up. Only one plan can be the default.")}
                         </FormDescription>
                       </div>
                       <FormControl>
@@ -785,7 +777,7 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
 
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Stripe</CardTitle>
+                <CardTitle>{tp("Stripe")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -793,12 +785,12 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   name="stripeProductId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Product ID</FormLabel>
+                      <FormLabel>{tp("Product ID")}</FormLabel>
                       <FormControl>
                         <Input placeholder="prod_..." {...field} />
                       </FormControl>
                       <FormDescription>
-                        Auto-created for paid plans when Stripe is configured.
+                        {tp("Auto-created for paid plans when Stripe is configured.")}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -810,13 +802,12 @@ export function VendorPlanForm({ locale, planId }: VendorPlanFormProps) {
                   name="stripePriceId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Price ID</FormLabel>
+                      <FormLabel>{tp("Price ID")}</FormLabel>
                       <FormControl>
                         <Input placeholder="price_..." {...field} />
                       </FormControl>
                       <FormDescription>
-                        Must match this plan&apos;s price, currency, and billing
-                        interval.
+                        {tp("Must match this plan's price, currency, and billing interval.")}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>

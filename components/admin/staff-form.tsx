@@ -44,6 +44,7 @@ import {
   StoreProfileNotice,
   storeProfileCodeOf,
 } from "@/components/admin/store-profile-notice";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface StaffFormProps {
   locale: string;
@@ -96,6 +97,7 @@ interface ScopeOption {
 }
 
 export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const { confirm } = useConfirmation();
   const apiBasePath = area === "vendor" ? "/api/vendor/staff" : "/api/admin/staff";
@@ -140,7 +142,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
       const res = await fetch(`${apiBasePath}/${staffId}`);
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to load staff member");
+        throw new Error(data.message || tp("Failed to load staff member"));
       }
       const d = data.data;
       setIsOwner(Boolean(d.isOwner));
@@ -166,7 +168,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
       });
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to load staff member",
+        error instanceof Error ? error.message : tp("Failed to load staff member"),
       );
     } finally {
       setIsFetching(false);
@@ -342,15 +344,15 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
 
   const handleSubmit = async () => {
     if (!form.name.trim()) {
-      toast.error("Name is required");
+      toast.error(tp("Name is required"));
       return;
     }
     if (!form.email.trim()) {
-      toast.error("Email is required");
+      toast.error(tp("Email is required"));
       return;
     }
     if (!isAdminRole && form.permissions.length === 0) {
-      toast.error("Select at least one permission");
+      toast.error(tp("Select at least one permission"));
       return;
     }
 
@@ -390,13 +392,13 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to save staff member");
+        throw new Error(data.message || tp("Failed to save staff member"));
       }
 
       toast.success(
         isEdit
-          ? "Team member updated successfully"
-          : "Team member created successfully",
+          ? tp("Team member updated successfully")
+          : tp("Team member created successfully"),
       );
 
       // Send invite email on creation if enabled
@@ -408,15 +410,15 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
           );
           const inviteData = await inviteRes.json();
           if (inviteRes.ok && inviteData.success) {
-            toast.success("Invite email sent successfully");
+            toast.success(tp("Invite email sent successfully"));
           } else {
             toast.error(
               inviteData.message ||
-                "Team member created but invite email failed",
+                tp("Team member created but invite email failed"),
             );
           }
         } catch {
-          toast.error("Team member created but failed to send invite email");
+          toast.error(tp("Team member created but failed to send invite email"));
         }
       }
 
@@ -427,7 +429,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
       }
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to save staff member",
+        error instanceof Error ? error.message : tp("Failed to save staff member"),
       );
     } finally {
       setIsSaving(false);
@@ -438,10 +440,10 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
     if (!staffId) return;
 
     const shouldDelete = await confirm({
-      title: "Remove team member",
+      title: tp("Remove team member"),
       description:
-        "This will remove their access and revert the user to a customer account. This action cannot be undone.",
-      confirmText: "Remove",
+        tp("This will remove their access and revert the user to a customer account. This action cannot be undone."),
+      confirmText: tp("Remove"),
       variant: "destructive",
     });
 
@@ -454,16 +456,16 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to remove team member");
+        throw new Error(data.message || tp("Failed to remove team member"));
       }
-      toast.success("Team member removed successfully");
+      toast.success(tp("Team member removed successfully"));
       router.push(staffListPath);
       router.refresh();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to remove team member",
+          : tp("Failed to remove team member"),
       );
     } finally {
       setIsDeleting(false);
@@ -483,12 +485,12 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
       );
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to send invite email");
+        throw new Error(data.message || tp("Failed to send invite email"));
       }
-      toast.success(data.data?.message || "Invite email sent successfully");
+      toast.success(data.data?.message || tp("Invite email sent successfully"));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to send invite email",
+        error instanceof Error ? error.message : tp("Failed to send invite email"),
       );
     } finally {
       setIsSendingInvite(false);
@@ -507,8 +509,8 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
     <div className="space-y-6 -mx-2 md:mx-0">
       <AdminFormStickyHeader
         flushWithAdminShell
-        title={pageTitle}
-        description={pageDescription}
+        title={tp(pageTitle)}
+        description={tp(pageDescription)}
         actions={
           <>
             <Button
@@ -517,7 +519,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
               disabled={isSaving || isDeleting}
             >
               {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isEdit ? "Save changes" : "Create team member"}
+              {isEdit ? tp("Save changes") : tp("Create team member")}
             </Button>
             <Button
               variant="outline"
@@ -525,7 +527,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
               onClick={() => router.push(staffListPath)}
               disabled={isSaving || isDeleting}
             >
-              Back to team
+              {tp("Back to team")}
             </Button>
           </>
         }
@@ -540,12 +542,12 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Shield className="h-5 w-5" />
-                  Role
+                  {tp("Role")}
                 </CardTitle>
                 <CardDescription>
                   {isOwner
-                    ? "This account is the store owner. The owner cannot be demoted, suspended, or removed."
-                    : "Administrators have full access to everything; staff get only the permissions selected below."}
+                    ? tp("This account is the store owner. The owner cannot be demoted, suspended, or removed.")
+                    : tp("Administrators have full access to everything; staff get only the permissions selected below.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -554,15 +556,15 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                     [
                       {
                         value: "admin" as const,
-                        label: isOwner ? "Owner" : "Administrator",
+                        label: isOwner ? tp("Owner") : tp("Administrator"),
                         description: isOwner
-                          ? "Full access and ownership of this store"
-                          : "Full access to the entire admin panel",
+                          ? tp("Full access and ownership of this store")
+                          : tp("Full access to the entire admin panel"),
                       },
                       {
                         value: "staff" as const,
-                        label: "Staff",
-                        description: "Limited access based on permissions",
+                        label: tp("Staff"),
+                        description: tp("Limited access based on permissions"),
                       },
                     ]
                   ).map((option) => (
@@ -587,10 +589,10 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                       />
                       <span>
                         <span className="font-medium block">
-                          {option.label}
+                          {tp(option.label)}
                         </span>
                         <span className="text-xs text-muted-foreground">
-                          {option.description}
+                          {tp(option.description)}
                         </span>
                       </span>
                     </label>
@@ -603,42 +605,42 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
           {/* Basic Information */}
           <Card>
             <CardHeader>
-              <CardTitle>Basic Information</CardTitle>
+              <CardTitle>{tp("Basic Information")}</CardTitle>
               <CardDescription>
-                Team member identity and contact details
+                {tp("Team member identity and contact details")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">Full name *</Label>
+                  <Label htmlFor="name">{tp("Full name *")}</Label>
                   <Input
                     id="name"
                     value={form.name}
                     onChange={(e) => setField("name", e.target.value)}
-                    placeholder="e.g. John Doe"
+                    placeholder={tp("e.g. John Doe")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email *</Label>
+                  <Label htmlFor="email">{tp("Email *")}</Label>
                   <Input
                     id="email"
                     type="email"
                     value={form.email}
                     onChange={(e) => setField("email", e.target.value)}
-                    placeholder="e.g. john@example.com"
+                    placeholder={tp("e.g. john@example.com")}
                     disabled={isEdit}
                   />
                   {isEdit && (
                     <p className="text-xs text-muted-foreground">
-                      Email cannot be changed after creation
+                      {tp("Email cannot be changed after creation")}
                     </p>
                   )}
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="phone">Phone</Label>
+                  <Label htmlFor="phone">{tp("Phone")}</Label>
                   <Input
                     id="phone"
                     value={form.phone}
@@ -647,17 +649,17 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="department">Department</Label>
+                  <Label htmlFor="department">{tp("Department")}</Label>
                   <Input
                     id="department"
                     value={form.department}
                     onChange={(e) => setField("department", e.target.value)}
-                    placeholder="e.g. Sales, Warehouse"
+                    placeholder={tp("e.g. Sales, Warehouse")}
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Account status</Label>
+                <Label>{tp("Account status")}</Label>
                 <Select
                   value={form.status}
                   onValueChange={(value) =>
@@ -666,13 +668,13 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                   disabled={isOwner}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select status" />
+                    <SelectValue placeholder={tp("Select status")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="inactive">Inactive</SelectItem>
+                    <SelectItem value="active">{tp("Active")}</SelectItem>
+                    <SelectItem value="inactive">{tp("Inactive")}</SelectItem>
                     {/* The stored value stays "banned" — platform-wide enum */}
-                    <SelectItem value="banned">Suspended</SelectItem>
+                    <SelectItem value="banned">{tp("Suspended")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -687,10 +689,10 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     <Shield className="h-5 w-5" />
-                    Permissions
+                    {tp("Permissions")}
                   </CardTitle>
                   <CardDescription>
-                    Control what this staff member can access
+                    {tp("Control what this staff member can access")}
                   </CardDescription>
                 </div>
                 <div className="flex gap-2">
@@ -699,21 +701,21 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                     size="sm"
                     onClick={selectAllPermissions}
                   >
-                    Select all
+                    {tp("Select all")}
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={clearAllPermissions}
                   >
-                    Clear all
+                    {tp("Clear all")}
                   </Button>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-2">
-                <Label>Start from a preset</Label>
+                <Label>{tp("Start from a preset")}</Label>
                 <Select
                   value=""
                   onValueChange={(key) => {
@@ -732,15 +734,15 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                   }}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Apply a preset, then fine-tune below" />
+                    <SelectValue placeholder={tp("Apply a preset, then fine-tune below")} />
                   </SelectTrigger>
                   <SelectContent>
                     {STAFF_PERMISSION_PRESETS.map((preset) => (
                       <SelectItem key={preset.key} value={preset.key}>
-                        <span>{preset.label}</span>
+                        <span>{tp(preset.label)}</span>
                         <span className="text-muted-foreground">
                           {" "}
-                          — {preset.description}
+                          — {tp(preset.description)}
                         </span>
                       </SelectItem>
                     ))}
@@ -750,8 +752,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
               <div className="rounded-xl border overflow-hidden">
                 <div className="bg-muted/50 border-b px-4 py-2.5">
                   <p className="text-xs text-muted-foreground">
-                    Each column is independent. You can allow only create, only
-                    edit, only delete, or any combination per resource.
+                    {tp("Each column is independent. You can allow only create, only edit, only delete, or any combination per resource.")}
                   </p>
                 </div>
                 <div className="overflow-x-auto">
@@ -759,19 +760,19 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                     <thead className="bg-background">
                       <tr className="border-b">
                         <th className="text-left text-xs font-semibold tracking-wider text-muted-foreground uppercase px-4 py-3">
-                          Resource
+                          {tp("Resource")}
                         </th>
                         <th className="text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase px-2 py-3">
-                          View
+                          {tp("View")}
                         </th>
                         <th className="text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase px-2 py-3">
-                          Create
+                          {tp("Create")}
                         </th>
                         <th className="text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase px-2 py-3">
-                          Edit
+                          {tp("Edit")}
                         </th>
                         <th className="text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase px-2 py-3">
-                          Delete
+                          {tp("Delete")}
                         </th>
                       </tr>
                     </thead>
@@ -797,11 +798,11 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                           >
                             <td className="px-4 py-3">
                               <p className="font-medium text-sm">
-                                {resource.label}
+                                {tp(resource.label)}
                               </p>
                               {resource.hint ? (
                                 <p className="text-xs text-muted-foreground">
-                                  {resource.hint}
+                                  {tp(resource.hint)}
                                 </p>
                               ) : null}
                             </td>
@@ -873,17 +874,16 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Store className="h-5 w-5" />
-                Scope
+                {tp("Scope")}
               </CardTitle>
               <CardDescription>
-                Limit staff data access by vendor, location, or fulfillment
-                region. Empty scope means full store access.
+                {tp("Limit staff data access by vendor, location, or fulfillment region. Empty scope means full store access.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               {vendors.length > 0 && (
                 <div className="space-y-3">
-                  <Label>Vendors</Label>
+                  <Label>{tp("Vendors")}</Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {vendors.map((vendor) => (
                       <label
@@ -915,7 +915,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                 <div className="space-y-3">
                   <Label className="flex items-center gap-2">
                     <MapPin className="h-4 w-4" />
-                    Locations
+                    {tp("Locations")}
                   </Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {locations.map((location) => (
@@ -942,7 +942,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
 
               <div className="space-y-2">
                 <Label htmlFor="fulfillmentRegions">
-                  Fulfillment regions
+                  {tp("Fulfillment regions")}
                 </Label>
                 <Textarea
                   id="fulfillmentRegions"
@@ -950,7 +950,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                   onChange={(e) =>
                     setField("fulfillmentRegions", e.target.value)
                   }
-                  placeholder={"US\nCalifornia\nBangladesh"}
+                  placeholder={tp("US\nCalifornia\nBangladesh")}
                   rows={3}
                 />
               </div>
@@ -962,16 +962,16 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
           {!isAdminRole && (
           <Card>
             <CardHeader>
-              <CardTitle>Internal Notes</CardTitle>
+              <CardTitle>{tp("Internal Notes")}</CardTitle>
               <CardDescription>
-                Private notes visible only to admins
+                {tp("Private notes visible only to admins")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Textarea
                 value={form.notes}
                 onChange={(e) => setField("notes", e.target.value)}
-                placeholder="Add any notes about this team member..."
+                placeholder={tp("Add any notes about this team member...")}
                 rows={4}
               />
             </CardContent>
@@ -984,7 +984,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
           {!isEdit && (
             <Card>
               <CardHeader>
-                <CardTitle>Create Options</CardTitle>
+                <CardTitle>{tp("Create Options")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <label className="flex items-center gap-2 p-3 rounded-lg border cursor-pointer hover:bg-accent/50 transition-colors">
@@ -997,10 +997,10 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                   <div className="space-y-0.5">
                     <p className="text-sm font-medium leading-none flex items-center gap-1.5">
                       <Mail className="h-3.5 w-3.5" />
-                      Send invite email
+                      {tp("Send invite email")}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      They will receive a link to set their password
+                      {tp("They will receive a link to set their password")}
                     </p>
                   </div>
                 </label>
@@ -1014,10 +1014,10 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Mail className="h-5 w-5" />
-                  Invite
+                  {tp("Invite")}
                 </CardTitle>
                 <CardDescription>
-                  Send an email with a link to set their password
+                  {tp("Send an email with a link to set their password")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -1032,7 +1032,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                   ) : (
                     <Send className="mr-2 h-4 w-4" />
                   )}
-                  Send invite email
+                  {tp("Send invite email")}
                 </Button>
               </CardContent>
             </Card>
@@ -1042,19 +1042,19 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
           {!isAdminRole && (
           <Card>
             <CardHeader>
-              <CardTitle>Staff Access</CardTitle>
+              <CardTitle>{tp("Staff Access")}</CardTitle>
               <CardDescription>
-                Toggle staff access without removing the profile
+                {tp("Toggle staff access without removing the profile")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium">Active</p>
+                  <p className="text-sm font-medium">{tp("Active")}</p>
                   <p className="text-xs text-muted-foreground">
                     {form.isActive
-                      ? "Staff can access their dashboard"
-                      : "Staff access is suspended"}
+                      ? tp("Staff can access their dashboard")
+                      : tp("Staff access is suspended")}
                   </p>
                 </div>
                 <Switch
@@ -1070,12 +1070,14 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
           {!isAdminRole && (
           <Card>
             <CardHeader>
-              <CardTitle>Permission Summary</CardTitle>
+              <CardTitle>{tp("Permission Summary")}</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground mb-2">
-                {form.permissions.length} of{" "}
-                {grantablePermissions.length} permissions selected
+                {tp("{selected} of {total} permissions selected", {
+                  selected: form.permissions.length,
+                  total: grantablePermissions.length,
+                })}
               </p>
               <div className="flex flex-wrap gap-1">
                 {form.permissions.map((p) => (
@@ -1083,7 +1085,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                     key={p}
                     className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary"
                   >
-                    {PERMISSION_LABELS[p] || p}
+                    {tp(PERMISSION_LABELS[p]) || p}
                   </span>
                 ))}
               </div>
@@ -1095,9 +1097,9 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
           {isEdit && !isOwner && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-destructive">Danger Zone</CardTitle>
+                <CardTitle className="text-destructive">{tp("Danger Zone")}</CardTitle>
                 <CardDescription>
-                  Remove this team member permanently
+                  {tp("Remove this team member permanently")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -1112,7 +1114,7 @@ export function StaffForm({ locale, staffId, area = "admin" }: StaffFormProps) {
                   ) : (
                     <Trash2 className="mr-2 h-4 w-4" />
                   )}
-                  Remove from team
+                  {tp("Remove from team")}
                 </Button>
               </CardContent>
             </Card>

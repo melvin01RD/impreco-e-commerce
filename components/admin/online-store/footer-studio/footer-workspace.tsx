@@ -6,6 +6,7 @@ import { createTSafe } from "@/components/admin/online-store/t-safe";
 import { FooterBuilder } from "@/components/admin/online-store/footer-builder";
 import { FooterStudio } from "./footer-studio";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Online Store → Navigation → Footer, in two halves.
@@ -21,8 +22,9 @@ import { cn } from "@/lib/utils";
 type FooterTab = "build" | "settings";
 
 export function FooterWorkspace({ locale }: { locale: string }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const [tab, setTab] = useState<FooterTab>("build");
 
   const tabs: { key: FooterTab; label: string }[] = [
@@ -54,7 +56,7 @@ export function FooterWorkspace({ locale }: { locale: string }) {
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
-            {entry.label}
+            {tp(entry.label)}
           </button>
         ))}
       </div>

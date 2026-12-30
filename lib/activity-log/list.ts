@@ -9,6 +9,8 @@ import {
   ACTIVITY_LOG_DEFAULT_WINDOW_DAYS,
   type ActivityLogQuery,
 } from "@/lib/activity-log/query";
+import type { MessageTranslator } from "@/lib/i18n/phrases/messages";
+import { getStoreMessageTranslator } from "@/lib/i18n/phrases/request";
 import type { AuditAction, AuditResource } from "@/config/audit.config";
 
 /**
@@ -258,6 +260,7 @@ function toRow(
   row: AuditLogLeanRow,
   vendorNames: Map<string, string>,
   scope: { kind: "admin" | "vendor" },
+  translate: MessageTranslator,
 ): ActivityLogRow {
   const actorVendorId = row.actorVendorId ? String(row.actorVendorId) : undefined;
   const ip = row.metadata?.ip;
@@ -273,11 +276,11 @@ function toRow(
     userRole: row.userRole,
     actorVendorId,
     actorVendorName: actorVendorId ? vendorNames.get(actorVendorId) : undefined,
-    summary: row.changes?.summary,
+    summary: row.changes?.summary && translate(row.changes.summary),
     fields: row.changes?.fields,
     ip: typeof ip === "string" ? ip : undefined,
     success: row.success !== false,
-    ...(scope.kind === "admin" ? { errorMessage: row.errorMessage } : {}),
+    ...(scope.kind === "admin" ? { errorMessage: row.errorMessage && translate(row.errorMessage) } : {}),
   };
 }
 
@@ -329,8 +332,9 @@ export async function fetchActivityLogList(
         )
       : new Map<string, string>();
 
+  const translate = await getStoreMessageTranslator();
   return listResult(
-    rows.map((row) => toRow(row, vendorNames, scope)),
+    rows.map((row) => toRow(row, vendorNames, scope, translate)),
     page,
     limit,
     total,
@@ -367,7 +371,7 @@ export async function fetchActivityLogEntry(
 
   const metadata = row.metadata ?? {};
   return {
-    ...toRow(row, vendorNames, scope),
+    ...toRow(row, vendorNames, scope, await getStoreMessageTranslator()),
     before: row.changes?.before,
     after: row.changes?.after,
     userAgent: typeof metadata.userAgent === "string" ? metadata.userAgent : undefined,

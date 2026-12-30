@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Shared route-level fallback for account pages that don't define their own
 // loading.tsx (profile, addresses, wishlist, notifications, preferences, etc.).
@@ -7,10 +8,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 // content area with a section-shaped skeleton on navigation instead of leaving
 // the previous page frozen while the segment loads.
 export default function AccountLoading() {
+  const tp = useStorePhrase();
   return (
     <div className="space-y-6" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading...
+        {tp("Loading...")}
       </p>
 
       <div className="flex items-center gap-3">

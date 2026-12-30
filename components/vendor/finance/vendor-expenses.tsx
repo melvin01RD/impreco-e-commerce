@@ -42,6 +42,8 @@ import {
 import { expenseListRange } from "@/lib/finance/expense-list-range";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface Row {
   _id: string;
@@ -87,6 +89,7 @@ export function VendorExpenses({
   from: string;
   to: string;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const label = useFallbackTranslator(t);
 
@@ -225,7 +228,7 @@ export function VendorExpenses({
         header: label("finance.expenses.date", "Date"),
         cell: (row) => (
           <span className="tabular-nums">
-            {new Date(row.date).toLocaleDateString(undefined, {
+            {new Date(row.date).toLocaleDateString(readerLocale(), {
               day: "numeric",
               month: "short",
               year: "numeric",
@@ -239,7 +242,7 @@ export function VendorExpenses({
         header: label("finance.expenses.description", "Description"),
         cell: (row) => (
           <div className="min-w-0">
-            <p className="truncate font-medium">{row.description}</p>
+            <p className="truncate font-medium">{tp(row.description)}</p>
             {row.payee ? (
               <p className="truncate text-xs text-muted-foreground">{row.payee}</p>
             ) : null}

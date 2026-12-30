@@ -23,6 +23,7 @@ import {
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
 import { useGatewayWindow } from "@/hooks/use-gateway-window";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface InitiationResponse {
   paymentId: string;
@@ -64,6 +65,7 @@ export function SubscriptionPaymentDialog(props: {
   title: string;
   description?: string;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
   const label = useFallbackTranslator(t);
@@ -247,10 +249,10 @@ export function SubscriptionPaymentDialog(props: {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CreditCard className="h-5 w-5 text-primary" />
-            {props.title}
+            {tp(props.title)}
           </DialogTitle>
           {props.description ? (
-            <DialogDescription>{props.description}</DialogDescription>
+            <DialogDescription>{tp(props.description)}</DialogDescription>
           ) : null}
         </DialogHeader>
 

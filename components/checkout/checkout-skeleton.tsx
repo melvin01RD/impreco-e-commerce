@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Loading frame for the checkout route. Deliberately shared by BOTH
 // checkout/loading.tsx (route-level navigation fallback) and the <Suspense>
@@ -38,10 +39,11 @@ function ChoiceRow({ withBorder }: { withBorder?: boolean }) {
 }
 
 export function CheckoutSkeleton() {
+  const tp = useStorePhrase();
   return (
     <div className="min-h-screen bg-background" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading checkout...
+        {tp("Loading checkout...")}
       </p>
 
       <div className="mx-auto lg:grid lg:grid-cols-2" aria-hidden="true">

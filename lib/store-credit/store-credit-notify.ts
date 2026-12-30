@@ -9,6 +9,7 @@ import {
   type StoreCreditEmailReason,
 } from "@/lib/email/store-credit-emails";
 import { appBaseUrl } from "@/lib/app-url";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * Tell a shopper store credit was added to their account (R8): in the app,
@@ -28,7 +29,7 @@ export async function notifyStoreCreditIssued(params: {
     .select("name email")
     .lean<{ name?: string; email?: string } | null>();
   if (!user) return;
-  const amount = new Intl.NumberFormat("en", {
+  const amount = new Intl.NumberFormat(readerLocale() ?? "en", {
     style: "currency",
     currency: params.currency || "USD",
   }).format(params.amount);

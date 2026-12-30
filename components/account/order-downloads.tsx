@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card";
 import { ClientSuspense } from "@/components/common/client-suspense";
 import { useSuspenseResource } from "@/hooks/use-suspense-resource";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface DigitalDownloadFile {
   assetId: string;
@@ -57,6 +58,7 @@ export function OrderDownloads({
 }
 
 function OrderDownloadsList({ orderId }: { orderId: string }) {
+  const tp = useStorePhrase();
   const { data, mutate } = useSuspenseResource<{
     files?: DigitalDownloadFile[];
   }>(`/api/orders/${encodeURIComponent(orderId)}/downloads`);
@@ -68,9 +70,9 @@ function OrderDownloadsList({ orderId }: { orderId: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Downloads</CardTitle>
+        <CardTitle>{tp("Downloads")}</CardTitle>
         <CardDescription>
-          Digital files included with this order.
+          {tp("Digital files included with this order.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -89,12 +91,12 @@ function OrderDownloadsList({ orderId }: { orderId: string }) {
                     {file.productName}
                     {sizeLabel ? ` · ${sizeLabel}` : ""}
                     {file.remainingDownloads !== null
-                      ? ` · ${file.remainingDownloads} of ${file.downloadLimit} downloads left`
+                      ? tp("· {remainingDownloads} of {downloadLimit} downloads left", { remainingDownloads: file.remainingDownloads, downloadLimit: file.downloadLimit })
                       : ""}
                   </p>
                 </div>
                 {exhausted ? (
-                  <Badge variant="outline">Limit reached</Badge>
+                  <Badge variant="outline">{tp("Limit reached")}</Badge>
                 ) : (
                   <Button asChild variant="outline" size="sm">
                     <a
@@ -122,7 +124,7 @@ function OrderDownloadsList({ orderId }: { orderId: string }) {
                       }}
                     >
                       <Download className="mr-1.5 h-4 w-4" />
-                      Download
+                      {tp("Download")}
                     </a>
                   </Button>
                 )}

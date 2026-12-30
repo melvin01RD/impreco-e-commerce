@@ -156,6 +156,7 @@ import { useHydrated } from "@/hooks/use-client-value";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import dynamic from "next/dynamic";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // The drawers and the mega-menu panel are closed on every first paint, so
 // their code is fetched when first opened rather than shipped with the
@@ -251,6 +252,7 @@ function StoreHeaderBar({
   initialCategories,
   initialCollections,
 }: StoreHeaderProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const pathname = usePathname();
   const router = useRouter();
@@ -1081,7 +1083,7 @@ function StoreHeaderBar({
       <button
         type="button"
         onClick={open}
-        aria-label={searchPlaceholder}
+        aria-label={tp(searchPlaceholder)}
         aria-haspopup="dialog"
         className="relative shrink-0 transition-opacity hover:opacity-80"
         style={paddingStyle(item.padding)}
@@ -1183,7 +1185,7 @@ function StoreHeaderBar({
             <DropdownMenuItem asChild>
               <Link href={`/${locale}/account/wishlist`}>
                 <Heart className="mr-2 h-4 w-4" />
-                {t("nav.wishlist") || "Wishlist"}
+                {t("nav.wishlist") || tp("Wishlist")}
                 {wishlistItems.length > 0 && (
                   <Badge
                     variant="secondary"
@@ -1364,7 +1366,7 @@ function StoreHeaderBar({
               onClick={() => setCategoriesOpen(false)}
               className="mt-1 flex h-10 items-center justify-center gap-2 rounded-md border bg-background px-3 text-sm font-medium text-foreground hover:bg-muted"
             >
-              View All
+              {tp("View All")}
               <ArrowRight className="h-4 w-4" />
             </Link>
           ) : null}
@@ -1443,7 +1445,7 @@ function StoreHeaderBar({
                   onClick={() => setCategoriesOpen(false)}
                   className="mt-2 flex h-10 items-center justify-center gap-2 rounded-lg border bg-background px-3 text-[13px] font-medium text-foreground hover:bg-muted"
                 >
-                  View All
+                  {tp("View All")}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               ) : null}
@@ -1557,7 +1559,7 @@ function StoreHeaderBar({
                   src={categoryPromoImageSrc}
                   width={220}
                   height={220}
-                  alt={categoryPromoTitle || "Header promo"}
+                  alt={categoryPromoTitle || tp("Header promo")}
                   aria-hidden="true"
                   className="h-full w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                   loading="lazy"
@@ -1621,7 +1623,7 @@ function StoreHeaderBar({
           >
             <AppImage
               src={logo}
-              alt={headerLogoAlt || storeName || "Logo"}
+              alt={headerLogoAlt || storeName || tp("Logo")}
               className="h-auto w-full object-contain object-left"
               width={Math.round(item.size)}
               height={Math.round(item.size / 4)}
@@ -1943,7 +1945,7 @@ function StoreHeaderBar({
     item.drawer ? (
       renderSearchDrawerTrigger(item, item.style === "pill")
     ) : (
-      <HeaderSearchIconField item={item} placeholder={searchPlaceholder} />
+      <HeaderSearchIconField item={item} placeholder={tp(searchPlaceholder)} />
     );
 
   const renderButtons = (item: HeaderButtonsItem) => {
@@ -1986,7 +1988,7 @@ function StoreHeaderBar({
             }}
           >
             <span style={fillTextCss(item.textStyle.fill)}>
-              {button.label || "Button"}
+              {button.label || tp("Button")}
             </span>
           </Link>
         ))}
@@ -2056,7 +2058,7 @@ function StoreHeaderBar({
             key={key}
             type="button"
             onClick={() => setIsOpen(true)}
-            aria-label={t.has("common.menu") ? t("common.menu") : "Menu"}
+            aria-label={t.has("common.menu") ? t("common.menu") : tp("Menu")}
             className={shell}
           >
             {glyph(<Menu style={size} />)}
@@ -2104,7 +2106,7 @@ function StoreHeaderBar({
           <Link
             key={key}
             href={`/${locale}/compare`}
-            aria-label={t.has("nav.compare") ? t("nav.compare") : "Compare"}
+            aria-label={t.has("nav.compare") ? t("nav.compare") : tp("Compare")}
             className={shell}
           >
             {glyph(<ArrowLeftRight style={size} />)}
@@ -2116,7 +2118,7 @@ function StoreHeaderBar({
           <Link
             key={key}
             href={`/${locale}/contact`}
-            aria-label={t.has("nav.contact") ? t("nav.contact") : "Contact"}
+            aria-label={t.has("nav.contact") ? t("nav.contact") : tp("Contact")}
             className={shell}
           >
             {glyph(<Phone style={size} />)}
@@ -2335,7 +2337,7 @@ function StoreHeaderBar({
       primary,
       secondary: linkedMenus?.[item.drawerSecondaryMenu] ?? [],
       label:
-        item.label || (t.has("common.menu") ? t("common.menu") : "Menu"),
+        item.label || (t.has("common.menu") ? t("common.menu") : tp("Menu")),
     });
     setSideDrawerOpen(true);
   };
@@ -2344,7 +2346,7 @@ function StoreHeaderBar({
     <button
       type="button"
       onClick={() => openMenuFor(item)}
-      aria-label={item.label || (t.has("common.menu") ? t("common.menu") : "Menu")}
+      aria-label={item.label || (t.has("common.menu") ? t("common.menu") : tp("Menu"))}
       className="flex shrink-0 items-center gap-2 transition-opacity hover:opacity-80"
       style={{
         ...paddingStyle(item.padding),
@@ -2677,7 +2679,7 @@ function StoreHeaderBar({
                   >
                     <AppImage
                       src={currentLogoUrl}
-                      alt={headerLogoAlt || storeName || "Logo"}
+                      alt={headerLogoAlt || storeName || tp("Logo")}
                       className="h-8 w-full object-contain object-left"
                       width={144}
                       height={32}
@@ -2702,7 +2704,7 @@ function StoreHeaderBar({
                 so results and the AI trigger behave identically. */}
             {showSearch && showMobileSearch && (
               <HeaderMobileSearch
-                placeholder={searchPlaceholder}
+                placeholder={tp(searchPlaceholder)}
                 inputStyle={mobileSearchInputStyle}
                 iconStyle={
                   activeHeaderColors
@@ -2798,7 +2800,7 @@ function StoreHeaderBar({
             <HeaderSearchDrawer
               open={searchDrawerOpen}
               onOpenChange={setSearchDrawerOpen}
-              placeholder={searchPlaceholder}
+              placeholder={tp(searchPlaceholder)}
               trending={searchDrawer.trending}
               collectionIds={searchDrawer.collections}
               fieldStyle={searchDrawer.fieldStyle}

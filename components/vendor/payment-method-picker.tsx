@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { useAppSettings } from "@/providers/app-settings-provider";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export type PlatformGateway =
   | "stripe"
@@ -82,6 +83,7 @@ export function PaymentMethodPicker(props: {
   mtnMomoPhone: string;
   onMtnMomoPhoneChange: (phone: string) => void;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const label = useFallbackTranslator(t);
   const { mtnMomoPhoneExample } = useAppSettings();
@@ -113,7 +115,7 @@ export function PaymentMethodPicker(props: {
         >
           <span className="flex items-center gap-2 font-medium">
             <CreditCard className="h-4 w-4 text-muted-foreground" />
-            {GATEWAY_LABELS[method]}
+            {tp(GATEWAY_LABELS[method])}
           </span>
           <span
             className={cn(
@@ -163,7 +165,7 @@ export function PaymentMethodPicker(props: {
               <Input
                 id="boost-iotec-phone"
                 type="tel"
-                placeholder="07XXXXXXXX"
+                placeholder={tp("07XXXXXXXX")}
                 value={props.iotecPhone}
                 onChange={(e) => props.onIotecPhoneChange(e.target.value)}
               />

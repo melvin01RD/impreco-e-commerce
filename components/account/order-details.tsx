@@ -3,7 +3,7 @@
 import { use, useState, useEffect, useMemo } from "react";
 import Link from "@/components/language/link";
 import { useTranslations } from "next-intl";
-import { format } from "date-fns";
+import { format } from "@/lib/intl/reader-date";
 import {
   Package,
   Truck,
@@ -111,6 +111,8 @@ import { OrderCheckoutAnswers } from "@/components/common/order-checkout-answers
 import type { OrderCheckoutField } from "@/types";
 import type { OrderReviewState } from "@/lib/catalog/review-eligibility";
 import { formatPreorderReleaseDate } from "@/lib/products/preorder-date";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { countryNameForReader } from "@/lib/intl/country-name";
 
 interface OrderItem {
   productId:
@@ -358,6 +360,7 @@ function describeItem(item: OrderItem) {
 }
 
 export function OrderDetails({ orderId, locale }: OrderDetailsProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const tf = useFallbackTranslator(t);
   const { formatPrice } = useCurrency();
@@ -520,7 +523,7 @@ export function OrderDetails({ orderId, locale }: OrderDetailsProps) {
     setIsDownloadingInvoice(true);
     try {
       const res = await fetch(`/api/orders/${order._id}/invoice`);
-      if (!res.ok) throw new Error("Failed to download invoice");
+      if (!res.ok) throw new Error(tp("Failed to download invoice"));
 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -844,7 +847,7 @@ export function OrderDetails({ orderId, locale }: OrderDetailsProps) {
       <div className="text-center py-12">
         <AlertCircle className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
         <h3 className="font-medium text-lg mb-2">
-          {message}
+          {tp(message)}
         </h3>
         <Button variant="outline" asChild>
           <Link href="/account/orders">
@@ -1405,7 +1408,7 @@ export function OrderDetails({ orderId, locale }: OrderDetailsProps) {
                 <MapPin className="h-4 w-4" />
               )}
               {order.digitalOnly
-                ? "Delivery"
+                ? tp("Delivery")
                 : pickup
                   ? t("checkout.contact")
                   : t("checkout.shippingAddress")}
@@ -1414,8 +1417,7 @@ export function OrderDetails({ orderId, locale }: OrderDetailsProps) {
           <CardContent>
             {order.digitalOnly ? (
               <p className="text-sm text-muted-foreground">
-                Digital order — no shipping needed. Your files are available
-                in the Downloads section below.
+                {tp("Digital order — no shipping needed. Your files are available in the Downloads section below.")}
               </p>
             ) : (
             <div className="text-sm space-y-1">
@@ -1437,7 +1439,7 @@ export function OrderDetails({ orderId, locale }: OrderDetailsProps) {
                 {order.shippingAddress.postalCode}
               </p>
               <p className="text-muted-foreground">
-                {order.shippingAddress.country}
+                {countryNameForReader(order.shippingAddress.country)}
               </p>
               {order.shippingAddress.phone && (
                 <p className="text-muted-foreground pt-1">
@@ -1486,7 +1488,7 @@ export function OrderDetails({ orderId, locale }: OrderDetailsProps) {
                 {billingAddress.city}, {billingAddress.state}{" "}
                 {billingAddress.postalCode}
               </p>
-              <p className="text-muted-foreground">{billingAddress.country}</p>
+              <p className="text-muted-foreground">{countryNameForReader(billingAddress.country)}</p>
               {billingAddress.phone && (
                 <p className="text-muted-foreground pt-1">
                   {billingAddress.phone}
@@ -1724,7 +1726,7 @@ export function OrderDetails({ orderId, locale }: OrderDetailsProps) {
                           {formatPrice(item.price * item.quantity)}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          {formatPrice(item.price)} each
+                          {formatPrice(item.price)} {tp("each")}
                         </p>
                       </div>
                     </div>

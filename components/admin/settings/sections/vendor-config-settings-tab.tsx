@@ -13,6 +13,7 @@ import { PlatformPaymentMethodsField } from "@/components/admin/settings/fields/
 import { SettingsTabHeader } from "./settings-tab-header";
 import { StickySaveFooter } from "./sticky-save-footer";
 import { useTranslations } from "next-intl";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 function ToggleRow(props: {
   label: string;
@@ -51,6 +52,7 @@ function MinWithdrawalByCurrency(props: {
   disabled: boolean;
   onChange: (next: Record<string, number>) => void;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.settings.vendorConfig.commission");
   const [code, setCode] = useState("");
   const entries = Object.entries(props.value).sort(([a], [b]) => a.localeCompare(b));
@@ -109,7 +111,7 @@ function MinWithdrawalByCurrency(props: {
         <Input
           value={code}
           maxLength={3}
-          placeholder="UGX"
+          placeholder={tp("UGX")}
           className="h-9 w-24 font-mono uppercase"
           disabled={props.disabled}
           aria-label={t("byCurrencyCode")}

@@ -16,6 +16,7 @@ import { apiClient, ApiClientError } from "@/lib/api/client";
 import type { SectionInstance } from "@/lib/storefront/sections/types";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
 import { useStoreBuilderScope } from "./builder-scope";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface HistoryEntry {
   index: number;
@@ -83,7 +84,7 @@ export function HistoryDialog({
   }, [open, handle]);
 
   const formatDate = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleString() : "—";
+    iso ? new Date(iso).toLocaleString(readerLocale()) : "—";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -101,6 +101,8 @@ import {
   returnRestockProgress,
   type ReturnDeclineReason,
 } from "@/lib/returns/returns";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /** What `GET /api/<scope>/returns/[id]/return-to` answers with. */
 interface ReturnToOptions {
@@ -402,6 +404,7 @@ export function ReturnsDataTable({
   scope = "admin",
   canIssueRefunds = scope === "admin",
 }: ReturnsDataTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   // Only the admin area can move money, and there only an admin.
   const mayMoveMoney = scope === "admin" && canIssueRefunds;
@@ -501,10 +504,10 @@ export function ReturnsDataTable({
         setTotal(Number(data.data?.pagination?.total || 0));
         setTotalPages(Math.max(1, Number(data.data?.pagination?.totalPages || 1)));
       } else {
-        toast.error(data.message || data.error || "Failed to load returns");
+        toast.error(data.message || data.error || tp("Failed to load returns"));
       }
     } catch {
-      toast.error("Failed to load returns");
+      toast.error(tp("Failed to load returns"));
     } finally {
       setLoading(false);
     }
@@ -535,16 +538,16 @@ export function ReturnsDataTable({
           // return, and only the rest needs sending again.
           toast.warning(
             data.data.partialRefund.message ||
-              "Only part of this refund went through. Refund the rest again.",
+              tp("Only part of this refund went through. Refund the rest again."),
           );
         } else if (data.data?.restockFailed) {
           // Everything else was saved; only the stock did not move, and the
           // restock can simply be tried again.
           toast.warning(
-            "Return updated, but the items could not be put back in stock. Try \"Put back in stock\" again.",
+            tp("Return updated, but the items could not be put back in stock. Try \"Put back in stock\" again."),
           );
         } else {
-          toast.success("Return updated");
+          toast.success(tp("Return updated"));
         }
         setReturns((current) =>
           current.map((item) => (item._id === id ? data.data : item)),
@@ -555,10 +558,10 @@ export function ReturnsDataTable({
         setRefundAmount("");
         return true;
       }
-      toast.error(data?.message || data?.error || "Failed to update return");
+      toast.error(data?.message || data?.error || tp("Failed to update return"));
       return false;
     } catch {
-      toast.error("Failed to update return");
+      toast.error(tp("Failed to update return"));
       return false;
     } finally {
       setUpdating(false);
@@ -602,7 +605,7 @@ export function ReturnsDataTable({
       setRestockLocations({ locations: [], defaultLocationId: null, fallback: null });
       toast.error(
         (error instanceof Error && error.message) ||
-          "Could not load where the items can go back in stock",
+          tp("Could not load where the items can go back in stock"),
       );
     }
   };
@@ -618,7 +621,7 @@ export function ReturnsDataTable({
       setRefundOptions(data.data as ReturnRefundOptions);
     } catch (error) {
       toast.error(
-        (error instanceof Error && error.message) || "Could not load this return's fees",
+        (error instanceof Error && error.message) || tp("Could not load this return's fees"),
       );
     }
   };
@@ -820,7 +823,7 @@ export function ReturnsDataTable({
     } catch (error) {
       toast.error(
         (error instanceof Error && error.message) ||
-          "Could not load where this return can be sent",
+          tp("Could not load where this return can be sent"),
       );
     }
   };
@@ -859,10 +862,10 @@ export function ReturnsDataTable({
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.success) throw new Error(data?.message || "");
       setLabelFileName(data.data?.labelFileName || file.name);
-      toast.success("Label uploaded");
+      toast.success(tp("Label uploaded"));
     } catch (error) {
       toast.error(
-        (error instanceof Error && error.message) || "Could not upload the label",
+        (error instanceof Error && error.message) || tp("Could not upload the label"),
       );
     } finally {
       setLabelUploading(false);
@@ -872,7 +875,7 @@ export function ReturnsDataTable({
   /** What the dialog says about how the parcel comes back, or why it cannot. */
   const shippingPayload = (): Record<string, unknown> | null => {
     if (shippingMethod === "label" && !labelFileName && !labelLink.trim()) {
-      toast.error("Upload the return label, or give its link, first");
+      toast.error(tp("Upload the return label, or give its link, first"));
       return null;
     }
     return {
@@ -897,13 +900,13 @@ export function ReturnsDataTable({
     const fields = [
       {
         key: "restockingFee" as const,
-        label: "Restocking fee",
+        label: tp("Restocking fee"),
         policy: restockingFee.policy,
         value: restockingFeeInput,
       },
       {
         key: "returnShippingFee" as const,
-        label: "Return shipping fee",
+        label: tp("Return shipping fee"),
         policy: returnShippingFee.policy,
         value: returnShippingFeeInput,
       },
@@ -912,7 +915,7 @@ export function ReturnsDataTable({
       <div className="grid gap-3 sm:grid-cols-2">
         {fields.map((field) => (
           <div key={field.key} className="grid gap-1.5">
-            <Label htmlFor={`fee-${field.key}`}>{field.label}</Label>
+            <Label htmlFor={`fee-${field.key}`}>{tp(field.label)}</Label>
             <Input
               id={`fee-${field.key}`}
               type="number"
@@ -923,7 +926,7 @@ export function ReturnsDataTable({
               onChange={(event) => typePrice(field.key, event.target.value)}
             />
             <span className="text-xs text-muted-foreground">
-              Up to {formatReturnMoney(field.policy, currency)}. 0 waives it.
+              {tp("Up to")} {formatReturnMoney(field.policy, currency)}{tp(". 0 waives it.")}
             </span>
           </div>
         ))}
@@ -944,7 +947,7 @@ export function ReturnsDataTable({
     const typed = typedMoney(deliveryInput, quoted);
     return (
       <div className="grid gap-1.5">
-        <Label htmlFor="refund-delivery">Refund delivery</Label>
+        <Label htmlFor="refund-delivery">{tp("Refund delivery")}</Label>
         <Input
           id="refund-delivery"
           type="number"
@@ -956,8 +959,8 @@ export function ReturnsDataTable({
         />
         <span className="text-xs text-muted-foreground">
           {typed > delivery.policy + 0.0001
-            ? "The carrier was paid when the parcel left, so this part comes out of your own money."
-            : `Up to ${formatReturnMoney(delivery.max, currency)} of this parcel's delivery is left.`}
+            ? tp("The carrier was paid when the parcel left, so this part comes out of your own money.")
+            : tp("Up to {currency} of this parcel's delivery is left.", { currency: formatReturnMoney(delivery.max, currency) })}
         </span>
       </div>
     );
@@ -968,10 +971,10 @@ export function ReturnsDataTable({
     if (!restockLocations || restockLocations.locations.length === 0) return null;
     return (
       <div className="grid gap-1.5">
-        <Label htmlFor="restock-at">Restock at</Label>
+        <Label htmlFor="restock-at">{tp("Restock at")}</Label>
         <Select value={restockLocationId} onValueChange={setRestockLocationId}>
           <SelectTrigger id="restock-at" className={SELECT_TRUNCATE}>
-            <SelectValue placeholder="Choose a location" />
+            <SelectValue placeholder={tp("Choose a location")} />
           </SelectTrigger>
           <SelectContent position="popper" className={SELECT_LIST}>
             {restockLocations.locations.map((location) => (
@@ -997,7 +1000,7 @@ export function ReturnsDataTable({
     const rest = Math.max(0, whole - refundCreditAmount());
     return (
       <div className="grid gap-3">
-        <span className="text-sm font-medium">Refund to</span>
+        <span className="text-sm font-medium">{tp("Refund to")}</span>
         <div role="radiogroup" className="divide-y rounded-md border">
           {REFUND_TO_CHOICES.map((choice) => {
             const selected = refundTo === choice.key;
@@ -1019,9 +1022,9 @@ export function ReturnsDataTable({
                   {selected ? <span className="size-2 rounded-full bg-primary" /> : null}
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-medium">{choice.title}</span>
+                  <span className="block font-medium">{tp(choice.title)}</span>
                   <span className="block text-xs text-muted-foreground">
-                    {choice.detail}
+                    {tp(choice.detail)}
                   </span>
                 </span>
               </button>
@@ -1030,7 +1033,7 @@ export function ReturnsDataTable({
         </div>
         {refundTo === "store_credit" ? (
           <div className="grid gap-2">
-            <Label htmlFor="refund-credit">Store credit</Label>
+            <Label htmlFor="refund-credit">{tp("Store credit")}</Label>
             <Input
               id="refund-credit"
               type="number"
@@ -1042,7 +1045,7 @@ export function ReturnsDataTable({
             />
             {rest > 0.0001 ? (
               <p className="text-xs text-muted-foreground">
-                The other {formatReturnMoney(rest, currency)} goes back to the original payment.
+                {tp("The other")} {formatReturnMoney(rest, currency)} {tp("goes back to the original payment.")}
               </p>
             ) : null}
           </div>
@@ -1057,7 +1060,7 @@ export function ReturnsDataTable({
    */
   const renderShippingFields = ({ heading = true }: { heading?: boolean } = {}) => (
     <div className="grid gap-3">
-      {heading ? <span className="text-sm font-medium">How it comes back</span> : null}
+      {heading ? <span className="text-sm font-medium">{tp("How it comes back")}</span> : null}
       {/* One list with hairline rows rather than a card per choice. */}
       <div role="radiogroup" className="divide-y rounded-md border">
         {RETURN_METHOD_CHOICES.map((choice) => {
@@ -1080,9 +1083,9 @@ export function ReturnsDataTable({
                 {selected ? <span className="size-2 rounded-full bg-primary" /> : null}
               </span>
               <span className="min-w-0">
-                <span className="block font-medium">{choice.title}</span>
+                <span className="block font-medium">{tp(choice.title)}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {choice.detail}
+                  {tp(choice.detail)}
                 </span>
               </span>
             </button>
@@ -1091,13 +1094,13 @@ export function ReturnsDataTable({
       </div>
       {shippingMethod !== "no_shipping" ? (
         <div className="grid gap-2">
-          <Label htmlFor="return-to">Return to</Label>
+          <Label htmlFor="return-to">{tp("Return to")}</Label>
           {!returnToOptions ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
+            <p className="text-sm text-muted-foreground">{tp("Loading…")}</p>
           ) : returnToOptions.locations.length > 0 ? (
             <Select value={returnToLocationId} onValueChange={setReturnToLocationId}>
               <SelectTrigger id="return-to" className={SELECT_TRUNCATE}>
-                <SelectValue placeholder="Choose a location" />
+                <SelectValue placeholder={tp("Choose a location")} />
               </SelectTrigger>
               <SelectContent position="popper" className={SELECT_LIST}>
                 {/* The name is what is chosen and what the field shows; the
@@ -1117,14 +1120,14 @@ export function ReturnsDataTable({
             <p className="text-sm text-muted-foreground">
               {returnToOptions.fallback
                 ? describeReturnDestination(returnToOptions.fallback)
-                : "No location or shipping origin is set yet. Add a location under Locations to give the shopper an address."}
+                : tp("No location or shipping origin is set yet. Add a location under Locations to give the shopper an address.")}
             </p>
           )}
         </div>
       ) : null}
       {shippingMethod === "label" ? (
         <div className="grid gap-2">
-          <Label htmlFor="return-label-file">Return label</Label>
+          <Label htmlFor="return-label-file">{tp("Return label")}</Label>
           <Input
             id="return-label-file"
             type="file"
@@ -1138,13 +1141,13 @@ export function ReturnsDataTable({
           />
           <span className="text-xs text-muted-foreground">
             {labelUploading
-              ? "Uploading…"
+              ? tp("Uploading…")
               : labelFileName
-                ? `On this return: ${labelFileName}`
-                : "PDF, PNG or JPG, up to 10 MB."}
+                ? tp("On this return: {labelFileName}", { labelFileName })
+                : tp("PDF, PNG or JPG, up to 10 MB.")}
           </span>
           <Label htmlFor="return-label-link" className="mt-1">
-            Or a link to the label
+            {tp("Or a link to the label")}
           </Label>
           <Input
             id="return-label-link"
@@ -1237,13 +1240,13 @@ export function ReturnsDataTable({
       next.push(
         {
           key: "approve",
-          label: "Approve request",
+          label: tp("Approve request"),
           icon: CheckCircle2,
           onSelect: () => openApproveDialog(request),
         },
         {
           key: "reject",
-          label: "Reject request",
+          label: tp("Reject request"),
           icon: XCircle,
           destructive: true,
           onSelect: () => openRejectDialog(request),
@@ -1253,7 +1256,7 @@ export function ReturnsDataTable({
     if (["approved", "awaiting_shipment", "in_transit"].includes(request.status)) {
       next.push({
         key: "tracking",
-        label: request.shipment?.trackingNumber ? "Edit tracking" : "Add tracking",
+        label: request.shipment?.trackingNumber ? tp("Edit tracking") : tp("Add tracking"),
         icon: Truck,
         onSelect: () => openTrackingDialog(request),
       });
@@ -1265,7 +1268,7 @@ export function ReturnsDataTable({
     ) {
       next.push({
         key: "receive",
-        label: "Record what came back",
+        label: tp("Record what came back"),
         icon: ClipboardCheck,
         onSelect: () => openReceiveDialog(request),
       });
@@ -1276,7 +1279,7 @@ export function ReturnsDataTable({
     if (returnMayRestock(request.status) && restockPlanFor(request).length > 0) {
       next.push({
         key: "restock",
-        label: "Put back in stock",
+        label: tp("Put back in stock"),
         icon: PackagePlus,
         onSelect: () => openRestockDialog(request),
       });
@@ -1297,7 +1300,7 @@ export function ReturnsDataTable({
     ) {
       next.push({
         key: "refund",
-        label: "Issue refund",
+        label: tp("Issue refund"),
         icon: RefreshCcw,
         onSelect: () => openRefundDialog(request),
       });
@@ -1308,7 +1311,7 @@ export function ReturnsDataTable({
       next.push({
         key: "exchange",
         label:
-          (request.exchangeItems?.length || 0) > 0 ? "Exchange" : "Exchange for other items",
+          (request.exchangeItems?.length || 0) > 0 ? tp("Exchange") : tp("Exchange for other items"),
         icon: ArrowLeftRight,
         onSelect: () => setExchangeFor(request),
       });
@@ -1321,7 +1324,7 @@ export function ReturnsDataTable({
     ) {
       next.push({
         key: "settle",
-        label: "Record refund payment",
+        label: tp("Record refund payment"),
         icon: Banknote,
         onSelect: () => openSettleDialog(request),
       });
@@ -1330,7 +1333,7 @@ export function ReturnsDataTable({
     if ((RETURN_METHOD_CHANGEABLE_STATUSES as readonly string[]).includes(request.status)) {
       more.push({
         key: "shipping",
-        label: "How it comes back",
+        label: tp("How it comes back"),
         icon: MapPin,
         onSelect: () => openShippingDialog(request),
       });
@@ -1338,7 +1341,7 @@ export function ReturnsDataTable({
     if (request.shipment?.labelFileKey || request.shipment?.labelUrl) {
       more.push({
         key: "label",
-        label: "View return label",
+        label: tp("View return label"),
         icon: FileText,
         href: request.shipment?.labelFileKey
           ? `/api/${scope}/returns/${request._id}/label`
@@ -1362,7 +1365,7 @@ export function ReturnsDataTable({
     ) {
       more.push({
         key: "fault",
-        label: "Who is at fault",
+        label: tp("Who is at fault"),
         icon: Scale,
         onSelect: () => openFaultDialog(request),
       });
@@ -1385,7 +1388,7 @@ export function ReturnsDataTable({
     ) {
       more.push({
         key: "close",
-        label: "Close return",
+        label: tp("Close return"),
         icon: Archive,
         onSelect: () => openCloseDialog(request),
       });
@@ -1396,7 +1399,7 @@ export function ReturnsDataTable({
     ) {
       more.push({
         key: "cancel",
-        label: "Cancel return",
+        label: tp("Cancel return"),
         icon: XCircle,
         destructive: true,
         onSelect: () => openCancelDialog(request),
@@ -1412,7 +1415,7 @@ export function ReturnsDataTable({
         <DropdownMenuItem key={action.key} asChild>
           <a href={action.href} target="_blank" rel="noopener noreferrer">
             <Icon className="h-4 w-4" />
-            {action.label}
+            {tp(action.label)}
           </a>
         </DropdownMenuItem>
       );
@@ -1425,7 +1428,7 @@ export function ReturnsDataTable({
         variant={action.destructive ? "destructive" : "default"}
       >
         <Icon className="h-4 w-4" />
-        {action.label}
+        {tp(action.label)}
       </DropdownMenuItem>
     );
   };
@@ -1434,7 +1437,7 @@ export function ReturnsDataTable({
     <>
       <Card>
         <CardHeader className="gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle>Return requests</CardTitle>
+          <CardTitle>{tp("Return requests")}</CardTitle>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <Select
               value={statusFilter}
@@ -1443,13 +1446,13 @@ export function ReturnsDataTable({
                 setPage(1);
               }}
             >
-              <SelectTrigger className="w-full capitalize sm:w-48" aria-label="Status">
+              <SelectTrigger className="w-full capitalize sm:w-48" aria-label={tp("Status")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {RETURN_STATUS_FILTERS.map((status) => (
                   <SelectItem key={status} value={status} className="capitalize">
-                    {status === "all" ? "All statuses" : status.replace(/_/g, " ")}
+                    {status === "all" ? tp("All statuses") : status.replace(/_/g, " ")}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -1462,7 +1465,7 @@ export function ReturnsDataTable({
                   setSearch(event.target.value);
                   setPage(1);
                 }}
-                placeholder="Search return or order number"
+                placeholder={tp("Search return or order number")}
                 className="pl-9"
               />
             </div>
@@ -1473,26 +1476,26 @@ export function ReturnsDataTable({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Return</TableHead>
-                  <TableHead>Order</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Items</TableHead>
-                  <TableHead>Refund</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{tp("Return")}</TableHead>
+                  <TableHead>{tp("Order")}</TableHead>
+                  <TableHead>{tp("Customer")}</TableHead>
+                  <TableHead>{tp("Items")}</TableHead>
+                  <TableHead>{tp("Refund")}</TableHead>
+                  <TableHead>{tp("Status")}</TableHead>
+                  <TableHead className="text-right">{tp("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
                   <TableRow>
                     <TableCell colSpan={7} className="py-8 text-center">
-                      Loading returns...
+                      {tp("Loading returns...")}
                     </TableCell>
                   </TableRow>
                 ) : returns.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={7} className="py-8 text-center">
-                      No return requests found.
+                      {tp("No return requests found.")}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -1501,11 +1504,11 @@ export function ReturnsDataTable({
                       <TableCell>
                         <p className="font-medium">{request.returnNumber}</p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(request.createdAt).toLocaleDateString()}
+                          {new Date(request.createdAt).toLocaleDateString(readerLocale())}
                         </p>
                         {scope === "admin" && ownerLabel(request) ? (
                           <Badge variant="outline" className="mt-1 w-fit font-normal">
-                            {ownerLabel(request)}
+                            {tp(ownerLabel(request) ?? "")}
                           </Badge>
                         ) : null}
                       </TableCell>
@@ -1521,7 +1524,7 @@ export function ReturnsDataTable({
                         <p>
                           {request.posWalkIn
                             ? t("admin.orderDetails.walkInCustomer")
-                            : request.customerId?.name || "Customer"}
+                            : request.customerId?.name || tp("Customer")}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {request.customerId?.email}
@@ -1552,12 +1555,12 @@ export function ReturnsDataTable({
                               href={`/${scope}/orders/${request.exchange.orderId}`}
                               className="text-xs text-blue-600 hover:underline"
                             >
-                              Exchange #{request.exchange.orderNumber}
+                              {tp("Exchange #")}{request.exchange.orderNumber}
                             </Link>
                           ) : (request.exchangeItems?.length || 0) > 0 &&
                             returnMayExchange(request) ? (
                             <span className="text-xs text-muted-foreground">
-                              To exchange for{" "}
+                              {tp("To exchange for")}{" "}
                               {request.exchangeItems
                                 ?.map((item) => `${item.name} x${item.quantity}`)
                                 .join(", ")}
@@ -1569,13 +1572,13 @@ export function ReturnsDataTable({
                             if (progress.done) {
                               return (
                                 <span className="text-xs text-muted-foreground">
-                                  Back in stock
+                                  {tp("Back in stock")}
                                 </span>
                               );
                             }
                             return progress.restocked > 0 ? (
                               <span className="text-xs text-muted-foreground">
-                                {progress.restocked} back in stock
+                                {progress.restocked} {tp("back in stock")}
                               </span>
                             ) : null;
                           })()}
@@ -1584,7 +1587,7 @@ export function ReturnsDataTable({
                           {request.status === "rejected" &&
                           isReturnDeclineReason(request.declineReason) ? (
                             <span className="text-xs text-muted-foreground">
-                              {RETURN_DECLINE_REASON_LABELS[request.declineReason]}
+                              {tp(RETURN_DECLINE_REASON_LABELS[request.declineReason])}
                             </span>
                           ) : null}
                           {/* How the parcel is coming back, while it still is. */}
@@ -1594,8 +1597,8 @@ export function ReturnsDataTable({
                           ) ? (
                             <span className="text-xs text-muted-foreground">
                               {request.shipment?.trackingAddedBy === "customer"
-                                ? "Tracking from the shopper"
-                                : RETURN_METHOD_NOTES[returnMethodOf(request.returnMethod)]}
+                                ? tp("Tracking from the shopper")
+                                : tp(RETURN_METHOD_NOTES[returnMethodOf(request.returnMethod)])}
                             </span>
                           ) : null}
                           {/* A Pesapal refund goes only once Pesapal approves it;
@@ -1603,16 +1606,16 @@ export function ReturnsDataTable({
                           {request.refundStatus === "processing" ? (
                             <span className="text-xs text-muted-foreground">
                               {scope === "vendor"
-                                ? "Waiting on the payment provider"
-                                : "Waiting on the provider — record it under Payments once it has gone"}
+                                ? tp("Waiting on the payment provider")
+                                : tp("Waiting on the provider — record it under Payments once it has gone")}
                             </span>
                           ) : null}
                           {request.refundPayer === "vendor" &&
                           request.refundStatus !== "not_required" ? (
                             <span className="text-xs text-muted-foreground">
                               {scope === "vendor"
-                                ? "You send this refund"
-                                : "The seller sends this refund"}
+                                ? tp("You send this refund")
+                                : tp("The seller sends this refund")}
                             </span>
                           ) : null}
                         </div>
@@ -1627,14 +1630,14 @@ export function ReturnsDataTable({
                                 className="h-8 w-8"
                               >
                                 <MoreHorizontal className="h-4 w-4" />
-                                <span className="sr-only">Open actions</span>
+                                <span className="sr-only">{tp("Open actions")}</span>
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-56">
                               <DropdownMenuItem asChild>
                                 <Link href={`/${scope}/orders/${request.orderId}`}>
                                   <Eye className="h-4 w-4" />
-                                  View order
+                                  {tp("View order")}
                                 </Link>
                               </DropdownMenuItem>
                               {(() => {
@@ -1651,7 +1654,7 @@ export function ReturnsDataTable({
                                       <DropdownMenuSub>
                                         <DropdownMenuSubTrigger disabled={updating}>
                                           <CircleEllipsis className="h-4 w-4" />
-                                          More
+                                          {tp("More")}
                                         </DropdownMenuSubTrigger>
                                         <DropdownMenuSubContent className="w-52">
                                           {more.map(renderRowAction)}
@@ -1697,29 +1700,29 @@ export function ReturnsDataTable({
           <DialogHeader className="text-left">
             <DialogTitle>
               {actionType === "refund"
-                ? "Issue refund"
+                ? tp("Issue refund")
                 : actionType === "settle"
-                  ? "Record refund payment"
+                  ? tp("Record refund payment")
                   : actionType === "fault"
-                    ? "Who is at fault?"
+                    ? tp("Who is at fault?")
                     : actionType === "receive"
-                      ? "Record what came back"
+                      ? tp("Record what came back")
                       : actionType === "approve"
-                        ? "Approve this return"
+                        ? tp("Approve this return")
                         : actionType === "tracking"
-                          ? "Return tracking"
+                          ? tp("Return tracking")
                           : actionType === "shipping"
-                          ? "How it comes back"
+                          ? tp("How it comes back")
                           : actionType === "restock"
-                          ? "Put back in stock"
+                          ? tp("Put back in stock")
                           : actionType === "cancel"
-                            ? "Cancel this return"
+                            ? tp("Cancel this return")
                             : actionType === "close"
-                              ? "Close this return"
-                              : "Reject return"}
+                              ? tp("Close this return")
+                              : tp("Reject return")}
             </DialogTitle>
             <DialogDescription>
-              {actionReturn?.returnNumber} for order {actionReturn?.orderNumber}
+              {actionReturn?.returnNumber} {tp("for order")} {actionReturn?.orderNumber}
             </DialogDescription>
           </DialogHeader>
           {actionType === "refund" ? (
@@ -1731,7 +1734,7 @@ export function ReturnsDataTable({
               !(actionReturn.exchange?.orderId && !actionReturn.exchange.undoneAt) ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
                   <span className="text-muted-foreground">
-                    This return is set to be exchanged for other items.
+                    {tp("This return is set to be exchanged for other items.")}
                   </span>
                   <Button
                     type="button"
@@ -1744,12 +1747,12 @@ export function ReturnsDataTable({
                       setExchangeFor(request);
                     }}
                   >
-                    Exchange instead
+                    {tp("Exchange instead")}
                   </Button>
                 </div>
               ) : null}
               <div className="grid gap-2">
-                <Label htmlFor="refund-amount">Refund amount</Label>
+                <Label htmlFor="refund-amount">{tp("Refund amount")}</Label>
                 <Input
                   id="refund-amount"
                   type="number"
@@ -1774,7 +1777,7 @@ export function ReturnsDataTable({
                   the parcel. */}
               {actionReturn?.itemsCountedAt ? (
                 <div className="rounded-md border p-3 text-sm">
-                  <span className="block font-medium">What came back</span>
+                  <span className="block font-medium">{tp("What came back")}</span>
                   {actionReturn.items.map((item) => {
                     const expected =
                       item.quantityApproved ?? item.quantityRequested ?? 0;
@@ -1798,7 +1801,7 @@ export function ReturnsDataTable({
                 returnRestockProgress(actionReturn).restocked > 0 ||
                 actionReturn.inventoryRestored ? (
                   <p className="text-sm text-muted-foreground">
-                    These items are already back in stock.
+                    {tp("These items are already back in stock.")}
                   </p>
                 ) : null
               ) : (
@@ -1810,11 +1813,10 @@ export function ReturnsDataTable({
                   />
                   <span>
                     <span className="block text-sm font-medium">
-                      Put the returned items back in stock
+                      {tp("Put the returned items back in stock")}
                     </span>
                     <span className="block text-xs text-muted-foreground">
-                      Only the units on this return, never the whole order.
-                      Untick it if nothing sellable came back.
+                      {tp("Only the units on this return, never the whole order. Untick it if nothing sellable came back.")}
                     </span>
                   </span>
                 </label>
@@ -1826,10 +1828,9 @@ export function ReturnsDataTable({
               // Nothing to send by hand when all of it is store credit.
               !(refundCreditAmount() > 0 && refundCreditAmount() >= Number(refundAmount) - 0.0001) ? (
                 <p className="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">
-                  This order was not paid by card, so the refund has to be sent
-                  by hand to{" "}
+                  {tp("This order was not paid by card, so the refund has to be sent by hand to")}{" "}
                   <span className="font-medium text-foreground">
-                    {describeRefundDestination(actionReturn.refundDestination)}
+                    {tp(describeRefundDestination(actionReturn.refundDestination))}
                   </span>
                   .{" "}
                   {actionReturn.refundPayer === "vendor"
@@ -1837,44 +1838,43 @@ export function ReturnsDataTable({
                       // store has none of it to send back. Issuing the refund
                       // here books it and takes the commission off what they
                       // owe; the money itself is theirs to pay.
-                      "The seller collected this order's money, so it is theirs to send — issuing the refund tells them, and takes the commission on these goods off what they owe you."
-                    : "Record the payment once it has gone."}
+                      tp("The seller collected this order's money, so it is theirs to send — issuing the refund tells them, and takes the commission on these goods off what they owe you.")
+                    : tp("Record the payment once it has gone.")}
                 </p>
               ) : null}
               <div className="grid gap-2">
-                <Label htmlFor="refund-note">Reason</Label>
+                <Label htmlFor="refund-note">{tp("Reason")}</Label>
                 <Textarea
                   id="refund-note"
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
-                  placeholder="Optional refund note"
+                  placeholder={tp("Optional refund note")}
                 />
               </div>
             </div>
           ) : actionType === "fault" ? (
             <div className="grid grid-cols-1 gap-4 py-2">
               <p className="text-sm text-muted-foreground">
-                The shopper gave{" "}
+                {tp("The shopper gave")}{" "}
                 <span className="font-medium text-foreground">
                   {actionReturn?.reason?.replace(/_/g, " ")}
                 </span>
-                . What you found decides the delivery refund and the two fees —
-                the estimate is recalculated when you save.
+                {tp(". What you found decides the delivery refund and the two fees — the estimate is recalculated when you save.")}
               </p>
               <div className="grid gap-2">
                 {(
                   [
                     {
                       key: "merchant" as const,
-                      title: "Our failure",
+                      title: tp("Our failure"),
                       detail:
-                        "Delivery comes back, and no restocking or return shipping fee is charged.",
+                        tp("Delivery comes back, and no restocking or return shipping fee is charged."),
                     },
                     {
                       key: "customer" as const,
-                      title: "The shopper's choice",
+                      title: tp("The shopper's choice"),
                       detail:
-                        "Goods and tax come back. Delivery stays with us, and the policy's fees apply.",
+                        tp("Goods and tax come back. Delivery stays with us, and the policy's fees apply."),
                     },
                   ]
                 ).map((option) => (
@@ -1889,31 +1889,30 @@ export function ReturnsDataTable({
                         : "hover:bg-muted/50"
                     }`}
                   >
-                    <span className="block font-medium">{option.title}</span>
+                    <span className="block font-medium">{tp(option.title)}</span>
                     <span className="block text-muted-foreground">
-                      {option.detail}
+                      {tp(option.detail)}
                     </span>
                   </button>
                 ))}
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="fault-note">
-                  What you found{" "}
-                  <span className="text-muted-foreground">(optional)</span>
+                  {tp("What you found")}{" "}
+                  <span className="text-muted-foreground">{tp("(optional)")}</span>
                 </Label>
                 <Textarea
                   id="fault-note"
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
-                  placeholder="Screen cracked on arrival, packaging intact"
+                  placeholder={tp("Screen cracked on arrival, packaging intact")}
                 />
               </div>
             </div>
           ) : actionType === "approve" ? (
             <div className="grid grid-cols-1 gap-4 py-2">
               <p className="text-sm text-muted-foreground">
-                Take back all of it, or only part. What you approve is what the
-                refund is priced from.
+                {tp("Take back all of it, or only part. What you approve is what the refund is priced from.")}
               </p>
               <div className="grid gap-3">
                 {actionReturn?.items.map((item) => (
@@ -1924,7 +1923,7 @@ export function ReturnsDataTable({
                     <div>
                       <span className="block text-sm font-medium">{item.name}</span>
                       <span className="block text-xs text-muted-foreground">
-                        {item.quantityRequested} asked for
+                        {item.quantityRequested} {tp("asked for")}
                       </span>
                     </div>
                     <div className="grid gap-1.5">
@@ -1932,7 +1931,7 @@ export function ReturnsDataTable({
                         htmlFor={`approved-${item.orderItemIndex}`}
                         className="text-xs"
                       >
-                        Approve
+                        {tp("Approve")}
                       </Label>
                       <Input
                         id={`approved-${item.orderItemIndex}`}
@@ -1961,15 +1960,14 @@ export function ReturnsDataTable({
                     checked={exchangeOnApprove}
                     onCheckedChange={(value) => setExchangeOnApprove(value === true)}
                   />
-                  Exchange it for other items instead of a refund
+                  {tp("Exchange it for other items instead of a refund")}
                 </label>
               ) : null}
             </div>
           ) : actionType === "restock" ? (
             <div className="grid grid-cols-1 gap-4 py-2">
               <p className="text-sm text-muted-foreground">
-                Only what came back sellable and is not back yet. A unit that
-                arrives later can be put back then.
+                {tp("Only what came back sellable and is not back yet. A unit that arrives later can be put back then.")}
               </p>
               <div className="divide-y rounded-md border text-sm">
                 {actionReturn
@@ -1982,11 +1980,11 @@ export function ReturnsDataTable({
                           key={line.orderItemIndex}
                           className="flex items-center justify-between gap-3 px-3 py-2"
                         >
-                          <span className="min-w-0 truncate">{item?.name || "Item"}</span>
+                          <span className="min-w-0 truncate">{item?.name || tp("Item")}</span>
                           <span className="shrink-0 text-muted-foreground">
                             {line.quantity}
                             {line.restockedBefore > 0
-                              ? ` more (${line.restockedBefore} already back)`
+                              ? tp("more ({restockedBefore} already back)", { restockedBefore: line.restockedBefore })
                               : ""}
                           </span>
                         </div>
@@ -1999,33 +1997,32 @@ export function ReturnsDataTable({
           ) : actionType === "shipping" ? (
             <div className="grid grid-cols-1 gap-4 py-2">
               <p className="text-sm text-muted-foreground">
-                The shopper is told again, with the new details.
+                {tp("The shopper is told again, with the new details.")}
               </p>
               {renderShippingFields({ heading: false })}
             </div>
           ) : actionType === "tracking" ? (
             <div className="grid grid-cols-1 gap-4 py-2">
               <p className="text-sm text-muted-foreground">
-                Where the parcel coming back is. Saving this marks the return in
-                transit.
+                {tp("Where the parcel coming back is. Saving this marks the return in transit.")}
               </p>
               <div className="grid gap-2">
-                <Label htmlFor="return-carrier">Carrier</Label>
+                <Label htmlFor="return-carrier">{tp("Carrier")}</Label>
                 <Input
                   id="return-carrier"
                   value={trackingCarrier}
                   onChange={(event) => setTrackingCarrier(event.target.value)}
-                  placeholder="DHL, Royal Mail, Pathao"
+                  placeholder={tp("DHL, Royal Mail, Pathao")}
                   maxLength={100}
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="return-tracking">Tracking number</Label>
+                <Label htmlFor="return-tracking">{tp("Tracking number")}</Label>
                 <Input
                   id="return-tracking"
                   value={trackingNumber}
                   onChange={(event) => setTrackingNumber(event.target.value)}
-                  placeholder="As the shopper gave it"
+                  placeholder={tp("As the shopper gave it")}
                   maxLength={100}
                 />
               </div>
@@ -2033,9 +2030,7 @@ export function ReturnsDataTable({
           ) : actionType === "receive" ? (
             <div className="grid grid-cols-1 gap-4 py-2">
               <p className="text-sm text-muted-foreground">
-                Count the parcel line by line. The refund is re-priced to what
-                actually arrived, and damaged or unusable units are left out of
-                the restock.
+                {tp("Count the parcel line by line. The refund is re-priced to what actually arrived, and damaged or unusable units are left out of the restock.")}
               </p>
               <div className="grid gap-3">
                 {actionReturn?.items.map((item) => {
@@ -2049,7 +2044,7 @@ export function ReturnsDataTable({
                     >
                       <span className="text-sm font-medium">{item.name}</span>
                       <span className="text-xs text-muted-foreground">
-                        {expected} expected
+                        {expected} {tp("expected")}
                       </span>
                       <div className="grid gap-2 sm:grid-cols-2">
                         <div className="grid gap-1.5">
@@ -2057,7 +2052,7 @@ export function ReturnsDataTable({
                             htmlFor={`received-${item.orderItemIndex}`}
                             className="text-xs"
                           >
-                            Arrived
+                            {tp("Arrived")}
                           </Label>
                           <Input
                             id={`received-${item.orderItemIndex}`}
@@ -2078,7 +2073,7 @@ export function ReturnsDataTable({
                           />
                         </div>
                         <div className="grid gap-1.5">
-                          <Label className="text-xs">Condition</Label>
+                          <Label className="text-xs">{tp("Condition")}</Label>
                           <Select
                             value={counted?.condition || "new"}
                             onValueChange={(value) =>
@@ -2095,13 +2090,13 @@ export function ReturnsDataTable({
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="new">Sellable</SelectItem>
-                              <SelectItem value="opened">Opened</SelectItem>
-                              <SelectItem value="damaged">Damaged</SelectItem>
+                              <SelectItem value="new">{tp("Sellable")}</SelectItem>
+                              <SelectItem value="opened">{tp("Opened")}</SelectItem>
+                              <SelectItem value="damaged">{tp("Damaged")}</SelectItem>
                               <SelectItem value="missing_parts">
-                                Missing parts
+                                {tp("Missing parts")}
                               </SelectItem>
-                              <SelectItem value="unusable">Unusable</SelectItem>
+                              <SelectItem value="unusable">{tp("Unusable")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -2112,26 +2107,26 @@ export function ReturnsDataTable({
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="receive-note">
-                  Note <span className="text-muted-foreground">(optional)</span>
+                  {tp("Note")} <span className="text-muted-foreground">{tp("(optional)")}</span>
                 </Label>
                 <Textarea
                   id="receive-note"
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
-                  placeholder="Box crushed on one corner"
+                  placeholder={tp("Box crushed on one corner")}
                 />
               </div>
             </div>
           ) : actionType === "settle" ? (
             <div className="grid grid-cols-1 gap-4 py-2">
               <div className="grid gap-1 rounded-md border bg-muted/40 p-3 text-sm">
-                <span className="text-muted-foreground">Send to</span>
+                <span className="text-muted-foreground">{tp("Send to")}</span>
                 <span className="font-medium">
-                  {describeRefundDestination(actionReturn?.refundDestination)}
+                  {tp(describeRefundDestination(actionReturn?.refundDestination))}
                 </span>
                 {actionReturn?.refundDestination?.accountName ? (
                   <span className="text-muted-foreground">
-                    Account holder: {actionReturn.refundDestination.accountName}
+                    {tp("Account holder:")} {actionReturn.refundDestination.accountName}
                   </span>
                 ) : null}
                 {/* In full, here and nowhere else: this is the one screen that
@@ -2140,20 +2135,20 @@ export function ReturnsDataTable({
                     to find out where to pay. */}
                 {actionReturn?.refundDestination?.accountNumber ? (
                   <span className="flex items-center gap-2">
-                    <span className="text-muted-foreground">Account number:</span>
+                    <span className="text-muted-foreground">{tp("Account number:")}</span>
                     <span className="break-all font-mono font-medium">
                       {actionReturn.refundDestination.accountNumber}
                     </span>
                     <CopyTrackingNumber
                       value={actionReturn.refundDestination.accountNumber}
-                      label="Copy account number"
+                      label={tp("Copy account number")}
                       copiedMessage="Account number copied"
                     />
                   </span>
                 ) : null}
                 {actionReturn?.actualRefund?.amount ? (
                   <span className="text-muted-foreground">
-                    Amount owed:{" "}
+                    {tp("Amount owed:")}{" "}
                     {formatReturnMoney(
                       actionReturn.actualRefund.amount,
                       actionReturn.estimatedRefund?.currency,
@@ -2164,20 +2159,20 @@ export function ReturnsDataTable({
               {actionReturn?.refundPayer === "vendor" ? (
                 <p className="text-sm text-muted-foreground">
                   {scope === "vendor"
-                    ? "You collected this order's money at the door, so this refund is yours to send. Recording it here tells the shopper it has gone."
-                    : "The seller collected this order's money, so this one is theirs to send. Record it here only if you know it has."}
+                    ? tp("You collected this order's money at the door, so this refund is yours to send. Recording it here tells the shopper it has gone.")
+                    : tp("The seller collected this order's money, so this one is theirs to send. Record it here only if you know it has.")}
                 </p>
               ) : null}
               <div className="grid gap-2">
                 <Label htmlFor="settlement-reference">
-                  Transfer reference{" "}
-                  <span className="text-muted-foreground">(optional)</span>
+                  {tp("Transfer reference")}{" "}
+                  <span className="text-muted-foreground">{tp("(optional)")}</span>
                 </Label>
                 <Input
                   id="settlement-reference"
                   value={settlementReference}
                   onChange={(event) => setSettlementReference(event.target.value)}
-                  placeholder="Bank or wallet transaction ID"
+                  placeholder={tp("Bank or wallet transaction ID")}
                   maxLength={200}
                 />
               </div>
@@ -2185,45 +2180,41 @@ export function ReturnsDataTable({
           ) : actionType === "cancel" ? (
             <div className="grid grid-cols-1 gap-4 py-2">
               <p className="text-sm text-muted-foreground">
-                For a return the shopper never sent back. Its items become
-                returnable again, and the shopper is told it was cancelled.
+                {tp("For a return the shopper never sent back. Its items become returnable again, and the shopper is told it was cancelled.")}
               </p>
               <div className="grid gap-2">
                 <Label htmlFor="cancel-note">
-                  Reason <span className="text-muted-foreground">(optional)</span>
+                  {tp("Reason")} <span className="text-muted-foreground">{tp("(optional)")}</span>
                 </Label>
                 <Textarea
                   id="cancel-note"
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
-                  placeholder="Nothing was sent back within two weeks"
+                  placeholder={tp("Nothing was sent back within two weeks")}
                 />
               </div>
             </div>
           ) : actionType === "close" ? (
             <div className="grid grid-cols-1 gap-4 py-2">
               <p className="text-sm text-muted-foreground">
-                Finishes the return without sending any money — for when a
-                refund on the order already paid for its items. They stay
-                claimed, so they cannot be returned or refunded again, and
-                they can still be put back in stock.
+                {tp("Finishes the return without sending any money — for when a refund on the order already paid for its items. They stay claimed, so they cannot be returned or refunded again, and they can still be put back in stock.")}
               </p>
               <div className="grid gap-2">
                 <Label htmlFor="close-note">
-                  Note <span className="text-muted-foreground">(optional)</span>
+                  {tp("Note")} <span className="text-muted-foreground">{tp("(optional)")}</span>
                 </Label>
                 <Textarea
                   id="close-note"
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
-                  placeholder="Refunded with the order"
+                  placeholder={tp("Refunded with the order")}
                 />
               </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 py-2">
               <div className="grid gap-2">
-                <Label htmlFor="decline-reason">Reason</Label>
+                <Label htmlFor="decline-reason">{tp("Reason")}</Label>
                 <Select
                   value={declineReason}
                   onValueChange={(value) =>
@@ -2236,22 +2227,22 @@ export function ReturnsDataTable({
                   <SelectContent>
                     {RETURN_DECLINE_REASONS.map((reason) => (
                       <SelectItem key={reason} value={reason}>
-                        {RETURN_DECLINE_REASON_LABELS[reason]}
+                        {tp(RETURN_DECLINE_REASON_LABELS[reason])}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
                 <span className="text-xs text-muted-foreground">
-                  For your records. The customer never sees it.
+                  {tp("For your records. The customer never sees it.")}
                 </span>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="reject-note">Message to the customer</Label>
+                <Label htmlFor="reject-note">{tp("Message to the customer")}</Label>
                 <Textarea
                   id="reject-note"
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
-                  placeholder="Explain why this return can't be accepted"
+                  placeholder={tp("Explain why this return can't be accepted")}
                 />
               </div>
             </div>
@@ -2265,7 +2256,7 @@ export function ReturnsDataTable({
               }}
               disabled={updating}
             >
-              Cancel
+              {tp("Cancel")}
             </Button>
             <Button
               variant={
@@ -2345,7 +2336,7 @@ export function ReturnsDataTable({
                 }
                 if (actionType === "tracking") {
                   if (!trackingNumber.trim()) {
-                    toast.error("Enter the tracking number");
+                    toast.error(tp("Enter the tracking number"));
                     return;
                   }
                   void updateReturn(actionReturn._id, {
@@ -2423,30 +2414,30 @@ export function ReturnsDataTable({
               }}
             >
               {updating
-                ? "Working..."
+                ? tp("Working...")
                 : actionType === "approve"
-                  ? "Approve"
+                  ? tp("Approve")
                   : actionType === "shipping"
-                  ? "Save"
+                  ? tp("Save")
                   : actionType === "restock"
-                  ? "Put back in stock"
+                  ? tp("Put back in stock")
                   : actionType === "tracking"
-                  ? "Save tracking"
+                  ? tp("Save tracking")
                   : actionType === "receive"
-                  ? "Save the count"
+                  ? tp("Save the count")
                   : actionType === "refund"
-                  ? "Issue refund"
+                  ? tp("Issue refund")
                   : actionType === "fault"
-                    ? "Save and recalculate"
+                    ? tp("Save and recalculate")
                     : actionType === "settle"
-                    ? `Mark paid by ${getRefundDestinationLabel(
+                    ? tp("Mark paid by {toLowerCase}", { toLowerCase: getRefundDestinationLabel(
                         actionReturn?.refundDestination?.method || "cash",
-                      ).toLowerCase()}`
+                      ).toLowerCase() })
                     : actionType === "cancel"
-                    ? "Cancel return"
+                    ? tp("Cancel return")
                     : actionType === "close"
-                    ? "Close return"
-                    : "Reject return"}
+                    ? tp("Close return")
+                    : tp("Reject return")}
             </Button>
           </DialogFooter>
         </DialogContent>

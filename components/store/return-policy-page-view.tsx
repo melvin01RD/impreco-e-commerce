@@ -29,6 +29,7 @@ import {
   windowPlaceholders,
   type ReturnPolicyPageData,
 } from "@/lib/site-config/content-pages-config";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 const stepIcons: LucideIcon[] = [
   ReceiptText,
@@ -75,6 +76,7 @@ export function ReturnPolicyPageView({
   supportEmail?: string;
   supportPhone?: string;
 }) {
+  const tp = useStorePhrase();
   // Every line the merchant wrote, placeholders filled: `{windowDays}` may be
   // anywhere on the page, not only in the introduction.
   const page = fillContentPagePlaceholders(written, {
@@ -328,7 +330,7 @@ export function ReturnPolicyPageView({
               ) : null}
               {!supportEmail && !supportPhone ? (
                 <p className="text-muted-foreground">
-                  Contact the store team from your order details page.
+                  {tp("Contact the store team from your order details page.")}
                 </p>
               ) : null}
             </div>

@@ -8,6 +8,7 @@ import {
 } from "@/components/admin/admin-stats-strip";
 import { BlogPostsDataTable } from "@/components/admin/blog/blog-posts-data-table";
 import { requireAdminPageAccess } from "@/lib/access/admin-page-guard";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -18,6 +19,7 @@ export default async function AdminBlogPostsPage({ params, searchParams }: PageP
   const { locale } = await params;
   const search = await searchParams;
   setRequestLocale(locale);
+  const tp = officePhraseFor(locale);
 
   await requireAdminPageAccess(locale);
 
@@ -29,37 +31,37 @@ export default async function AdminBlogPostsPage({ params, searchParams }: PageP
 
   const items: AdminStatsStripItem[] = [
     {
-      title: "Total posts",
+      title: tp("Total posts"),
       value: stats.total,
-      description: "All blog posts",
+      description: tp("All blog posts"),
       icon: <Newspaper className="h-5 w-5" />,
       iconClassName: "text-blue-700 bg-blue-100",
     },
     {
-      title: "Published",
+      title: tp("Published"),
       value: stats.published,
-      description: "Live on storefront",
+      description: tp("Live on storefront"),
       icon: <CheckCircle2 className="h-5 w-5" />,
       iconClassName: "text-green-700 bg-green-100",
     },
     {
-      title: "Drafts",
+      title: tp("Drafts"),
       value: stats.drafts,
-      description: "Unpublished posts",
+      description: tp("Unpublished posts"),
       icon: <FileText className="h-5 w-5" />,
       iconClassName: "text-amber-700 bg-amber-100",
     },
     {
-      title: "Scheduled",
+      title: tp("Scheduled"),
       value: stats.scheduled,
-      description: "Auto-publish later",
+      description: tp("Auto-publish later"),
       icon: <Clock className="h-5 w-5" />,
       iconClassName: "text-indigo-700 bg-indigo-100",
     },
     {
-      title: "Total views",
+      title: tp("Total views"),
       value: stats.views,
-      description: "Across all posts",
+      description: tp("Across all posts"),
       icon: <Eye className="h-5 w-5" />,
       iconClassName: "text-violet-700 bg-violet-100",
     },

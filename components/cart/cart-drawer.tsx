@@ -23,6 +23,7 @@ import { toast } from "@/components/ui/toast-notification";
 import { refusalMessage } from "@/lib/api/client";
 import { analyticsItemsFromCart, trackCartView } from "@/lib/analytics/events";
 import { formatPreorderReleaseDate } from "@/lib/products/preorder-date";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface CartDrawerProps {
   open: boolean;
@@ -44,6 +45,7 @@ function getPreorderPaymentLabel(item: {
 }
 
 export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const { currency, formatPrice } = useCurrency();
   const {
@@ -178,14 +180,14 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                   <div className="mb-2 space-y-1 text-xs font-medium text-blue-600 dark:text-blue-300">
                     <p>
                       {formatPreorderDate(item.preorderReleaseDate)
-                        ? `Pre-order - ships around ${formatPreorderDate(
+                        ? tp("Pre-order - ships around {preorderReleaseDate}", { preorderReleaseDate: formatPreorderDate(
                             item.preorderReleaseDate,
-                          )}`
-                        : "Pre-order"}
+                          ) })
+                        : tp("Pre-order")}
                     </p>
                     {preorderPayment ? (
                       <p className="text-muted-foreground">
-                        Due now {formatPrice(preorderPayment.dueNow)} /
+                        {tp("Due now")} {formatPrice(preorderPayment.dueNow)} /
                         later {formatPrice(preorderPayment.dueLater)}
                       </p>
                     ) : null}
@@ -209,7 +211,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                       aria-label={
                         t.has("common.decreaseQuantity")
                           ? t("common.decreaseQuantity")
-                          : "Decrease quantity"
+                          : tp("Decrease quantity")
                       }
                       className="inline-flex h-full w-8 items-center justify-center rounded-sm text-foreground transition hover:bg-muted disabled:opacity-40 disabled:hover:bg-transparent"
                     >
@@ -235,7 +237,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                       aria-label={
                         t.has("common.increaseQuantity")
                           ? t("common.increaseQuantity")
-                          : "Increase quantity"
+                          : tp("Increase quantity")
                       }
                       className="inline-flex h-full w-8 items-center justify-center rounded-sm text-foreground transition hover:bg-muted disabled:opacity-40 disabled:hover:bg-transparent"
                     >
@@ -287,7 +289,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
             </SheetTitle>
             <SheetClose className="rounded-full p-1 hover:bg-muted transition-colors -mr-1">
               <X className="h-5 w-5" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{tp("Close")}</span>
             </SheetClose>
           </div>
         </SheetHeader>
@@ -325,13 +327,13 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                       aria-label={
                         t.has("cart.soldBy")
                           ? t("cart.soldBy", { seller: group.vendorName })
-                          : `Sold by ${group.vendorName}`
+                          : tp("Sold by {vendorName}", { vendorName: group.vendorName })
                       }
                     >
                       <p className="bg-muted/40 px-6 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                         {t.has("cart.soldBy")
                           ? t("cart.soldBy", { seller: group.vendorName })
-                          : `Sold by ${group.vendorName}`}
+                          : tp("Sold by {vendorName}", { vendorName: group.vendorName })}
                       </p>
                       <div className="divide-y">
                         {group.items.map(renderLine)}

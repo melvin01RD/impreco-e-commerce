@@ -19,6 +19,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast-notification";
 import { coordinatesFromMapsUrl } from "@/lib/locations/maps-url";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 type OpeningHours = {
   weekday: number;
@@ -28,7 +30,7 @@ type OpeningHours = {
 };
 
 const WEEKDAYS = Array.from({ length: 7 }, (_, weekday) =>
-  new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: "UTC" })
+  new Intl.DateTimeFormat(readerLocale(), { weekday: "short", timeZone: "UTC" })
     // 2024-01-07 was a Sunday, matching the stored 0 = Sunday indexing.
     .format(new Date(Date.UTC(2024, 0, 7 + weekday))),
 );
@@ -69,6 +71,7 @@ export function LocationFormDialog({
   location,
   onSuccess,
 }: LocationFormDialogProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const isEditing = Boolean(location);
 
@@ -150,7 +153,7 @@ export function LocationFormDialog({
     // that can say so before the round trip.
     if (pickupEnabled && !address.trim()) {
       toast.error(
-        "Add the address customers should collect from, or turn off collection",
+        tp("Add the address customers should collect from, or turn off collection"),
       );
       return;
     }
@@ -260,10 +263,10 @@ export function LocationFormDialog({
                     htmlFor="location-pickup"
                     className="text-sm font-medium"
                   >
-                    Customers can collect here
+                    {tp("Customers can collect here")}
                   </Label>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Off for a warehouse. On for a shop the public can walk into.
+                    {tp("Off for a warehouse. On for a shop the public can walk into.")}
                   </p>
                 </div>
                 <Switch
@@ -284,12 +287,10 @@ export function LocationFormDialog({
                     htmlFor="location-fulfills-online"
                     className="text-sm font-medium"
                   >
-                    Ship online orders from here
+                    {tp("Ship online orders from here")}
                   </Label>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Off for a counter that only hands over what is brought to
-                    it. Delivery orders draw stock from the first branch in your
-                    list that has it.
+                    {tp("Off for a counter that only hands over what is brought to it. Delivery orders draw stock from the first branch in your list that has it.")}
                   </p>
                 </div>
                 <Switch
@@ -309,12 +310,10 @@ export function LocationFormDialog({
                     htmlFor="location-sells-at-counter"
                     className="text-sm font-medium"
                   >
-                    Sell over a counter here
+                    {tp("Sell over a counter here")}
                   </Label>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Off for a warehouse or a collection point with no till. Only
-                    places with this on are offered to a cashier opening the
-                    register.
+                    {tp("Off for a warehouse or a collection point with no till. Only places with this on are offered to a cashier opening the register.")}
                   </p>
                 </div>
                 <Switch
@@ -330,12 +329,10 @@ export function LocationFormDialog({
                     htmlFor="location-accepts-returns"
                     className="text-sm font-medium"
                   >
-                    Receive returns here
+                    {tp("Receive returns here")}
                   </Label>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Offered as the return address when a return is approved.
-                    With none on, returns go back to where the parcel was sent
-                    from.
+                    {tp("Offered as the return address when a return is approved. With none on, returns go back to where the parcel was sent from.")}
                   </p>
                 </div>
                 <Switch
@@ -349,32 +346,31 @@ export function LocationFormDialog({
                 <div className="space-y-3 border-t pt-3">
                   <div className="grid gap-2">
                     <Label htmlFor="location-pickup-area">
-                      Area shown before checkout
+                      {tp("Area shown before checkout")}
                     </Label>
                     <Input
                       id="location-pickup-area"
                       value={pickupArea}
                       onChange={(e) => setPickupArea(e.target.value)}
-                      placeholder="e.g. Gulshan, Dhaka"
+                      placeholder={tp("e.g. Gulshan, Dhaka")}
                       maxLength={160}
                     />
                     {/* The exact address is withheld until an order exists, so
                         shoppers browsing see only the neighbourhood. */}
                     <p className="text-xs text-muted-foreground">
-                      The full address above is only revealed once an order is
-                      placed.
+                      {tp("The full address above is only revealed once an order is placed.")}
                     </p>
                   </div>
 
                   <div className="grid gap-2">
                     <Label htmlFor="location-maps-url">
-                      Map link (optional)
+                      {tp("Map link (optional)")}
                     </Label>
                     <Input
                       id="location-maps-url"
                       value={mapsUrl}
                       onChange={(e) => setMapsUrl(e.target.value)}
-                      placeholder="Paste a Google Maps link to this shop"
+                      placeholder={tp("Paste a Google Maps link to this shop")}
                       maxLength={500}
                     />
                     {/* Parsed as they type, with the same function the server
@@ -384,40 +380,37 @@ export function LocationFormDialog({
                     {mapsUrl.trim() ? (
                       pastedPoint ? (
                         <p className="text-xs text-emerald-600 dark:text-emerald-500">
-                          Pin found: {pastedPoint.lat.toFixed(4)},{" "}
+                          {tp("Pin found:")} {pastedPoint.lat.toFixed(4)},{" "}
                           {pastedPoint.lng.toFixed(4)}
                         </p>
                       ) : (
                         <p className="text-xs text-destructive">
-                          No coordinates in that link. Open the shop in Google
-                          Maps and copy the URL from the address bar.
+                          {tp("No coordinates in that link. Open the shop in Google Maps and copy the URL from the address bar.")}
                         </p>
                       )
                     ) : (
                       <p className="text-xs text-muted-foreground">
-                        Leave empty to use your store address. Set this if the
-                        counter is somewhere else — it is what &ldquo;near
-                        me&rdquo; measures from.
+                        {tp("Leave empty to use your store address. Set this if the counter is somewhere else — it is what “near me” measures from.")}
                       </p>
                     )}
                   </div>
 
                   <div className="grid gap-2">
                     <Label htmlFor="location-pickup-instructions">
-                      Collection instructions
+                      {tp("Collection instructions")}
                     </Label>
                     <Textarea
                       id="location-pickup-instructions"
                       value={instructions}
                       onChange={(e) => setInstructions(e.target.value)}
-                      placeholder="e.g. Ask for Amina at the side entrance"
+                      placeholder={tp("e.g. Ask for Amina at the side entrance")}
                       maxLength={1000}
                       rows={2}
                     />
                   </div>
 
                   <div className="grid gap-2">
-                    <Label>Opening hours</Label>
+                    <Label>{tp("Opening hours")}</Label>
                     {/* Guidance, not a booking system: shoppers turn up while
                         you are open, so nothing is validated against these. */}
                     <div className="space-y-1.5">
@@ -440,7 +433,7 @@ export function LocationFormDialog({
                                 )
                               }
                             />
-                            {WEEKDAYS[hours.weekday]}
+                            {tp(WEEKDAYS[hours.weekday])}
                           </label>
                           <Input
                             type="time"

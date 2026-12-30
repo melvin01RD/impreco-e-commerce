@@ -29,6 +29,7 @@ import {
   type DemoCredential,
   type OAuthEnabled,
 } from "@/components/auth/login-form";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface LoginPageProps {
   /** Resolved on the server so the buttons render in the initial HTML. */
@@ -38,6 +39,7 @@ interface LoginPageProps {
 }
 
 function LoginContent({ oauthEnabled, demoCredentials }: LoginPageProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const params = useParams();
   const locale = params.locale as string;
@@ -167,10 +169,10 @@ function LoginContent({ oauthEnabled, demoCredentials }: LoginPageProps) {
         <Card className="h-fit gap-3 px-2 py-4 shadow-lg">
           <CardHeader className="px-2 gap-1 text-center lg:text-left">
             <CardTitle className="text-base font-semibold">
-              Demo account login credentials
+              {tp("Demo account login credentials")}
             </CardTitle>
             <CardDescription>
-              Select a role to fill the login form.
+              {tp("Select a role to fill the login form.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="px-2">
@@ -183,11 +185,12 @@ function LoginContent({ oauthEnabled, demoCredentials }: LoginPageProps) {
 }
 
 function LoginFallback() {
+  const tp = useStorePhrase();
   return (
     <Card className="shadow-lg">
       <CardContent className="flex flex-col items-center justify-center py-12">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mb-4" />
-        <p className="text-muted-foreground">Loading...</p>
+        <p className="text-muted-foreground">{tp("Loading...")}</p>
       </CardContent>
     </Card>
   );

@@ -37,6 +37,7 @@ import {
 import { useCurrency } from "@/providers/currency-provider";
 import { cn } from "@/lib/utils";
 import { isLoyaltyEnabled } from "@/lib/customers/loyalty";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export interface StaffRecentOrder {
   _id: string;
@@ -237,6 +238,7 @@ export function StaffDashboardContent({
   showLowStock,
   showLatestCustomers,
 }: StaffDashboardContentProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const { formatPrice } = useCurrency();
 
@@ -438,7 +440,7 @@ export function StaffDashboardContent({
                   <CardContent className="flex items-center justify-between gap-3 p-4">
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-muted-foreground">
-                        {tile.label}
+                        {tp(tile.label)}
                       </p>
                       <p className="mt-1 truncate text-xl font-bold text-foreground">
                         {tile.value}
@@ -479,7 +481,7 @@ export function StaffDashboardContent({
                 <div key={tile.key} className="px-6 py-4">
                   <div className="flex items-center justify-between gap-3">
                     <CardTitle className="text-md font-medium text-foreground/85">
-                      {tile.label}
+                      {tp(tile.label)}
                     </CardTitle>
                     <div
                       className={cn(
@@ -495,7 +497,7 @@ export function StaffDashboardContent({
                       {tile.value}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {tile.description}
+                      {tp(tile.description)}
                     </p>
                   </div>
                 </div>
@@ -533,7 +535,7 @@ export function StaffDashboardContent({
                   <CardContent className="flex items-center justify-between gap-3 p-4">
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-muted-foreground">
-                        {tile.label}
+                        {tp(tile.label)}
                       </p>
                       <p className="mt-1 truncate text-xl font-bold text-foreground">
                         {tile.value}
@@ -643,7 +645,7 @@ export function StaffDashboardContent({
                             </Badge>
                           </TableCell>
                           <TableCell className="text-muted-foreground">
-                            {timeAgo(sale.createdAt, locale)}
+                            {tp(timeAgo(sale.createdAt, locale))}
                           </TableCell>
                           <TableCell className="px-6 text-right font-semibold text-foreground">
                             {formatPrice(sale.total)}
@@ -728,7 +730,7 @@ export function StaffDashboardContent({
                             ? tf("admin.dashboardPage.pc", "Pc")
                             : tf("admin.dashboardPage.pcs", "Pcs")}
                           {" • "}
-                          {timeAgo(order.createdAt, locale)}
+                          {tp(timeAgo(order.createdAt, locale))}
                         </p>
                       </div>
                       <Badge
@@ -1004,7 +1006,7 @@ export function StaffDashboardContent({
                         <p className="truncate text-xs text-muted-foreground">
                           {customer.email || ""}
                           {" • "}
-                          {timeAgo(customer.createdAt, locale)}
+                          {tp(timeAgo(customer.createdAt, locale))}
                         </p>
                       </div>
                       {typeof customer.totalSpent === "number" && (

@@ -33,6 +33,7 @@ import {
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
 import { NumberInput } from "@/components/ui/number-input";
 import { clampDesktopColumns } from "@/lib/storefront/sections/shelf-columns";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type FeaturedCategory = {
   name: string;
@@ -117,6 +118,7 @@ export function HomeProductsSectionInfinite({
   vendor,
   allCategoriesHref = "/categories",
 }: HomeProductsSectionInfiniteProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const safeDesktopColumns = clampDesktopColumns(desktopColumns);
 
@@ -383,7 +385,7 @@ export function HomeProductsSectionInfinite({
           {title ||
             (t.has("home.findFavoriteProducts")
               ? t("home.findFavoriteProducts")
-              : "Find your favorite products.")}
+              : tp("Find your favorite products."))}
         </h2>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 sm:mt-8 sm:gap-4">
@@ -400,7 +402,7 @@ export function HomeProductsSectionInfinite({
                   type="button"
                   className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-button border border-border bg-background px-3.5 text-xs font-semibold text-foreground"
                 >
-                  <span className="max-w-36 truncate">{activeTabName}</span>
+                  <span className="max-w-36 truncate">{activeCategorySlug ? activeTabName : tp(activeTabName)}</span>
                   <ChevronDown
                     className={cn(
                       "h-3.5 w-3.5 transition-transform",
@@ -428,7 +430,7 @@ export function HomeProductsSectionInfinite({
                             : "text-muted-foreground",
                         )}
                       >
-                        <span className="truncate">{tab.name}</span>
+                        <span className="truncate">{tab.slug ? tab.name : tp(tab.name)}</span>
                         {isActive && <Check className="h-4 w-4 shrink-0" />}
                       </button>
                     );
@@ -480,7 +482,7 @@ export function HomeProductsSectionInfinite({
                       : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
                   )}
                 >
-                  {tab.name}
+                  {tp(tab.name)}
                 </button>
               );
             })}
@@ -518,7 +520,7 @@ export function HomeProductsSectionInfinite({
                       )}
                     >
                       <DollarSign className="h-4 w-4" />
-                      Price
+                      {tp("Price")}
                       <ChevronDown className="h-4 w-4" />
                       {hasPriceFilter && (
                         <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1 text-xs font-semibold text-background">
@@ -529,7 +531,7 @@ export function HomeProductsSectionInfinite({
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-80 rounded-md p-4">
                     <div className="space-y-4">
-                      <p className="text-sm font-semibold">Price</p>
+                      <p className="text-sm font-semibold">{tp("Price")}</p>
                       <Slider
                         min={minPriceBound}
                         max={maxPriceBound}
@@ -543,7 +545,7 @@ export function HomeProductsSectionInfinite({
                       />
                       <div className="grid grid-cols-2 gap-3">
                         <label className="space-y-1 text-xs text-muted-foreground">
-                          Min
+                          {tp("Min")}
                           <NumberInput
                             min={minPriceBound}
                             max={priceRange[1]}
@@ -559,7 +561,7 @@ export function HomeProductsSectionInfinite({
                           />
                         </label>
                         <label className="space-y-1 text-xs text-muted-foreground">
-                          Max
+                          {tp("Max")}
                           <NumberInput
                             min={priceRange[0]}
                             max={maxPriceBound}
@@ -587,7 +589,7 @@ export function HomeProductsSectionInfinite({
                     className="text-sm font-medium text-muted-foreground hover:text-foreground"
                     onClick={clearAllFilters}
                   >
-                    Clear
+                    {tp("Clear")}
                   </button>
                 )}
                 <Popover>
@@ -597,7 +599,7 @@ export function HomeProductsSectionInfinite({
                       className="inline-flex h-10 items-center gap-2 rounded-button border border-border px-4 text-sm font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                     >
                       <SlidersHorizontal className="h-4 w-4" />
-                      {currentSortLabel}
+                      {tp(currentSortLabel)}
                       <ChevronDown className="h-4 w-4" />
                     </button>
                   </PopoverTrigger>
@@ -617,7 +619,7 @@ export function HomeProductsSectionInfinite({
                                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                             )}
                           >
-                            {option.label}
+                            {tp(option.label)}
                             {isSelected && <Check className="h-4 w-4" />}
                           </button>
                         );
@@ -652,7 +654,7 @@ export function HomeProductsSectionInfinite({
           <p className="mt-10 text-center text-sm text-muted-foreground">
             {t.has("products.noProducts")
               ? t("products.noProducts")
-              : "No products found."}
+              : tp("No products found.")}
           </p>
         )}
 
@@ -671,7 +673,7 @@ export function HomeProductsSectionInfinite({
           <div className="mt-8 flex justify-center">
             <Button asChild variant="outline">
               <Link href={catalogueHref}>
-                {t.has("common.viewAll") ? t("common.viewAll") : "View all"}
+                {t.has("common.viewAll") ? t("common.viewAll") : tp("View all")}
               </Link>
             </Button>
           </div>
@@ -684,7 +686,7 @@ export function HomeProductsSectionInfinite({
               variant="outline"
               onClick={() => void loadMore()}
             >
-              {t.has("common.retry") ? t("common.retry") : "Try again"}
+              {t.has("common.retry") ? t("common.retry") : tp("Try again")}
             </Button>
           </div>
         )}

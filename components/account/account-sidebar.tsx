@@ -22,6 +22,7 @@ import {
   type AccountStats,
 } from "./account-nav-links";
 import { useAvatarUpload } from "./use-avatar-upload";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 const tierColors: Record<LoyaltyTier, string> = {
   bronze:
@@ -50,6 +51,7 @@ export function AccountSidebar({
   stats = {},
   demoMode,
 }: AccountSidebarProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const pathname = usePathname();
   const { user } = useAuth();
@@ -189,7 +191,7 @@ export function AccountSidebar({
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="font-semibold text-sm truncate">
-              {user?.name || "Guest"}
+              {user?.name || tp("Guest")}
             </h3>
             <p className="text-xs text-muted-foreground truncate">
               {user?.email}

@@ -24,6 +24,7 @@ import { MediaUploader } from "@/components/ui/media-uploader";
 import { Switch } from "@/components/ui/switch";
 import { USER_ACCOUNT_STATUS, VENDOR_STATUS } from "@/config/app.config";
 import type { VendorFormValues, VendorTabProps } from "../vendor-detail-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const VENDOR_IMAGE_ACCEPT = ".jpg,.jpeg,.png,.webp";
 const VENDOR_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
@@ -34,16 +35,17 @@ export function ProfileTab({
   readOnly,
   replacedAddressCountry,
 }: VendorTabProps) {
+  const tp = useOfficePhrase();
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle>Store Profile</CardTitle>
-          <CardDescription>Public storefront details</CardDescription>
+          <CardTitle>{tp("Store Profile")}</CardTitle>
+          <CardDescription>{tp("Public storefront details")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="storeName">Store name *</Label>
+            <Label htmlFor="storeName">{tp("Store name *")}</Label>
             <Input
               id="storeName"
               value={form.storeName}
@@ -52,7 +54,7 @@ export function ProfileTab({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="slug">Store slug</Label>
+            <Label htmlFor="slug">{tp("Store slug")}</Label>
             <Input
               id="slug"
               value={form.slug}
@@ -62,7 +64,7 @@ export function ProfileTab({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{tp("Description")}</Label>
             <Textarea
               id="description"
               value={form.description}
@@ -73,7 +75,7 @@ export function ProfileTab({
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Store logo</Label>
+              <Label>{tp("Store logo")}</Label>
               <MediaUploader
                 value={
                   form.logo
@@ -110,7 +112,7 @@ export function ProfileTab({
               />
             </div>
             <div className="space-y-2">
-              <Label>Store banner</Label>
+              <Label>{tp("Store banner")}</Label>
               <MediaUploader
                 value={
                   form.banner
@@ -152,41 +154,41 @@ export function ProfileTab({
 
       <Card>
         <CardHeader>
-          <CardTitle>Store Address</CardTitle>
+          <CardTitle>{tp("Store Address")}</CardTitle>
           <CardDescription>
-            Physical or registered address of the store
+            {tp("Physical or registered address of the store")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="vendor-address-street">Street</Label>
+            <Label htmlFor="vendor-address-street">{tp("Street")}</Label>
             <Input
               id="vendor-address-street"
               value={form.addressStreet}
               onChange={(e) => setField("addressStreet", e.target.value)}
-              placeholder="House, road, area"
+              placeholder={tp("House, road, area")}
               disabled={readOnly}
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="vendor-address-city">City</Label>
+              <Label htmlFor="vendor-address-city">{tp("City")}</Label>
               <Input
                 id="vendor-address-city"
                 value={form.addressCity}
                 onChange={(e) => setField("addressCity", e.target.value)}
-                placeholder="City"
+                placeholder={tp("City")}
                 disabled={readOnly}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="vendor-address-state">State</Label>
+              <Label htmlFor="vendor-address-state">{tp("State")}</Label>
               <Input
                 id="vendor-address-state"
                 value={form.addressState}
                 onChange={(e) => setField("addressState", e.target.value)}
-                placeholder="State"
+                placeholder={tp("State")}
                 disabled={readOnly}
               />
             </div>
@@ -194,17 +196,17 @@ export function ProfileTab({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="vendor-address-postal">Postal code</Label>
+              <Label htmlFor="vendor-address-postal">{tp("Postal code")}</Label>
               <Input
                 id="vendor-address-postal"
                 value={form.addressPostalCode}
                 onChange={(e) => setField("addressPostalCode", e.target.value)}
-                placeholder="Postal code"
+                placeholder={tp("Postal code")}
                 disabled={readOnly}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="vendor-address-country">Country</Label>
+              <Label htmlFor="vendor-address-country">{tp("Country")}</Label>
               <CountrySelect
                 id="vendor-address-country"
                 value={form.addressCountry}
@@ -212,14 +214,14 @@ export function ProfileTab({
                 // Where the seller is, not where the store delivers.
                 lockedHint={false}
                 replacedCountry={replacedAddressCountry}
-                placeholder="Select country"
+                placeholder={tp("Select country")}
                 disabled={readOnly}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="vendor-address-phone">Phone</Label>
+            <Label htmlFor="vendor-address-phone">{tp("Phone")}</Label>
             <Input
               id="vendor-address-phone"
               value={form.addressPhone}
@@ -233,12 +235,12 @@ export function ProfileTab({
 
       <Card>
         <CardHeader>
-          <CardTitle>Owner Account</CardTitle>
-          <CardDescription>User account linked to this vendor</CardDescription>
+          <CardTitle>{tp("Owner Account")}</CardTitle>
+          <CardDescription>{tp("User account linked to this vendor")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="ownerName">Owner name *</Label>
+            <Label htmlFor="ownerName">{tp("Owner name *")}</Label>
             <Input
               id="ownerName"
               value={form.ownerName}
@@ -247,7 +249,7 @@ export function ProfileTab({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="ownerEmail">Owner email *</Label>
+            <Label htmlFor="ownerEmail">{tp("Owner email *")}</Label>
             <Input
               id="ownerEmail"
               type="email"
@@ -257,7 +259,7 @@ export function ProfileTab({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="ownerPhone">Owner phone</Label>
+            <Label htmlFor="ownerPhone">{tp("Owner phone")}</Label>
             <Input
               id="ownerPhone"
               value={form.ownerPhone}
@@ -270,8 +272,8 @@ export function ProfileTab({
 
       <Card>
         <CardHeader>
-          <CardTitle>Status</CardTitle>
-          <CardDescription>Approval and account state</CardDescription>
+          <CardTitle>{tp("Status")}</CardTitle>
+          <CardDescription>{tp("Approval and account state")}</CardDescription>
         </CardHeader>
         {/* Paired rows rather than one column of narrow controls: the two
             statuses are read together (a suspended store with an active owner
@@ -279,7 +281,7 @@ export function ProfileTab({
         <CardContent className="space-y-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="vendor-status">Vendor status</Label>
+              <Label htmlFor="vendor-status">{tp("Vendor status")}</Label>
               <Select
                 value={form.status}
                 disabled={readOnly}
@@ -292,28 +294,28 @@ export function ProfileTab({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={VENDOR_STATUS.PENDING}>Pending</SelectItem>
+                  <SelectItem value={VENDOR_STATUS.PENDING}>{tp("Pending")}</SelectItem>
                   <SelectItem
                     value={VENDOR_STATUS.PAYMENT_REQUIRED}
                     disabled={form.status !== VENDOR_STATUS.PAYMENT_REQUIRED}
                   >
-                    Payment Required
+                    {tp("Payment Required")}
                   </SelectItem>
                   <SelectItem value={VENDOR_STATUS.APPROVED}>
-                    Approved
+                    {tp("Approved")}
                   </SelectItem>
                   <SelectItem value={VENDOR_STATUS.SUSPENDED}>
-                    Suspended
+                    {tp("Suspended")}
                   </SelectItem>
                   <SelectItem value={VENDOR_STATUS.REJECTED}>
-                    Rejected
+                    {tp("Rejected")}
                   </SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="owner-status">Owner account status</Label>
+              <Label htmlFor="owner-status">{tp("Owner account status")}</Label>
               <Select
                 value={form.userStatus}
                 disabled={readOnly}
@@ -326,13 +328,13 @@ export function ProfileTab({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={USER_ACCOUNT_STATUS.ACTIVE}>
-                    Active
+                    {tp("Active")}
                   </SelectItem>
                   <SelectItem value={USER_ACCOUNT_STATUS.INACTIVE}>
-                    Inactive
+                    {tp("Inactive")}
                   </SelectItem>
                   <SelectItem value={USER_ACCOUNT_STATUS.BANNED}>
-                    Banned
+                    {tp("Banned")}
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -341,20 +343,18 @@ export function ProfileTab({
 
           {form.status === VENDOR_STATUS.REJECTED ? (
             <div className="space-y-2">
-              <Label htmlFor="rejection-reason">Rejection reason</Label>
+              <Label htmlFor="rejection-reason">{tp("Rejection reason")}</Label>
               <Textarea
                 id="rejection-reason"
                 value={form.rejectionReason}
                 onChange={(e) => setField("rejectionReason", e.target.value)}
-                placeholder="What the applicant needs to fix before applying again"
+                placeholder={tp("What the applicant needs to fix before applying again")}
                 maxLength={1000}
                 rows={3}
                 disabled={readOnly}
               />
               <p className="text-xs text-muted-foreground">
-                Shown to the applicant on the become-a-vendor page, in the
-                rejection email and in their notification. They can update
-                their details and apply again.
+                {tp("Shown to the applicant on the become-a-vendor page, in the rejection email and in their notification. They can update their details and apply again.")}
               </p>
             </div>
           ) : null}
@@ -372,12 +372,10 @@ export function ProfileTab({
                 className="flex items-center gap-1.5 font-medium"
               >
                 <BadgeCheck className="h-4 w-4 text-emerald-600" />
-                Verified vendor
+                {tp("Verified vendor")}
               </Label>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Shows the green “Verified vendor” badge on this store&apos;s
-                public page. Award it once you have checked the seller&apos;s
-                documents and identity — it is never granted automatically.
+                {tp("Shows the green “Verified vendor” badge on this store's public page. Award it once you have checked the seller's documents and identity — it is never granted automatically.")}
               </p>
             </div>
             <Switch
@@ -400,7 +398,7 @@ export function ProfileTab({
               different heights. */}
           <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="commission">Commission %</Label>
+              <Label htmlFor="commission">{tp("Commission %")}</Label>
               <NumberInput
                 id="commission"
                 min={0}
@@ -414,7 +412,7 @@ export function ProfileTab({
 
             <div className="space-y-2">
               <Label htmlFor="codCollectedBy">
-                Cash on delivery collected by
+                {tp("Cash on delivery collected by")}
               </Label>
               <Select
                 value={form.codCollectedBy}
@@ -425,12 +423,12 @@ export function ProfileTab({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="inherit">Store default</SelectItem>
+                  <SelectItem value="inherit">{tp("Store default")}</SelectItem>
                   <SelectItem value="vendor">
-                    The vendor (their own fleet)
+                    {tp("The vendor (their own fleet)")}
                   </SelectItem>
                   <SelectItem value="platform">
-                    The store (our courier)
+                    {tp("The store (our courier)")}
                   </SelectItem>
                 </SelectContent>
               </Select>

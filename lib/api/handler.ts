@@ -19,6 +19,7 @@ import {
   AuthorizationError,
 } from "@/lib/api/errors";
 import { getDemoModeMutationResponse } from "@/lib/demo-mode";
+import { localizeApiResponse } from "@/lib/i18n/phrases/request";
 
 /**
  * Route-handler wrapper that owns the boilerplate every API route repeats:
@@ -145,7 +146,7 @@ export function withApi<TParams = Record<string, never>>(
   options: WithApiOptions,
   handler: (ctx: AuthedApiContext<TParams>) => Promise<NextResponse | Response>,
 ): RouteHandler<TParams> {
-  return async (request, context) => {
+  const run: RouteHandler<TParams> = async (request, context) => {
     try {
       let session: ApiSession | null = null;
       let staff: StaffGrants | undefined;
@@ -214,4 +215,8 @@ export function withApi<TParams = Record<string, never>>(
       return handleApiError(error);
     }
   };
+  // Success notices and refusals alike are written in English in the routes;
+  // the caller reads them in the store's language.
+  return async (request, context) =>
+    localizeApiResponse(await run(request, context), request);
 }

@@ -21,6 +21,7 @@ import {
   auditCatalogUpdate,
   LOCATION_AUDIT,
 } from "@/lib/catalog/catalog-audit";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -32,7 +33,7 @@ interface RouteParams {
  * id, which is exactly what scoping these away is meant to prevent.
  */
 
-export async function GET(request: Request, { params }: RouteParams) {
+async function getHandler(request: Request, { params }: RouteParams) {
   try {
     const authResult = await requireScope("read");
     if (!authResult.ok) return authResult.response;
@@ -64,7 +65,7 @@ export async function GET(request: Request, { params }: RouteParams) {
   }
 }
 
-export async function PUT(request: NextRequest, { params }: RouteParams) {
+async function putHandler(request: NextRequest, { params }: RouteParams) {
   try {
     const authResult = await requireScope("write");
     if (!authResult.ok) return authResult.response;
@@ -193,7 +194,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: RouteParams) {
+async function deleteHandler(request: NextRequest, { params }: RouteParams) {
   try {
     const authResult = await requireScope("write");
     if (!authResult.ok) return authResult.response;
@@ -329,3 +330,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     );
   }
 }
+
+export const GET = withLocalizedMessages(getHandler);
+export const PUT = withLocalizedMessages(putHandler);
+export const DELETE = withLocalizedMessages(deleteHandler);

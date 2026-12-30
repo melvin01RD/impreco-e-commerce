@@ -3,6 +3,8 @@
  * Using Nodemailer with SMTP (Gmail compatible)
  */
 
+import { localizeEmailHtml, localizeEmailText } from "@/lib/i18n/phrases/messages";
+import { getStoreLocale } from "@/lib/i18n/phrases/request";
 import { createHash } from "node:crypto";
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
@@ -368,12 +370,34 @@ interface SendEmailOptions {
    * unique index, so a store whose index was never built still holds.
    */
   dedupeKey?: string;
+  /** The language to write the email in; the store's own by default. */
+  locale?: string;
   /**
    * Tries before the job is marked failed (4 by default). The settings page's
    * test email sends once: a test that failed and then went out by itself
    * half an hour later said nothing about the settings being tested.
    */
   maxAttempts?: number;
+}
+
+/**
+ * The templates are written in English; every email leaves through here in the
+ * language of the store. What a merchant or a shopper typed stays as it is.
+ */
+async function inReadersLanguage<T extends SendEmailOptions>(options: T): Promise<T> {
+  try {
+    await connectDB();
+    const locale = options.locale ?? (await getStoreLocale());
+    return {
+      ...options,
+      subject: localizeEmailText(options.subject, locale),
+      html: localizeEmailHtml(options.html, locale),
+      ...(options.text ? { text: localizeEmailText(options.text, locale) } : {}),
+    };
+  } catch (error) {
+    console.error("Email left in English:", sanitizeEmailError(error));
+    return options;
+  }
 }
 
 /**
@@ -389,9 +413,10 @@ export async function sendEmail(options: SendEmailOptions): Promise<boolean> {
  * shows it where the admin is looking, instead of pointing at the log.
  */
 export async function sendEmailWithOutcome(
-  options: SendEmailOptions,
+  original: SendEmailOptions,
 ): Promise<{ sent: boolean; error?: string }> {
   try {
+    const options = await inReadersLanguage(original);
     await connectDB();
     const settings = options.settings;
     // A store that never set up SMTP has opted out of email: queueing would
@@ -485,9 +510,10 @@ export async function readEmailDelivery(jobId: string): Promise<EmailDeliveryOut
  * a duplicate, sent or not).
  */
 export async function queueEmailWithEvidence(
-  options: SendEmailOptions & { dedupeKey: string },
+  original: SendEmailOptions & { dedupeKey: string },
 ): Promise<EmailDeliveryOutcome> {
   await connectDB();
+  const options = await inReadersLanguage(original);
   const settings = options.settings;
   if (!isEmailDeliveryConfigured(settings ?? (await getSettings()))) {
     return { status: "unconfigured" };

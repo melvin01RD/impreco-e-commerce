@@ -77,6 +77,7 @@ import { ColorField, FieldRow, SwitchRow } from "@/components/admin/online-store
 import { FooterBuilderSkeleton } from "@/components/admin/online-store/online-store-skeletons";
 import { setNestedValue } from "@/components/admin/online-store/set-nested-value";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type SettingsPayload = {
   success?: boolean;
@@ -161,6 +162,7 @@ function areFootersEqual(a: FooterSettings, b: FooterSettings) {
 }
 
 export function FooterBuilder() {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.footerCms");
   // New-key guard: these labels post-date several locale files.
   const tf = useFallbackTranslator(t);
@@ -1015,7 +1017,7 @@ export function FooterBuilder() {
                 />
               </FieldRow>
               {socialFields.map((field) => (
-                <FieldRow key={field.key} label={field.label}>
+                <FieldRow key={field.key} label={tp(field.label)}>
                   <Input
                     value={footer.social.links[field.key]}
                     placeholder="https://"
@@ -1360,6 +1362,7 @@ function SourceOptions({
   store: { title: string; description: string };
   custom: { title: string; description: string };
 }) {
+  const tp = useOfficePhrase();
   const options = [
     { source: "store", ...store },
     { source: "custom", ...custom },
@@ -1389,9 +1392,9 @@ function SourceOptions({
             className="mt-0.5"
           />
           <span className="space-y-1">
-            <span className="block text-sm font-medium">{option.title}</span>
+            <span className="block text-sm font-medium">{tp(option.title)}</span>
             <span className="block text-xs leading-5 text-muted-foreground">
-              {option.description}
+              {tp(option.description)}
             </span>
           </span>
         </label>

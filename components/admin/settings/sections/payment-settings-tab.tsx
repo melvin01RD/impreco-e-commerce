@@ -44,6 +44,7 @@ import { useClientValue } from "@/hooks/use-client-value";
 import { DEFAULT_CURRENCY } from "@/config/branding.config";
 import { StickySaveFooter } from "./sticky-save-footer";
 import { SettingsTabHeader } from "./settings-tab-header";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type ProviderId =
   | "stripe"
@@ -66,6 +67,7 @@ export function PaymentSettingsTab(props: {
   onTestConnection: (provider: ProviderId) => void | Promise<unknown>;
   onRegisterPesapalIpn: () => void | Promise<unknown>;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const {
     settings,
@@ -401,7 +403,7 @@ export function PaymentSettingsTab(props: {
         {/* Razorpay */}
         <ProviderCard
           logo={<RazorpayLogo />}
-          title="Razorpay"
+          title={tp("Razorpay")}
           description={t("admin.settings.payment.razorpay.description")}
           enabled={razorpay?.enabled ?? false}
           onToggle={(c) => updateNestedField("payment.razorpay.enabled", c)}
@@ -476,7 +478,7 @@ export function PaymentSettingsTab(props: {
         {/* Paystack */}
         <ProviderCard
           logo={<PaystackLogo />}
-          title="Paystack"
+          title={tp("Paystack")}
           description={t("admin.settings.payment.paystack.description")}
           enabled={paystack?.enabled ?? false}
           onToggle={(c) => updateNestedField("payment.paystack.enabled", c)}
@@ -532,7 +534,7 @@ export function PaymentSettingsTab(props: {
         {/* Pesapal */}
         <ProviderCard
           logo={<PesapalLogo />}
-          title="Pesapal"
+          title={tp("Pesapal")}
           description={t("admin.settings.payment.pesapal.description")}
           enabled={pesapal?.enabled ?? false}
           onToggle={(checked) =>
@@ -658,7 +660,7 @@ export function PaymentSettingsTab(props: {
         {/* ioTec Pay */}
         <ProviderCard
           logo={<IotecLogo />}
-          title="ioTec Pay"
+          title={tp("ioTec Pay")}
           description={t("admin.settings.payment.iotec.description")}
           enabled={iotec?.enabled ?? false}
           onToggle={(checked) =>
@@ -764,7 +766,7 @@ export function PaymentSettingsTab(props: {
         {/* Orange Money */}
         <ProviderCard
           logo={<OrangeMoneyLogo />}
-          title="Orange Money"
+          title={tp("Orange Money")}
           description={t("admin.settings.payment.orangeMoney.description")}
           enabled={orangeMoney?.enabled ?? false}
           onToggle={(checked) =>
@@ -903,7 +905,7 @@ export function PaymentSettingsTab(props: {
         {/* MTN MoMo */}
         <ProviderCard
           logo={<MtnMomoLogo />}
-          title="MTN Mobile Money"
+          title={tp("MTN Mobile Money")}
           description={t("admin.settings.payment.mtnMomo.description")}
           enabled={mtnMomo?.enabled ?? false}
           onToggle={(checked) =>
@@ -1175,7 +1177,7 @@ export function PaymentSettingsTab(props: {
                 onChange={(e) =>
                   updateNestedField("payment.turnstile.siteKey", e.target.value)
                 }
-                placeholder="0x4AAAAAAA..."
+                placeholder={tp("0x4AAAAAAA...")}
                 autoComplete="off"
               />
             </div>

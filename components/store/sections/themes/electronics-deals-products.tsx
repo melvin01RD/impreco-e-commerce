@@ -25,6 +25,7 @@ import type { StorefrontProductCard } from "@/lib/products/storefront-product-ca
 import { getPurchasableQuantity } from "@/lib/products/stock-policy";
 import type { DealLayout } from "@/lib/storefront/sections/deal-layouts";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /** Under this many left, the count is worth saying. */
 const LOW_STOCK = 10;
@@ -173,6 +174,7 @@ function SmallDealCard({
   stacked: boolean;
   sizes: string;
 }) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const { formatPrice } = useCurrency();
   const href = `/products/${product.slug}`;
@@ -270,7 +272,7 @@ function SmallDealCard({
             <p className="text-[10.5px] font-semibold leading-none text-(--store-sale,#e11d48)">
               {t.has("home.dealsOnlyLeft")
                 ? t("home.dealsOnlyLeft", { count: left })
-                : `Only ${left} left`}
+                : tp("Only {left} left", { left })}
             </p>
           ) : null}
           {/* The card's image and name already lead to the product; on a
@@ -298,6 +300,7 @@ function FeaturedDealCard({
   showStock: boolean;
   image: DealImageStyle;
 }) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const router = useRouter();
   const { currency, formatPrice } = useCurrency();
@@ -531,7 +534,7 @@ function FeaturedDealCard({
                 <span className="size-1.5 rounded-full bg-current" aria-hidden />
                 {t.has("home.dealsOnlyLeft")
                   ? t("home.dealsOnlyLeft", { count: left })
-                  : `Only ${left} left`}
+                  : tp("Only {left} left", { left })}
               </span>
             ) : null}
           </div>
@@ -553,7 +556,7 @@ function FeaturedDealCard({
               <p className="text-[12.5px] font-semibold text-[#15803d] @[820px]:text-[14px]">
                 {t.has("home.dealsYouSave")
                   ? t("home.dealsYouSave", { amount: formatPrice(savings) })
-                  : `You save ${formatPrice(savings)}`}
+                  : tp("You save {savings}", { savings: formatPrice(savings) })}
               </p>
             ) : null}
           </div>

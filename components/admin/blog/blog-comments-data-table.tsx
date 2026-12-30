@@ -22,6 +22,8 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce-table-header";
 import { apiClient } from "@/lib/api/client";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface Comment {
   _id: string;
@@ -35,6 +37,7 @@ interface Comment {
 }
 
 export function BlogCommentsDataTable({ locale }: { locale: string }) {
+  const tp = useOfficePhrase();
   const { confirm } = useConfirmation();
   const [isLoading, setIsLoading] = useState(true);
   const [items, setItems] = useState<Comment[]>([]);
@@ -66,7 +69,7 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
         totalPages: data.pagination.totalPages,
       }));
     } catch {
-      toast.error("Failed to load comments");
+      toast.error(tp("Failed to load comments"));
     } finally {
       setIsLoading(false);
     }
@@ -83,10 +86,10 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
     async (c: Comment, status: string) => {
       try {
         await apiClient.put(`/api/blog-comments/${c._id}`, { status });
-        toast.success("Updated");
+        toast.success(tp("Updated"));
         fetchItems();
       } catch {
-        toast.error("Failed");
+        toast.error(tp("Failed"));
       }
     },
     [fetchItems],
@@ -95,19 +98,19 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
   const handleDelete = useCallback(
     async (c: Comment) => {
       const ok = await confirm({
-        title: "Delete comment?",
-        description: "This cannot be undone.",
-        confirmText: "Delete",
-        cancelText: "Cancel",
+        title: tp("Delete comment?"),
+        description: tp("This cannot be undone."),
+        confirmText: tp("Delete"),
+        cancelText: tp("Cancel"),
         variant: "destructive",
       });
       if (!ok) return;
       try {
         await apiClient.delete(`/api/blog-comments/${c._id}`);
-        toast.success("Deleted");
+        toast.success(tp("Deleted"));
         fetchItems();
       } catch {
-        toast.error("Failed");
+        toast.error(tp("Failed"));
       }
     },
     [confirm, fetchItems],
@@ -121,7 +124,7 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
         ),
       );
       setSelected([]);
-      toast.success(`${comments.length} comment(s) updated`);
+      toast.success(tp("{count} comment(s) updated", { count: comments.length }));
       fetchItems();
     },
     [fetchItems],
@@ -130,10 +133,10 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
   const bulkDelete = useCallback(
     async (comments: Comment[]) => {
       const ok = await confirm({
-        title: "Delete selected?",
-        description: `${comments.length} comment(s) will be removed.`,
-        confirmText: "Delete",
-        cancelText: "Cancel",
+        title: tp("Delete selected?"),
+        description: tp("{count} comment(s) will be removed.", { count: comments.length }),
+        confirmText: tp("Delete"),
+        cancelText: tp("Cancel"),
         variant: "destructive",
       });
       if (!ok) return;
@@ -141,7 +144,7 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
         comments.map((c) => apiClient.delete(`/api/blog-comments/${c._id}`)),
       );
       setSelected([]);
-      toast.success("Deleted");
+      toast.success(tp("Deleted"));
       fetchItems();
     },
     [confirm, fetchItems],
@@ -151,7 +154,7 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
     () => [
       {
         id: "author",
-        header: "Author",
+        header: tp("Author"),
         cell: (row) => (
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{row.authorName}</p>
@@ -164,7 +167,7 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
       },
       {
         id: "content",
-        header: "Comment",
+        header: tp("Comment"),
         cell: (row) => (
           <p className="line-clamp-2 text-sm text-foreground/90">{row.content}</p>
         ),
@@ -172,7 +175,7 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
       },
       {
         id: "post",
-        header: "On post",
+        header: tp("On post"),
         cell: (row) => {
           const p = row.postId;
           if (typeof p === "string") return <span>—</span>;
@@ -183,7 +186,7 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
               target="_blank"
               rel="noreferrer"
             >
-              {p.title || "View"}
+              {p.title || tp("View")}
               <ExternalLink className="h-3 w-3" />
             </a>
           );
@@ -192,7 +195,7 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
       },
       {
         id: "status",
-        header: "Status",
+        header: tp("Status"),
         cell: (row) => (
           <Badge
             variant={
@@ -211,10 +214,10 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
       },
       {
         id: "date",
-        header: "Date",
+        header: tp("Date"),
         cell: (row) => (
           <span className="text-xs text-muted-foreground">
-            {new Date(row.createdAt).toLocaleDateString()}
+            {new Date(row.createdAt).toLocaleDateString(readerLocale())}
           </span>
         ),
         className: "w-[120px]",
@@ -225,17 +228,17 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
 
   const tabs = useMemo<DataTableTab[]>(
     () => [
-      { id: "all", label: "All" },
-      { id: "pending", label: "Pending" },
-      { id: "approved", label: "Approved" },
-      { id: "spam", label: "Spam" },
-      { id: "trash", label: "Trash" },
+      { id: "all", label: tp("All") },
+      { id: "pending", label: tp("Pending") },
+      { id: "approved", label: tp("Approved") },
+      { id: "spam", label: tp("Spam") },
+      { id: "trash", label: tp("Trash") },
     ],
     [],
   );
 
   const tableHeader = useMemo(
-    () => buildAdminCommerceTableHeader({ title: "Comments" }),
+    () => buildAdminCommerceTableHeader({ title: tp("Comments") }),
     [],
   );
 
@@ -243,21 +246,21 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
     () => [
       {
         id: "approve",
-        label: "Approve",
+        label: tp("Approve"),
         icon: <CheckCircle2 className="h-4 w-4" />,
         variant: "outline",
         onClick: (c) => bulkUpdate(c, "approved"),
       },
       {
         id: "spam",
-        label: "Mark as spam",
+        label: tp("Mark as spam"),
         icon: <ShieldOff className="h-4 w-4" />,
         variant: "outline",
         onClick: (c) => bulkUpdate(c, "spam"),
       },
       {
         id: "delete",
-        label: "Delete",
+        label: tp("Delete"),
         icon: <Trash2 className="h-4 w-4" />,
         variant: "destructive",
         onClick: bulkDelete,
@@ -272,7 +275,7 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
       if (row.status !== "approved") {
         actions.push({
           id: "approve",
-          label: "Approve",
+          label: tp("Approve"),
           icon: <CheckCircle2 className="h-4 w-4" />,
           onClick: () => updateStatus(row, "approved"),
         });
@@ -280,7 +283,7 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
       if (row.status !== "pending") {
         actions.push({
           id: "pending",
-          label: "Mark pending",
+          label: tp("Mark pending"),
           icon: <XCircle className="h-4 w-4" />,
           onClick: () => updateStatus(row, "pending"),
         });
@@ -288,14 +291,14 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
       if (row.status !== "spam") {
         actions.push({
           id: "spam",
-          label: "Mark as spam",
+          label: tp("Mark as spam"),
           icon: <ShieldOff className="h-4 w-4" />,
           onClick: () => updateStatus(row, "spam"),
         });
       }
       actions.push({
         id: "delete",
-        label: "Delete",
+        label: tp("Delete"),
         icon: <Trash2 className="h-4 w-4" />,
         variant: "destructive",
         onClick: () => handleDelete(row),
@@ -338,7 +341,7 @@ export function BlogCommentsDataTable({ locale }: { locale: string }) {
       rowActions={rowActions}
       rowActionsHeader="Actions"
       rowActionsVariant="inline"
-      emptyMessage="No comments to review."
+      emptyMessage={tp("No comments to review.")}
       emptyIcon={<MessageCircle className="h-8 w-8" />}
     />
   );

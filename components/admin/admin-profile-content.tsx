@@ -50,6 +50,7 @@ import {
   normalizeDemoModeState,
 } from "@/lib/demo-mode-shared";
 import { apiClient, ApiClientError } from "@/lib/api/client";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -91,6 +92,7 @@ interface AdminProfileContentProps {
 export function AdminProfileContent({
   allowEmailEdit = false,
 }: AdminProfileContentProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
@@ -135,7 +137,7 @@ export function AdminProfileContent({
         }>("/api/user/profile");
         const userData = data?.user;
         if (!userData) {
-          throw new Error("Failed to load");
+          throw new Error(tp("Failed to load"));
         }
         const loadedDemoMode = data?.demoMode;
         setDemoMode(normalizeDemoModeState(loadedDemoMode));
@@ -151,7 +153,7 @@ export function AdminProfileContent({
         });
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Failed to load profile"
+          error instanceof Error ? error.message : tp("Failed to load profile")
         );
       } finally {
         setIsLoading(false);
@@ -170,7 +172,7 @@ export function AdminProfileContent({
     if (!file) return;
     const fileSizeMB = (file.size / 1024 / 1024).toFixed(1);
     if (!file.type.startsWith("image/")) {
-      toast.error(`"${file.name}" is not an image file. Please select an image.`);
+      toast.error(tp("\"{name}\" is not an image file. Please select an image.", { name: file.name }));
       return;
     }
     setIsUploadingAvatar(true);
@@ -190,13 +192,13 @@ export function AdminProfileContent({
             ? uploadJson.errors.join(", ")
             : uploadJson?.message;
         throw new Error(
-          serverError || `Upload failed for ${file.name} (${fileSizeMB}MB)`,
+          serverError || tp("Upload failed for {name} ({fileSizeMB}MB)", { name: file.name, fileSizeMB }),
         );
       }
       const items = Array.isArray(uploadJson.data) ? uploadJson.data : [];
       const url = items[0]?.url;
       if (!url) {
-        throw new Error("Upload succeeded but no file URL was returned");
+        throw new Error(tp("Upload succeeded but no file URL was returned"));
       }
 
       await apiClient.put("/api/user/profile", { image: url });
@@ -312,7 +314,7 @@ export function AdminProfileContent({
             newPassword: data.newPassword,
           },
         );
-        toast.success(result.message || "Password changed successfully");
+        toast.success(result.message || tp("Password changed successfully"));
         passwordForm.reset();
       } catch (error) {
         if (error instanceof ApiClientError) {
@@ -332,7 +334,7 @@ export function AdminProfileContent({
         throw error;
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "An error occurred");
+      toast.error(error instanceof Error ? error.message : tp("An error occurred"));
     } finally {
       setIsChangingPassword(false);
     }
@@ -400,8 +402,8 @@ export function AdminProfileContent({
       />
 
       {isDemoMode && (
-        <WarningBanner icon={LockKeyhole} title="Demo mode">
-          {demoMode.message}
+        <WarningBanner icon={LockKeyhole} title={tp("Demo mode")}>
+          {tp(demoMode.message)}
         </WarningBanner>
       )}
 

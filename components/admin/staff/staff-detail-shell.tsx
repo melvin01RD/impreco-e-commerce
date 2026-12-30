@@ -49,6 +49,7 @@ import { OrdersTab } from "./tabs/orders-tab";
 import { ActivityTab } from "./tabs/activity-tab";
 import { NotesTab } from "./tabs/notes-tab";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface StaffDetailShellProps {
   locale: string;
@@ -110,6 +111,7 @@ export function StaffDetailShell({
   area = "admin",
   readOnly = false,
 }: StaffDetailShellProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const { confirm } = useConfirmation();
 
@@ -207,7 +209,7 @@ export function StaffDetailShell({
         const res = await fetch(`${apiBasePath}/${staffId}`);
         const data = await res.json();
         if (!res.ok || !data.success) {
-          throw new Error(data.message || "Failed to load staff member");
+          throw new Error(data.message || tp("Failed to load staff member"));
         }
         return data.data;
       };
@@ -224,7 +226,7 @@ export function StaffDetailShell({
         `${apiBasePath}/${staffId}/orders?statsOnly=true`,
       );
       const data = await res.json();
-      if (!res.ok || !data.success) throw new Error("Failed to load stats");
+      if (!res.ok || !data.success) throw new Error(tp("Failed to load stats"));
       return data.data.stats as StaffStats;
     };
     return request()
@@ -258,7 +260,7 @@ export function StaffDetailShell({
         toast.error(
           error instanceof Error
             ? error.message
-            : "Failed to load staff member",
+            : tp("Failed to load staff member"),
         );
       })
       .finally(() => {
@@ -348,12 +350,12 @@ export function StaffDetailShell({
   const handleSave = useCallback(async () => {
     if (readOnly) return;
     if (!form.name.trim()) {
-      toast.error("Name is required");
+      toast.error(tp("Name is required"));
       setActiveTab("profile");
       return;
     }
     if (form.permissions.length === 0) {
-      toast.error("Select at least one permission");
+      toast.error(tp("Select at least one permission"));
       setActiveTab("permissions");
       return;
     }
@@ -389,15 +391,15 @@ export function StaffDetailShell({
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to save staff member");
+        throw new Error(data.message || tp("Failed to save staff member"));
       }
 
       applyStaff(data.data);
-      toast.success("Staff member updated successfully");
+      toast.success(tp("Staff member updated successfully"));
       router.refresh();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to save staff member",
+        error instanceof Error ? error.message : tp("Failed to save staff member"),
       );
     } finally {
       if (mountedRef.current) setIsSaving(false);
@@ -407,10 +409,10 @@ export function StaffDetailShell({
   const handleDelete = useCallback(async () => {
     if (readOnly) return;
     const shouldDelete = await confirm({
-      title: "Remove staff member",
+      title: tp("Remove staff member"),
       description:
-        "This will remove staff access and revert the user to a customer account. This action cannot be undone.",
-      confirmText: "Remove",
+        tp("This will remove staff access and revert the user to a customer account. This action cannot be undone."),
+      confirmText: tp("Remove"),
       variant: "destructive",
     });
     if (!shouldDelete) return;
@@ -422,16 +424,16 @@ export function StaffDetailShell({
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to remove staff member");
+        throw new Error(data.message || tp("Failed to remove staff member"));
       }
-      toast.success("Staff member removed successfully");
+      toast.success(tp("Staff member removed successfully"));
       router.push(staffListPath);
       router.refresh();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to remove staff member",
+          : tp("Failed to remove staff member"),
       );
     } finally {
       if (mountedRef.current) setIsDeleting(false);
@@ -447,12 +449,12 @@ export function StaffDetailShell({
       );
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to send invite email");
+        throw new Error(data.message || tp("Failed to send invite email"));
       }
-      toast.success(data.data?.message || "Invite email sent successfully");
+      toast.success(data.data?.message || tp("Invite email sent successfully"));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to send invite email",
+        error instanceof Error ? error.message : tp("Failed to send invite email"),
       );
     } finally {
       if (mountedRef.current) setIsSendingInvite(false);
@@ -469,7 +471,7 @@ export function StaffDetailShell({
         });
         const data = await res.json();
         if (!res.ok || !data.success) {
-          throw new Error(data.message || "Failed to add note");
+          throw new Error(data.message || tp("Failed to add note"));
         }
         if (mountedRef.current) {
           setNoteEntries(
@@ -479,11 +481,11 @@ export function StaffDetailShell({
             })),
           );
         }
-        toast.success("Note added");
+        toast.success(tp("Note added"));
         return true;
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Failed to add note",
+          error instanceof Error ? error.message : tp("Failed to add note"),
         );
         return false;
       }
@@ -497,7 +499,7 @@ export function StaffDetailShell({
       await Promise.all([fetchStaff({ keepEdits: true }), refreshStats()]);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to refresh",
+        error instanceof Error ? error.message : tp("Failed to refresh"),
       );
     } finally {
       if (mountedRef.current) setIsRefreshing(false);
@@ -525,10 +527,10 @@ export function StaffDetailShell({
       .filter(Boolean).length;
 
   const tabs = [
-    { value: "profile", label: "Profile", icon: UserRound },
+    { value: "profile", label: tp("Profile"), icon: UserRound },
     {
       value: "permissions",
-      label: "Permissions",
+      label: tp("Permissions"),
       icon: ShieldCheck,
       count: grantedCount,
     },
@@ -536,21 +538,21 @@ export function StaffDetailShell({
       ? [
           {
             value: "scope",
-            label: "Scope",
+            label: tp("Scope"),
             icon: MapPin,
             count: scopeCount,
           },
         ]
       : []),
-    { value: "orders", label: "Orders", icon: ShoppingBag },
+    { value: "orders", label: tp("Orders"), icon: ShoppingBag },
     // The audit-log endpoint is admin-only, and vendor staff writes are not
     // audited, so the vendor area would only ever show an empty tab.
     ...(area === "admin"
-      ? [{ value: "activity", label: "Activity", icon: History }]
+      ? [{ value: "activity", label: tp("Activity"), icon: History }]
       : []),
     {
       value: "notes",
-      label: "Notes",
+      label: tp("Notes"),
       icon: StickyNote,
       count: noteEntries.length,
     },
@@ -560,12 +562,12 @@ export function StaffDetailShell({
     <div className="mx-auto w-full max-w-6xl space-y-6">
       <AdminFormStickyHeader
         className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
-        title="Staff Details"
-        description="View and update this staff member's profile and access"
+        title={tp("Staff Details")}
+        description={tp("View and update this staff member's profile and access")}
         status={
           isDirty && !readOnly ? (
             <span className="text-xs font-medium text-amber-600">
-              Unsaved changes
+              {tp("Unsaved changes")}
             </span>
           ) : null
         }
@@ -578,7 +580,7 @@ export function StaffDetailShell({
                 disabled={isFetching || isSaving || isDeleting || !isDirty}
               >
                 {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save changes
+                {tp("Save changes")}
               </Button>
             )}
             <Button
@@ -587,12 +589,12 @@ export function StaffDetailShell({
               size="sm"
               onClick={handleManualRefresh}
               disabled={isFetching || isSaving || isDeleting || isRefreshing}
-              title="Reload profile and order figures"
+              title={tp("Reload profile and order figures")}
             >
               <RefreshCw
                 className={cn("h-4 w-4", isRefreshing && "animate-spin")}
               />
-              <span className="sr-only">Refresh</span>
+              <span className="sr-only">{tp("Refresh")}</span>
             </Button>
             {!readOnly && (
               <Button
@@ -601,7 +603,7 @@ export function StaffDetailShell({
                 size="sm"
                 onClick={handleDelete}
                 disabled={isFetching || isSaving || isDeleting}
-                title="Remove staff member"
+                title={tp("Remove staff member")}
                 className="text-destructive hover:text-destructive"
               >
                 {isDeleting ? (
@@ -609,7 +611,7 @@ export function StaffDetailShell({
                 ) : (
                   <Trash2 className="h-4 w-4" />
                 )}
-                <span className="sr-only">Remove staff member</span>
+                <span className="sr-only">{tp("Remove staff member")}</span>
               </Button>
             )}
             <Button
@@ -619,7 +621,7 @@ export function StaffDetailShell({
               onClick={() => router.push(staffListPath)}
               disabled={isSaving || isDeleting}
             >
-              Back to staff
+              {tp("Back to staff")}
             </Button>
           </>
         }
@@ -649,7 +651,7 @@ export function StaffDetailShell({
               icon={tab.icon}
               count={"count" in tab ? tab.count : undefined}
             >
-              {tab.label}
+              {tp(tab.label)}
             </UnderlineTabsTrigger>
           ))}
         </UnderlineTabsList>

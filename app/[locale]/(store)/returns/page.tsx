@@ -4,6 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ReturnPolicyPageView } from "@/components/store/return-policy-page-view";
 import { getStorefrontSettings } from "@/lib/storefront/storefront-settings";
+import { getStorePhrase } from "@/lib/i18n/phrases/server";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -11,12 +12,13 @@ interface PageProps {
 
 // Resolved per request so the description names the store, not this app.
 export async function generateMetadata(): Promise<Metadata> {
+  const tp = await getStorePhrase();
   const { storeName } = await getStorefrontSettings();
 
   return {
-    title: "Return and Refund Policy",
+    title: tp("Return and Refund Policy"),
     // No exchanges: the store does not offer them.
-    description: `Learn how returns, refunds, eligibility, and refund timing work at ${storeName}.`,
+    description: tp("Learn how returns, refunds, eligibility, and refund timing work at {storeName}.", { storeName }),
   };
 }
 

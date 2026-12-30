@@ -5,6 +5,7 @@ import { createTSafe } from "@/components/admin/online-store/t-safe";
 import { ApiClientError, apiClient } from "@/lib/api/client";
 import { useStoreBuilderScope } from "./builder-scope";
 import { RemoteSelect } from "./remote-select";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface CollectionOption {
   _id: string;
@@ -38,7 +39,7 @@ export function CollectionSelect({
   ariaLabel?: string;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   // A vendor's builder offers the collections its products are in — one
   // list, searched here — instead of the marketplace's paged admin list.
   const scope = useStoreBuilderScope();

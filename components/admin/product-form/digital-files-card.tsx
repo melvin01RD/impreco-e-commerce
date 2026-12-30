@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { NumberInput } from "@/components/ui/number-input";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export type DigitalAssetItem = {
   _id: string;
@@ -74,6 +75,7 @@ export function DigitalFilesCard({
   onPreviewChange: (preview: DigitalPreviewItem | null) => void;
   isVendor: boolean;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const [isUploading, setIsUploading] = useState(false);
   const [isUploadingPreview, setIsUploadingPreview] = useState(false);
@@ -99,7 +101,7 @@ export function DigitalFilesCard({
         throw new Error(
           Array.isArray(result?.errors) && result.errors.length
             ? result.errors.join(" · ")
-            : result?.message || "Upload failed",
+            : result?.message || tp("Upload failed"),
         );
       }
       onPreviewChange({
@@ -109,7 +111,7 @@ export function DigitalFilesCard({
         mimeType: uploaded.mimeType ? String(uploaded.mimeType) : file.type,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
+      setError(err instanceof Error ? err.message : tp("Upload failed"));
     } finally {
       setIsUploadingPreview(false);
     }
@@ -132,7 +134,7 @@ export function DigitalFilesCard({
         throw new Error(
           Array.isArray(result.errors) && result.errors.length
             ? result.errors.join(" · ")
-            : result.message || "Upload failed",
+            : result.message || tp("Upload failed"),
         );
       }
       const next = [
@@ -144,7 +146,7 @@ export function DigitalFilesCard({
         setError(result.errors.join(" · "));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
+      setError(err instanceof Error ? err.message : tp("Upload failed"));
     } finally {
       setIsUploading(false);
     }

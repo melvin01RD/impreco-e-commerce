@@ -4,6 +4,7 @@ import { handleApiError } from "@/lib/api/errors";
 import { rateLimitByIP } from "@/lib/api/rate-limit-middleware";
 import { getStorefrontCollections } from "@/lib/storefront/storefront-collections";
 import * as z from "zod";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 const CollectionPublicQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
@@ -15,7 +16,7 @@ const CollectionPublicQuerySchema = z.object({
  * GET /api/collections
  * Get all active collections for storefront
  */
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   try {
     await rateLimitByIP(request, "browse");
     const { searchParams } = new URL(request.url);
@@ -38,3 +39,5 @@ export async function GET(request: NextRequest) {
     return handleApiError(error);
   }
 }
+
+export const GET = withLocalizedMessages(getHandler);

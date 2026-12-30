@@ -1,3 +1,4 @@
+import { readerLocale, regionalLocale } from "./reader-locale";
 // Currencies with no minor unit — charged in whole units, so an amount must
 // never be multiplied by 100. Charging UGX/JPY with a blanket ×100 overcharges
 // the payer 100×.
@@ -114,7 +115,9 @@ export function formatCurrency(
 ): string {
   const safeAmount = Number.isFinite(amount) ? amount : 0;
   const currencyCode = (currency || "USD").toUpperCase();
-  const formatLocale = withLatinDigits(locale);
+  const formatLocale = withLatinDigits(
+    locale ? regionalLocale(locale) : readerLocale(),
+  );
 
   try {
     return new Intl.NumberFormat(formatLocale, {

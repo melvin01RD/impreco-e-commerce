@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/hooks/use-locale-navigation";
 import { useTranslations } from "next-intl";
-import { format } from "date-fns";
+import { format } from "@/lib/intl/reader-date";
 import {
   MoreHorizontal,
   Search,
@@ -56,6 +56,7 @@ import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { toast } from "@/components/ui/toast-notification";
 import { USER_ACCOUNT_STATUS, USER_ROLES } from "@/config/app.config";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface User {
   _id: string;
@@ -82,6 +83,7 @@ export function AdminUsersTable({
   role,
   search,
 }: AdminUsersTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -179,11 +181,11 @@ export function AdminUsersTable({
       });
 
       if (res.ok) {
-        toast.success("User role updated successfully");
+        toast.success(tp("User role updated successfully"));
         refreshUsers();
       } else {
         const data = await res.json();
-        toast.error(data.message || "Failed to update role");
+        toast.error(data.message || tp("Failed to update role"));
       }
     } catch {
       toast.error(t("common.error"));
@@ -199,11 +201,11 @@ export function AdminUsersTable({
       });
 
       if (res.ok) {
-        toast.success("User status updated successfully");
+        toast.success(tp("User status updated successfully"));
         refreshUsers();
       } else {
         const data = await res.json();
-        toast.error(data.message || "Failed to update status");
+        toast.error(data.message || tp("Failed to update status"));
       }
     } catch {
       toast.error(t("common.error"));
@@ -212,10 +214,10 @@ export function AdminUsersTable({
 
   const handleDelete = async (userId: string, userName: string) => {
     const confirmed = await confirm({
-      title: "Delete User",
-      description: `Are you sure you want to delete "${userName}"? This action cannot be undone.`,
-      confirmText: "Delete",
-      cancelText: "Cancel",
+      title: tp("Delete User"),
+      description: tp("Are you sure you want to delete \"{userName}\"? This action cannot be undone.", { userName }),
+      confirmText: tp("Delete"),
+      cancelText: tp("Cancel"),
       variant: "destructive",
     });
 
@@ -227,11 +229,11 @@ export function AdminUsersTable({
       });
 
       if (res.ok) {
-        toast.success("User deleted successfully");
+        toast.success(tp("User deleted successfully"));
         refreshUsers();
       } else {
         const json = await res.json().catch(() => null);
-        toast.error(json?.message || "Failed to delete user");
+        toast.error(json?.message || tp("Failed to delete user"));
       }
     } catch {
       toast.error(t("common.error"));
@@ -261,12 +263,12 @@ export function AdminUsersTable({
 
   const getStatusBadge = (status?: string) => {
     if (status === USER_ACCOUNT_STATUS.BANNED) {
-      return <Badge variant="destructive">Banned</Badge>;
+      return <Badge variant="destructive">{tp("Banned")}</Badge>;
     }
     if (status === USER_ACCOUNT_STATUS.INACTIVE) {
-      return <Badge variant="outline">Inactive</Badge>;
+      return <Badge variant="outline">{tp("Inactive")}</Badge>;
     }
-    return <Badge variant="default">Active</Badge>;
+    return <Badge variant="default">{tp("Active")}</Badge>;
   };
 
   if (isLoading) {
@@ -280,7 +282,7 @@ export function AdminUsersTable({
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search by name or email..."
+            placeholder={tp("Search by name or email...")}
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -290,17 +292,17 @@ export function AdminUsersTable({
         <Select value={role || "all"} onValueChange={handleRoleFilter}>
           <SelectTrigger className="w-40">
             <Filter className="mr-2 h-4 w-4" />
-            <SelectValue placeholder="Role" />
+            <SelectValue placeholder={tp("Role")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Roles</SelectItem>
-            <SelectItem value={USER_ROLES.CUSTOMER}>Customer</SelectItem>
-            <SelectItem value={USER_ROLES.VENDOR}>Vendor</SelectItem>
-            <SelectItem value={USER_ROLES.ADMIN}>Admin</SelectItem>
+            <SelectItem value="all">{tp("All Roles")}</SelectItem>
+            <SelectItem value={USER_ROLES.CUSTOMER}>{tp("Customer")}</SelectItem>
+            <SelectItem value={USER_ROLES.VENDOR}>{tp("Vendor")}</SelectItem>
+            <SelectItem value={USER_ROLES.ADMIN}>{tp("Admin")}</SelectItem>
           </SelectContent>
         </Select>
         <Button variant="outline" onClick={handleSearch}>
-          Search
+          {tp("Search")}
         </Button>
       </div>
 
@@ -309,18 +311,18 @@ export function AdminUsersTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>User</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Joined</TableHead>
-              <TableHead className="w-[70px]">Actions</TableHead>
+              <TableHead>{tp("User")}</TableHead>
+              <TableHead>{tp("Role")}</TableHead>
+              <TableHead>{tp("Status")}</TableHead>
+              <TableHead>{tp("Joined")}</TableHead>
+              <TableHead className="w-[70px]">{tp("Actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="h-24 text-center">
-                  No users found
+                  {tp("No users found")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -353,14 +355,14 @@ export function AdminUsersTable({
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuLabel>{tp("Actions")}</DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           onClick={() =>
                             navigator.clipboard.writeText(user.email)
                           }
                         >
-                          Copy Email
+                          {tp("Copy Email")}
                         </DropdownMenuItem>
                         {/* Shoppers and sellers only: an administrator or a
                             team member is changed on the Team page, where the
@@ -371,7 +373,7 @@ export function AdminUsersTable({
                         <DropdownMenuSub>
                           <DropdownMenuSubTrigger>
                             <Shield className="mr-2 h-4 w-4" />
-                            Change Role
+                            {tp("Change Role")}
                           </DropdownMenuSubTrigger>
                           <DropdownMenuSubContent>
                             <DropdownMenuRadioGroup
@@ -383,10 +385,10 @@ export function AdminUsersTable({
                               <DropdownMenuRadioItem
                                 value={USER_ROLES.CUSTOMER}
                               >
-                                Customer
+                                {tp("Customer")}
                               </DropdownMenuRadioItem>
                               <DropdownMenuRadioItem value={USER_ROLES.VENDOR}>
-                                Vendor
+                                {tp("Vendor")}
                               </DropdownMenuRadioItem>
                             </DropdownMenuRadioGroup>
                           </DropdownMenuSubContent>
@@ -395,7 +397,7 @@ export function AdminUsersTable({
                         <DropdownMenuSub>
                           <DropdownMenuSubTrigger>
                             <UserIcon className="mr-2 h-4 w-4" />
-                            Account Status
+                            {tp("Account Status")}
                           </DropdownMenuSubTrigger>
                           <DropdownMenuSubContent>
                             <DropdownMenuRadioGroup
@@ -405,13 +407,13 @@ export function AdminUsersTable({
                               }
                             >
                               <DropdownMenuRadioItem value={USER_ACCOUNT_STATUS.ACTIVE}>
-                                Active
+                                {tp("Active")}
                               </DropdownMenuRadioItem>
                               <DropdownMenuRadioItem value={USER_ACCOUNT_STATUS.INACTIVE}>
-                                Inactive
+                                {tp("Inactive")}
                               </DropdownMenuRadioItem>
                               <DropdownMenuRadioItem value={USER_ACCOUNT_STATUS.BANNED}>
-                                Banned
+                                {tp("Banned")}
                               </DropdownMenuRadioItem>
                             </DropdownMenuRadioGroup>
                           </DropdownMenuSubContent>
@@ -422,7 +424,7 @@ export function AdminUsersTable({
                           onClick={() => handleDelete(user._id, user.name)}
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
-                          Delete User
+                          {tp("Delete User")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -444,6 +446,7 @@ export function AdminUsersTable({
 }
 
 function UsersTableSkeleton() {
+  const tp = useOfficePhrase();
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
@@ -454,11 +457,11 @@ function UsersTableSkeleton() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>User</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Joined</TableHead>
-              <TableHead className="w-[70px]">Actions</TableHead>
+              <TableHead>{tp("User")}</TableHead>
+              <TableHead>{tp("Role")}</TableHead>
+              <TableHead>{tp("Status")}</TableHead>
+              <TableHead>{tp("Joined")}</TableHead>
+              <TableHead className="w-[70px]">{tp("Actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

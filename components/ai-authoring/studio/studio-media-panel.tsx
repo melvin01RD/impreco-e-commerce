@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { SCRATCH_KEY, type StudioImage, type StudioSession } from "./types";
 import { useStudioStrings } from "./use-studio-strings";
 import { AppImage } from "@/components/ui/app-image";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The Media panel body: upload tile, the scratch (AI-generated) image when one
@@ -32,6 +33,7 @@ export function StudioMediaGrid({
   onUploadClick: () => void;
   onSelect: (key: string, url: string) => void;
 }) {
+  const tp = useOfficePhrase();
   const strings = useStudioStrings();
   return (
     <div className="grid grid-cols-2 content-start gap-3">
@@ -53,7 +55,7 @@ export function StudioMediaGrid({
       {scratchUrl ? (
         <MediaTile
           url={scratchUrl}
-          alt="AI generated image"
+          alt={tp("AI generated image")}
           selected={selectedKey === SCRATCH_KEY}
           badge={strings.badgeAi}
           disabled={busy}

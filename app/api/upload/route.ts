@@ -27,8 +27,9 @@ import {
   uploadBodyLimit,
   UploadTooLargeError,
 } from "@/lib/media-upload/upload-policy";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     // Require authentication. Customers legitimately upload review/profile
     // images and privileged users upload product/store media, so any signed-in
@@ -163,7 +164,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function DELETE(request: NextRequest) {
+async function deleteHandler(request: NextRequest) {
   try {
     // Require authentication for deletion
     const session = await auth.api.getSession({ headers: await headers() });
@@ -235,3 +236,6 @@ export async function DELETE(request: NextRequest) {
     );
   }
 }
+
+export const POST = withLocalizedMessages(postHandler);
+export const DELETE = withLocalizedMessages(deleteHandler);

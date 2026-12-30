@@ -2,6 +2,8 @@ import { Notification } from "@/models";
 import { successResponse } from "@/lib/api/response";
 import { ValidationError } from "@/lib/api/errors";
 import { withApi } from "@/lib/api/handler";
+import { messageTranslatorFor } from "@/lib/i18n/phrases/messages";
+import { getApiLocale } from "@/lib/i18n/phrases/request";
 import { parsePageLimit } from "@/lib/api/list-query";
 import {
   computeEtag,
@@ -122,9 +124,17 @@ export const GET = withApi(
           : Promise.resolve([]),
       ]);
 
+    // Rows filed before the store changed language still read in English.
+    const translate = messageTranslatorFor(await getApiLocale(request));
+    const inLanguage = <T extends { title: string; message: string }>(row: T) => ({
+      ...row,
+      title: translate(row.title),
+      message: translate(row.message),
+    });
+
     const response = successResponse({
-      notifications,
-      recentUnreadNotifications,
+      notifications: notifications.map(inLanguage),
+      recentUnreadNotifications: recentUnreadNotifications.map(inLanguage),
       unreadCount: counts.unread,
       counts,
       pagination: {

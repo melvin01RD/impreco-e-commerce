@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import {
   PageWidthDiagram,
 } from "./layout-diagrams";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * One control per token kind, generated from the schema — the editor never
@@ -99,6 +100,8 @@ export function ColorControl({
   against?: string;
   tSafe: TSafe;
 }) {
+  const tp = useOfficePhrase();
+  const inheritLabel = field.inherit ? tp(field.inherit) : undefined;
   const id = useId();
   const swatch = resolveSwatch(value, brand, resolved);
   const isRef = (BRAND_COLOR_REFS as readonly string[]).includes(value);
@@ -109,17 +112,17 @@ export function ColorControl({
       : null;
 
   return (
-    <FieldRow label={field.label} hint={field.hint} htmlFor={id}>
+    <FieldRow label={tp(field.label)} hint={tp(field.hint ?? "")} htmlFor={id}>
       <div className="flex items-center gap-1.5">
         <ColorSwatchPicker
-          ariaLabel={`${field.label} picker`}
+          ariaLabel={tp("{label} picker", { label: field.label })}
           value={toColorInputValue(swatch, "#888888")}
           onChange={onChange}
           alpha={false}
         >
           <button
             type="button"
-            aria-label={`${field.label} picker`}
+            aria-label={tp("{label} picker", { label: field.label })}
             className="relative h-8 w-8 shrink-0 cursor-pointer overflow-hidden rounded-md border border-border"
             style={{ backgroundColor: swatch || "transparent" }}
           />
@@ -132,7 +135,7 @@ export function ColorControl({
             title={tSafe("admin.themeEditor.setCustom", "Set a custom color")}
           >
             <span className="truncate">
-              {isRef ? REF_LABELS[value] : field.inherit}
+              {isRef ? tp(REF_LABELS[value]) : inheritLabel}
             </span>
           </button>
         ) : (
@@ -174,7 +177,7 @@ export function ColorControl({
                   className="h-4 w-4 rounded-sm border border-border"
                   style={{ backgroundColor: resolveSwatch(ref, brand, "") }}
                 />
-                {REF_LABELS[ref]}
+                {tp(REF_LABELS[ref])}
                 {value === ref ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
               </button>
             ))}
@@ -185,7 +188,7 @@ export function ColorControl({
                 className="mt-1 flex w-full items-center gap-2 rounded-sm border-t border-border px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted"
               >
                 <X className="h-3.5 w-3.5" />
-                {field.inherit}
+                {inheritLabel}
               </button>
             ) : null}
           </PopoverContent>
@@ -202,7 +205,7 @@ export function ColorControl({
             )}
             title={tSafe("admin.themeEditor.contrastHint", "Contrast against its surface")}
           >
-            {ratio >= 4.5 ? "AA" : ratio.toFixed(1)}
+            {ratio >= 4.5 ? tp("AA") : ratio.toFixed(1)}
           </span>
         ) : null}
       </div>
@@ -221,6 +224,8 @@ export function LengthControl({
   value: number | "";
   onChange: (value: number | "") => void;
 }) {
+  const tp = useOfficePhrase();
+  const inheritLabel = field.inherit ? tp(field.inherit) : undefined;
   const id = useId();
   const inherited = value === "";
   const min = field.min ?? 0;
@@ -228,7 +233,7 @@ export function LengthControl({
   const step = field.step ?? 1;
 
   return (
-    <FieldRow label={field.label} hint={field.hint} htmlFor={id}>
+    <FieldRow label={tp(field.label)} hint={tp(field.hint ?? "")} htmlFor={id}>
       <div className="flex items-center gap-2">
         {inherited ? (
           <button
@@ -236,7 +241,7 @@ export function LengthControl({
             onClick={() => onChange(min)}
             className="flex h-8 flex-1 items-center rounded-md border border-dashed border-border px-2 text-left text-xs text-muted-foreground hover:border-foreground/40"
           >
-            {field.inherit}
+            {inheritLabel}
           </button>
         ) : (
           <UnitField
@@ -257,8 +262,8 @@ export function LengthControl({
             variant="ghost"
             size="icon-sm"
             onClick={() => onChange("")}
-            aria-label={field.inherit}
-            title={field.inherit}
+            aria-label={inheritLabel}
+            title={inheritLabel}
             className="shrink-0 text-muted-foreground"
           >
             <X className="h-3.5 w-3.5" />
@@ -282,9 +287,11 @@ export function FontControl({
   onChange: (value: string) => void;
   tSafe: TSafe;
 }) {
+  const tp = useOfficePhrase();
+  const inheritLabel = field.inherit ? tp(field.inherit) : undefined;
   const current = FONT_CATALOG.find((face) => face.id === value);
   return (
-    <FieldRow label={field.label} hint={field.hint}>
+    <FieldRow label={tp(field.label)} hint={tp(field.hint ?? "")}>
       <Popover>
         <PopoverTrigger asChild>
           <button
@@ -293,7 +300,7 @@ export function FontControl({
             style={{ fontFamily: fontFamilyStack(value) }}
           >
             <span className={cn(!current && "text-muted-foreground")}>
-              {current ? current.name : field.inherit}
+              {current ? tp(current.name) : inheritLabel}
             </span>
             <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
           </button>
@@ -304,7 +311,7 @@ export function FontControl({
             onClick={() => onChange("")}
             className="flex w-full items-center rounded-sm px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted"
           >
-            {field.inherit}
+            {inheritLabel}
             {value === "" ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
           </button>
           {FONT_CATALOG.map((face) => (
@@ -315,7 +322,7 @@ export function FontControl({
               className="flex w-full flex-col rounded-sm px-2 py-1.5 text-left hover:bg-muted"
             >
               <span className="flex items-center text-base leading-tight" style={{ fontFamily: fontFamilyStack(face.id) }}>
-                {face.name}
+                {tp(face.name)}
                 {value === face.id ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
               </span>
               <span className="text-[11px] text-muted-foreground">
@@ -340,9 +347,10 @@ export function SelectControl({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const tp = useOfficePhrase();
   const id = useId();
   return (
-    <FieldRow label={field.label} hint={field.hint} htmlFor={id}>
+    <FieldRow label={tp(field.label)} hint={tp(field.hint ?? "")} htmlFor={id}>
       <NativeSelect
         id={id}
         value={value}
@@ -351,7 +359,7 @@ export function SelectControl({
       >
         {field.options?.map((option) => (
           <option key={option.key} value={option.key}>
-            {option.label}
+            {tp(option.label)}
           </option>
         ))}
       </NativeSelect>
@@ -368,8 +376,9 @@ export function SegmentedControl({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const tp = useOfficePhrase();
   return (
-    <FieldRow label={field.label} hint={field.hint}>
+    <FieldRow label={tp(field.label)} hint={tp(field.hint ?? "")}>
       <div role="radiogroup" className="flex rounded-md border border-border p-0.5">
         {field.options?.map((option) => {
           const selected = option.key === value;
@@ -387,7 +396,7 @@ export function SegmentedControl({
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {option.label}
+              {tp(option.label)}
             </button>
           );
         })}
@@ -405,10 +414,11 @@ export function PictureControl({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const tp = useOfficePhrase();
   return (
     <OptionCardGroup
-      label={field.label}
-      hint={field.hint}
+      label={tp(field.label)}
+      hint={tp(field.hint ?? "")}
       value={value}
       onChange={onChange}
       columns="grid-cols-2 sm:grid-cols-3"

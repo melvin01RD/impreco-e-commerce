@@ -5,6 +5,7 @@ import { createTSafe } from "@/components/admin/online-store/t-safe";
 import { ApiClientError, apiClient } from "@/lib/api/client";
 import { useStoreBuilderScope } from "./builder-scope";
 import { RemoteSelect } from "./remote-select";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface BrandRow {
   _id: string;
@@ -34,7 +35,7 @@ export function BrandSelect({
   ariaLabel?: string;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   // A vendor's builder offers the brands its products carry — one list,
   // searched here.
   const scope = useStoreBuilderScope();

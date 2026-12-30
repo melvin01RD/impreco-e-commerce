@@ -5,6 +5,7 @@ import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface POSLineNoteDialogProps {
   open: boolean;
@@ -23,6 +24,7 @@ export function POSLineNoteDialog({
   current,
   onSave,
 }: POSLineNoteDialogProps) {
+  const tp = useOfficePhrase();
   const [note, setNote] = React.useState<string>("");
 
   // Reset form when dialog opens
@@ -55,13 +57,13 @@ export function POSLineNoteDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Line note"
+        aria-label={tp("Line note")}
         className="bg-background w-full max-w-md rounded-2xl border shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-2 duration-300"
       >
         {/* Header */}
         <div className="flex items-start justify-between border-b px-5 py-4">
           <div className="min-w-0 flex-1 pr-2">
-            <h2 className="text-base font-semibold">Line note</h2>
+            <h2 className="text-base font-semibold">{tp("Line note")}</h2>
             <p className="truncate text-xs text-muted-foreground">{itemName}</p>
           </div>
           <Button
@@ -79,7 +81,7 @@ export function POSLineNoteDialog({
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="e.g. customer wants no ice · gift wrap · ring up separately"
+            placeholder={tp("e.g. customer wants no ice · gift wrap · ring up separately")}
             rows={4}
             className={cn(
               "border-input bg-background ring-offset-background placeholder:text-muted-foreground",
@@ -99,7 +101,7 @@ export function POSLineNoteDialog({
               onClick={handleRemove}
               className="rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
-              Remove
+              {tp("Remove")}
             </Button>
           ) : null}
           <Button
@@ -107,14 +109,14 @@ export function POSLineNoteDialog({
             onClick={() => onOpenChange(false)}
             className="rounded-xl"
           >
-            Cancel
+            {tp("Cancel")}
           </Button>
           <Button
             onClick={handleSave}
             className="rounded-xl bg-primary px-5 text-white hover:bg-primary/90"
           >
             <Check className="mr-1 h-4 w-4" />
-            Save note
+            {tp("Save note")}
           </Button>
         </div>
       </div>

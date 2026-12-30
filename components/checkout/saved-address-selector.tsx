@@ -6,6 +6,7 @@ import {
   type SavedCheckoutAddress,
 } from "@/components/checkout/checkout-helpers";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type SavedAddressSelectorProps = {
   addresses: SavedCheckoutAddress[];
@@ -35,6 +36,7 @@ export function SavedAddressSelector({
   changeAddressLabel,
   oneTimeAddressLabel,
 }: SavedAddressSelectorProps) {
+  const tp = useStorePhrase();
   if (addresses.length === 0) return null;
 
   const selectedAddress =
@@ -48,7 +50,7 @@ export function SavedAddressSelector({
         </h3>
         <div className="rounded-lg border border-primary bg-primary/5 p-3 text-sm">
           <span className="block font-medium">
-            {selectedAddress.label || "Address"}
+            {selectedAddress.label || tp("Address")}
             {selectedAddress.isDefault ? (
               <span className="ml-2 text-xs font-normal text-muted-foreground">
                 {defaultLabel}
@@ -99,7 +101,7 @@ export function SavedAddressSelector({
               />
               <span className="min-w-0">
                 <span className="block font-medium">
-                  {address.label || "Address"}
+                  {address.label || tp("Address")}
                   {address.isDefault ? (
                     <span className="ml-2 text-xs font-normal text-muted-foreground">
                       {defaultLabel}

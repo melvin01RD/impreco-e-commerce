@@ -19,6 +19,7 @@ import { toast } from "@/components/ui/toast-notification";
 import { useCurrency } from "@/providers/currency-provider";
 import { PreorderBalanceCard } from "@/components/account/preorder-balance-card";
 import { PreorderAddressEditor } from "@/components/store/preorder-address-editor";
+import { countryNameForReader } from "@/lib/intl/country-name";
 
 /**
  * Everything a guest can do with their own pre-order, on one page.
@@ -195,7 +196,7 @@ export function PreorderManageView({
                   .join(", ")}{" "}
                 {order.shippingAddress.postalCode}
               </p>
-              <p>{order.shippingAddress.country}</p>
+              <p>{countryNameForReader(order.shippingAddress.country)}</p>
             </div>
             {order.addressBlocker ? (
               <p className="text-xs text-muted-foreground">{order.addressBlocker}</p>

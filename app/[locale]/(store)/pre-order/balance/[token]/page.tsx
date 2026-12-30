@@ -17,6 +17,8 @@ import {
 import { resolvePreorderPolicy } from "@/lib/orders/preorder-gating";
 import { PreorderBalanceLinkView } from "@/components/store/preorder-balance-link-view";
 import { RouteMessages } from "@/components/language/route-messages";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 /**
  * Pay a pre-order balance from the link in the "balance due" email.
@@ -33,11 +35,20 @@ import { RouteMessages } from "@/components/language/route-messages";
  * address and a shopping history, and the only thing it can do is pay.
  */
 
-export const metadata: Metadata = {
-  title: "Pay pre-order balance",
-  // A capability URL has no business in a search index.
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const tp = storePhraseFor(locale);
+
+  return {
+    title: tp("Pay pre-order balance"),
+    // A capability URL has no business in a search index.
+    robots: { index: false, follow: false },
+  };
+}
 
 interface PageProps {
   params: Promise<{ locale: string; token: string }>;
@@ -48,13 +59,14 @@ function Shell({
 }: {
   children: React.ReactNode;
 }) {
+  const tp = useStorePhrase();
   return (
     <div className="container mx-auto max-w-lg px-4 py-12 sm:py-16">
-      <h1 className="mb-6 text-2xl font-semibold">Pre-order balance</h1>
+      <h1 className="mb-6 text-2xl font-semibold">{tp("Pre-order balance")}</h1>
       {children}
       <div className="mt-8">
         <Button asChild variant="outline" className="rounded-full">
-          <Link href="/">Back to the store</Link>
+          <Link href="/">{tp("Back to the store")}</Link>
         </Button>
       </div>
     </div>
@@ -85,6 +97,7 @@ function Notice({
 
 export default async function PreorderBalanceLinkPage({ params }: PageProps) {
   const { locale, token } = await params;
+  const tp = storePhraseFor(locale);
   setRequestLocale(locale as Locale);
 
   const orderId = readPreorderBalanceToken(token);
@@ -95,8 +108,8 @@ export default async function PreorderBalanceLinkPage({ params }: PageProps) {
     return (
       <Notice
         icon={<LinkIcon className="h-5 w-5" aria-hidden />}
-        title="This payment link is not valid"
-        body="It may have been mistyped or truncated by an email client. Open the link from your pre-order email again, or contact us and we will send a fresh one."
+        title={tp("This payment link is not valid")}
+        body={tp("It may have been mistyped or truncated by an email client. Open the link from your pre-order email again, or contact us and we will send a fresh one.")}
       />
     );
   }
@@ -111,8 +124,8 @@ export default async function PreorderBalanceLinkPage({ params }: PageProps) {
     return (
       <Notice
         icon={<LinkIcon className="h-5 w-5" aria-hidden />}
-        title="This payment link is not valid"
-        body="It may have been mistyped or truncated by an email client. Open the link from your pre-order email again, or contact us and we will send a fresh one."
+        title={tp("This payment link is not valid")}
+        body={tp("It may have been mistyped or truncated by an email client. Open the link from your pre-order email again, or contact us and we will send a fresh one.")}
       />
     );
   }
@@ -125,8 +138,8 @@ export default async function PreorderBalanceLinkPage({ params }: PageProps) {
     return (
       <Notice
         icon={<CheckCircle2 className="h-5 w-5" aria-hidden />}
-        title={`Nothing left to pay on #${order.orderNumber}`}
-        body="This balance has already been settled, or the pre-order was cancelled and anything paid refunded. Nothing further is needed."
+        title={tp("Nothing left to pay on #{orderNumber}", { orderNumber: order.orderNumber })}
+        body={tp("This balance has already been settled, or the pre-order was cancelled and anything paid refunded. Nothing further is needed.")}
       />
     );
   }
@@ -140,7 +153,7 @@ export default async function PreorderBalanceLinkPage({ params }: PageProps) {
   return (
     <Shell>
       <p className="mb-4 text-sm text-muted-foreground">
-        Order <span className="font-medium">#{order.orderNumber}</span>
+        {tp("Order")} <span className="font-medium">#{order.orderNumber}</span>
       </p>
       <RouteMessages namespaces={["orders"]}>
         <PreorderBalanceLinkView

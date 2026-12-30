@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useCurrencyFormatter } from "@/providers/currency-provider";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 type Payload = {
   payout: {
@@ -50,6 +52,7 @@ export function VendorPayoutDetails({
 }: {
   payoutId: string;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const [data, setData] = useState<Payload | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -99,8 +102,8 @@ export function VendorPayoutDetails({
         <div>
           <h1 className="text-3xl font-bold">{payout.payoutNumber}</h1>
           <p className="text-muted-foreground">
-            Period: {new Date(payout.periodStart).toLocaleDateString()} -{" "}
-            {new Date(payout.periodEnd).toLocaleDateString()}
+            {tp("Period:")} {new Date(payout.periodStart).toLocaleDateString(readerLocale())} -{" "}
+            {new Date(payout.periodEnd).toLocaleDateString(readerLocale())}
           </p>
         </div>
         <Badge variant="outline" className="capitalize">
@@ -130,60 +133,60 @@ export function VendorPayoutDetails({
               : "md:grid-cols-3"
         }`}
       >
-        <Metric title="Gross Sales" value={formatPrice(payout.grossSales)} />
+        <Metric title={tp("Gross Sales")} value={formatPrice(payout.grossSales)} />
         <Metric
-          title="Commission"
+          title={tp("Commission")}
           value={formatPrice(payout.commissionAmount)}
         />
         {payout.shippingAmount ? (
           <Metric
-            title="Delivery charges"
+            title={tp("Delivery charges")}
             value={formatPrice(payout.shippingAmount)}
-            hint="Charged to shoppers for parcels you delivered"
+            hint={tp("Charged to shoppers for parcels you delivered")}
           />
         ) : null}
         {payout.commissionOffset ? (
           <Metric
-            title="Commission on cash sales"
+            title={tp("Commission on cash sales")}
             value={formatPrice(-payout.commissionOffset)}
-            hint="Owed on sales you collected the money for yourself, deducted here instead of invoiced"
+            hint={tp("Owed on sales you collected the money for yourself, deducted here instead of invoiced")}
           />
         ) : null}
         {payout.commissionCredit ? (
           <Metric
-            title="Store promotions on cash sales"
+            title={tp("Store promotions on cash sales")}
             value={formatPrice(payout.commissionCredit)}
-            hint="Discounts the store paid for on sales you collected, beyond the commission you owed"
+            hint={tp("Discounts the store paid for on sales you collected, beyond the commission you owed")}
           />
         ) : null}
         {otherAdjustments ? (
           <Metric
-            title="Adjustments"
+            title={tp("Adjustments")}
             value={formatPrice(otherAdjustments)}
-            hint="Already paid to you on orders refunded since, recovered here"
+            hint={tp("Already paid to you on orders refunded since, recovered here")}
           />
         ) : null}
-        <Metric title="Net Payout" value={formatPrice(payout.netAmount)} />
+        <Metric title={tp("Net Payout")} value={formatPrice(payout.netAmount)} />
       </div>
 
       {payout.breakdown && <PayoutBreakdown breakdown={payout.breakdown} currency={payout.currency} />}
       {payout.legacyCalculation && <p className="text-muted-foreground">{t("finance.reliability.legacy")}</p>}
-      {payout.paidAt && <p>{t("finance.reliability.paidAt")}: {new Date(payout.paidAt).toLocaleString()}</p>}
-      {payout.reversedAt && <p>{t("finance.reliability.returnedAt")}: {new Date(payout.reversedAt).toLocaleString()}</p>}
+      {payout.paidAt && <p>{t("finance.reliability.paidAt")}: {new Date(payout.paidAt).toLocaleString(readerLocale())}</p>}
+      {payout.reversedAt && <p>{t("finance.reliability.returnedAt")}: {new Date(payout.reversedAt).toLocaleString(readerLocale())}</p>}
       <Card>
         <CardHeader>
-          <CardTitle>Orders Included</CardTitle>
+          <CardTitle>{tp("Orders Included")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead>
                 <tr className="border-b text-left text-muted-foreground">
-                  <th className="py-2 pr-4">Order</th>
-                  <th className="py-2 pr-4">Order Status</th>
-                  <th className="py-2 pr-4">Payment Status</th>
-                  <th className="py-2 pr-4">Total</th>
-                  <th className="py-2 pr-0">Created</th>
+                  <th className="py-2 pr-4">{tp("Order")}</th>
+                  <th className="py-2 pr-4">{tp("Order Status")}</th>
+                  <th className="py-2 pr-4">{tp("Payment Status")}</th>
+                  <th className="py-2 pr-4">{tp("Total")}</th>
+                  <th className="py-2 pr-0">{tp("Created")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -196,14 +199,14 @@ export function VendorPayoutDetails({
                       {formatPrice(order.total)}
                     </td>
                     <td className="py-2 pr-0 text-muted-foreground">
-                      {new Date(order.createdAt).toLocaleString()}
+                      {new Date(order.createdAt).toLocaleString(readerLocale())}
                     </td>
                   </tr>
                 ))}
                 {data.orders.length === 0 && (
                   <tr>
                     <td colSpan={5} className="py-8 text-center text-muted-foreground">
-                      No orders linked to this payout.
+                      {tp("No orders linked to this payout.")}
                     </td>
                   </tr>
                 )}
@@ -212,7 +215,7 @@ export function VendorPayoutDetails({
           </div>
           <div className="mt-4">
             <Button variant="outline" asChild>
-              <Link href="/vendor/payouts">Back to Payouts</Link>
+              <Link href="/vendor/payouts">{tp("Back to Payouts")}</Link>
             </Button>
           </div>
         </CardContent>

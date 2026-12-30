@@ -16,6 +16,14 @@ import {
   renderToBuffer,
 } from "@react-pdf/renderer";
 import { formatCurrency } from "@/lib/intl/money";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
+import type { Phrase } from "@/lib/i18n/phrases/translate";
+import { readerLanguage } from "@/lib/intl/reader-locale";
+import { countryNameForReader } from "@/lib/intl/country-name";
+
+/** The document's own words, in the language of the store. */
+const tr: Phrase = (english, values) =>
+  officePhraseFor(readerLanguage())(english, values);
 
 // ============================================
 // Types
@@ -331,7 +339,7 @@ function AddressLines({ addr }: { addr: InvoiceAddress }) {
   const cityPostal = [cityLine, addr.postalCode].filter(Boolean).join(" - ");
   if (cityPostal) parts.push(cityPostal);
 
-  if (addr.country) parts.push(addr.country);
+  if (addr.country) parts.push(countryNameForReader(addr.country));
   if (addr.phone) parts.push(addr.phone);
   if (addr.email) parts.push(addr.email);
 
@@ -365,7 +373,7 @@ function InvoiceDocument({
       <Page size="A4" style={styles.page}>
         {/* ── Header: "Invoice" title  +  Logo ── */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>{data.documentLabel || "Invoice"}</Text>
+          <Text style={styles.headerTitle}>{data.documentLabel || tr("Invoice")}</Text>
           <View>
             {logoDataUri ? (
               // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf/renderer's Image has no alt prop
@@ -381,22 +389,22 @@ function InvoiceDocument({
         {/* ── Invoice metadata ── */}
         <View style={styles.metaSection}>
           <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>{data.invoiceNumberLabel || "Invoice number"}</Text>
+            <Text style={styles.metaLabel}>{data.invoiceNumberLabel || tr("Invoice number")}</Text>
             <Text style={styles.metaValue}>{data.invoiceNumber}</Text>
           </View>
           <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>Date of issue</Text>
+            <Text style={styles.metaLabel}>{tr("Date of issue")}</Text>
             <Text style={styles.metaValue}>{data.dateCreated}</Text>
           </View>
           {data.dueDate && (
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Date due</Text>
+              <Text style={styles.metaLabel}>{tr("Date due")}</Text>
               <Text style={styles.metaValue}>{data.dueDate}</Text>
             </View>
           )}
           <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>Status</Text>
-            <Text style={styles.metaValue}>{data.status}</Text>
+            <Text style={styles.metaLabel}>{tr("Status")}</Text>
+            <Text style={styles.metaValue}>{tr(data.status)}</Text>
           </View>
         </View>
 
@@ -410,14 +418,14 @@ function InvoiceDocument({
             <AddressLines addr={data.from} />
           </View>
           <View style={styles.addressBlock}>
-            <Text style={styles.billToLabel}>Bill to</Text>
+            <Text style={styles.billToLabel}>{tr("Bill to")}</Text>
             <Text style={styles.addressName}>{data.to.name}</Text>
             <AddressLines addr={data.to} />
           </View>
         </View>
 
         {/* ── Items table title ── */}
-        <Text style={styles.sectionTitle}>Invoice details</Text>
+        <Text style={styles.sectionTitle}>{tr("Invoice details")}</Text>
 
         {/* ── Table header ── */}
         <View style={styles.tableHeader}>
@@ -425,11 +433,11 @@ function InvoiceDocument({
           <Text style={[styles.tableHeaderText, styles.colDescription]}>
             Description
           </Text>
-          <Text style={[styles.tableHeaderText, styles.colQty]}>Qty</Text>
+          <Text style={[styles.tableHeaderText, styles.colQty]}>{tr("Qty")}</Text>
           <Text style={[styles.tableHeaderText, styles.colUnitPrice]}>
             Unit price
           </Text>
-          <Text style={[styles.tableHeaderText, styles.colTotal]}>Total</Text>
+          <Text style={[styles.tableHeaderText, styles.colTotal]}>{tr("Total")}</Text>
         </View>
 
         {/* ── Table rows ── */}
@@ -459,12 +467,12 @@ function InvoiceDocument({
         {/* ── Summary ── */}
         <View style={styles.summarySection}>
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Subtotal</Text>
+            <Text style={styles.summaryLabel}>{tr("Subtotal")}</Text>
             <Text style={styles.summaryValue}>{fmt(data.subtotal)}</Text>
           </View>
           {data.shipping !== 0 && (
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Shipping</Text>
+              <Text style={styles.summaryLabel}>{tr("Shipping")}</Text>
               <Text style={styles.summaryValue}>
                 {data.shipping > 0
                   ? fmt(data.shipping)
@@ -474,13 +482,13 @@ function InvoiceDocument({
           )}
           {data.discount > 0 && (
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Discount</Text>
+              <Text style={styles.summaryLabel}>{tr("Discount")}</Text>
               <Text style={styles.summaryValue}>-{fmt(data.discount)}</Text>
             </View>
           )}
           {data.tax > 0 && (
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Taxes</Text>
+              <Text style={styles.summaryLabel}>{tr("Taxes")}</Text>
               <Text style={styles.summaryValue}>{fmt(data.tax)}</Text>
             </View>
           )}
@@ -488,32 +496,32 @@ function InvoiceDocument({
               not add up to it. */}
           {(data.duty ?? 0) > 0 && (
             <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Import duties</Text>
+              <Text style={styles.summaryLabel}>{tr("Import duties")}</Text>
               <Text style={styles.summaryValue}>{fmt(data.duty ?? 0)}</Text>
             </View>
           )}
           <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>Total</Text>
+            <Text style={styles.totalLabel}>{tr("Total")}</Text>
             <Text style={styles.totalValue}>{fmt(data.total)}</Text>
           </View>
           {data.payment && (
             <>
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Amount paid</Text>
+                <Text style={styles.summaryLabel}>{tr("Amount paid")}</Text>
                 <Text style={styles.summaryValue}>
                   {fmt(data.payment.amountPaid)}
                 </Text>
               </View>
               {data.payment.amountRefunded > 0 && (
                 <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>Refunded</Text>
+                  <Text style={styles.summaryLabel}>{tr("Refunded")}</Text>
                   <Text style={styles.summaryValue}>
                     -{fmt(data.payment.amountRefunded)}
                   </Text>
                 </View>
               )}
               <View style={[styles.totalRow, styles.balanceRow]}>
-                <Text style={styles.totalLabel}>Balance due</Text>
+                <Text style={styles.totalLabel}>{tr("Balance due")}</Text>
                 <Text style={styles.totalValue}>
                   {fmt(data.payment.balanceDue)}
                 </Text>
@@ -525,7 +533,7 @@ function InvoiceDocument({
         {/* ── Footer ── */}
         <View style={styles.footer} fixed>
           <View style={styles.footerLeft}>
-            <Text style={styles.footerLabel}>NOTES</Text>
+            <Text style={styles.footerLabel}>{tr("NOTES")}</Text>
             <Text style={styles.footerText}>
               {data.notes ||
                 "We appreciate your business. Should you need us to add VAT or extra notes let us know!"}
@@ -533,7 +541,7 @@ function InvoiceDocument({
           </View>
           {data.supportEmail && (
             <View style={styles.footerRight}>
-              <Text style={styles.footerLabel}>Have a question?</Text>
+              <Text style={styles.footerLabel}>{tr("Have a question?")}</Text>
               <Text style={styles.footerText}>{data.supportEmail}</Text>
             </View>
           )}

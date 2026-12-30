@@ -42,6 +42,7 @@ import type { StorageProvider } from "@/lib/storage/types";
 import { cn } from "@/lib/utils";
 import { useAppSettings } from "@/providers/app-settings-provider";
 import { locales, localeConfig, type Locale } from "@/config/i18n.config";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface TemplateOption {
   id: string;
@@ -236,8 +237,9 @@ export function InstallWizard({
   currencies: { value: string; label: string; keywords: string }[];
   templates: TemplateOption[];
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const { refreshSettings } = useAppSettings();
 
   const [status, setStatus] = useState<InstallStatus | null>(null);
@@ -881,7 +883,7 @@ export function InstallWizard({
                             id={`install-storage-${field.key}`}
                             type={field.secret ? "password" : "text"}
                             autoComplete="off"
-                            placeholder={field.placeholder}
+                            placeholder={tp(field.placeholder ?? "")}
                             value={storage[field.key]}
                             onChange={(event) =>
                               setStorageField(field.key, event.target.value)
@@ -921,7 +923,7 @@ export function InstallWizard({
                           ) : (
                             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                           )}
-                          {storageTest.message}
+                          {tp(storageTest.message)}
                         </p>
                       ) : null}
                     </div>
@@ -1004,7 +1006,7 @@ export function InstallWizard({
                         {option.name}
                       </span>
                       <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
-                        {option.description}
+                        {tp(option.description)}
                       </span>
                     </button>
                   ))}
@@ -1107,7 +1109,7 @@ export function InstallWizard({
                         className="flex items-start gap-2 text-xs text-muted-foreground"
                       >
                         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
-                        {describeInstallWarning(code, tSafe)}
+                        {tp(describeInstallWarning(code, tSafe))}
                       </p>
                     ))}
                   </div>

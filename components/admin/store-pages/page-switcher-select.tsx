@@ -6,6 +6,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { createTSafe } from "@/components/admin/online-store/t-safe";
 import { cn } from "@/lib/utils";
 import type { PageSwitcher } from "@/lib/storefront/pages/page-switcher";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The storefront editor's page switcher. Every surface it can reach renders
@@ -32,7 +33,7 @@ export function PageSwitcherSelect({
   className?: string;
 }) {
   const router = useRouter();
-  const tSafe = createTSafe(useTranslations());
+  const tSafe = createTSafe(useTranslations(), useOfficePhrase());
 
   return (
     <NativeSelect

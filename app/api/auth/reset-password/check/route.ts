@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as z from "zod";
 import { inspectAccountAccessToken } from "@/lib/auth/account-access-token";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 const CheckSchema = z.object({ token: z.string().min(1).max(200) });
 
@@ -13,7 +14,7 @@ const CheckSchema = z.object({ token: z.string().min(1).max(200) });
  * the account until it is spent, and a URL is written to every access log on
  * its way.
  */
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const parsed = CheckSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
@@ -32,3 +33,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withLocalizedMessages(postHandler);

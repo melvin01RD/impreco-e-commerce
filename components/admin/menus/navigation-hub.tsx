@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { createTSafe } from "@/components/admin/online-store/t-safe";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The Navigation landing: one card per navigation surface, each opening its
@@ -19,7 +20,8 @@ import { createTSafe } from "@/components/admin/online-store/t-safe";
  * arbitrary menus to only created rows nothing rendered.
  */
 export function NavigationHub() {
-  const tSafe = createTSafe(useTranslations());
+  const tp = useOfficePhrase();
+  const tSafe = createTSafe(useTranslations(), useOfficePhrase());
 
   const surfaces = [
     {
@@ -76,10 +78,10 @@ export function NavigationHub() {
                   <surface.icon className="h-5 w-5" />
                 </span>
                 <CardTitle className="flex items-center justify-between gap-2">
-                  {surface.title}
+                  {tp(surface.title)}
                   <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary rtl:rotate-180" />
                 </CardTitle>
-                <CardDescription>{surface.description}</CardDescription>
+                <CardDescription>{tp(surface.description)}</CardDescription>
               </CardHeader>
               <CardContent />
             </Card>

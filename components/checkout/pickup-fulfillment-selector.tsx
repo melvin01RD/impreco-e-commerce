@@ -14,6 +14,8 @@
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CheckoutFulfillmentMethod } from "@/lib/checkout/pickup-fulfillment-shared";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 export type CheckoutPickupLocation = {
   id: string;
@@ -76,7 +78,7 @@ function branchIsAvailable(location: CheckoutPickupLocation): boolean {
 const WEEKDAY_LABELS: Record<number, string> = Object.fromEntries(
   Array.from({ length: 7 }, (_, weekday) => [
     weekday,
-    new Intl.DateTimeFormat(undefined, { weekday: "long", timeZone: "UTC" })
+    new Intl.DateTimeFormat(readerLocale(), { weekday: "long", timeZone: "UTC" })
       // 2024-01-07 was a Sunday.
       .format(new Date(Date.UTC(2024, 0, 7 + weekday))),
   ]),
@@ -94,6 +96,7 @@ export function PickupFulfillmentSelector({
   distanceLabel,
   labels,
 }: PickupFulfillmentSelectorProps) {
+  const tp = useStorePhrase();
   const fulfillmentLabel = labels?.fulfillment || "Fulfillment";
   const chooseLocationLabel = labels?.chooseLocation || "Choose pickup location";
 
@@ -110,26 +113,26 @@ export function PickupFulfillmentSelector({
   return (
     <section className="space-y-3" aria-labelledby="fulfillment-heading">
       <h2 id="fulfillment-heading" className="text-lg font-semibold">
-        {fulfillmentLabel}
+        {tp(fulfillmentLabel)}
       </h2>
 
       <div
         role="radiogroup"
-        aria-label={fulfillmentLabel}
+        aria-label={tp(fulfillmentLabel)}
         className="grid gap-2 sm:grid-cols-2"
       >
         {(
           [
             {
               value: "delivery" as const,
-              title: labels?.delivery || "Delivery",
+              title: labels?.delivery || tp("Delivery"),
               hint: labels?.deliveryHint,
             },
             ...(pickupAvailable
               ? [
                   {
                     value: "pickup" as const,
-                    title: labels?.pickup || "Local pickup",
+                    title: labels?.pickup || tp("Local pickup"),
                     hint: labels?.pickupHint,
                   },
                 ]
@@ -171,7 +174,7 @@ export function PickupFulfillmentSelector({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium leading-tight">
-                  {option.title}
+                  {tp(option.title)}
                 </span>
                 {option.hint ? (
                   <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
@@ -187,7 +190,7 @@ export function PickupFulfillmentSelector({
       {multiVendor ? (
         <p className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
           {labels?.multiVendor ||
-            "Pickup is available when your cart contains items from one store."}
+            tp("Pickup is available when your cart contains items from one store.")}
         </p>
       ) : null}
 
@@ -195,11 +198,11 @@ export function PickupFulfillmentSelector({
         <div className="space-y-3 rounded-lg border p-3">
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">
-              {chooseLocationLabel}
+              {tp(chooseLocationLabel)}
             </legend>
             <div
               role="radiogroup"
-              aria-label={chooseLocationLabel}
+              aria-label={tp(chooseLocationLabel)}
               className="grid gap-2 sm:grid-cols-2"
             >
               {locations?.map((location) => {
@@ -261,7 +264,7 @@ export function PickupFulfillmentSelector({
                     {!available ? (
                       <span className="mt-0.5 block text-xs text-muted-foreground">
                         {labels?.branchOutOfStock ||
-                          "Doesn't have everything in your order"}
+                          tp("Doesn't have everything in your order")}
                       </span>
                     ) : null}
                   </label>
@@ -277,7 +280,7 @@ export function PickupFulfillmentSelector({
             !locations!.some(branchIsAvailable) ? (
               <p className="rounded-md border bg-muted/40 p-2 text-xs text-muted-foreground">
                 {labels?.noBranchHasEverything ||
-                  "No collection point has every item in your order right now. Choose delivery, or remove an item to collect the rest."}
+                  tp("No collection point has every item in your order right now. Choose delivery, or remove an item to collect the rest.")}
               </p>
             ) : null}
           </fieldset>
@@ -288,7 +291,7 @@ export function PickupFulfillmentSelector({
             <div className="space-y-2 border-t pt-3">
               <p className="text-sm font-medium">
                 {labels?.collectDuringOpeningHours ||
-                  "Collect during opening hours"}
+                  tp("Collect during opening hours")}
               </p>
               {selectedLocation?.openingHours?.length ? (
                 <ul className="space-y-0.5 text-xs text-muted-foreground">
@@ -301,7 +304,7 @@ export function PickupFulfillmentSelector({
                       className="flex gap-2"
                     >
                       <span className="w-24 shrink-0">
-                        {WEEKDAY_LABELS[opening.weekday] ?? ""}
+                        {tp(WEEKDAY_LABELS[opening.weekday]) ?? ""}
                       </span>
                       <span className="tabular-nums">
                         {opening.start} – {opening.end}
@@ -312,7 +315,7 @@ export function PickupFulfillmentSelector({
               ) : (
                 <p className="text-xs text-muted-foreground">
                   {labels?.contactStoreForHours ||
-                    "Contact the store for collection times."}
+                    tp("Contact the store for collection times.")}
                 </p>
               )}
             </div>

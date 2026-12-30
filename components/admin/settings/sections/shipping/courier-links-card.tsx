@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { FeatureGroup } from "@/components/admin/settings/fields/feature-row";
 import { BUILT_IN_TRACKING_COURIERS } from "@/lib/shipping/tracking-urls";
 import type { Settings } from "@/components/admin/settings/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type CourierLink = NonNullable<
   Settings["shipping"]["courierTrackingLinks"]
@@ -29,6 +30,7 @@ export function CourierLinksSection(props: {
   links: CourierLink[];
   updateField: (path: string, value: unknown) => void;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.settings.shipping.courierLinks");
   const { links } = props;
 
@@ -71,7 +73,7 @@ export function CourierLinksSection(props: {
             <Input
               id={`courier-name-${index}`}
               value={link.carrier}
-              placeholder="Pathao"
+              placeholder={tp("Pathao")}
               onChange={(event) => patch(index, { carrier: event.target.value })}
             />
           </div>

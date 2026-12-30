@@ -19,6 +19,7 @@ import {
 } from "@/lib/intl/country-availability";
 import { cn } from "@/lib/utils";
 import { useAppSettings } from "@/providers/app-settings-provider";
+import { countryNameForReader } from "@/lib/intl/country-name";
 
 type CountryValueFormat = "name" | "code";
 
@@ -148,8 +149,8 @@ export function CountrySelect(props: CountrySelectProps) {
       value: valueFormat === "code" ? country.value : country.label,
       label:
         valueFormat === "code"
-          ? `${country.label} (${country.value})`
-          : country.label,
+          ? `${countryNameForReader(country.value)} (${country.value})`
+          : countryNameForReader(country.value),
     }));
   }, [countryAvailability, restrictToAvailableCountries, valueFormat]);
 
@@ -205,7 +206,7 @@ export function CountrySelect(props: CountrySelectProps) {
     if (option) return option.label;
     if (valueFormat === "code") {
       const name = countryNameForCode(value);
-      if (name) return `${name} (${value.toUpperCase()})`;
+      if (name) return `${countryNameForReader(value)} (${value.toUpperCase()})`;
     }
     return value;
   };
@@ -261,11 +262,11 @@ export function CountrySelect(props: CountrySelectProps) {
 
   if (isLockedToSoleCountry && soleCountry) {
     // The plain name: in code format the option label carries the ISO code.
-    const soleName = countryNameForCode(soleCountry.value) ?? soleCountry.label;
+    const soleName = countryNameForReader(soleCountry.value);
     const replaced =
       replacedCountry &&
       !areCountryValuesEquivalent(replacedCountry, soleCountry.value)
-        ? (countryNameForCode(replacedCountry) ?? replacedCountry)
+        ? countryNameForReader(replacedCountry)
         : "";
     const note = replaced
       ? t("replaced", { previous: replaced, current: soleName })

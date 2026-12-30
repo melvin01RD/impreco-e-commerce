@@ -2,6 +2,7 @@
 
 import { AlertTriangle } from "lucide-react";
 import type { ReturnPolicyCopyWarning } from "@/lib/site-config/return-policy-copy";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const FEATURE_WARNINGS: Record<string, string> = {
   photos: "It asks for photos, but the return form has no way to add one.",
@@ -29,15 +30,15 @@ export function ReturnCopyWarnings({
   /** Null for no time limit. */
   windowDays: number | null;
 }) {
+  const tp = useOfficePhrase();
   return (
     <>
       <p className="text-sm text-muted-foreground">
-        Write <code className="rounded bg-muted px-1 py-0.5 text-xs">{"{windowDays}"}</code>{" "}
-        anywhere for the return window set in Settings → Orders (
-        {windowDays === null ? "no time limit" : `${windowDays} days`} now), so the
-        page always matches it, and{" "}
+        {tp("Write")} <code className="rounded bg-muted px-1 py-0.5 text-xs">{"{windowDays}"}</code>{" "}
+        {tp("anywhere for the return window set in Settings → Orders (")}
+        {windowDays === null ? tp("no time limit") : tp("{windowDays} days", { windowDays })} {tp("now), so the page always matches it, and")}{" "}
         <code className="rounded bg-muted px-1 py-0.5 text-xs">{"{storeName}"}</code>{" "}
-        for the store name.
+        {tp("for the store name.")}
       </p>
       {warnings.length > 0 ? (
         <div
@@ -46,12 +47,12 @@ export function ReturnCopyWarnings({
         >
           <p className="flex items-center gap-2 font-medium">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            This page no longer matches how the store handles returns
+            {tp("This page no longer matches how the store handles returns")}
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-6">
             {warnings.map((warning) => (
               <li key={warning.kind === "days" ? "days" : warning.feature}>
-                {describe(warning)}
+                {tp(describe(warning))}
               </li>
             ))}
           </ul>

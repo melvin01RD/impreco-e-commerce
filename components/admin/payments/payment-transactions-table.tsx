@@ -26,6 +26,7 @@ import {
 import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce-table-header";
 import { periodPickerConfig } from "@/components/admin/period-picker-config";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type TransactionRow = {
   _id: string;
@@ -191,6 +192,7 @@ export function PaymentTransactionsTable({
   data,
   pagination,
 }: PaymentTransactionsTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   // New keys land in en and bn; every other locale takes the English
   // sentence rather than an empty cell.
@@ -232,7 +234,7 @@ export function PaymentTransactionsTable({
         toast.error(
           error instanceof Error && error.message
             ? error.message
-            : "The refund could not be cancelled",
+            : tp("The refund could not be cancelled"),
         );
       } finally {
         setIsVoiding(false);
@@ -255,7 +257,7 @@ export function PaymentTransactionsTable({
         toast.success(
           t.has("admin.paymentTransactionsPage.settlement.recorded")
             ? t("admin.paymentTransactionsPage.settlement.recorded")
-            : "Refund recorded as sent",
+            : tp("Refund recorded as sent"),
         );
         setSettlingRow(null);
         router.refresh();
@@ -263,7 +265,7 @@ export function PaymentTransactionsTable({
         toast.error(
           error instanceof Error && error.message
             ? error.message
-            : "The refund could not be recorded",
+            : tp("The refund could not be recorded"),
         );
       } finally {
         setIsSettling(false);
@@ -278,22 +280,22 @@ export function PaymentTransactionsTable({
         name: "method",
         label: t.has("admin.paymentTransactionsPage.settlement.method")
           ? t("admin.paymentTransactionsPage.settlement.method")
-          : "How it was sent",
-        placeholder: "Bank transfer, mobile money, cash, gateway…",
+          : tp("How it was sent"),
+        placeholder: tp("Bank transfer, mobile money, cash, gateway…"),
         required: true,
       },
       {
         name: "reference",
         label: t.has("admin.paymentTransactionsPage.settlement.reference")
           ? t("admin.paymentTransactionsPage.settlement.reference")
-          : "Reference",
-        placeholder: "Transfer or receipt reference",
+          : tp("Reference"),
+        placeholder: tp("Transfer or receipt reference"),
       },
       {
         name: "note",
         label: t.has("admin.paymentTransactionsPage.settlement.note")
           ? t("admin.paymentTransactionsPage.settlement.note")
-          : "Note",
+          : tp("Note"),
         multiline: true,
         rows: 3,
       },
@@ -644,19 +646,19 @@ export function PaymentTransactionsTable({
         id: "settlement",
         label: t.has("admin.paymentTransactionsPage.settlement.filter")
           ? t("admin.paymentTransactionsPage.settlement.filter")
-          : "Settlement",
+          : tp("Settlement"),
         type: "select",
         options: [
           {
             label: t.has("admin.paymentTransactionsPage.settlement.all")
               ? t("admin.paymentTransactionsPage.settlement.all")
-              : "All",
+              : tp("All"),
             value: "all",
           },
           {
             label: t.has("admin.paymentTransactionsPage.settlement.awaiting")
               ? t("admin.paymentTransactionsPage.settlement.awaiting")
-              : "Awaiting settlement",
+              : tp("Awaiting settlement"),
             value: "pending",
           },
         ],
@@ -714,7 +716,7 @@ export function PaymentTransactionsTable({
               id: "record-settlement",
               label: t.has("admin.paymentTransactionsPage.settlement.record")
                 ? t("admin.paymentTransactionsPage.settlement.record")
-                : "Record refund sent",
+                : tp("Record refund sent"),
               icon: <HandCoins className="h-4 w-4" />,
               onClick: () => {
                 setSettlementValues({});
@@ -809,7 +811,7 @@ export function PaymentTransactionsTable({
         title={
           t.has("admin.paymentTransactionsPage.settlement.record")
             ? t("admin.paymentTransactionsPage.settlement.record")
-            : "Record refund sent"
+            : tp("Record refund sent")
         }
         description={
           settlingRow

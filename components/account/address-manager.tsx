@@ -47,6 +47,8 @@ import {
 import { apiClient, ApiClientError } from "@/lib/api/client";
 import { toast } from "@/components/ui/toast-notification";
 import { useSuspenseResource } from "@/hooks/use-suspense-resource";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { countryNameForReader } from "@/lib/intl/country-name";
 
 type AddressLabel = "home" | "work" | "other";
 
@@ -99,8 +101,9 @@ const emptyAddress: Omit<Address, "_id"> = {
  * request; every change refetches it behind the list on screen.
  */
 export function AddressManager() {
+  const tp = useStorePhrase();
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useStorePhrase());
   const { countryAvailability } = useAppSettings();
   const {
     data,
@@ -170,7 +173,7 @@ export function AddressManager() {
       toast.error(
         error instanceof ApiClientError
           ? error.message
-          : "Failed to save address",
+          : tp("Failed to save address"),
       );
     } finally {
       setIsSaving(false);
@@ -289,7 +292,7 @@ export function AddressManager() {
                 <p>
                   {address.city}
                   {address.state && `, ${address.state}`} {address.postalCode}
-                  {address.country && `, ${address.country}`}
+                  {address.country && `, ${countryNameForReader(address.country)}`}
                 </p>
                 {/* Phone */}
                 {address.phone && <p className="pt-2">{address.phone}</p>}
@@ -369,9 +372,9 @@ export function AddressManager() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="home">Home</SelectItem>
-                  <SelectItem value="work">Work</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
+                  <SelectItem value="home">{tp("Home")}</SelectItem>
+                  <SelectItem value="work">{tp("Work")}</SelectItem>
+                  <SelectItem value="other">{tp("Other")}</SelectItem>
                 </SelectContent>
               </Select>
               <span className="pointer-events-none absolute left-3 top-2 text-xs text-muted-foreground z-10">

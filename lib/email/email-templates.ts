@@ -6,6 +6,7 @@
 import { getAppName } from "@/lib/email/email";
 import { formatCurrency } from "@/lib/intl/money";
 import { emailLinkHref, escapeHtml } from "@/lib/email/escape-html";
+import { countryNameForReader } from "@/lib/intl/country-name";
 
 interface OrderItem {
   name: string;
@@ -321,7 +322,7 @@ export function orderConfirmationTemplate(
         ${escapeHtml(address.city)}, ${escapeHtml(address.state)} ${escapeHtml(
           address.postalCode,
         )}<br>
-        ${escapeHtml(address.country)}
+        ${escapeHtml(countryNameForReader(address.country))}
         ${address.phone ? `<br>Phone: ${escapeHtml(address.phone)}` : ""}
       </div>
 

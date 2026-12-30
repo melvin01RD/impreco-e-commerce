@@ -26,6 +26,7 @@ import { EnvSourceHint } from "@/components/admin/settings/fields/env-source-hin
 import { SettingsTabHeader } from "./settings-tab-header";
 import { StickySaveFooter } from "./sticky-save-footer";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type AiAuthoringSettings = NonNullable<Settings["aiAuthoring"]>;
 
@@ -71,6 +72,7 @@ export function AiSettingsTab(props: {
   updateNestedField: (path: string, value: unknown) => void;
   onSave: () => void | Promise<unknown>;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const { settings, isSaving, isDirty, updateNestedField, onSave } = props;
   const ai = (settings.aiAuthoring || {}) as Partial<AiAuthoringSettings>;
@@ -235,7 +237,7 @@ export function AiSettingsTab(props: {
                     : "text-destructive",
                 )}
               >
-                {testResult.message}
+                {tp(testResult.message)}
               </span>
             ) : null}
           </div>
@@ -377,7 +379,7 @@ export function AiSettingsTab(props: {
                 className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2"
               >
                 <Label htmlFor={`ai-surface-${key}`} className="text-sm">
-                  {surfaceLabel(key)}
+                  {tp(surfaceLabel(key))}
                 </Label>
                 <Switch
                   id={`ai-surface-${key}`}

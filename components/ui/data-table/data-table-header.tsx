@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown } from "lucide-react";
 import type { DataTableAction, DataTableBulkAction } from "./types";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface DataTableHeaderProps<T> {
   title?: string;
@@ -32,6 +33,7 @@ export function DataTableHeader<T>({
   selectedItems = [],
   isLoading = false,
 }: DataTableHeaderProps<T>) {
+  const tp = useStorePhrase();
   if (isLoading) {
     return (
       <div className="flex items-center justify-between pb-4">
@@ -76,7 +78,7 @@ export function DataTableHeader<T>({
           // Bulk actions when items are selected
           <>
             <span className="text-sm text-muted-foreground mr-2">
-              {selectedCount} selected
+              {selectedCount} {tp("selected")}
             </span>
             {bulkActions.map((action) => (
               <Button
@@ -127,7 +129,7 @@ export function DataTableHeader<T>({
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm">
-                    More actions
+                    {tp("More actions")}
                     <ChevronDown className="ml-2 h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>

@@ -34,6 +34,7 @@ import { BoostOccupancyStrip } from "@/components/admin/boost-occupancy-strip";
 import type { BoostCampaignListRow } from "@/lib/boosts/boost-campaign-list";
 import type { BoostCampaignStats } from "@/lib/boosts/boost-metrics";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * Per-campaign performance view: totals, where the booking is in its runtime,
@@ -119,13 +120,13 @@ export function BoostPerformanceContent(props: {
     {
       id: "impressions",
       label: label("boosts.stats.impressions", "Impressions"),
-      value: stats.totals.impressions.toLocaleString(),
+      value: stats.totals.impressions.toLocaleString(readerLocale()),
       icon: <Eye className="h-5 w-5" />,
     },
     {
       id: "clicks",
       label: label("boosts.stats.clicks", "Clicks"),
-      value: stats.totals.clicks.toLocaleString(),
+      value: stats.totals.clicks.toLocaleString(readerLocale()),
       icon: <MousePointerClick className="h-5 w-5" />,
     },
     {
@@ -324,12 +325,12 @@ export function BoostPerformanceContent(props: {
                         )}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {row.impressions.toLocaleString()}{" "}
+                  {row.impressions.toLocaleString(readerLocale())}{" "}
                   {label(
                     "boosts.stats.impressions",
                     "Impressions",
                   ).toLowerCase()}{" "}
-                  · {row.clicks.toLocaleString()}{" "}
+                  · {row.clicks.toLocaleString(readerLocale())}{" "}
                   {label("boosts.stats.clicks", "Clicks").toLowerCase()}
                 </p>
               </div>

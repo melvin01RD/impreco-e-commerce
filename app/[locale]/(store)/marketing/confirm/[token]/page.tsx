@@ -13,6 +13,7 @@ import {
   readEmailConsentState,
 } from "@/lib/customers/marketing-consent";
 import { MarketingConfirmView } from "@/components/store/marketing-confirm-view";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 /**
  * Confirming a subscription, from the link in the double opt-in email.
@@ -22,10 +23,19 @@ import { MarketingConfirmView } from "@/components/store/marketing-confirm-view"
  * what the shopper started at checkout.
  */
 
-export const metadata: Metadata = {
-  title: "Confirm your subscription",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const tp = storePhraseFor(locale);
+
+  return {
+    title: tp("Confirm your subscription"),
+    robots: { index: false, follow: false },
+  };
+}
 
 interface PageProps {
   params: Promise<{ locale: string; token: string }>;
@@ -41,6 +51,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 export default async function MarketingConfirmPage({ params }: PageProps) {
   const { locale, token } = await params;
+  const tp = storePhraseFor(locale);
   setRequestLocale(locale as Locale);
 
   const [profile, settings] = await Promise.all([
@@ -63,16 +74,14 @@ export default async function MarketingConfirmPage({ params }: PageProps) {
             <LinkIcon className="h-5 w-5 text-muted-foreground" aria-hidden />
           </div>
           <h1 className="mt-4 text-xl font-semibold">
-            This link is no longer valid
+            {tp("This link is no longer valid")}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            It may have been mistyped, or the subscription it confirms has
-            since been cancelled. Tick the box at your next checkout to
-            subscribe again.
+            {tp("It may have been mistyped, or the subscription it confirms has since been cancelled. Tick the box at your next checkout to subscribe again.")}
           </p>
           <div className="mt-6">
             <Button asChild variant="outline" className="rounded-full">
-              <Link href="/">Back to the store</Link>
+              <Link href="/">{tp("Back to the store")}</Link>
             </Button>
           </div>
         </div>

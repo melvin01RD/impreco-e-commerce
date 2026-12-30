@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "@/hooks/use-locale-navigation";
 import { WORK_STATES, MANUAL_TYPES } from "@/lib/fiscal/manual/contracts";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export interface CaseRow { _id: string; orderReference: string; type: string; state: string; officialStatus?: string; encf?: string; dgiiTestecf?: {status:string; encf:string}|null }
 interface Source { _id: string; orderNumber: string; currency?: string; items: { name: string; price: number; quantity: number }[]; subtotal: number; discount: number; tax: number; shippingCost: number; total: number }
@@ -18,6 +19,7 @@ export function TextField({ label, name, required = true, type = "text", default
 }
 
 export function ManualWorkbench({ initial, basePath }: { initial: CaseRow[]; basePath: string }) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const [rows, setRows] = useState(initial);
   const [source, setSource] = useState<Source | null>(null);
@@ -56,29 +58,29 @@ export function ManualWorkbench({ initial, basePath }: { initial: CaseRow[]; bas
     } catch (e) { setMessage((e as Error).message); } finally { setBusy(false); }
   }
   const classificationFields = (key: string, name: string) => <fieldset key={key} className="grid gap-3 rounded border p-3 md:grid-cols-3"><legend>{name}</legend>
-    <label className="grid gap-1">Tratamiento<select name={`${key}-treatment`} required className={fieldStyle}><option value="">Seleccione</option><option value="taxable">Gravado</option><option value="exempt">Exento</option></select></label>
-    <TextField label="Tasa (%)" name={`${key}-rate`} /><TextField label="Fundamento de clasificación" name={`${key}-reference`} />
+    <label className="grid gap-1">{tp("Tratamiento")}<select name={`${key}-treatment`} required className={fieldStyle}><option value="">{tp("Seleccione")}</option><option value="taxable">{tp("Gravado")}</option><option value="exempt">{tp("Exento")}</option></select></label>
+    <TextField label={tp("Tasa (%)")} name={`${key}-rate`} /><TextField label="Fundamento de clasificación" name={`${key}-reference`} />
   </fieldset>;
   return <div className="space-y-6">
     {message && <p role="alert" className="rounded border p-3">{message}</p>}
-    <section className="space-y-4 rounded border p-4"><h2 className="text-lg font-semibold">Preparar expediente desde pedido</h2>
-      <form onSubmit={loadOrder} className="flex items-end gap-3"><TextField label="ID del pedido" name="orderId" /><button disabled={busy} className={buttonStyle}>Cargar pedido</button></form>
+    <section className="space-y-4 rounded border p-4"><h2 className="text-lg font-semibold">{tp("Preparar expediente desde pedido")}</h2>
+      <form onSubmit={loadOrder} className="flex items-end gap-3"><TextField label="ID del pedido" name="orderId" /><button disabled={busy} className={buttonStyle}>{tp("Cargar pedido")}</button></form>
       {source && <form onSubmit={prepare} className="space-y-4">
-        <p>Pedido {source.orderNumber} · {source.currency ?? "Sin moneda: requiere corrección comercial"} · Subtotal {source.subtotal} · Descuento {source.discount} · Impuesto {source.tax} · Envío {source.shippingCost} · Total {source.total}</p>
+        <p>{tp("Pedido")} {source.orderNumber} · {source.currency ?? "Sin moneda: requiere corrección comercial"} {tp("· Subtotal")} {source.subtotal} {tp("· Descuento")} {source.discount} {tp("· Impuesto")} {source.tax} · Envío {source.shippingCost} {tp("· Total")} {source.total}</p>
         <p>Se conserva el precio comercial sin impuestos incluidos. Clasifique cada línea; cualquier diferencia de importes bloquea la preparación.</p>
-        <label className="grid gap-1">Tipo<select className={fieldStyle} value={type} onChange={e => setType(e.target.value)}>{MANUAL_TYPES.map(t => <option key={t}>{t}</option>)}</select></label>
+        <label className="grid gap-1">{tp("Tipo")}<select className={fieldStyle} value={type} onChange={e => setType(e.target.value)}>{MANUAL_TYPES.map(t => <option key={t}>{t}</option>)}</select></label>
         <div className="grid gap-3 md:grid-cols-2"><TextField label="RNC emisor" name="issuerTaxId" /><TextField label="Razón social emisor" name="issuerName" /><TextField label="RNC/cédula receptor" name="buyerTaxId" required={false} /><TextField label="Razón social receptor" name="buyerName" required={false} /><TextField label="Identificación extranjera (si aplica)" name="foreignId" required={false} /></div>
-        {type === "E33" && <><p>E33: este pedido debe representar el ajuste comercial, distinto del pedido original.</p><TextField label="ID expediente original conciliado" name="originalCaseId" /><TextField label="Motivo del ajuste" name="adjustmentReason" /></>}
+        {type === "E33" && <><p>E33: este pedido debe representar el ajuste comercial, distinto del pedido original.</p><TextField label={tp("ID expediente original conciliado")} name="originalCaseId" /><TextField label="Motivo del ajuste" name="adjustmentReason" /></>}
         {source.items.map((item, i) => classificationFields(String(i), `${i + 1}. ${item.name} · ${item.quantity} × ${item.price}`))}
         {source.shippingCost > 0 && classificationFields("shipping", "Transporte")}
-        <button disabled={busy} className={buttonStyle}>Preparar sin emitir</button>
+        <button disabled={busy} className={buttonStyle}>{tp("Preparar sin emitir")}</button>
       </form>}
     </section>
     <section className="space-y-3"><h2 className="text-lg font-semibold">Expedientes y conciliación</h2>
-      <label className="grid gap-1">Estado interno<select className={fieldStyle} value={filter} onChange={e => void refresh(e.target.value)}><option value="">Todos</option>{WORK_STATES.map(s => <option key={s}>{s}</option>)}</select></label>
-      <div className="overflow-auto"><table className="w-full text-left text-sm"><thead><tr><th>Pedido</th><th>Tipo</th><th>e-NCF registrado</th><th>Trabajo interno</th><th>Estado manual reportado</th><th>DGII TesteCF</th></tr></thead><tbody>{rows.map(row => <tr className="border-t" key={row._id}><td className="py-3"><a className="underline" href={`${basePath}/cases/${row._id}`}>{row.orderReference}</a></td><td>{row.type}</td><td>{row.encf ?? "Sin registrar"}</td><td>{row.state}</td><td>{row.officialStatus ?? "No reportado"}</td><td>{row.dgiiTestecf ? `${row.dgiiTestecf.status} · ${row.dgiiTestecf.encf}` : "No vinculado"}</td></tr>)}</tbody></table></div>
+      <label className="grid gap-1">Estado interno<select className={fieldStyle} value={filter} onChange={e => void refresh(e.target.value)}><option value="">{tp("Todos")}</option>{WORK_STATES.map(s => <option key={s}>{s}</option>)}</select></label>
+      <div className="overflow-auto"><table className="w-full text-left text-sm"><thead><tr><th>{tp("Pedido")}</th><th>{tp("Tipo")}</th><th>{tp("e-NCF registrado")}</th><th>{tp("Trabajo interno")}</th><th>Estado manual reportado</th><th>{tp("DGII TesteCF")}</th></tr></thead><tbody>{rows.map(row => <tr className="border-t" key={row._id}><td className="py-3"><a className="underline" href={`${basePath}/cases/${row._id}`}>{row.orderReference}</a></td><td>{row.type}</td><td>{row.encf ?? tp("Sin registrar")}</td><td>{row.state}</td><td>{row.officialStatus ?? tp("No reportado")}</td><td>{row.dgiiTestecf ? `${row.dgiiTestecf.status} · ${row.dgiiTestecf.encf}` : tp("No vinculado")}</td></tr>)}</tbody></table></div>
       {!rows.length && <p>No hay expedientes para este filtro.</p>}
-      <nav className="flex gap-3" aria-label="Paginación de expedientes"><button disabled={page === 1} onClick={() => void refresh(filter, page - 1)}>Anterior</button><span>Página {page}</span><button disabled={!hasNext} onClick={() => void refresh(filter, page + 1)}>Siguiente</button></nav>
+      <nav className="flex gap-3" aria-label="Paginación de expedientes"><button disabled={page === 1} onClick={() => void refresh(filter, page - 1)}>{tp("Anterior")}</button><span>Página {page}</span><button disabled={!hasNext} onClick={() => void refresh(filter, page + 1)}>{tp("Siguiente")}</button></nav>
     </section>
   </div>;
 }

@@ -52,6 +52,7 @@ import {
   type BookingRung,
   type BookingSurface,
 } from "@/lib/boosts/boost-booking";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The boost booking dialog's shared pieces. The admin's offline booking
@@ -129,6 +130,7 @@ export function BookingDialogFrame(props: {
   footer?: ReactNode;
   children: ReactNode;
 }) {
+  const tp = useOfficePhrase();
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       {/* A column with a pinned header, stepper and footer: only the step in
@@ -139,14 +141,14 @@ export function BookingDialogFrame(props: {
         <DialogHeader className="shrink-0 gap-0 px-4 pt-5 pr-14 text-left sm:px-6">
           <DialogTitle className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <Rocket className="h-5 w-5 shrink-0 text-primary" />
-            {props.title}
+            {tp(props.title)}
             {props.badge ? (
               <span className="rounded-full bg-foreground/[0.06] px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                {props.badge}
+                {tp(props.badge)}
               </span>
             ) : null}
           </DialogTitle>
-          <DialogDescription className="sr-only">{props.description}</DialogDescription>
+          <DialogDescription className="sr-only">{tp(props.description)}</DialogDescription>
         </DialogHeader>
         {props.stepper}
         <div className="scrollbar-visible min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
@@ -292,6 +294,7 @@ export function BookingProductStep(props: {
   onSelect: (item: BookingProductItem) => void;
   emptyText: string;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const label = useFallbackTranslator(t);
   return (
@@ -300,9 +303,9 @@ export function BookingProductStep(props: {
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            aria-label={props.placeholder}
+            aria-label={tp(props.placeholder)}
             className="h-10 bg-card pl-9"
-            placeholder={props.placeholder}
+            placeholder={tp(props.placeholder)}
             value={props.query}
             onChange={(event) => props.onQueryChange(event.target.value)}
           />
@@ -320,7 +323,7 @@ export function BookingProductStep(props: {
           </div>
         ) : props.items.length === 0 ? (
           <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-            {props.emptyText}
+            {tp(props.emptyText)}
           </p>
         ) : (
           props.items.map((item, index) => {
@@ -446,6 +449,7 @@ export function BookingSlotStep(props: {
   serverNote: string | null;
   formatPrice: (amount: number, currency: string) => string;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const label = useFallbackTranslator(t);
   const locale = useLocale();
@@ -693,7 +697,7 @@ export function BookingSlotStep(props: {
                         note.error ? "font-medium text-destructive" : "text-muted-foreground",
                       )}
                     >
-                      {note.text}
+                      {tp(note.text)}
                     </span>
                   ) : null}
                 </span>
@@ -808,7 +812,7 @@ export function BookingSlotStep(props: {
             )}
           >
             {dateNote.error ? <AlertCircle className="mt-0.5 size-4 shrink-0" /> : null}
-            <span>{dateNote.text}</span>
+            <span>{tp(dateNote.text)}</span>
           </p>
         ) : null}
       </section>
@@ -825,6 +829,7 @@ export function BookingSummary(props: {
   storeName?: string | null;
   rows: Array<{ label: string; value: string }>;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const label = useFallbackTranslator(t);
   return (
@@ -847,7 +852,7 @@ export function BookingSummary(props: {
       <dl className="space-y-2 text-[13px]">
         {props.rows.map((row) => (
           <div key={row.label} className="flex gap-3">
-            <dt className="w-16 shrink-0 text-muted-foreground">{row.label}</dt>
+            <dt className="w-16 shrink-0 text-muted-foreground">{tp(row.label)}</dt>
             <dd className="min-w-0 font-medium">{row.value}</dd>
           </div>
         ))}
@@ -867,11 +872,12 @@ export function BookingFooter(props: {
     arrow?: boolean;
   };
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="flex shrink-0 flex-col gap-3 border-t px-4 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-6">
       {props.total ? (
         <div className="flex items-baseline justify-between gap-3 sm:order-2 sm:ml-auto sm:flex-col sm:items-end sm:gap-0">
-          <span className="text-xs text-muted-foreground">{props.total.label}</span>
+          <span className="text-xs text-muted-foreground">{tp(props.total.label)}</span>
           <span className="text-lg leading-6 font-bold">{props.total.value}</span>
         </div>
       ) : null}
@@ -884,7 +890,7 @@ export function BookingFooter(props: {
           onClick={props.secondary.onClick}
           disabled={props.secondary.disabled}
         >
-          {props.secondary.label}
+          {tp(props.secondary.label)}
         </Button>
         <Button
           className={cn("h-10 flex-1 sm:order-3 sm:flex-none", !props.total && "sm:ml-auto")}
@@ -892,7 +898,7 @@ export function BookingFooter(props: {
           disabled={props.primary.disabled}
         >
           {props.primary.busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {props.primary.label}
+          {tp(props.primary.label)}
           {props.primary.arrow ? <ArrowRight className="h-4 w-4" /> : null}
         </Button>
       </div>

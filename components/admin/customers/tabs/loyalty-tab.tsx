@@ -22,6 +22,8 @@ import type {
   CustomerTabProps,
   LoyaltyTier,
 } from "../customer-detail-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface LoyaltyTabProps extends CustomerTabProps {
   lifetimePoints: number;
@@ -42,6 +44,7 @@ export function LoyaltyTab({
   readOnly,
   lifetimePoints,
 }: LoyaltyTabProps) {
+  const tp = useOfficePhrase();
   const tierIndex = TIER_ORDER.indexOf(form.loyaltyTier);
   const progress =
     tierIndex >= 0 ? ((tierIndex + 1) / TIER_ORDER.length) * 100 : 0;
@@ -50,15 +53,15 @@ export function LoyaltyTab({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <Card className="lg:col-span-2">
         <CardHeader>
-          <CardTitle>Loyalty & Rewards</CardTitle>
+          <CardTitle>{tp("Loyalty & Rewards")}</CardTitle>
           <CardDescription>
-            Adjust the customer&apos;s points balance and tier
+            {tp("Adjust the customer's points balance and tier")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Loyalty tier</Label>
+              <Label>{tp("Loyalty tier")}</Label>
               <Select
                 value={form.loyaltyTier}
                 disabled={readOnly}
@@ -70,12 +73,12 @@ export function LoyaltyTab({
                 }
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select tier" />
+                  <SelectValue placeholder={tp("Select tier")} />
                 </SelectTrigger>
                 <SelectContent>
                   {TIER_ORDER.map((tier) => (
                     <SelectItem key={tier} value={tier}>
-                      {TIER_LABEL[tier]}
+                      {tp(TIER_LABEL[tier])}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -84,7 +87,7 @@ export function LoyaltyTab({
 
             <div className="space-y-2">
               <Label htmlFor="customer-loyalty-points">
-                Current points balance
+                {tp("Current points balance")}
               </Label>
               <NumberInput
                 id="customer-loyalty-points"
@@ -101,9 +104,9 @@ export function LoyaltyTab({
 
           <div className="space-y-2 pt-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="font-medium">Tier progress</span>
+              <span className="font-medium">{tp("Tier progress")}</span>
               <span className="text-muted-foreground">
-                {TIER_LABEL[form.loyaltyTier]}
+                {tp(TIER_LABEL[form.loyaltyTier])}
               </span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
@@ -116,7 +119,7 @@ export function LoyaltyTab({
             </div>
             <div className="flex justify-between text-[11px] text-muted-foreground">
               {TIER_ORDER.map((tier) => (
-                <span key={tier}>{TIER_LABEL[tier]}</span>
+                <span key={tier}>{tp(TIER_LABEL[tier])}</span>
               ))}
             </div>
           </div>
@@ -125,29 +128,29 @@ export function LoyaltyTab({
 
       <Card>
         <CardHeader>
-          <CardTitle>Summary</CardTitle>
-          <CardDescription>Lifetime loyalty snapshot</CardDescription>
+          <CardTitle>{tp("Summary")}</CardTitle>
+          <CardDescription>{tp("Lifetime loyalty snapshot")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
             <p className="text-xs font-medium text-muted-foreground">
-              Current balance
+              {tp("Current balance")}
             </p>
             <p className="text-2xl font-semibold tabular-nums">
-              {form.loyaltyPoints.toLocaleString()}
+              {form.loyaltyPoints.toLocaleString(readerLocale())}
               <span className="ml-1 text-sm font-normal text-muted-foreground">
-                pts
+                {tp("pts")}
               </span>
             </p>
           </div>
           <div>
             <p className="text-xs font-medium text-muted-foreground">
-              Lifetime points earned
+              {tp("Lifetime points earned")}
             </p>
             <p className="text-2xl font-semibold tabular-nums">
-              {(lifetimePoints ?? 0).toLocaleString()}
+              {(lifetimePoints ?? 0).toLocaleString(readerLocale())}
               <span className="ml-1 text-sm font-normal text-muted-foreground">
-                pts
+                {tp("pts")}
               </span>
             </p>
           </div>

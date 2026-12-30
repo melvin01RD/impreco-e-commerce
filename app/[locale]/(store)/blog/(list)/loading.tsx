@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Route-level fallback shown instantly on navigation while the server resolves
 // the blog index. Mirrors blog/page.tsx (header, category chips, featured post,
@@ -8,13 +9,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 // index skeleton also wrapped blog/[slug], so an article page painted the post
 // grid before the article itself streamed in.
 export default function BlogLoading() {
+  const tp = useStorePhrase();
   return (
     <div
       className="container mx-auto max-w-[1310px] px-4 pb-8 pt-6 md:pb-16 md:pt-14"
       aria-busy="true"
     >
       <p className="sr-only" aria-live="polite">
-        Loading blog...
+        {tp("Loading blog...")}
       </p>
 
       <Skeleton className="mb-8 h-5 w-32" />

@@ -76,6 +76,7 @@ import type { TSafe } from "@/components/admin/online-store/t-safe";
 import { MenuSelect } from "@/components/admin/online-store/header-studio/menu-select";
 import { CollectionSelect } from "@/components/admin/store-pages/collection-select";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The Figma "Properties:" card. One panel per selected thing — row, column,
@@ -149,6 +150,7 @@ export function PropertyPanel({
   onEditLinks,
   onPatchAnnouncement,
 }: PropertyPanelProps) {
+  const tp = useOfficePhrase();
   const title = () => {
     if (selection?.kind === "item" && item) {
       const meta = itemMeta(item.type);
@@ -172,7 +174,7 @@ export function PropertyPanel({
         <span className="font-semibold">
           {tSafe("admin.headerStudio.panel.title", "Properties:")}
         </span>{" "}
-        <span className="text-muted-foreground">{title()}</span>
+        <span className="text-muted-foreground">{tp(title())}</span>
       </p>
       <div className="p-4">
 
@@ -1472,6 +1474,7 @@ function SearchDrawerFields({
   item: HeaderSearchIconItem;
   onPatch: (patch: Partial<HeaderSearchIconItem>) => void;
 }) {
+  const tp = useOfficePhrase();
   // Edited as text and parsed on blur, so a comma mid-typing does not split
   // a half-written term into two.
   const [trendingText, setTrendingText] = useState(item.trending.join(", "));
@@ -1537,7 +1540,7 @@ function SearchDrawerFields({
             value={trendingText}
             onChange={(event) => setTrendingText(event.target.value)}
             onBlur={commitTrending}
-            placeholder="wallets, speedy, pochette"
+            placeholder={tp("wallets, speedy, pochette")}
             className="h-8 text-xs"
             aria-label={tSafe("admin.headerStudio.panel.trending", "Trending")}
           />

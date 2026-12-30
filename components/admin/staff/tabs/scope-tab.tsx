@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { StoreProfileNotice } from "@/components/admin/store-profile-notice";
 import type { StaffFormValues, StaffScopeOption } from "../staff-detail-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface ScopeTabProps {
   form: StaffFormValues;
@@ -40,6 +41,7 @@ export function ScopeTab({
   optionsLoading = false,
   readOnly = false,
 }: ScopeTabProps) {
+  const tp = useOfficePhrase();
   const [vendorQuery, setVendorQuery] = useState("");
 
   const visibleVendors = useMemo(() => {
@@ -78,22 +80,22 @@ export function ScopeTab({
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <MapPin className="h-5 w-5" />
-              Locations
+              {tp("Locations")}
             </CardTitle>
             <CardDescription>
-              Which stores this person can operate. Empty means every location.
+              {tp("Which stores this person can operate. Empty means every location.")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             {optionsLoading ? (
               <p className="text-sm text-muted-foreground">
-                Loading locations…
+                {tp("Loading locations…")}
               </p>
             ) : locations.length === 0 && locationsProblem ? (
               <StoreProfileNotice code={locationsProblem} compact />
             ) : locations.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No inventory locations yet.
+                {tp("No inventory locations yet.")}
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -121,10 +123,10 @@ export function ScopeTab({
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Store className="h-5 w-5" />
-              Vendors
+              {tp("Vendors")}
             </CardTitle>
             <CardDescription>
-              Empty means the staff member sees every vendor&apos;s data.
+              {tp("Empty means the staff member sees every vendor's data.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -132,16 +134,16 @@ export function ScopeTab({
               <Input
                 value={vendorQuery}
                 onChange={(e) => setVendorQuery(e.target.value)}
-                placeholder="Search vendors…"
+                placeholder={tp("Search vendors…")}
               />
             )}
             {optionsLoading ? (
-              <p className="text-sm text-muted-foreground">Loading vendors…</p>
+              <p className="text-sm text-muted-foreground">{tp("Loading vendors…")}</p>
             ) : visibleVendors.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 {vendors.length === 0
-                  ? "No vendors yet."
-                  : "No vendor matches that search."}
+                  ? tp("No vendors yet.")
+                  : tp("No vendor matches that search.")}
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -167,19 +169,19 @@ export function ScopeTab({
 
         <Card>
           <CardHeader>
-            <CardTitle>Fulfillment regions</CardTitle>
-            <CardDescription>One region per line</CardDescription>
+            <CardTitle>{tp("Fulfillment regions")}</CardTitle>
+            <CardDescription>{tp("One region per line")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
               <Label htmlFor="staff-regions" className="sr-only">
-                Fulfillment regions
+                {tp("Fulfillment regions")}
               </Label>
               <Textarea
                 id="staff-regions"
                 value={form.fulfillmentRegions}
                 onChange={(e) => setField("fulfillmentRegions", e.target.value)}
-                placeholder={"US\nCalifornia\nBangladesh"}
+                placeholder={tp("US\nCalifornia\nBangladesh")}
                 rows={3}
                 disabled={readOnly}
               />
@@ -191,39 +193,39 @@ export function ScopeTab({
       <div className="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle>Effective scope</CardTitle>
+            <CardTitle>{tp("Effective scope")}</CardTitle>
             <CardDescription>
-              What the staff dashboard will show
+              {tp("What the staff dashboard will show")}
             </CardDescription>
           </CardHeader>
           <CardContent className="text-sm">
             <div className="flex items-center justify-between gap-3 border-b py-2">
-              <span className="text-muted-foreground">Locations</span>
+              <span className="text-muted-foreground">{tp("Locations")}</span>
               <Badge variant={form.locationIds.length ? "default" : "outline"}>
                 {form.locationIds.length
-                  ? `${form.locationIds.length} of ${locations.length}`
-                  : "All"}
+                  ? tp("{count} of {count2}", { count: form.locationIds.length, count2: locations.length })
+                  : tp("All")}
               </Badge>
             </div>
             <div className="flex items-center justify-between gap-3 border-b py-2">
-              <span className="text-muted-foreground">Vendors</span>
+              <span className="text-muted-foreground">{tp("Vendors")}</span>
               <Badge variant={form.vendorIds.length ? "default" : "outline"}>
                 {form.vendorIds.length
-                  ? `${form.vendorIds.length} of ${vendors.length}`
-                  : "All"}
+                  ? tp("{count} of {count2}", { count: form.vendorIds.length, count2: vendors.length })
+                  : tp("All")}
               </Badge>
             </div>
             <div className="flex items-center justify-between gap-3 py-2">
-              <span className="text-muted-foreground">Regions</span>
+              <span className="text-muted-foreground">{tp("Regions")}</span>
               <Badge variant={regionCount ? "default" : "outline"}>
-                {regionCount || "All"}
+                {regionCount || tp("All")}
               </Badge>
             </div>
 
             <p className="mt-3 rounded-lg border-l-2 border-primary bg-muted/50 p-3 text-xs text-muted-foreground">
               {unscoped
-                ? "No scope set — this staff member can reach the whole store."
-                : "Each dimension narrows the last: a vendor plus a location means orders that match both."}
+                ? tp("No scope set — this staff member can reach the whole store.")
+                : tp("Each dimension narrows the last: a vendor plus a location means orders that match both.")}
             </p>
           </CardContent>
         </Card>

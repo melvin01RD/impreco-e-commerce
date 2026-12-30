@@ -21,6 +21,8 @@ import { resolvePreorderPolicy } from "@/lib/orders/preorder-gating";
 import { preorderAddressChangeBlocker } from "@/lib/orders/preorder-address";
 import { PreorderManageView } from "@/components/store/preorder-manage-view";
 import { RouteMessages } from "@/components/language/route-messages";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 /**
  * Manage a pre-order without an account — the page the delay notice links to.
@@ -37,11 +39,20 @@ import { RouteMessages } from "@/components/language/route-messages";
  * little as it can while still being useful to the person it was sent to.
  */
 
-export const metadata: Metadata = {
-  title: "Manage your pre-order",
-  // A capability URL has no business in a search index.
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const tp = storePhraseFor(locale);
+
+  return {
+    title: tp("Manage your pre-order"),
+    // A capability URL has no business in a search index.
+    robots: { index: false, follow: false },
+  };
+}
 
 interface PageProps {
   params: Promise<{ locale: string; token: string }>;
@@ -54,13 +65,14 @@ function Shell({
   title: string;
   children: React.ReactNode;
 }) {
+  const tp = useStorePhrase();
   return (
     <div className="container mx-auto max-w-lg px-4 py-12 sm:py-16">
       <h1 className="mb-6 text-2xl font-semibold">{title}</h1>
       {children}
       <div className="mt-8">
         <Button asChild variant="outline" className="rounded-full">
-          <Link href="/">Back to the store</Link>
+          <Link href="/">{tp("Back to the store")}</Link>
         </Button>
       </div>
     </div>
@@ -68,18 +80,17 @@ function Shell({
 }
 
 function InvalidLink() {
+  const tp = useStorePhrase();
   // One message for a forged token and an unknown order alike: telling them
   // apart would make this page a way to ask whether an order id exists.
   return (
-    <Shell title="Manage your pre-order">
+    <Shell title={tp("Manage your pre-order")}>
       <div className="flex items-start gap-3 rounded-lg border bg-muted/40 p-4">
         <LinkIcon className="mt-0.5 h-5 w-5 text-muted-foreground" aria-hidden />
         <div>
-          <p className="font-medium">This link is not valid</p>
+          <p className="font-medium">{tp("This link is not valid")}</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            It may have been mistyped or truncated by an email client. Open it
-            from your pre-order email again, or contact us and we will send a
-            fresh one.
+            {tp("It may have been mistyped or truncated by an email client. Open it from your pre-order email again, or contact us and we will send a fresh one.")}
           </p>
         </div>
       </div>
@@ -100,6 +111,7 @@ function formatDay(value: unknown, locale: string) {
 
 export default async function PreorderManagePage({ params }: PageProps) {
   const { locale, token } = await params;
+  const tp = storePhraseFor(locale);
   setRequestLocale(locale as Locale);
 
   const orderId = readPreorderManageToken(token);
@@ -129,7 +141,7 @@ export default async function PreorderManagePage({ params }: PageProps) {
   const balanceToken = balanceDue > 0 ? createPreorderBalanceToken(orderId) : undefined;
 
   return (
-    <Shell title={`Pre-order #${order.orderNumber}`}>
+    <Shell title={tp("Pre-order #{orderNumber}", { orderNumber: order.orderNumber })}>
       <RouteMessages namespaces={["orders", "checkout"]}>
         <PreorderManageView
           locale={locale}

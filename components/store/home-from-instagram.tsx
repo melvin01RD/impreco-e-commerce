@@ -5,6 +5,7 @@ import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type Locale } from "@/config/i18n.config";
 import { type HomeFromInstagramItem } from "@/lib/site-config/home-page-config";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface HomeFromInstagramProps {
   locale: Locale;
@@ -30,13 +31,14 @@ export function HomeFromInstagram({
   title,
   items,
 }: HomeFromInstagramProps) {
+  const tp = useStorePhrase();
   const sourceItems = items && items.length > 0 ? items : Array.from({ length: 5 }, () => ({ imageSrc: "", href: "" }));
 
   return (
     <section className={cn("py-5 lg:py-8", className)}>
       <div className="container mx-auto px-4">
         <h2 className="text-[length:var(--sec-title,1.125rem)] font-bold tracking-tight sm:text-[length:var(--sec-title-lg,1.5rem)]">
-          {title || "From Instagram"}
+          {title || tp("From Instagram")}
         </h2>
         {/* Five squares in two columns leave a lone tile on a third row, which
             reads as a failed load rather than a design — and any other count

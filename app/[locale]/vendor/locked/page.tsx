@@ -14,16 +14,26 @@ import {
 } from "@/lib/vendors/vendor-permissions";
 import { VendorAccessGate } from "@/components/vendor/vendor-access-gate";
 import { localeHref } from "@/lib/i18n/locale-routing";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export const metadata: Metadata = {
-  title: "Access locked",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const tp = officePhraseFor(locale);
+
+  return {
+    title: tp("Access locked"),
+    robots: { index: false, follow: false },
+  };
+}
 
 /**
  * The gate every permission miss lands on, replacing `/forbidden` for vendors.

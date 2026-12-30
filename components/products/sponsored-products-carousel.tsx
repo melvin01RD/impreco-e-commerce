@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { type Locale } from "@/config/i18n.config";
 import { RelatedProductsCarouselLazy as RelatedProductsCarousel } from "./related-products-carousel-lazy";
 import { getProductPageSponsoredLane } from "@/lib/boosts/sponsored-placement";
+import { getStorePhrase } from "@/lib/i18n/phrases/server";
 
 /**
  * Product-page rail — a MIXED shelf, like the home rail: position N at slot N,
@@ -22,6 +23,7 @@ export async function SponsoredProductsCarousel({
   categoryId?: string;
   locale: Locale;
 }) {
+  const tp = await getStorePhrase();
   // Null when nothing paid sits within this rail's own depth: render nothing
   // rather than print a paid-placement note over an all-organic row.
   const lane = await getProductPageSponsoredLane({ productId, categoryId });
@@ -35,12 +37,12 @@ export async function SponsoredProductsCarousel({
       title={
         t.has("product.youMayAlsoLike")
           ? t("product.youMayAlsoLike")
-          : "You may also like"
+          : tp("You may also like")
       }
       subtitle={
         t.has("common.includesSponsored")
           ? t("common.includesSponsored")
-          : "Includes paid placements"
+          : tp("Includes paid placements")
       }
     />
   );

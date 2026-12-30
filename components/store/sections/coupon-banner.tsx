@@ -9,6 +9,7 @@ import { sectionEmptyState } from "./section-empty-state";
 import { CouponCodeButton } from "./coupon-code-button";
 import { isExternalSectionHref, resolveSectionHref } from "./section-shell";
 import type { SectionRenderContext } from "@/lib/storefront/sections/types";
+import { getStorePhrase } from "@/lib/i18n/phrases/server";
 
 interface CouponBannerProps {
   locale: Locale;
@@ -49,6 +50,7 @@ export async function CouponBanner({
   background,
   ctx,
 }: CouponBannerProps) {
+  const tp = await getStorePhrase();
   const [tHome, tCommon, banner] = await Promise.all([
     getTranslations({ locale, namespace: "home" }),
     getTranslations({ locale, namespace: "common" }),
@@ -57,14 +59,14 @@ export async function CouponBanner({
 
   if (banner.kind === "unset") {
     return sectionEmptyState(ctx, {
-      title: "Coupon banner",
-      hint: "Pick a discount for this banner to advertise. The offer, the minimum spend and the end date all come from it.",
+      title: tp("Coupon banner"),
+      hint: tp("Pick a discount for this banner to advertise. The offer, the minimum spend and the end date all come from it."),
     });
   }
   if (banner.kind === "notLive") {
     return sectionEmptyState(ctx, {
-      title: "Coupon banner",
-      hint: `${banner.code} is not running right now, so this banner is hidden on the storefront.`,
+      title: tp("Coupon banner"),
+      hint: tp("{code} is not running right now, so this banner is hidden on the storefront.", { code: banner.code }),
     });
   }
   if (banner.kind === "silent") return null;

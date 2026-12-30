@@ -16,6 +16,7 @@ import {
   fetchVendorAbandonedCheckoutStats,
 } from "@/lib/orders/abandoned-checkout-stats";
 import type { AbandonedCheckoutViewer } from "@/lib/orders/abandoned-checkout-list";
+import { getOfficePhrase } from "@/lib/i18n/phrases/server";
 
 /**
  * The figures above an Abandoned checkouts table. Server components with their
@@ -34,6 +35,7 @@ export async function AbandonedCheckoutStatsStrip({
   locale: string;
   viewer?: AbandonedCheckoutViewer;
 }) {
+  const tp = await getOfficePhrase();
   const [stats, formatMoney] = await Promise.all([
     fetchAbandonedCheckoutStats(viewer),
     getStoreMoneyFormatter(),
@@ -41,37 +43,37 @@ export async function AbandonedCheckoutStatsStrip({
 
   const items: AdminStatsStripItem[] = [
     {
-      title: "Abandoned",
+      title: tp("Abandoned"),
       value: new Intl.NumberFormat(locale).format(stats.total),
-      description: "Checkout drafts left before payment",
+      description: tp("Checkout drafts left before payment"),
       icon: <ShoppingCart className="h-5 w-5" />,
       iconClassName: "text-amber-700 bg-amber-100",
     },
     {
-      title: "Open",
+      title: tp("Open"),
       value: new Intl.NumberFormat(locale).format(stats.open),
-      description: "Still eligible for recovery",
+      description: tp("Still eligible for recovery"),
       icon: <TimerReset className="h-5 w-5" />,
       iconClassName: "text-orange-700 bg-orange-100",
     },
     {
-      title: "Recovered",
+      title: tp("Recovered"),
       value: new Intl.NumberFormat(locale).format(stats.recovered),
-      description: "Returned and completed checkout",
+      description: tp("Returned and completed checkout"),
       icon: <RotateCcw className="h-5 w-5" />,
       iconClassName: "text-green-700 bg-green-100",
     },
     {
-      title: "Emails sent",
+      title: tp("Emails sent"),
       value: new Intl.NumberFormat(locale).format(stats.emailsSent),
-      description: "Recovery emails delivered to SMTP",
+      description: tp("Recovery emails delivered to SMTP"),
       icon: <MailCheck className="h-5 w-5" />,
       iconClassName: "text-blue-700 bg-blue-100",
     },
     {
-      title: "Potential revenue",
+      title: tp("Potential revenue"),
       value: formatMoney(stats.potentialRevenue),
-      description: "Open abandoned checkout value",
+      description: tp("Open abandoned checkout value"),
       icon: <WalletCards className="h-5 w-5" />,
       iconClassName: "text-cyan-700 bg-cyan-100",
     },
@@ -92,6 +94,7 @@ export async function VendorAbandonedCheckoutStatsStrip({
   locale: string;
   vendorId: string;
 }) {
+  const tp = await getOfficePhrase();
   const [stats, formatMoney] = await Promise.all([
     fetchVendorAbandonedCheckoutStats(vendorId),
     getStoreMoneyFormatter(),
@@ -100,30 +103,30 @@ export async function VendorAbandonedCheckoutStatsStrip({
 
   const items: AdminStatsStripItem[] = [
     {
-      title: "Abandoned",
+      title: tp("Abandoned"),
       value: count(stats.total),
-      description: "Checkouts left with your products",
+      description: tp("Checkouts left with your products"),
       icon: <ShoppingCart className="h-5 w-5" />,
       iconClassName: "text-amber-700 bg-amber-100",
     },
     {
-      title: "Open",
+      title: tp("Open"),
       value: count(stats.open),
-      description: "The store may still win these back",
+      description: tp("The store may still win these back"),
       icon: <TimerReset className="h-5 w-5" />,
       iconClassName: "text-orange-700 bg-orange-100",
     },
     {
-      title: "Recovered",
+      title: tp("Recovered"),
       value: count(stats.recovered),
-      description: "The shopper came back and bought",
+      description: tp("The shopper came back and bought"),
       icon: <RotateCcw className="h-5 w-5" />,
       iconClassName: "text-green-700 bg-green-100",
     },
     {
-      title: "Potential revenue",
+      title: tp("Potential revenue"),
       value: formatMoney(stats.potentialRevenue),
-      description: "Your products in open checkouts",
+      description: tp("Your products in open checkouts"),
       icon: <WalletCards className="h-5 w-5" />,
       iconClassName: "text-cyan-700 bg-cyan-100",
     },
@@ -136,7 +139,7 @@ export async function VendorAbandonedCheckoutStatsStrip({
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">
-              Most often left behind
+              {tp("Most often left behind")}
             </CardTitle>
           </CardHeader>
           <CardContent>

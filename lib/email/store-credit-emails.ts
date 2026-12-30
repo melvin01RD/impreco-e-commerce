@@ -2,6 +2,7 @@ import { sendEmail } from "@/lib/email/email";
 import { DEFAULT_STORE_NAME } from "@/config/branding.config";
 import type { ISettings } from "@/models/settings.model";
 import { escapeHtml } from "@/lib/email/escape-html";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /** Why the shopper was given store credit, in words (R8). */
 const REASON_LINES: Record<StoreCreditEmailReason, string> = {
@@ -19,7 +20,7 @@ export type StoreCreditEmailReason =
   | "goodwill";
 
 function formatMoney(amount: number, currency: string) {
-  return new Intl.NumberFormat("en", {
+  return new Intl.NumberFormat(readerLocale() ?? "en", {
     style: "currency",
     currency: currency || "USD",
   }).format(amount);
@@ -50,7 +51,7 @@ export async function sendStoreCreditIssuedEmail(
   const paragraph = (text: string) =>
     `<p style="margin:0 0 16px; color:#52525b; font-size:15px; line-height:1.6;">${escapeHtml(text)}</p>`;
   const expiry = data.expiresAt
-    ? `Use it by ${new Date(data.expiresAt).toLocaleDateString("en", {
+    ? `Use it by ${new Date(data.expiresAt).toLocaleDateString(readerLocale() ?? "en", {
         day: "numeric",
         month: "long",
         year: "numeric",

@@ -9,21 +9,23 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { CustomerTabProps } from "../customer-detail-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export function NotesTab({ form, setField, readOnly }: CustomerTabProps) {
+  const tp = useOfficePhrase();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Internal Notes</CardTitle>
+        <CardTitle>{tp("Internal Notes")}</CardTitle>
         <CardDescription>
-          Private notes that are only visible to admins and staff
+          {tp("Private notes that are only visible to admins and staff")}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Textarea
           value={form.notes}
           onChange={(e) => setField("notes", e.target.value)}
-          placeholder="Support context, buying behavior, escalation notes..."
+          placeholder={tp("Support context, buying behavior, escalation notes...")}
           rows={10}
           maxLength={2000}
           disabled={readOnly}

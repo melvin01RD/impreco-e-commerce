@@ -31,6 +31,7 @@ import type {
   AdminVendorPlan,
   CommissionOnlySummary,
 } from "@/components/admin/vendor-plans/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type PlansView = "list" | "cards";
 
@@ -83,6 +84,7 @@ export function VendorPlansContent({
   plans,
   commissionOnly,
 }: VendorPlansContentProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const { confirm } = useConfirmation();
   const isMobile = useIsMobile();
@@ -140,12 +142,12 @@ export function VendorPlansContent({
         await apiClient.put(`${PLANS_API}/reorder`, {
           ids: [...next, ...archivedPlans.map((plan) => plan.id)],
         });
-        toast.success("Plan order saved");
+        toast.success(tp("Plan order saved"));
         router.refresh();
       } catch (error) {
         setOrder(previous);
         toast.error(
-          error instanceof Error ? error.message : "Couldn't save the new order",
+          error instanceof Error ? error.message : tp("Couldn't save the new order"),
         );
       }
     },
@@ -205,21 +207,21 @@ export function VendorPlansContent({
           return;
         case "delete": {
           const confirmed = await confirm({
-            title: "Delete plan",
-            description: `Delete "${plan.name}"? This cannot be undone.`,
-            confirmText: "Delete",
-            cancelText: "Cancel",
+            title: tp("Delete plan"),
+            description: tp("Delete \"{name}\"? This cannot be undone.", { name: plan.name }),
+            confirmText: tp("Delete"),
+            cancelText: tp("Cancel"),
             variant: "destructive",
           });
           if (!confirmed) return;
           setBusyId(plan.id);
           try {
             await apiClient.delete(`${PLANS_API}/${plan.id}`);
-            toast.success("Plan deleted");
+            toast.success(tp("Plan deleted"));
             router.refresh();
           } catch (error) {
             toast.error(
-              error instanceof Error ? error.message : "Failed to delete plan",
+              error instanceof Error ? error.message : tp("Failed to delete plan"),
             );
           } finally {
             setBusyId(null);
@@ -236,27 +238,27 @@ export function VendorPlansContent({
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold">Vendor plans</h1>
+          <h1 className="text-xl font-semibold">{tp("Vendor plans")}</h1>
           <p className="text-sm text-muted-foreground">
-            Seller packages offered to vendors on your marketplace.
+            {tp("Seller packages offered to vendors on your marketplace.")}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {plans.length > 0 ? (
             <div
               role="group"
-              aria-label="Layout"
+              aria-label={tp("Layout")}
               className="flex items-center gap-0.5 rounded-lg border bg-card p-0.5"
             >
               <ViewButton
-                label="List"
+                label={tp("List")}
                 active={view === "list"}
                 onClick={() => chooseView("list")}
               >
                 <Rows3 className="size-4" />
               </ViewButton>
               <ViewButton
-                label="Cards"
+                label={tp("Cards")}
                 active={view === "cards"}
                 onClick={() => chooseView("cards")}
               >
@@ -270,15 +272,15 @@ export function VendorPlansContent({
               variant="outline"
               size="sm"
               onClick={() => setPreviewOpen(true)}
-              aria-label="Vendor view"
+              aria-label={tp("Vendor view")}
             >
               <Eye className="size-4" />
-              <span className="hidden sm:inline">Vendor view</span>
+              <span className="hidden sm:inline">{tp("Vendor view")}</span>
             </Button>
           ) : null}
           <Button type="button" size="sm" onClick={addPlan}>
             <Plus className="size-4" />
-            Add plan
+            {tp("Add plan")}
           </Button>
         </div>
       </div>
@@ -290,16 +292,14 @@ export function VendorPlansContent({
               <Layers className="size-5" />
             </span>
             <div className="space-y-1">
-              <h2 className="text-base font-semibold">No plans yet</h2>
+              <h2 className="text-base font-semibold">{tp("No plans yet")}</h2>
               <p className="max-w-md text-[13px] leading-5 text-muted-foreground">
-                Create a plan to charge vendors a monthly or yearly fee. Until
-                then, every vendor sells on the {commissionOnly.rate}% store
-                commission.
+                {tp("Create a plan to charge vendors a monthly or yearly fee. Until then, every vendor sells on the")} {commissionOnly.rate}{tp("% store commission.")}
               </p>
             </div>
             <Button type="button" size="sm" onClick={addPlan}>
               <Plus className="size-4" />
-              Add plan
+              {tp("Add plan")}
             </Button>
           </CardContent>
         </Card>

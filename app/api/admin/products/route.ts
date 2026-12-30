@@ -59,12 +59,13 @@ import {
 import { productSlugBase, uniqueProductSlug } from "@/lib/products/product-slug";
 import { createAuditContext } from "@/lib/audit";
 import { auditCatalogCreate, PRODUCT_AUDIT } from "@/lib/catalog/catalog-audit";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 /**
  * GET /api/admin/products
  * Get all products for admin
  */
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   try {
     // Check admin auth
     const session = await auth.api.getSession({ headers: await headers() });
@@ -118,7 +119,7 @@ export async function GET(request: NextRequest) {
  * Create a new product (admin can assign to any vendor)
  * In single-vendor mode, auto-assigns to default vendor
  */
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     // Check admin auth
     const session = await auth.api.getSession({ headers: await headers() });
@@ -303,3 +304,6 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
+
+export const GET = withLocalizedMessages(getHandler);
+export const POST = withLocalizedMessages(postHandler);

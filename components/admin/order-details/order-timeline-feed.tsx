@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "@/hooks/use-locale-navigation";
 import { useTranslations } from "next-intl";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "@/lib/intl/reader-date";
 import { Loader2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { apiClient } from "@/lib/api/client";
 import { getActionIcon } from "@/components/admin/activity-log/activity-action";
 import type { OrderTimelineEntry } from "@/lib/orders/order-details";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface OrderTimelineFeedProps {
   orderId: string;
@@ -71,6 +72,7 @@ export function OrderTimelineFeed({
   canModerate = false,
   currentUserId,
 }: OrderTimelineFeedProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin");
   const router = useRouter();
   const { confirm } = useConfirmation();
@@ -353,7 +355,7 @@ export function OrderTimelineFeed({
                 </span>
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-0.5">
                   <span className="text-sm">
-                    {entry.summary || entry.action}
+                    {tp(entry.summary ?? "") || entry.action}
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {/* One message, not "by" + actor concatenated — the word

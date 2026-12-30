@@ -16,6 +16,7 @@ import { isQuoteOnlyProduct } from "@/lib/products/quote-pricing";
 import { metaContentId, trackAddToCart } from "@/lib/analytics/events";
 import { useCurrency } from "@/providers/currency-provider";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * "Add All to Cart" for a Look. Adds every piece that can be added without
@@ -33,6 +34,7 @@ export function AddAllToCartButton({
   label: string;
   className?: string;
 }) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const { addItem } = useCartActions();
   const { currency } = useCurrency();
@@ -91,14 +93,14 @@ export function AddAllToCartButton({
       toast.success(
         t.has("cart.addedAll")
           ? t("cart.addedAll", { count: added })
-          : `Added ${added} items to your bag`,
+          : tp("Added {added} items to your bag", { added }),
       );
     }
     if (needsChoice > 0) {
       toast.info(
         t.has("cart.addAllNeedsChoice")
           ? t("cart.addAllNeedsChoice", { count: needsChoice })
-          : `${needsChoice} need a size or colour — pick them on the product page`,
+          : tp("{needsChoice} need a size or colour — pick them on the product page", { needsChoice }),
       );
     }
     if (added === 0 && needsChoice === 0) {

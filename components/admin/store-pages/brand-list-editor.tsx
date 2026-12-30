@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  DndContext,
   PointerSensor,
   closestCenter,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   SortableContext,
   useSortable,
@@ -44,6 +44,7 @@ import type {
 import { VARIANT_FIELD_KEY } from "@/lib/storefront/sections/types";
 import { buildBlockInstance } from "./instance-factory";
 import { useStoreBuilderScope } from "./builder-scope";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** English fallbacks for the shared slider-width labels. */
 const WIDTH_FALLBACKS: Record<BrandListWidth, string> = {
@@ -84,8 +85,9 @@ export function BrandListEditor({
   onBlocksChange: (updater: (blocks: BlockInstance[]) => BlockInstance[]) => void;
   locale: string;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   // The store's brands by default; a vendor's builder offers the brands its
   // products carry, busiest first.
   const { kind: scopeKind, brandsEndpoint } = useStoreBuilderScope();
@@ -223,7 +225,7 @@ export function BrandListEditor({
           <div className="h-24 animate-pulse rounded-md bg-black/[0.06] dark:bg-white/[0.08]" aria-hidden />
         ) : previewTiles.length === 0 ? (
           <div className="rounded-md border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-            {noBrandsLabel}
+            {tp(noBrandsLabel)}
           </div>
         ) : (
           /* The real storefront component over the store's real brands, so
@@ -359,7 +361,7 @@ export function BrandListEditor({
             </div>
           ) : brands.length === 0 ? (
             <p className="py-4 text-sm text-muted-foreground">
-              {noBrandsLabel}
+              {tp(noBrandsLabel)}
             </p>
           ) : (
             <div className="space-y-1">
@@ -427,6 +429,7 @@ function SortableBrandRow({
   tSafe: ReturnType<typeof createTSafe>;
   onRemove: () => void;
 }) {
+  const tp = useOfficePhrase();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: block.id });
 
@@ -444,7 +447,7 @@ function SortableBrandRow({
         className="cursor-grab touch-none p-1 text-muted-foreground"
         {...attributes}
         {...listeners}
-        aria-label="Reorder"
+        aria-label={tp("Reorder")}
       >
         <GripVertical className="h-4 w-4" />
       </button>

@@ -40,6 +40,7 @@ import { SettingsTabHeader } from "./settings-tab-header";
 import { StickySaveFooter } from "./sticky-save-footer";
 import { useTranslations } from "next-intl";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Lift a failed-sign-in lock.
@@ -142,6 +143,7 @@ export function SecuritySettingsTab(props: {
   updateField: (path: string, value: unknown) => void;
   onSave: () => void | Promise<unknown>;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const security = props.settings.security;
 
@@ -287,7 +289,7 @@ export function SecuritySettingsTab(props: {
                 <SelectContent>
                   {presetOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
+                      {tp(opt.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -312,7 +314,7 @@ export function SecuritySettingsTab(props: {
                 <SelectContent>
                   {presetOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
+                      {tp(opt.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -337,7 +339,7 @@ export function SecuritySettingsTab(props: {
                 <SelectContent>
                   {presetOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
+                      {tp(opt.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -359,7 +361,7 @@ export function SecuritySettingsTab(props: {
                 <SelectContent>
                   {presetOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
+                      {tp(opt.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -384,7 +386,7 @@ export function SecuritySettingsTab(props: {
                 <SelectContent>
                   {presetOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
+                      {tp(opt.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -409,7 +411,7 @@ export function SecuritySettingsTab(props: {
                 <SelectContent>
                   {presetOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
+                      {tp(opt.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -434,7 +436,7 @@ export function SecuritySettingsTab(props: {
                 <SelectContent>
                   {presetOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
+                      {tp(opt.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>

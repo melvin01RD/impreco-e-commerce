@@ -45,6 +45,7 @@ import {
   isPdfReceipt,
 } from "@/lib/finance/expense-receipts";
 import { expenseListRange } from "@/lib/finance/expense-list-range";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface MoneyByCurrency {
   currency: string;
@@ -103,6 +104,7 @@ export function ExpensesContent({
   /** "unpaid" when the page was opened from "Show bills still owed". */
   initialPaidFrom: string;
 }) {
+  const tp = useOfficePhrase();
   const financeRequest = useFinanceRequest();
   const t = useTranslations();
   const label = useFallbackTranslator(t);
@@ -322,7 +324,7 @@ export function ExpensesContent({
         return (
           <Badge variant="outline" className="gap-1 text-[11px] font-normal">
             <Repeat className="size-3" />
-            {intervalLabel(schedule.interval)}
+            {tp(intervalLabel(schedule.interval))}
           </Badge>
         );
       }
@@ -382,7 +384,7 @@ export function ExpensesContent({
         id: "category",
         header: label("finance.expenses.category", "Category"),
         cell: (row) => (
-          <Badge variant="secondary">{categoryLabel(row.category)}</Badge>
+          <Badge variant="secondary">{tp(categoryLabel(row.category))}</Badge>
         ),
       },
       {
@@ -405,7 +407,7 @@ export function ExpensesContent({
                   : "text-xs text-muted-foreground"
               }
             >
-              {paidFromLabel(row.paidFrom)}
+              {tp(paidFromLabel(row.paidFrom))}
             </span>
           ),
       },

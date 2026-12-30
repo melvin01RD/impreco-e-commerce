@@ -1,5 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductSkeleton } from "@/components/products/product-grid";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Route-level fallback shown instantly on navigation while the server resolves
 // the collections list. Mirrors the page layout (header, collections grid,
@@ -9,10 +10,11 @@ import { ProductSkeleton } from "@/components/products/product-grid";
 // this list skeleton also wrapped collections/[slug], so a collection page
 // painted the index grid before its own fallback took over.
 export default function CollectionsLoading() {
+  const tp = useStorePhrase();
   return (
     <div className="container mx-auto px-4 py-8 lg:py-12" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading collections...
+        {tp("Loading collections...")}
       </p>
 
       <Skeleton className="mb-4 h-5 w-44" />
