@@ -3,7 +3,7 @@ import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose";
 const schema = new Schema({
   invoiceId: { type: Schema.Types.ObjectId, ref: "FiscalInvoice", required: true, immutable: true },
   version: { type: Number, required: true, immutable: true, min: 0 },
-  action: { type: String, enum: ["prepared", "queued", "sending", "result", "unknown", "reconciling", "credit_reserved"], required: true, immutable: true },
+  action: { type: String, enum: ["prepared", "queued", "sending", "result", "unknown", "reconciling", "credit_reserved", "sequence_reserved", "artifact_signed"], required: true, immutable: true },
   actorId: { type: String, required: true, immutable: true, maxlength: 120 },
   code: { type: String, maxlength: 80, immutable: true },
   occurredAt: { type: Date, default: Date.now, immutable: true },

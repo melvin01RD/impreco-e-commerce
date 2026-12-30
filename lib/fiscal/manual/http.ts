@@ -17,6 +17,13 @@ export async function manualResponse(action: () => Promise<unknown>) {
 }
 export async function readManualJson(request: NextRequest) {
   assertSameOrigin(request);
+  return JSON.parse((await readManualBody(request, 256 * 1024)).toString("utf8"));
+}
+export async function readManualBody(request: NextRequest, limit: number) {
+  const announced = request.headers.get("content-length");
+  if (announced !== null && /^\d+$/.test(announced) && Number(announced) > limit) {
+    throw new ApiError("CUERPO_DEMASIADO_GRANDE", 413);
+  }
   const reader = request.body?.getReader();
   if (!reader) throw new ApiError("CUERPO_REQUERIDO", 400);
   const chunks: Uint8Array[] = [];
@@ -26,9 +33,12 @@ export async function readManualJson(request: NextRequest) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.length;
-      if (size > 256 * 1024) { await reader.cancel(); throw new ApiError("CUERPO_DEMASIADO_GRANDE", 413); }
+      if (size > limit) {
+        await reader.cancel().catch(() => undefined);
+        throw new ApiError("CUERPO_DEMASIADO_GRANDE", 413);
+      }
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  return Buffer.concat(chunks);
 }

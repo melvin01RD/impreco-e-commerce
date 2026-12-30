@@ -1,5 +1,5 @@
 # Fiscal IMPRECO — Facturador Gratuito DGII
-La operación actual es manual: IMPRECO prepara el expediente comercial y DGII emite el e-CF en su Facturador Gratuito. No existe integración API directa, emisión desde checkout ni consulta automatizada de DGII.
+La operación vigente es manual: IMPRECO prepara el expediente comercial y DGII emite el e-CF en su Facturador Gratuito. El piloto de precertificación descrito abajo no reemplaza ese flujo ni habilita emisión desde checkout.
 
 Abrir /admin/fiscal como administrador:
 
@@ -18,3 +18,11 @@ Sin conectar a base: `node --require ./scripts/lib/finance-cli.cjs --import tsx 
 El comando muestra definiciones. La opción --apply requiere configuración y autorización operativa explícita; no fue ejecutada contra una base real. Crea índices de forma aditiva, no borra ni convierte datos.
 
 Se necesita replica set para transacciones y StorageService con bucket privado separado. Revisar índices antes de exponer rutas con MONGODB_AUTO_INDEX deshabilitado. Los tests usan MongoDB temporal y un servidor S3 simulado en loopback; no necesitan secretos reales.
+
+## Adenda — integración directa DGII
+
+- [Entrega H1–H3 y pendientes](entregas/H1-H3-RESULTADOS-Y-PENDIENTES.md): alcance, invariantes y criterios de aceptación.
+- [Cierre técnico offline H3](entregas/H3-CIERRE-Y-CRITERIOS.md): artefactos y validaciones pendientes.
+- [Piloto TesteCF y consola fiscal](dgii-direct-pilot.md): autenticación, consulta y vinculación separadas del flujo manual.
+
+**H4 no está integrado.** Esta entrega no habilita transmisión de comprobantes ni operación en producción.

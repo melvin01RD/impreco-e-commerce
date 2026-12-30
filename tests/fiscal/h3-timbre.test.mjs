@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {buildTestecfTimbre,assertTimbreMatchesSignedSnapshot,displayFiscalState} from '../../lib/fiscal/representation/timbre-core.mjs';
+const m=()=>({environment:'testecf',encf:'E320000000001',issuerTaxId:'999999999',buyerTaxId:'',total:'118.00',securityCode:'Qwert5',issuedOn:'06-12-2026',signedAt:'06-12-2026 13:14:00'});
+test('H3-Q01 E32 baja usa FC y sólo cuatro parámetros',()=>{const v=buildTestecfTimbre(m());const u=new URL(v.url);assert.equal(u.hostname,'fc.dgii.gov.do');assert.equal([...u.searchParams.keys()].length,4);assert.equal(u.searchParams.get('codigoseguridad'),'Qwert5')});
+test('H3-Q02 E31 usa timbre general',()=>{const x={...m(),encf:'E310000000001',buyerTaxId:'888888888'};const u=new URL(buildTestecfTimbre(x).url);assert.equal(u.hostname,'ecf.dgii.gov.do');assert.equal(u.searchParams.get('rnccomprador'),'888888888')});
+test('H3-Q03 E32 exactamente 250k usa completo',()=>{const x={...m(),total:'250000.00',buyerTaxId:'888888888'};assert.equal(buildTestecfTimbre(x).channel,'ECF')});
+test('H3-Q04 E32 249999.99 FC',()=>{const x={...m(),total:'249999.99'};assert.equal(buildTestecfTimbre(x).channel,'RFCE')});
+test('H3-Q05 bloquea ambiente producción',()=>assert.throws(()=>buildTestecfTimbre({...m(),environment:'production'}),/AMBIENTE_NO_PERMITIDO/));
+test('H3-Q06 código proviene de SignatureValue, no de suma',()=>assert.throws(()=>buildTestecfTimbre({...m(),securityCode:'zz!!**'}),/CODIGO_FIRMA_INVALIDO/));
+test('H3-Q07 requiere comprador de E31',()=>assert.throws(()=>buildTestecfTimbre({...m(),encf:'E310000000001'}),/COMPRADOR_REQUERIDO/));
+test('H3-Q08 se compara snapshot antes de representación',()=>{const x=m();const s={issuer:{taxId:'999999999'},type:'E32',totals:{total:'118.00'},buyer:{}};assert.equal(assertTimbreMatchesSignedSnapshot(x,s,x.encf),true);assert.throws(()=>assertTimbreMatchesSignedSnapshot({...x,total:'119.00'},s,x.encf),/SNAPSHOT_NO_COINCIDE/)});
+test('H3-Q09 un QR no equivale a aceptación',()=>assert.match(displayFiscalState('unverified'),/SIN ACEPTACIÓN CONFIRMADA/));

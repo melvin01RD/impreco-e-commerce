@@ -1,0 +1,22 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {planRangeActivation,validateExternalHistoryBatch,approvalEnabled} from '../../lib/fiscal/sequences/approval-core.mjs';
+const h='a'.repeat(64), e={authorizationSha256:h,ownershipSha256:'b'.repeat(64),reconciliationSha256:'c'.repeat(64),attestation:'CONFIRMO_CONCILIACION_COMPLETA_Y_AUTORIZACION_DGII',externalSystemsReviewed:true,dgiiRangeVerified:true,exclusiveOwnershipConfirmed:true,reviewerId:'revisor'};
+const id={environment:'testecf',issuerTaxId:'999999999',type:'E32'};
+const issuer={...id,status:'verified',verifiedBy:'auditor',verifiedAt:new Date(),createdBy:'creador'};
+const range={...id,_id:'range1',state:'draft',startNumber:100,endNumber:200,nextNumber:100,validFrom:'2000-01-01',expiresOn:'2099-12-31',createdBy:'creador',authorizationEvidenceSha256:h,authorizationReference:'AUTORIZACION_PARA_TEST'};
+const control={...id,state:'frozen'};
+const args=()=>({issuer:{...issuer},range:{...range},control:{...control},evidence:{...e},todayIso:'2026-12-06'});
+function expectChanged(p,code){const a=args();p(a);assert.throws(()=>planRangeActivation(a),new RegExp(code));}
+test('H1-REV01 siguiente número seguro si histórico consumió varios',()=>{const a=args();a.history=[{...id,sequenceNumber:102,encf:'E320000000102'}];assert.equal(planRangeActivation(a).nextNumber,103)});
+test('H1-REV02 no inventa disponibilidad basada en último aceptado',()=>{const a=args();a.history=[{...id,sequenceNumber:100,encf:'E320000000100'}];assert.equal(planRangeActivation(a).nextNumber,101);assert.equal(a.range.nextNumber,100)});
+test('H1-REV03 no activa emisor borrador',()=>expectChanged(a=>a.issuer.status='draft','EMISOR_NO_VERIFICADO'));
+test('H1-REV04 roles separados',()=>expectChanged(a=>a.evidence.reviewerId='creador','SEGREGACION_DE_FUNCIONES'));
+test('H1-REV05 no activa rango con numeración cruzada',()=>expectChanged(a=>a.otherRanges=[{...a.range,_id:'x',startNumber:150,endNumber:250}],'RANGO_SUPERPUESTO'));
+test('H1-REV06 sin vigencia',()=>expectChanged(a=>a.range.expiresOn='2025-01-01','VIGENCIA_NO_VERIFICADA'));
+test('H1-REV07 no acepta firmas sha inventadas sin formato',()=>expectChanged(a=>a.evidence.ownershipSha256='a','EVIDENCIAS_INVALIDAS'));
+test('H1-REV08 no acepta conciliación no certificada',()=>expectChanged(a=>a.evidence.externalSystemsReviewed=false,'REVISION_EXTERNA_INCOMPLETA'));
+test('H1-REV09 no activa rango agotado',()=>expectChanged(a=>a.history=[{...id,sequenceNumber:200,encf:'E320000000200'}],'RANGO_SIN_DISPONIBILIDAD'));
+test('H1-REV10 detecta eNCF vinculado no conciliado',()=>expectChanged(a=>a.linkedEncfs=['E320000000105'],'LINK_NO_CONCILIADO'));
+test('H1-REV11 no ingresa lote duplicado',()=>assert.throws(()=>validateExternalHistoryBatch({...id,records:['E320000000100','E320000000100'],source:'previous-system',evidenceSha256:h}),/DUPLICADO/));
+test('H1-REV12 admite lote de históricos reales revisados',()=>{const b=validateExternalHistoryBatch({...id,records:['E320000000100'],source:'previous-system',evidenceSha256:h});assert.equal(b[0].sequenceNumber,100)});
+test('H1-REV13 permisos cerrados por defecto',()=>{const p={nodeEnv:'development',dbName:'storify_catalina_dev',flag:'true',dgiiTransmit:'false',network:'false'};assert.equal(approvalEnabled({...p,flag:'false'}),false);assert.equal(approvalEnabled({...p,network:'true'}),false);assert.equal(approvalEnabled({...p,nodeEnv:'production'}),false);assert.equal(approvalEnabled(p),true)});

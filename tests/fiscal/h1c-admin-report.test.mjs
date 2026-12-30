@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {computeFiscalAdminReport as report} from '../../lib/fiscal/sequences/admin-report-core.mjs';
+const base={environment:'testecf',issuerTaxId:'999999999',type:'E32'};
+const issuer={environment:base.environment,issuerTaxId:base.issuerTaxId,status:'verified'};
+const control={...base,state:'ready'};
+const range={...base,startNumber:9900000100,endNumber:9900000150,nextNumber:9900000109,state:'active',authorizationVerified:true,exclusiveOwnershipVerified:true,reconciled:true,reviewedBy:'qa',reviewedAt:new Date()};
+const input=()=>({issuers:[issuer],controls:[control],ranges:[range],reservations:[],history:[]});
+test('H1C-01: disponibilidad conforme al próximo contador',()=>{const r=report(input());assert.equal(r.rows.find(x=>x.type==='E32').availableByCounter,42);assert.equal(r.summary.warnings,0);});
+test('H1C-02: incluye tipos sin rango',()=>{assert.equal(report(input()).rows.length,4);});
+test('H1C-03: no cuenta rangos en borrador como disponibles',()=>{const s=input();s.ranges[0]={...range,state:'draft'};assert.equal(report(s).rows.find(x=>x.type==='E32').availableByCounter,0);});
+test('H1C-04: alerta en rango activo sin conciliación',()=>{const s=input();s.ranges[0]={...range,reconciled:false};assert.ok(report(s).warnings.some(w=>w.code==='RANGO_ACTIVO_NO_VERIFICADO'));});
+test('H1C-05: detecta rangos superpuestos',()=>{const s=input();s.ranges.push({...range,startNumber:9900000150,endNumber:9900000160,nextNumber:9900000150});assert.ok(report(s).warnings.some(w=>w.code==='RANGOS_SUPERPUESTOS'));});
+test('H1C-06: detecta reserva duplicada',()=>{const s=input();s.reservations=[{...base,encf:'E329900000100'},{...base,encf:'E329900000100'}];assert.ok(report(s).warnings.some(w=>w.code==='NUMERO_DUPLICADO'));});
+test('H1C-07: detecta colisión con histórico externo',()=>{const s=input();s.reservations=[{...base,encf:'E329900000100'}];s.history=[{...base,encf:'E329900000100'}];assert.ok(report(s).warnings.some(w=>w.code==='RESERVA_Y_HISTORICO'));});
+test('H1C-08: detecta control ausente',()=>{const s=input();s.controls=[];assert.ok(report(s).warnings.some(w=>w.code==='CONTROL_AUSENTE'));});
+test('H1C-09: contador inválido genera alerta, nunca disponibilidad negativa',()=>{const s=input();s.ranges[0]={...range,nextNumber:9900000200};const r=report(s);assert.equal(r.rows.find(x=>x.type==='E32').availableByCounter,0);assert.ok(r.warnings.some(w=>w.code==='LIMITE_RANGO_INVALIDO'));});
+test('H1C-10: no modifica la entrada',()=>{const s=input();const original=s.ranges[0].nextNumber;report(s);assert.equal(s.ranges[0].nextNumber,original);});
