@@ -1,5 +1,6 @@
 import {
   Document,
+  Font,
   Image,
   Page,
   StyleSheet,
@@ -13,6 +14,7 @@ import { formatCurrency } from "@/lib/intl/money";
 import { officePhraseFor } from "@/lib/i18n/phrases/office";
 import type { Phrase } from "@/lib/i18n/phrases/translate";
 import { countryNameForReader } from "@/lib/intl/country-name";
+import { splitWord } from "@/lib/pdf/hyphenation";
 import { readerLanguage } from "@/lib/intl/reader-locale";
 
 /** The document's own words, in the language of the store. */
@@ -50,6 +52,8 @@ interface ShippingLabelData {
    */
   cashOnDelivery?: { amount: number; currency: string };
 }
+
+Font.registerHyphenationCallback(splitWord);
 
 const styles = StyleSheet.create({
   page: {
@@ -173,11 +177,11 @@ function ShippingLabelDocument({
               <Text style={styles.itemQty}>{tr("Qty")} {item.quantity}</Text>
             </View>
           ))}
-          {data.items.length > 8 ? <Text style={styles.itemName}>+ {data.items.length - 8} more lines</Text> : null}
+          {data.items.length > 8 ? <Text style={styles.itemName}>{tr("+ {count} more lines", { count: data.items.length - 8 })}</Text> : null}
         </View>
         <View style={styles.footer}>
           <Text style={styles.warning}>
-            {data.internalLabel ? "INTERNAL SHIPPING LABEL — NOT CARRIER POSTAGE" : "CARRIER LABEL"}
+            {data.internalLabel ? tr("INTERNAL SHIPPING LABEL — NOT CARRIER POSTAGE") : tr("CARRIER LABEL")}
           </Text>
           <Text style={styles.parcel}>
             {data.parcel?.weight ? `${data.parcel.weight} ${data.parcel.weightUnit || "kg"}` : ""}
