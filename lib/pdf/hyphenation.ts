@@ -10,5 +10,5 @@ const LONGEST_WORD = 24;
  */
 export function splitWord(word: string): string[] {
   if (word.length <= LONGEST_WORD) return [word];
-  return word.match(/.{1,8}/gsu) ?? [word];
+  return word.match(/.{1,8}/g) ?? [word];
 }
