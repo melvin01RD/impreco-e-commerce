@@ -4,10 +4,10 @@ import { ErrorFallback } from "@/components/errors/error-fallback";
 
 export default function GlobalError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   return (
     <html lang="en">
@@ -19,7 +19,7 @@ export default function GlobalError({
           retryLabel="Try again"
           homeHref="/en"
           error={error}
-          onRetry={reset}
+          onRetry={retry}
         />
       </body>
     </html>

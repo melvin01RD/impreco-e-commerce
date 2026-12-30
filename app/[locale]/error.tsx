@@ -4,41 +4,35 @@ import * as React from "react";
 import { useParams } from "next/navigation";
 import { usePathname } from "@/hooks/use-locale-navigation";
 import { useTranslations } from "next-intl";
+import {
+  claimAutomaticReload,
+  isStaleDeploymentError,
+} from "@/lib/monitoring/stale-deployment";
 import { ErrorFallback } from "@/components/errors/error-fallback";
 
 export default function Error({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   const t = useTranslations();
   const params = useParams();
   const pathname = usePathname();
   const locale = typeof params?.locale === "string" ? params.locale : "en";
 
-  const shouldHardReload = React.useMemo(() => {
-    const message = String(error?.message || "");
-    return (
-      /module factory is not available/i.test(message) ||
-      /chunkloaderror/i.test(message) ||
-      /loading chunk/i.test(message) ||
-      /failed to fetch dynamically imported module/i.test(message)
-    );
-  }, [error?.message]);
+  const shouldHardReload = isStaleDeploymentError(error);
 
   React.useEffect(() => {
     if (!shouldHardReload) return;
-    if (typeof window === "undefined") return;
-    const key = `hard-reload-once:${pathname}`;
+    let storage: Storage;
     try {
-      if (sessionStorage.getItem(key) === "1") return;
-      sessionStorage.setItem(key, "1");
-      window.location.reload();
+      storage = window.sessionStorage;
     } catch {
-      window.location.reload();
+      return;
     }
+    if (claimAutomaticReload(storage, pathname)) window.location.reload();
   }, [pathname, shouldHardReload]);
 
   return (
@@ -50,11 +44,13 @@ export default function Error({
       homeHref="/"
       error={error}
       onRetry={() => {
-        if (shouldHardReload && typeof window !== "undefined") {
+        if (shouldHardReload) {
           window.location.reload();
           return;
         }
-        reset();
+        // Not `reset()`: that re-renders the same failed response, while
+        // `retry()` asks the server for the page again.
+        retry();
       }}
       locale={locale}
       route={pathname}
