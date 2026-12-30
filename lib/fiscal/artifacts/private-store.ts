@@ -37,7 +37,7 @@ export async function storePrivateArtifact(ext:'xml'|'pdf',input:Buffer|string){
  const final=join(/*turbopackIgnore: true*/ dir,`${hash}.${ext}`),temp=join(/*turbopackIgnore: true*/ dir,`.${randomUUID()}.tmp`);
  let fh;
  try{
-  fh=await open(/*turbopackIgnore: true*/ temp,'wx',0o600);await fh.writeFile(bytes);await fh.sync();await fh.close();fh=undefined;
+  fh=await open(temp,'wx',0o600);await fh.writeFile(bytes);await fh.sync();await fh.close();fh=undefined;
   try{await link(temp,final)}
   catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST')throw e;
    const info=await lstat(final);
