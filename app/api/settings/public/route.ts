@@ -11,6 +11,10 @@ import {
   resolveRazorpayCredentials,
   resolveStripeCredentials,
 } from "@/lib/settings/credentials";
+import {
+  isBankTransferReady,
+  usableBankAccounts,
+} from "@/lib/payments/bank-transfer";
 import { resolveCheckoutGatewayReadiness } from "@/lib/payments/checkout-gateways";
 import { mtnMomoPhoneExample } from "@/lib/payments/mtn-momo";
 import {
@@ -149,6 +153,18 @@ const getPublicSettingsPayload = unstable_cache(
           codInstructions: settings.payment?.cod?.instructions,
           codMinOrderAmount: settings.payment?.cod?.minOrderAmount,
           codMaxOrderAmount: settings.payment?.cod?.maxOrderAmount,
+          // The banks' names only: the account numbers are for whoever has
+          // placed an order, who gets them with its number and amount.
+          bankTransferEnabled: isBankTransferReady(
+            settings.payment?.bank_transfer,
+          ),
+          bankTransferBanks: [
+            ...new Set(
+              usableBankAccounts(settings.payment?.bank_transfer).map(
+                (account) => account.bankName,
+              ),
+            ),
+          ],
           // Switched on AND able to take the payment — credentials resolve and
           // the store currency is one the gateway settles. Offering one that
           // is not would fail at submit instead.

@@ -16,6 +16,7 @@ import type {
   AccountType,
   CompanyProfile,
 } from "@/lib/validations/company-profile";
+import type { OrderBankTransfer } from "@/lib/payments/bank-transfer";
 import type { VendorPermission } from "@/config/permissions.config";
 import type { ShareSettings } from "@/lib/site-config/share-config";
 import type { VendorStoreVisibility } from "@/lib/vendors/vendor-address";
@@ -1590,6 +1591,7 @@ export interface IOrder {
   paymentReconcileCheckedAt?: Date;
   paymentReconcileClosedAt?: Date;
   paymentCustody?: "platform";
+  bankTransfer?: OrderBankTransfer;
   subtotal: number;
   shippingCost: number;
   shippingMethod?: OrderShippingMethod;

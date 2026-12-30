@@ -2,6 +2,7 @@ import { Order } from "@/models";
 import { PAYMENT_STATUS } from "@/config/app.config";
 import { getNextOnlineOrderNumber } from "@/lib/orders/order-number";
 import { bindOffersToOrder } from "@/lib/quotes/quote-offer";
+import { BANK_TRANSFER_METHOD } from "@/lib/payments/bank-transfer";
 import { PLATFORM_GATEWAY_PAYMENT_METHODS } from "@/lib/payments/payment-custody";
 
 /**
@@ -90,7 +91,7 @@ export async function persistOrderFromDocument(
         .map((item) => (item.quoteId ? String(item.quoteId) : ""))
         .filter(Boolean),
       String(order._id),
-      { won: paymentMethod === "cod" },
+      { won: ["cod", BANK_TRANSFER_METHOD].includes(paymentMethod) },
     ).catch((err) =>
       console.error("Failed to close quote offers on order:", err),
     );

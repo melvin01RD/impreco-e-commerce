@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast-notification";
 import { WarningBanner } from "@/components/ui/warning-banner";
+import { BankTransferPanel } from "@/components/orders/bank-transfer-panel";
 import { OrderDownloads } from "@/components/account/order-downloads";
 import { useCartActions } from "@/hooks/use-cart";
 import { useAuth } from "@/hooks/use-auth";
@@ -139,6 +140,8 @@ export function CheckoutSuccessContent() {
 
   const sessionId = searchParams.get("session_id");
   const orderNumber = searchParams.get("order");
+  // Placed by bank transfer: the signed link to what is left to pay.
+  const transferToken = searchParams.get("transfer");
   const paymentIntentId = searchParams.get("payment_intent");
   const paypalOrderId = searchParams.get("paypal_order_id") || searchParams.get("token");
   const paystackReference =
@@ -1054,14 +1057,22 @@ export function CheckoutSuccessContent() {
       <Card className="max-w-lg mx-auto text-center">
         <CardContent className="pt-8 pb-8">
           <div className="mb-6">
-            <CheckCircle2 className="h-20 w-20 mx-auto text-green-500" />
+            {transferToken ? (
+              <Clock3 className="h-20 w-20 mx-auto text-primary" />
+            ) : (
+              <CheckCircle2 className="h-20 w-20 mx-auto text-green-500" />
+            )}
           </div>
 
           <h1 className="text-2xl font-bold mb-2">
-            {t("checkout.orderSuccess")}
+            {t(transferToken ? "bankTransfer.orderReceived" : "checkout.orderSuccess")}
           </h1>
           <p className="text-muted-foreground mb-6">
-            {t("checkout.orderSuccessDescription")}
+            {t(
+              transferToken
+                ? "bankTransfer.orderReceivedHint"
+                : "checkout.orderSuccessDescription",
+            )}
           </p>
 
           {refundDetails && refundDetails.refundedAmount > 0 && (
@@ -1081,6 +1092,15 @@ export function CheckoutSuccessContent() {
                   : <strong>{verifiedOrder}</strong>
                 </span>
               </div>
+            </div>
+          )}
+
+          {transferToken && (
+            <div className="mb-6">
+              <BankTransferPanel
+                orderId={transferToken.split(".")[0]}
+                token={transferToken}
+              />
             </div>
           )}
 

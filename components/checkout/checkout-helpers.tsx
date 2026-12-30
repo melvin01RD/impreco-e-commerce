@@ -38,6 +38,7 @@ export type CheckoutFormData = {
     | "iotec"
     | "orange_money"
     | "mtn_momo"
+    | "bank_transfer"
     | "cod";
   /** ioTec Pay collection channel; defaults to mobile money. */
   iotecChannel?: "mobile_money" | "card";

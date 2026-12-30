@@ -1012,6 +1012,44 @@ export async function notifyOrderStatus(params: {
   });
 }
 
+/** Tell a shopper the store confirmed the transfer their order was waiting for. */
+export async function notifyBankTransferConfirmed(orderId: string) {
+  const settings = await getSettings();
+  const channels = normalizeNotificationSettings(settings.notifications).customer
+    .orderUpdates;
+  if (!hasAnyNotificationChannel(channels)) return null;
+  const order = await Order.findById(orderId)
+    .select(ORDER_CONTACT_FIELDS)
+    .lean<(OrderContactLike & { orderNumber?: string }) | null>();
+  if (!order?.orderNumber) return null;
+  const customer = await resolveOrderCustomer(order);
+  if (!customer) return null;
+  const isShopper = customer.role === USER_ROLES.CUSTOMER;
+  const optOuts = isShopper
+    ? await customerOptOuts(customer.userId)
+    : { orderEmail: false, sms: false };
+
+  return dispatchNotification({
+    recipient: customer,
+    channels,
+    settings,
+    notification: {
+      type: NotificationType.ORDER_STATUS,
+      title: "Payment Confirmed",
+      message: `We confirmed the payment for your order #${order.orderNumber}.`,
+      link: customer.userId
+        ? `/account/orders/${orderId}`
+        : trackOrderLink(order.orderNumber),
+      data: { orderId, dedupeKey: `bank-transfer-paid:${orderId}`, recipientRole: USER_ROLES.CUSTOMER },
+      dedupe: {
+        type: NotificationType.ORDER_STATUS,
+        "data.dedupeKey": `bank-transfer-paid:${orderId}`,
+      },
+    },
+    skip: { email: optOuts.orderEmail, sms: optOuts.sms || !isShopper },
+  });
+}
+
 /**
  * Tell a shopper that part of an order they paid for will not come.
  *

@@ -88,6 +88,8 @@ import {
   summarizeShipments,
 } from "@/lib/orders/shipment-progress";
 import { OrderDownloads } from "@/components/account/order-downloads";
+import { BankTransferPanel } from "@/components/orders/bank-transfer-panel";
+import { BANK_TRANSFER_METHOD } from "@/lib/payments/bank-transfer";
 import { PreorderBalanceCard } from "@/components/account/preorder-balance-card";
 import { PreorderAddressEditor } from "@/components/store/preorder-address-editor";
 import { CustomerAddressHoldNotice } from "@/components/orders/customer-address-hold-notice";
@@ -176,6 +178,8 @@ interface Order {
   trackingEvents?: ScanEvent[];
   trackingException?: DeliveryExceptionData;
   paymentMethod: string;
+  /** Set when a transfer or deposit pays it. */
+  bankTransfer?: { dueAt?: string; hasReceipt: boolean };
   /** Store credit that paid part or all of the order (R8). */
   storeCredit?: { applied?: number; state?: string };
   /** The return this order is the exchange for (R7). */
@@ -897,10 +901,13 @@ export function OrderDetails({ orderId, locale }: OrderDetailsProps) {
 
   // Offered only while the whole order can still be stopped; the mobile app's
   // `canCancel` is the same rule.
-  const canCancel = isCancellableByCustomer({
-    status: order.status,
-    subOrders: shipments,
-  });
+  const canCancel =
+    isCancellableByCustomer({
+      status: order.status,
+      subOrders: shipments,
+    }) &&
+    // The store checks its bank before a transfer said to be sent is called off.
+    !(order.paymentStatus === "pending" && order.bankTransfer?.hasReceipt);
   const preorderStatusLabel = order.hasPreorder
     ? getPreorderStatusLabel(order.preorderStatus)
     : null;
@@ -1009,7 +1016,13 @@ export function OrderDetails({ orderId, locale }: OrderDetailsProps) {
   // the server applies (`lib/payments/order-pay.ts`); the card it feeds asks
   // the server for the figure again before charging anything, so a stale page
   // cannot collect the wrong amount.
+  const awaitingTransfer =
+    order.paymentMethod === BANK_TRANSFER_METHOD &&
+    Boolean(order.bankTransfer) &&
+    order.paymentStatus === "pending" &&
+    order.status !== "cancelled";
   const orderPayDue =
+    !awaitingTransfer &&
     order.status !== "cancelled" &&
     (order.paymentStatus === "pending" || order.paymentStatus === "expired") &&
     !["cod", "cash_on_delivery", "pay_later"].includes(
@@ -1166,6 +1179,13 @@ export function OrderDetails({ orderId, locale }: OrderDetailsProps) {
         locale={locale}
         onPaid={() => reloadOrder()}
       />
+
+      {awaitingTransfer ? (
+        <BankTransferPanel
+          orderId={order._id}
+          onReceiptUploaded={() => reloadOrder()}
+        />
+      ) : null}
 
       {/* An order whose payment never arrived: the same card, collecting the
           whole amount instead of a balance. A signed-in shopper gets it here;

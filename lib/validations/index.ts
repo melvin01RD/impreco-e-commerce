@@ -1336,6 +1336,7 @@ export const CheckoutSchema = z.object({
     "iotec",
     "orange_money",
     "mtn_momo",
+    "bank_transfer",
     // Store credit covers all of it, and no gateway is asked for anything (R8).
     "store_credit",
   ]),

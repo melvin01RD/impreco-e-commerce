@@ -56,7 +56,7 @@ import { appBaseUrl } from "@/lib/app-url";
  * sitting in inboxes are HMACs of that string, and renaming it would kill
  * every one of them.
  */
-type LinkPurpose = "balance" | "manage" | "address" | "pay";
+type LinkPurpose = "balance" | "manage" | "address" | "pay" | "transfer";
 
 const PURPOSE_LABEL: Record<LinkPurpose, string> = {
   balance: "preorder-balance-link",
@@ -67,6 +67,9 @@ const PURPOSE_LABEL: Record<LinkPurpose, string> = {
   // "Pay now" for an order whose payment never arrived — the one purpose
   // here that carries its own expiry. See `createOrderPayToken`.
   pay: "order-pay-link",
+  // Shows where to send an order's transfer and takes its receipt; it reads
+  // no address and no items, and does nothing once the payment is confirmed.
+  transfer: "order-bank-transfer-link",
 };
 
 /**
@@ -286,6 +289,18 @@ export function orderAddressLinkPath(
   if (!token) return undefined;
   const prefix = locale ? `/${locale}` : "";
   return `${prefix}/order/address/${token}`;
+}
+
+/** The token that opens an order's transfer details without signing in. */
+export function createBankTransferToken(orderId: string): string | undefined {
+  return createLinkToken(orderId, "transfer");
+}
+
+/** The order a transfer token names, if it really signed it for that purpose. */
+export function readBankTransferToken(
+  token: string | null | undefined,
+): string | null {
+  return readLinkToken(token, "transfer");
 }
 
 /** Where the link points, relative — for an in-app notification. */

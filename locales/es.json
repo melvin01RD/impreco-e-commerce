@@ -1,4 +1,64 @@
 {
+  "bankTransfer": {
+    "method": "Transferencia o depósito",
+    "title": "Paga por transferencia o depósito",
+    "intro": "Envía el monto exacto a una de estas cuentas y usa el número de tu pedido como referencia.",
+    "checkoutDetail": "Verás los datos de la cuenta al realizar el pedido. Lo prepararemos cuando confirmemos tu pago.",
+    "checkoutBanks": "Bancos disponibles: {banks}",
+    "orderReceived": "Recibimos tu pedido",
+    "orderReceivedHint": "Está pendiente de pago. Lo prepararemos cuando confirmemos tu transferencia o depósito.",
+    "orderTitle": "Pedido {number}",
+    "amount": "Monto a pagar",
+    "reference": "Referencia",
+    "holderId": "RNC/Cédula",
+    "accountTypes": {
+      "checking": "Corriente",
+      "savings": "Ahorros"
+    },
+    "copyAccount": "Copiar el número de cuenta de {bank}",
+    "copied": "Número de cuenta copiado",
+    "copyFailed": "No se pudo copiar el número de cuenta",
+    "dueAt": "Paga y sube tu comprobante antes del {date}; después, el pedido podría cancelarse.",
+    "dueAtNoReceipt": "Paga antes del {date}; después, el pedido podría cancelarse.",
+    "receiptHint": "Después de pagar, sube tu comprobante para confirmarlo más rápido.",
+    "receiptReview": "Recibimos tu comprobante ({filename}) y estamos verificando el pago.",
+    "uploadReceipt": "Subir comprobante",
+    "replaceReceipt": "Reemplazar comprobante",
+    "fileHint": "PDF, JPG, PNG o WebP, de hasta {size} MB.",
+    "fileTooLarge": "El archivo pesa más de {size} MB",
+    "receiptSent": "Comprobante enviado",
+    "receiptFailed": "No se pudo enviar el comprobante. Revisa el archivo e inténtalo de nuevo.",
+    "noAccounts": "Contacta a la tienda para obtener los datos de la cuenta.",
+    "alreadyPaid": "Confirmamos el pago de este pedido. No queda nada por pagar.",
+    "cancelled": "Este pedido fue cancelado. No envíes ningún pago.",
+    "loadFailed": "No se pudieron cargar los datos de la transferencia. Recarga la página o contacta a la tienda.",
+    "invalidLink": "Este enlace no es válido",
+    "invalidLinkHint": "Ábrelo de nuevo desde tu correo o contacta a la tienda.",
+    "backToStore": "Volver a la tienda",
+    "admin": {
+      "confirmHint": "Verifica que el dinero esté en el banco y luego usa «Marcar como pagado» en el menú ⋯ del pedido.",
+      "dueAt": "Plazo de pago: {date}",
+      "receiptAt": "Comprobante recibido el {date}",
+      "viewReceipt": "Ver comprobante",
+      "noReceipt": "El cliente no ha subido un comprobante."
+    },
+    "settings": {
+      "description": "El cliente paga en tu cuenta bancaria y un administrador confirma el pago",
+      "needsAccount": "Agrega una cuenta con su banco, número y titular para ofrecer este método.",
+      "account": "Cuenta {number}",
+      "addAccount": "Agregar cuenta",
+      "removeAccount": "Quitar la cuenta {number}",
+      "bankName": "Banco",
+      "accountNumber": "Número de cuenta",
+      "holderName": "Titular de la cuenta",
+      "holderId": "RNC o cédula del titular (opcional)",
+      "accountType": "Tipo de cuenta",
+      "instructions": "Instrucciones para el cliente",
+      "instructionsPlaceholder": "p. ej., Escribe el número de tu pedido en la descripción de la transferencia.",
+      "expiryHours": "Horas para pagar",
+      "expiryHint": "Pasado este plazo, los pedidos sin pagar y sin comprobante se cancelan y su inventario se libera. Requiere que las tareas programadas de la tienda estén activas. Usa 0 para no cancelarlos nunca."
+    }
+  },
   "metadata": {
     "title": "Minimart - Mercado en línea",
     "description": "Descubre productos increíbles de vendedores verificados. Compra con confianza y disfruta de una entrega sin complicaciones.",
@@ -1775,7 +1835,10 @@
       "commentSave": "Guardar",
       "courier": {
         "shipments": "Envíos"
-      }
+      },
+      "markAsPaid": "Marcar como pagado",
+      "markAsPaidConfirm": "¿Marcar este pedido como pagado? Hazlo solo cuando hayas recibido el pago.",
+      "markAsPaidSuccess": "Pedido marcado como pagado"
     },
     "analyticsPage": {
       "subtitle": "Rendimiento de la tienda y tráfico del sitio web",

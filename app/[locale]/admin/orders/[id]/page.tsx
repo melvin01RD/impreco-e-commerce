@@ -13,6 +13,7 @@ import { OrderPaymentAttempts } from "@/components/admin/order-details/order-pay
 import { OrderTimelineSkeleton } from "@/components/admin/order-details/order-details-skeleton";
 import { OrderShipmentsCard } from "@/components/shipping/order-shipments-card";
 import { OrderAddressHoldBanner } from "@/components/orders/order-address-hold-banner";
+import { OrderBankTransferCard } from "@/components/admin/order-details/order-bank-transfer";
 import { getSettings } from "@/models/settings.model";
 import {
   resolveOrderReturnPolicy,
@@ -187,7 +188,8 @@ export default async function OrderDetailsPage({ params }: PageProps) {
           </Suspense>
         </div>
 
-        <div className="lg:col-span-1">
+        <div className="space-y-6 lg:col-span-1">
+          <OrderBankTransferCard order={order} />
           <OrderCustomer order={order} />
         </div>
       </div>

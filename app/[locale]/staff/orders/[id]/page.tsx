@@ -9,6 +9,7 @@ import { OrderTimeline } from "@/components/admin/order-details/order-timeline";
 import { OrderTimelineSkeleton } from "@/components/admin/order-details/order-details-skeleton";
 import { OrderShipmentsCard } from "@/components/shipping/order-shipments-card";
 import { OrderAddressHoldBanner } from "@/components/orders/order-address-hold-banner";
+import { OrderBankTransferCard } from "@/components/admin/order-details/order-bank-transfer";
 import { getOrderDetails, getOrderReturnRequests } from "@/lib/orders/order-details";
 import { requireStaffAreaAccess } from "@/lib/access/staff-area-guard";
 import { STAFF_PERMISSIONS } from "@/config/permissions.config";
@@ -91,7 +92,8 @@ export default async function StaffOrderDetailsPage({ params }: PageProps) {
             />
           </Suspense>
         </div>
-        <div className="lg:col-span-1">
+        <div className="space-y-6 lg:col-span-1">
+          <OrderBankTransferCard order={order} />
           <OrderCustomer order={order} />
         </div>
       </div>
