@@ -1011,6 +1011,13 @@ async function getAuthInstance(): Promise<AuthInstance> {
       authInstanceBuiltAt = Date.now();
       return authInstance;
     })();
+    // A failed start must not be remembered: this process would answer every
+    // later session read with that one error, even once MongoDB is reachable
+    // again. Callers already waiting still get the error; the next one retries.
+    const pending = authInitPromise;
+    pending.catch(() => {
+      if (authInitPromise === pending) authInitPromise = null;
+    });
   }
   return authInitPromise;
 }

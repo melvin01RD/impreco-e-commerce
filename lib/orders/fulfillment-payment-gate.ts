@@ -5,6 +5,7 @@ import {
   resolveSubOrderPaymentStatus,
   type SubOrderPaymentShape,
 } from "@/lib/orders/order-payment-status";
+import { BANK_TRANSFER_METHOD } from "@/lib/payments/bank-transfer";
 import { PLATFORM_GATEWAY_PAYMENT_METHODS } from "@/lib/payments/payment-custody";
 
 /**
@@ -50,6 +51,7 @@ type FulfillmentGateOrder = {
   /** Goods refunded in full, delivery kept — see the order model. */
   goodsRefundedAt?: Date | string | null;
   paymentMethod?: string | null;
+  bankTransfer?: object | null;
   channel?: string | null;
   hasPreorder?: boolean | null;
   preorderOutstandingAmount?: number | null;
@@ -131,6 +133,17 @@ export function describeFulfillmentPaymentBlock(
       message:
         "The customer has not paid the rest of this pre-order yet, so it cannot be fulfilled.",
     };
+  }
+
+  // A storefront transfer waits for an admin to see the money in the bank. A
+  // manual order recorded as one carries no `bankTransfer` and stays the
+  // merchant's call.
+  if (
+    order.bankTransfer &&
+    method === BANK_TRANSFER_METHOD &&
+    !isSubOrderPaid(order, subOrder)
+  ) {
+    return { kind: "not_paid", message: NOT_PAID_MESSAGE };
   }
 
   if (!isGateway) return null;

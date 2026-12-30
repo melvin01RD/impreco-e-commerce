@@ -64,6 +64,7 @@ export const SETTINGS_SECTION_SCHEMAS = {
     "orange_money",
     "mtn_momo",
     "cod",
+    "bank_transfer",
     // The human check behind the card-testing guard (`lib/checkout/turnstile.ts`).
     // `attemptGateways` is deliberately absent: it is an operator's rollout
     // switch, set in the database, not a store setting.

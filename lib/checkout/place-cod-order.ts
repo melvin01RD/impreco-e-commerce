@@ -18,6 +18,12 @@ import { markCheckoutRecovered } from "@/lib/orders/abandoned-checkouts";
 import { notifyOrderCreatedParticipants } from "@/lib/notifications/notifications";
 import { assertCashOnDeliveryAllowed } from "@/lib/checkout/cod-eligibility";
 import {
+  BANK_TRANSFER_METHOD,
+  bankTransferDueAt,
+  isBankTransferReady,
+} from "@/lib/payments/bank-transfer";
+import { createBankTransferToken } from "@/lib/payments/preorder-balance-link";
+import {
   claimCartForOrder,
   createOrder,
 } from "@/lib/checkout/checkout-order-document";
@@ -30,7 +36,8 @@ import { auditOrderPlaced } from "@/lib/orders/audit-order";
  * (`prepareCheckout(…, { mode: "place" })`): nothing is charged, so the order
  * is the commitment — the coupon's use is taken, the stock moves, the order
  * is written and the cart emptied in this request, and the bookkeeping, the
- * confirmation email and the notifications follow the answer.
+ * confirmation email and the notifications follow the answer. An order paid by
+ * bank transfer takes the same path (`method`).
  *
  * Moved here from app/api/payments/checkout/route.ts, which answers with
  * what this returns; so does the shopper app's POST /checkout/orders, which
@@ -47,8 +54,15 @@ export async function placeCodOrder(
     idempotencyKey?: string;
     /** Who placed it and from where: the web's request, or the app's origin. */
     audit: AuditContext;
+    /**
+     * Bank transfer or deposit commits an order the same way: nothing is
+     * charged here, and the money is confirmed by hand later.
+     */
+    method?: "cod" | typeof BANK_TRANSFER_METHOD;
   },
 ) {
+  const method = options.method ?? "cod";
+  const byTransfer = method === BANK_TRANSFER_METHOD;
   const {
     settings,
     cart,
@@ -85,12 +99,25 @@ export async function placeCodOrder(
   } = draft;
   const codSettings = settings.payment?.cod;
 
-  assertCashOnDeliveryAllowed({
-    settings: codSettings,
-    total,
-    hasDigitalItems,
-    hasPreorder,
-  });
+  const transferSettings = settings.payment?.bank_transfer;
+  if (byTransfer) {
+    if (!isBankTransferReady(transferSettings)) {
+      throw new ValidationError("Bank transfer is not available");
+    }
+    // Digital lines are fine here: their files open only once it is paid.
+    if (hasPreorder) {
+      throw new ValidationError(
+        "Bank transfer is not available for pre-order items",
+      );
+    }
+  } else {
+    assertCashOnDeliveryAllowed({
+      settings: codSettings,
+      total,
+      hasDigitalItems,
+      hasPreorder,
+    });
+  }
   // One order per cart — see `claimCartForOrder`.
   const releaseCartClaim = await claimCartForOrder(cart._id);
 
@@ -180,7 +207,10 @@ export async function placeCodOrder(
       shippingAddress: normalizedShippingAddress,
     digitalOnly,
       billingAddress: normalizedBillingAddress,
-      paymentMethod: "cod",
+      paymentMethod: method,
+      bankTransfer: byTransfer
+        ? { dueAt: bankTransferDueAt(transferSettings) }
+        : undefined,
       couponUseTaken: Boolean(appliedCoupon),
       shippingMethod: selectedShippingMethod,
       customs: customsEstimate,
@@ -288,9 +318,11 @@ export async function placeCodOrder(
       orderId: order._id,
       total: order.total,
       paymentEvent: {
-        gateway: "cod",
+        gateway: method,
         status: "succeeded",
-        message: "Cash on delivery order placed",
+        message: byTransfer
+          ? "Order placed, waiting for a bank transfer"
+          : "Cash on delivery order placed",
       },
     }).catch((err) =>
       console.error("Failed to mark abandoned checkout recovered:", err),
@@ -322,6 +354,7 @@ export async function placeCodOrder(
           total: order.total,
           shippingAddress: order.shippingAddress,
           paymentMethod: order.paymentMethod,
+          locale: draft.activeLocale,
         },
         settings,
       ).catch((err) =>
@@ -336,13 +369,19 @@ export async function placeCodOrder(
     );
   });
 
+  const transferToken = byTransfer
+    ? createBankTransferToken(String(order._id))
+    : undefined;
+
   return {
     order,
     data: {
       orderId: order._id,
       orderNumber: order.orderNumber,
-      paymentMethod: "cod" as const,
-      redirectUrl: `${checkoutUrl("/checkout/success")}?order=${order.orderNumber}`,
+      paymentMethod: method,
+      redirectUrl: `${checkoutUrl("/checkout/success")}?order=${order.orderNumber}${
+        transferToken ? `&transfer=${transferToken}` : ""
+      }`,
     },
   };
 }

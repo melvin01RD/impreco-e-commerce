@@ -6,6 +6,7 @@ import {
   expireStalePaymentOrders,
 } from "@/lib/orders/checkout-expiry";
 import { releaseExpiredStockHolds } from "@/lib/checkout/attempt-stock-hold";
+import { cancelOverdueBankTransfers } from "@/lib/orders/bank-transfer-order";
 import { reportGatewayOutages } from "@/lib/payments/gateway-health";
 import { notifyAdminsPaymentAnomaly } from "@/lib/notifications/notifications";
 
@@ -42,6 +43,12 @@ export const GET = withCronRun("checkout-expiry", async () => {
     },
   );
 
+  // Orders waiting for a bank transfer past their deadline, with no receipt.
+  const bankTransfers = await cancelOverdueBankTransfers().catch((err) => {
+    console.error("Failed to cancel overdue transfer orders:", err);
+    return { cancelled: 0, failed: 0 };
+  });
+
   // Orders no gateway will answer for, a week on. Nothing automatic can
   // safely decide these — an ioTec or MoMo payment cannot be refunded through
   // an API — so a person is told instead of a job guessing.
@@ -67,6 +74,6 @@ export const GET = withCronRun("checkout-expiry", async () => {
 
   return NextResponse.json({
     success: true,
-    data: { expiry, attempts, stockHolds, gateways },
+    data: { expiry, attempts, stockHolds, bankTransfers, gateways },
   });
 });

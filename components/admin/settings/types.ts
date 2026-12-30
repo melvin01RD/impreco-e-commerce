@@ -1,3 +1,4 @@
+import type { BankTransferSettings } from "@/lib/payments/bank-transfer";
 import type { CredentialEnvSources } from "@/lib/settings/credentials";
 import type { CredentialMetaMap } from "@/lib/settings/credential-fields";
 import type { SettingsSaveWarning } from "@/lib/settings/save-warnings";
@@ -145,6 +146,7 @@ export interface Settings {
       minOrderAmount?: number;
       maxOrderAmount?: number;
     };
+    bank_transfer?: BankTransferSettings;
     /** The human check behind the card-testing guard (`lib/checkout/turnstile.ts`). */
     turnstile?: {
       enabled: boolean;

@@ -11,6 +11,7 @@ import {
   IotecLogo,
   OrangeMoneyLogo,
   MtnMomoLogo,
+  BankTransferLogo,
   CashOnDeliveryLogo,
   TurnstileLogo,
 } from "./payment-brand-logos";
@@ -27,6 +28,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { BankTransferFields } from "@/components/admin/settings/fields/bank-transfer-fields";
+import { isBankTransferReady } from "@/lib/payments/bank-transfer";
 import { SecretInput } from "@/components/admin/settings/fields/secret-input";
 import { useCredentialMeta } from "@/components/admin/settings/fields/use-credential-meta";
 import { EnvSourceHint } from "@/components/admin/settings/fields/env-source-hint";
@@ -88,6 +91,7 @@ export function PaymentSettingsTab(props: {
   const mtnMomo = settings.payment?.mtn_momo;
   const paypal = settings.payment?.paypal;
   const cod = settings.payment?.cod;
+  const bankTransfer = settings.payment?.bank_transfer;
   const turnstile = settings.payment?.turnstile;
 
   // Credential values are stripped server-side; presence + masked previews and
@@ -224,7 +228,9 @@ export function PaymentSettingsTab(props: {
       (provider) =>
         gatewaySwitches[provider] &&
         (checkoutGateways?.[provider]?.ready ?? true),
-    ).length + (cod?.enabled ? 1 : 0);
+    ).length +
+    (cod?.enabled ? 1 : 0) +
+    (isBankTransferReady(bankTransfer) ? 1 : 0);
 
   return (
     <div className="relative">
@@ -1111,6 +1117,28 @@ export function PaymentSettingsTab(props: {
               />
             </div>
           </div>
+        </ProviderCard>
+
+        {/* Bank transfer or deposit */}
+        <ProviderCard
+          logo={<BankTransferLogo label={t("bankTransfer.method")} />}
+          title={t("bankTransfer.method")}
+          description={t("bankTransfer.settings.description")}
+          enabled={bankTransfer?.enabled ?? false}
+          onToggle={(c) => updateNestedField("payment.bank_transfer.enabled", c)}
+          note={
+            bankTransfer?.enabled && !isBankTransferReady(bankTransfer)
+              ? t("bankTransfer.settings.needsAccount")
+              : undefined
+          }
+          badges={<StatusBadge configured={isBankTransferReady({ ...bankTransfer, enabled: true })} />}
+        >
+          <BankTransferFields
+            value={bankTransfer}
+            onChange={(key, value) =>
+              updateNestedField(`payment.bank_transfer.${key}`, value)
+            }
+          />
         </ProviderCard>
 
         {/* Card-testing check (Cloudflare Turnstile) */}

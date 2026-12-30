@@ -50,6 +50,7 @@ import { recordAttemptGatewayRefs } from "@/lib/checkout/checkout-attempt-store"
 import { getClientIP } from "@/lib/api/rate-limit-middleware";
 import { prepareCheckout } from "@/lib/checkout/prepare-checkout";
 import { placeCodOrder } from "@/lib/checkout/place-cod-order";
+import { BANK_TRANSFER_METHOD } from "@/lib/payments/bank-transfer";
 import { startIotecPayment } from "@/lib/checkout/gateway-start/iotec";
 import { startMtnMomoPayment } from "@/lib/checkout/gateway-start/mtn-momo";
 import { customerActor } from "@/lib/orders/audit-order";
@@ -172,8 +173,10 @@ async function placeCheckout(request: NextRequest) {
     const stripeSettings = paymentSettings.stripe;
 
     // Cash on delivery — see lib/checkout/place-cod-order.ts.
-    if (paymentMethod === "cod") {
+    // A bank transfer commits the order the same way and is confirmed later.
+    if (paymentMethod === "cod" || paymentMethod === BANK_TRANSFER_METHOD) {
       const { data } = await placeCodOrder(draft, {
+        method: paymentMethod,
         audit: customerActor(request, session),
       });
       return NextResponse.json({ success: true, data });
