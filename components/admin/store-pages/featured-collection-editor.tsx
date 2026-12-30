@@ -47,6 +47,7 @@ import { EditorGroup, FieldLabel } from "./field-renderer";
 import { PanelGroup } from "./editor-shell";
 import { SliderRow } from "./product-main-editor";
 import { SectionImageField } from "./section-image-field";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface CollectionOption {
   _id: string;
@@ -163,7 +164,7 @@ export function FeaturedCollectionEditor({
   renderBlockPreview?: (blockId: string) => ReactNode;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   // The admin's collections and sliders by default; a vendor's builder
   // offers the collections its products are in and its own sliders.
   const scope = useStoreBuilderScope();
@@ -562,6 +563,7 @@ function PicksSlot({
   onOpen: () => void;
   onClear: () => void;
 }) {
+  const tp = useOfficePhrase();
   const filled = picked > 0;
   const warn = unavailable > 0;
   const label = warn
@@ -590,7 +592,7 @@ function PicksSlot({
         type="button"
         onClick={onOpen}
         disabled={disabled}
-        title={label}
+        title={tp(label)}
         aria-label={`${tSafe(
           "admin.storeBuilder.featuredCollection.choosePicks",
           "Choose products",
@@ -609,7 +611,7 @@ function PicksSlot({
             warn ? tone : "text-muted-foreground",
           )}
         />
-        <span className={cn("min-w-0 flex-1 truncate", tone)}>{label}</span>
+        <span className={cn("min-w-0 flex-1 truncate", tone)}>{tp(label)}</span>
       </button>
       {filled ? (
         <Button
@@ -655,6 +657,7 @@ function FeatureSlot({
   onOpen: () => void;
   onClear: () => void;
 }) {
+  const tp = useOfficePhrase();
   const str = (value: unknown) => (typeof value === "string" ? value : "");
   const kind = block.settings.kind === "slider" ? "slider" : "image";
   const image = str(block.settings.image);
@@ -710,7 +713,7 @@ function FeatureSlot({
       <button
         type="button"
         onClick={onOpen}
-        title={filled ? label : addLabel}
+        title={filled ? tp(label) : addLabel}
         aria-label={addLabel}
         className={cn(
           "flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[4px] border bg-background px-2.5 text-left text-xs transition-colors hover:border-primary/60 hover:bg-muted/50",
@@ -718,7 +721,7 @@ function FeatureSlot({
         )}
       >
         <Icon className={cn("h-3.5 w-3.5 shrink-0", tone || "text-muted-foreground")} />
-        <span className={cn("min-w-0 flex-1 truncate", tone)}>{label}</span>
+        <span className={cn("min-w-0 flex-1 truncate", tone)}>{tp(label)}</span>
       </button>
       {filled ? (
         <Button
@@ -763,6 +766,7 @@ function FeatureContentDialog({
   onPatch: (patch: Record<string, unknown>) => void;
   tSafe: ReturnType<typeof createTSafe>;
 }) {
+  const tp = useOfficePhrase();
   const str = (value: unknown) => (typeof value === "string" ? value : "");
   const currentSlider = str(block.settings.slider);
   const slidersHref = useStoreBuilderScope().manageSlidersHref;
@@ -804,7 +808,7 @@ function FeatureContentDialog({
                 <ArrowLeft className="h-4 w-4" />
               </button>
             ) : null}
-            {title}
+            {tp(title)}
           </DialogTitle>
         </DialogHeader>
 
@@ -847,8 +851,8 @@ function FeatureContentDialog({
                 <span className="grid h-11 w-11 place-items-center rounded-md bg-accent text-foreground">
                   <Icon className="h-5 w-5" />
                 </span>
-                <span className="text-sm font-semibold">{label}</span>
-                <span className="text-xs text-muted-foreground">{hint}</span>
+                <span className="text-sm font-semibold">{tp(label)}</span>
+                <span className="text-xs text-muted-foreground">{tp(hint)}</span>
               </button>
             ))}
           </div>
@@ -965,6 +969,7 @@ function SelectRow<T extends string>({
   options: { key: T; label: string }[];
   onChange: (value: T) => void;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
       <span className="text-sm text-foreground">{label}</span>
@@ -976,7 +981,7 @@ function SelectRow<T extends string>({
       >
         {options.map((option) => (
           <option key={option.key} value={option.key}>
-            {option.label}
+            {tp(option.label)}
           </option>
         ))}
       </NativeSelect>

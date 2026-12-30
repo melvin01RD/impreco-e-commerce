@@ -3,7 +3,7 @@
 import { useRouter } from "@/hooks/use-locale-navigation";
 import { useTranslations } from "next-intl";
 import Link from "@/components/language/link";
-import { format } from "date-fns";
+import { format } from "@/lib/intl/reader-date";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -93,6 +93,7 @@ import {
 import { getPendingPaymentLock } from "@/lib/orders/pending-payment-lock";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { OpenReturnDialog } from "@/components/admin/returns/open-return-dialog";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Every state an override may move an order to.
@@ -200,6 +201,7 @@ export function OrderHeader({
   refundedQuantities,
   canRefundToStoreCredit = false,
 }: OrderHeaderProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin");
   // New key, added to en and bn only — every other locale falls back to the
   // English sentence, the convention the checkout keys already follow.
@@ -566,7 +568,7 @@ export function OrderHeader({
     setIsDownloadingInvoice(true);
     try {
       const res = await fetch(`/api/admin/orders/${order._id}/invoice`);
-      if (!res.ok) throw new Error("Failed to download invoice");
+      if (!res.ok) throw new Error(tp("Failed to download invoice"));
 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -1476,7 +1478,7 @@ export function OrderHeader({
           {returnRequests.map((request) =>
             request.exchangeOrder ? (
               <p key={`exchange-${request._id}`} className="mt-2 text-sm text-muted-foreground">
-                {request.returnNumber} exchanged for order{" "}
+                {request.returnNumber} {tp("exchanged for order")}{" "}
                 <Link
                   href={`/admin/orders/${request.exchangeOrder._id}`}
                   className="font-medium text-blue-600 hover:underline"
@@ -1488,14 +1490,14 @@ export function OrderHeader({
           )}
           {order.exchangeOf?.returnNumber ? (
             <p className="mt-2 text-sm text-muted-foreground">
-              Exchange for return {order.exchangeOf.returnNumber} on order{" "}
+              {tp("Exchange for return")} {order.exchangeOf.returnNumber} {tp("on order")}{" "}
               <Link
                 href={`/admin/orders/${String(order.exchangeOf.orderId)}`}
                 className="font-medium text-blue-600 hover:underline"
               >
                 #{order.exchangeOf.orderNumber}
               </Link>
-              {order.exchangeOf.undoneAt ? " — called off" : ""}
+              {order.exchangeOf.undoneAt ? tp("— called off") : ""}
             </p>
           ) : null}
         </div>
@@ -1598,7 +1600,7 @@ export function OrderHeader({
                         <span>{getActionLabel(action)}</span>
                         {blocked ? (
                           <span className="text-[11.5px] leading-tight text-muted-foreground">
-                            Payment not received
+                            {tp("Payment not received")}
                           </span>
                         ) : null}
                       </span>

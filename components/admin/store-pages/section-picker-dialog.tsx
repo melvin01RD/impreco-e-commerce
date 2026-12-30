@@ -70,6 +70,7 @@ import type {
 } from "@/lib/storefront/sections/types";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
 import { useStoreBuilderScope } from "./builder-scope";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface SavedSectionSummary {
   _id: string;
@@ -174,8 +175,9 @@ export function SectionPickerDialog({
   /** Returns true when the delete must not be sent (demo deployments). */
   onDeleteRefused?: () => boolean;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const scope = useStoreBuilderScope();
   const { savedSectionsEndpoint } = scope;
   const [tab, setTab] = useState<string>("suggested");
@@ -298,7 +300,7 @@ export function SectionPickerDialog({
           </span>
           {reason ? (
             <span className="shrink-0 rounded-full border bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-              {reason}
+              {tp(reason)}
             </span>
           ) : null}
         </span>
@@ -380,7 +382,7 @@ export function SectionPickerDialog({
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
-              {sliderSetupTitle(kind, tSafe)}
+              {tp(sliderSetupTitle(kind, tSafe))}
             </DialogTitle>
           </DialogHeader>
           <SliderSetupPanel

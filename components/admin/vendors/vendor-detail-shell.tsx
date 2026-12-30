@@ -60,6 +60,7 @@ import {
 } from "./vendor-detail-types";
 import { settleCountryForPolicy } from "@/lib/intl/country-availability";
 import { useAppSettings } from "@/providers/app-settings-provider";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface VendorDetailShellProps {
   locale: string;
@@ -208,6 +209,7 @@ export function VendorDetailShell({
   vendorId,
   readOnly,
 }: VendorDetailShellProps) {
+  const tp = useOfficePhrase();
   const accountEmail = useVendorAccountEmail();
   const router = useRouter();
   const { confirm } = useConfirmation();
@@ -376,7 +378,7 @@ export function VendorDetailShell({
         if (!mountedRef.current) return;
         console.error("Failed to fetch vendor:", error);
         toast.error(
-          error instanceof Error ? error.message : "Failed to load vendor",
+          error instanceof Error ? error.message : tp("Failed to load vendor"),
         );
       }
     },
@@ -497,11 +499,11 @@ export function VendorDetailShell({
   const confirmDiscard = useCallback(async () => {
     if (!isDirtyRef.current) return true;
     return confirm({
-      title: "Discard unsaved changes?",
+      title: tp("Discard unsaved changes?"),
       description:
-        "You have unsaved changes on this vendor. Leaving now will lose them.",
-      confirmText: "Discard",
-      cancelText: "Keep editing",
+        tp("You have unsaved changes on this vendor. Leaving now will lose them."),
+      confirmText: tp("Discard"),
+      cancelText: tp("Keep editing"),
       variant: "destructive",
     });
   }, [confirm]);
@@ -514,17 +516,17 @@ export function VendorDetailShell({
   const handleSubmit = useCallback(async () => {
     if (readOnly) return;
     if (!form.storeName.trim()) {
-      toast.error("Store name is required");
+      toast.error(tp("Store name is required"));
       setActiveTab("profile");
       return;
     }
     if (!form.ownerName.trim()) {
-      toast.error("Owner name is required");
+      toast.error(tp("Owner name is required"));
       setActiveTab("profile");
       return;
     }
     if (!form.ownerEmail.trim()) {
-      toast.error("Owner email is required");
+      toast.error(tp("Owner email is required"));
       setActiveTab("profile");
       return;
     }
@@ -579,7 +581,7 @@ export function VendorDetailShell({
       };
 
       await apiClient.put(`/api/admin/vendors/${vendorId}`, payload);
-      toast.success("Vendor updated successfully");
+      toast.success(tp("Vendor updated successfully"));
       // Clear the dirty flag first so the guard is released even if the
       // re-read below fails, then take the server's version of the record.
       // It is not always what was sent: slugs get slugified, and an approval
@@ -592,7 +594,7 @@ export function VendorDetailShell({
     } catch (error) {
       console.error("Save vendor failed:", error);
       toast.error(
-        error instanceof Error ? error.message : "Failed to save vendor",
+        error instanceof Error ? error.message : tp("Failed to save vendor"),
       );
     } finally {
       if (mountedRef.current) setIsSaving(false);
@@ -602,11 +604,11 @@ export function VendorDetailShell({
   const handleDelete = useCallback(async () => {
     if (!vendorId || readOnly) return;
     const ok = await confirm({
-      title: "Delete vendor",
+      title: tp("Delete vendor"),
       description:
-        "This removes the vendor profile and reverts the owner role to customer.",
-      confirmText: "Delete",
-      cancelText: "Cancel",
+        tp("This removes the vendor profile and reverts the owner role to customer."),
+      confirmText: tp("Delete"),
+      cancelText: tp("Cancel"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -614,14 +616,14 @@ export function VendorDetailShell({
     setIsDeleting(true);
     try {
       await apiClient.delete(`/api/admin/vendors/${vendorId}`);
-      toast.success("Vendor deleted successfully");
+      toast.success(tp("Vendor deleted successfully"));
       setSavedForm(form); // suppress the unsaved-changes guard on navigation
       router.push(`${basePath}/vendors`);
       router.refresh();
     } catch (error) {
       console.error("Delete vendor failed:", error);
       toast.error(
-        error instanceof Error ? error.message : "Failed to delete vendor",
+        error instanceof Error ? error.message : tp("Failed to delete vendor"),
       );
     } finally {
       setIsDeleting(false);
@@ -636,7 +638,7 @@ export function VendorDetailShell({
     void refreshAll({ keepEdits: true }).then(() => {
       if (hadEdits && mountedRef.current) {
         toast.info(
-          "Subscription updated. Your unsaved profile edits were kept — save to apply them.",
+          tp("Subscription updated. Your unsaved profile edits were kept — save to apply them."),
         );
       }
     });
@@ -652,28 +654,28 @@ export function VendorDetailShell({
   }, [refreshAll]);
 
   const tabs = [
-    { value: "profile", label: "Profile", icon: Store },
-    { value: "products", label: "Products", icon: Package },
-    { value: "orders", label: "Orders", icon: ShoppingBag },
-    { value: "payouts", label: "Payouts", icon: Wallet },
-    { value: "access", label: "Access", icon: ShieldCheck },
-    { value: "subscription", label: "Subscription", icon: CreditCard },
-    { value: "business", label: "Business", icon: Landmark },
-    { value: "documents", label: "Documents", icon: FileText },
-    { value: "activity", label: "Activity", icon: History },
-    { value: "notes", label: "Notes", icon: StickyNote },
+    { value: "profile", label: tp("Profile"), icon: Store },
+    { value: "products", label: tp("Products"), icon: Package },
+    { value: "orders", label: tp("Orders"), icon: ShoppingBag },
+    { value: "payouts", label: tp("Payouts"), icon: Wallet },
+    { value: "access", label: tp("Access"), icon: ShieldCheck },
+    { value: "subscription", label: tp("Subscription"), icon: CreditCard },
+    { value: "business", label: tp("Business"), icon: Landmark },
+    { value: "documents", label: tp("Documents"), icon: FileText },
+    { value: "activity", label: tp("Activity"), icon: History },
+    { value: "notes", label: tp("Notes"), icon: StickyNote },
   ];
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
       <AdminFormStickyHeader
         className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
-        title="Vendor Details"
-        description="View and update vendor profile"
+        title={tp("Vendor Details")}
+        description={tp("View and update vendor profile")}
         status={
           isDirty && !readOnly ? (
             <span className="text-xs font-medium text-amber-600">
-              Unsaved changes
+              {tp("Unsaved changes")}
             </span>
           ) : null
         }
@@ -694,7 +696,7 @@ export function VendorDetailShell({
                 disabled={isFetching || isSaving || isDeleting || !isDirty}
               >
                 {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save changes
+                {tp("Save changes")}
               </Button>
             )}
             <Button
@@ -703,12 +705,12 @@ export function VendorDetailShell({
               size="sm"
               onClick={handleManualRefresh}
               disabled={isFetching || isSaving || isDeleting || isRefreshing}
-              title="Reload profile and commerce counts"
+              title={tp("Reload profile and commerce counts")}
             >
               <RefreshCw
                 className={cn("h-4 w-4", isRefreshing && "animate-spin")}
               />
-              <span className="sr-only">Refresh</span>
+              <span className="sr-only">{tp("Refresh")}</span>
             </Button>
             <Button
               type="button"
@@ -717,7 +719,7 @@ export function VendorDetailShell({
               onClick={navigateBack}
               disabled={isSaving || isDeleting}
             >
-              Back to vendors
+              {tp("Back to vendors")}
             </Button>
           </>
         }
@@ -742,7 +744,7 @@ export function VendorDetailShell({
               className="flex-none gap-1.5 rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 py-2.5 font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent dark:data-[state=active]:border-primary"
             >
               <tab.icon className="h-4 w-4" />
-              {tab.label}
+              {tp(tab.label)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -762,9 +764,9 @@ export function VendorDetailShell({
           {!isFetching && onboardingResponses.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle>Onboarding responses</CardTitle>
+                <CardTitle>{tp("Onboarding responses")}</CardTitle>
                 <CardDescription>
-                  Answers to custom onboarding fields
+                  {tp("Answers to custom onboarding fields")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -772,13 +774,13 @@ export function VendorDetailShell({
                   {onboardingResponses.map((r) => (
                     <div key={r.key} className="flex gap-3 text-sm">
                       <dt className="w-40 shrink-0 text-muted-foreground">
-                        {r.label}
+                        {tp(r.label)}
                       </dt>
                       <dd className="min-w-0 flex-1 break-words">
                         {typeof r.value === "boolean"
                           ? r.value
-                            ? "Yes"
-                            : "No"
+                            ? tp("Yes")
+                            : tp("No")
                           : r.value || "—"}
                       </dd>
                     </div>
@@ -877,8 +879,8 @@ export function VendorDetailShell({
           {!isFetching && !readOnly && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-destructive">Danger zone</CardTitle>
-                <CardDescription>Delete this vendor profile</CardDescription>
+                <CardTitle className="text-destructive">{tp("Danger zone")}</CardTitle>
+                <CardDescription>{tp("Delete this vendor profile")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <Button
@@ -892,7 +894,7 @@ export function VendorDetailShell({
                   ) : (
                     <Trash2 className="mr-2 h-4 w-4" />
                   )}
-                  Delete vendor
+                  {tp("Delete vendor")}
                 </Button>
               </CardContent>
             </Card>
@@ -902,7 +904,7 @@ export function VendorDetailShell({
 
       {readOnly && (
         <p className="text-sm text-muted-foreground">
-          You have view-only access for this vendor.
+          {tp("You have view-only access for this vendor.")}
         </p>
       )}
     </div>

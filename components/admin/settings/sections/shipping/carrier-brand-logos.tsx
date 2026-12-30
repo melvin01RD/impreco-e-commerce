@@ -1,5 +1,6 @@
 import { Rocket, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type LogoProps = { className?: string };
 
@@ -35,16 +36,18 @@ function LogoBadge({
  * recognition is all that is needed.
  */
 export function ShippoLogo({ className }: LogoProps) {
+  const tp = useOfficePhrase();
   return (
-    <LogoBadge bg="bg-[#1F8CE6]" className={className} label="Shippo">
+    <LogoBadge bg="bg-[#1F8CE6]" className={className} label={tp("Shippo")}>
       <Truck className="h-5 w-5 text-white" />
     </LogoBadge>
   );
 }
 
 export function ShiprocketLogo({ className }: LogoProps) {
+  const tp = useOfficePhrase();
   return (
-    <LogoBadge bg="bg-[#7A2FF3]" className={className} label="Shiprocket">
+    <LogoBadge bg="bg-[#7A2FF3]" className={className} label={tp("Shiprocket")}>
       <Rocket className="h-5 w-5 text-white" />
     </LogoBadge>
   );

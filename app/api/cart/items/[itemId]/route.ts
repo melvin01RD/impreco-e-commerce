@@ -18,6 +18,7 @@ import {
   resolveCartIdentity,
   setCartLine,
 } from "@/lib/cart/cart-service";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 function parseItemId(itemId: string): { productId: string; variantId?: string } {
   const [productId, variantId] = itemId.split("-");
@@ -30,7 +31,7 @@ const CartItemQuantitySchema = z.object({
   quantity: z.coerce.number().int().min(0).max(100),
 });
 
-export async function PUT(
+async function putHandler(
   request: NextRequest,
   context: { params: Promise<{ itemId: string }> }
 ) {
@@ -84,7 +85,7 @@ export async function PUT(
   }
 }
 
-export async function DELETE(
+async function deleteHandler(
   request: NextRequest,
   context: { params: Promise<{ itemId: string }> }
 ) {
@@ -133,3 +134,6 @@ export async function DELETE(
     return handleApiError(error);
   }
 }
+
+export const PUT = withLocalizedMessages(putHandler);
+export const DELETE = withLocalizedMessages(deleteHandler);

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { NotFoundIllustration } from "@/components/errors/not-found-illustration";
 import { BackButton } from "@/components/errors/back-button";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const quickLinks = [
   {
@@ -55,6 +56,7 @@ const quickLinks = [
 ];
 
 export default function AdminNotFound() {
+  const tp = useOfficePhrase();
   const t = useTranslations();
 
   return (
@@ -69,7 +71,7 @@ export default function AdminNotFound() {
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted text-muted-foreground text-sm font-medium">
             <FolderSearch className="size-4" aria-hidden="true" />
-            <span>Admin Panel</span>
+            <span>{tp("Admin Panel")}</span>
           </div>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t("errors.pageNotFound")}
@@ -118,7 +120,7 @@ export default function AdminNotFound() {
                         {t(link.labelKey, { defaultMessage: link.defaultLabel })}
                       </p>
                       <p className="text-xs text-muted-foreground truncate">
-                        {link.description}
+                        {tp(link.description)}
                       </p>
                     </div>
                     <ChevronRight

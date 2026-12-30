@@ -16,48 +16,52 @@ import {
   planToolsSummary,
 } from "@/components/vendor-plans/plan-copy";
 import type { AdminVendorPlan } from "@/components/admin/vendor-plans/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export function PlanDefaultBadge() {
+  const tp = useOfficePhrase();
   return (
     <Badge
       variant="secondary"
       className="border-transparent bg-primary/10 text-[11px] font-semibold text-primary"
     >
-      Default
+      {tp("Default")}
     </Badge>
   );
 }
 
 export function PlanStatusBadge({ status }: { status: AdminVendorPlan["status"] }) {
+  const tp = useOfficePhrase();
   return status === "archived" ? (
     <Badge
       variant="secondary"
       className="bg-slate-100 text-slate-600 dark:bg-slate-500/20 dark:text-slate-300"
     >
-      Archived
+      {tp("Archived")}
     </Badge>
   ) : (
     <Badge
       variant="secondary"
       className="bg-green-100 text-green-800 dark:bg-emerald-500/20 dark:text-emerald-300"
     >
-      Active
+      {tp("Active")}
     </Badge>
   );
 }
 
 /** Only a problem gets a line: an active paid plan with no live Stripe price. */
 export function PlanStripeMissing({ className }: { className?: string }) {
+  const tp = useOfficePhrase();
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1 font-medium whitespace-nowrap text-amber-700 dark:text-amber-400",
         className,
       )}
-      title="Card auto-renew is off for this plan until its Stripe price is linked. Open the plan and save it to relink."
+      title={tp("Card auto-renew is off for this plan until its Stripe price is linked. Open the plan and save it to relink.")}
     >
       <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
-      Stripe not linked
+      {tp("Stripe not linked")}
     </span>
   );
 }
@@ -96,10 +100,11 @@ export function PlanToolsSummary({
   plan: Pick<AdminVendorPlan, "packs">;
   className?: string;
 }) {
+  const tp = useOfficePhrase();
   const summary = planToolsSummary(plan.packs);
   const missing = missingPlanPacksLabel(plan.packs);
   if (!missing || !summary.includes(" of ")) {
-    return <span className={className}>{summary}</span>;
+    return <span className={className}>{tp(summary)}</span>;
   }
   return (
     <Tooltip>
@@ -111,7 +116,7 @@ export function PlanToolsSummary({
             className,
           )}
         >
-          {summary}
+          {tp(summary)}
         </span>
       </TooltipTrigger>
       <TooltipContent>{missing}</TooltipContent>
@@ -125,10 +130,11 @@ export function PlanDragHandle({
   className,
   ...props
 }: { planName: string } & ComponentProps<"button">) {
+  const tp = useOfficePhrase();
   return (
     <button
       type="button"
-      aria-label={`Reorder ${planName}`}
+      aria-label={tp("Reorder {planName}", { planName })}
       className={cn(
         "grid size-7 shrink-0 cursor-grab touch-none place-items-center rounded-md text-muted-foreground/60 transition-colors hover:bg-muted hover:text-muted-foreground active:cursor-grabbing",
         className,

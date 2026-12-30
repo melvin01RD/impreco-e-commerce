@@ -31,6 +31,7 @@ import {
 } from "@/lib/returns/refund-settlement";
 import { RETURN_REASONS } from "@/lib/returns/returns";
 import type { ReturnMethod } from "@/lib/returns/return-shipping";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** What `GET /api/<scope>/returns/new?orderId=` answers with. */
 interface OpenReturnContext {
@@ -126,6 +127,7 @@ export function OpenReturnDialog(props: OpenReturnDialogProps) {
 }
 
 function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDialogProps) {
+  const tp = useOfficePhrase();
   const [context, setContext] = useState<OpenReturnContext | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [quantities, setQuantities] = useState<Record<number, string>>({});
@@ -162,7 +164,7 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
       } catch (error) {
         if (!cancelled) {
           setLoadError(
-            (error instanceof Error && error.message) || "Could not load this order",
+            (error instanceof Error && error.message) || tp("Could not load this order"),
           );
         }
       }
@@ -229,11 +231,11 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
         setPriced(
           res.ok && data?.success
             ? { key: previewKey, total: data.data.total, currency: data.data.currency }
-            : { key: previewKey, error: data?.message || "Could not price this selection" },
+            : { key: previewKey, error: data?.message || tp("Could not price this selection") },
         );
       } catch {
         if (!cancelled) {
-          setPriced({ key: previewKey, error: "Could not price this selection" });
+          setPriced({ key: previewKey, error: tp("Could not price this selection") });
         }
       }
     }, 350);
@@ -246,23 +248,23 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
 
   const submit = async () => {
     if (items.length === 0) {
-      toast.error("Choose at least one item to take back");
+      toast.error(tp("Choose at least one item to take back"));
       return;
     }
     if (!reason) {
-      toast.error("Choose the reason the shopper gave");
+      toast.error(tp("Choose the reason the shopper gave"));
       return;
     }
     if (reason === "other" && !note.trim()) {
-      toast.error("Write down what went wrong");
+      toast.error(tp("Write down what went wrong"));
       return;
     }
     if (needsOverride && overrideNote.trim().length < 3) {
-      toast.error("Say why this return is opened outside the return rules");
+      toast.error(tp("Say why this return is opened outside the return rules"));
       return;
     }
     if (method === "label" && !labelUrl.trim()) {
-      toast.error("Give the label's link, or choose another way back");
+      toast.error(tp("Give the label's link, or choose another way back"));
       return;
     }
     setSubmitting(true);
@@ -294,12 +296,12 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
       if (!res.ok || !data?.success) throw new Error(data?.message || "");
       const opened = Array.isArray(data.data) ? data.data : [data.data];
       toast.success(
-        `Opened ${opened.map((doc: { returnNumber?: string }) => doc.returnNumber).join(", ")}`,
+        tp("Opened {join}", { join: opened.map((doc: { returnNumber?: string }) => doc.returnNumber).join(", ") }),
       );
       onOpenChange(false);
       onOpened();
     } catch (error) {
-      toast.error((error instanceof Error && error.message) || "Could not open the return");
+      toast.error((error instanceof Error && error.message) || tp("Could not open the return"));
     } finally {
       setSubmitting(false);
     }
@@ -308,10 +310,9 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Open a return</DialogTitle>
+        <DialogTitle>{tp("Open a return")}</DialogTitle>
         <DialogDescription>
-          For a shopper who asked by phone, email or chat. It opens approved,
-          and the shopper is told how to send it back.
+          {tp("For a shopper who asked by phone, email or chat. It opens approved, and the shopper is told how to send it back.")}
         </DialogDescription>
       </DialogHeader>
 
@@ -319,14 +320,14 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
         <p className="text-sm text-destructive">{loadError}</p>
       ) : !context ? (
         <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Loading…
+          <Loader2 className="h-4 w-4 animate-spin" /> {tp("Loading…")}
         </div>
       ) : context.problem ? (
         <p className="text-sm text-muted-foreground">{context.problem}</p>
       ) : (
         <div className="grid gap-4 py-1">
           <div className="grid gap-2">
-            <span className="text-sm font-medium">What comes back</span>
+            <span className="text-sm font-medium">{tp("What comes back")}</span>
             <div className="divide-y rounded-md border">
               {context.lines.map((line) => {
                 const disabled =
@@ -351,7 +352,7 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{line.name}</p>
-                      <p className="text-xs text-muted-foreground">{lineNote}</p>
+                      <p className="text-xs text-muted-foreground">{tp(lineNote)}</p>
                     </div>
                     <Input
                       type="number"
@@ -359,7 +360,7 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
                       max={line.returnable}
                       step={1}
                       disabled={disabled}
-                      aria-label={`Quantity of ${line.name}`}
+                      aria-label={tp("Quantity of {name}", { name: line.name })}
                       className="w-20"
                       value={disabled ? "" : (quantities[line.orderItemIndex] ?? "")}
                       placeholder="0"
@@ -376,12 +377,12 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
             </div>
             {heldLines.length > 0 && !context.canOverride ? (
               <p className="text-xs text-muted-foreground">
-                Only the store can open a return{" "}
+                {tp("Only the store can open a return")}{" "}
                 {anyPastWindow && anyFinalSale
-                  ? "past the return window or on a final sale item"
+                  ? tp("past the return window or on a final sale item")
                   : anyFinalSale
-                    ? "on a final sale item"
-                    : "past the return window"}
+                    ? tp("on a final sale item")
+                    : tp("past the return window")}
                 .
               </p>
             ) : null}
@@ -389,7 +390,7 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
 
           {nothingToOpen ? (
             <p className="text-sm text-muted-foreground">
-              Nothing on this order can come back now.
+              {tp("Nothing on this order can come back now.")}
             </p>
           ) : (
             <>
@@ -403,10 +404,10 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
                     />
                     <span>
                       {anyPastWindow && anyFinalSale
-                        ? "Open it outside the return rules"
+                        ? tp("Open it outside the return rules")
                         : anyFinalSale
-                          ? "Take back final sale items too"
-                          : "Open it past the return window"}
+                          ? tp("Take back final sale items too")
+                          : tp("Open it past the return window")}
                     </span>
                   </label>
                   {override ? (
@@ -414,7 +415,7 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
                       value={overrideNote}
                       maxLength={500}
                       onChange={(event) => setOverrideNote(event.target.value)}
-                      placeholder="Why — this is kept on the order's timeline"
+                      placeholder={tp("Why — this is kept on the order's timeline")}
                     />
                   ) : null}
                 </div>
@@ -422,15 +423,15 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
 
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="grid gap-2">
-                  <Label htmlFor="open-return-reason">Reason the shopper gave</Label>
+                  <Label htmlFor="open-return-reason">{tp("Reason the shopper gave")}</Label>
                   <Select value={reason} onValueChange={setReason}>
                     <SelectTrigger id="open-return-reason" className="w-full">
-                      <SelectValue placeholder="Choose a reason" />
+                      <SelectValue placeholder={tp("Choose a reason")} />
                     </SelectTrigger>
                     <SelectContent>
                       {RETURN_REASONS.map((key) => (
                         <SelectItem key={key} value={key}>
-                          {REASON_LABELS[key] || key}
+                          {tp(REASON_LABELS[key]) || key}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -438,9 +439,9 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="open-return-note">
-                    Note{" "}
+                    {tp("Note")}{" "}
                     {reason === "other" ? null : (
-                      <span className="font-normal text-muted-foreground">(optional)</span>
+                      <span className="font-normal text-muted-foreground">{tp("(optional)")}</span>
                     )}
                   </Label>
                   <Input
@@ -448,13 +449,13 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
                     value={note}
                     maxLength={1000}
                     onChange={(event) => setNote(event.target.value)}
-                    placeholder="What the shopper said"
+                    placeholder={tp("What the shopper said")}
                   />
                 </div>
               </div>
 
               <div className="grid gap-2">
-                <span className="text-sm font-medium">How it comes back</span>
+                <span className="text-sm font-medium">{tp("How it comes back")}</span>
                 <div role="radiogroup" className="divide-y rounded-md border">
                   {METHODS.map((choice) => {
                     const active = method === choice.key;
@@ -476,9 +477,9 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
                           {active ? <span className="size-2 rounded-full bg-primary" /> : null}
                         </span>
                         <span className="min-w-0">
-                          <span className="block font-medium">{choice.title}</span>
+                          <span className="block font-medium">{tp(choice.title)}</span>
                           <span className="block text-xs text-muted-foreground">
-                            {choice.detail}
+                            {tp(choice.detail)}
                           </span>
                         </span>
                       </button>
@@ -495,8 +496,7 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
                 ) : null}
                 {method !== "no_shipping" ? (
                   <p className="text-xs text-muted-foreground">
-                    It goes to the location that receives returns. Change it from the
-                    Returns list if it should go elsewhere.
+                    {tp("It goes to the location that receives returns. Change it from the Returns list if it should go elsewhere.")}
                   </p>
                 ) : null}
               </div>
@@ -504,12 +504,11 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
               {context.settlesOutOfBand ? (
                 <div className="grid gap-2">
                   <span className="text-sm font-medium">
-                    Where the refund goes{" "}
-                    <span className="font-normal text-muted-foreground">(optional)</span>
+                    {tp("Where the refund goes")}{" "}
+                    <span className="font-normal text-muted-foreground">{tp("(optional)")}</span>
                   </span>
                   <p className="text-xs text-muted-foreground">
-                    This order was not paid online, so the refund is sent by hand.
-                    Fill this in if the shopper gave their details.
+                    {tp("This order was not paid online, so the refund is sent by hand. Fill this in if the shopper gave their details.")}
                   </p>
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Select
@@ -519,12 +518,12 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
                       }
                     >
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="How it is sent" />
+                        <SelectValue placeholder={tp("How it is sent")} />
                       </SelectTrigger>
                       <SelectContent>
                         {REFUND_DESTINATION_METHODS.map((key) => (
                           <SelectItem key={key} value={key}>
-                            {getRefundDestinationLabel(key)}
+                            {tp(getRefundDestinationLabel(key))}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -532,7 +531,7 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
                     {getRefundDestinationRequiredFields(destination.method).map((field) => (
                       <Input
                         key={field}
-                        placeholder={destinationPlaceholder(destination.method, field)}
+                        placeholder={tp(destinationPlaceholder(destination.method, field))}
                         value={String(destination[field as keyof typeof destination] || "")}
                         onChange={(event) =>
                           setDestination((current) => ({
@@ -550,7 +549,7 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
                 <p className="text-sm text-destructive">{preview.error}</p>
               ) : preview ? (
                 <div className="flex items-center justify-between rounded-md bg-muted/40 px-3 py-2 text-sm">
-                  <span className="text-muted-foreground">Estimated refund</span>
+                  <span className="text-muted-foreground">{tp("Estimated refund")}</span>
                   <span className="font-medium">
                     {formatCurrency(Number(preview.total || 0), preview.currency || context.currency)}
                   </span>
@@ -563,13 +562,13 @@ function OpenReturnForm({ scope, orderId, onOpenChange, onOpened }: OpenReturnDi
 
       <DialogFooter>
         <Button variant="outline" onClick={() => onOpenChange(false)}>
-          Cancel
+          {tp("Cancel")}
         </Button>
         <Button
           disabled={submitting || !context || Boolean(context.problem) || nothingToOpen}
           onClick={() => void submit()}
         >
-          {submitting ? "Opening…" : "Open return"}
+          {submitting ? tp("Opening…") : tp("Open return")}
         </Button>
       </DialogFooter>
     </>

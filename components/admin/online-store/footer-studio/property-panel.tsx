@@ -35,6 +35,7 @@ import {
 import { footerItemMeta } from "@/components/admin/online-store/footer-studio/layout-style";
 import { MenuSelect } from "@/components/admin/online-store/header-studio/menu-select";
 import type { TSafe } from "@/components/admin/online-store/t-safe";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The footer's "Properties:" card — the header studio's, kind for kind.
@@ -105,6 +106,7 @@ export function FooterPropertyPanel({
   onRemoveRow: (rowId: string) => void;
   onRemoveItem: (itemId: string) => void;
 }) {
+  const tp = useOfficePhrase();
   const row =
     selection?.kind === "row" ? findRow(layout, selection.rowId) : null;
   const column =
@@ -130,7 +132,7 @@ export function FooterPropertyPanel({
         <span className="font-semibold">
           {tSafe("admin.footerStudio.panel.title", "Properties:")}
         </span>{" "}
-        <span className="text-muted-foreground">{title()}</span>
+        <span className="text-muted-foreground">{tp(title())}</span>
       </p>
       <div className="p-4">
         {row ? (
@@ -615,15 +617,16 @@ function ContactFields({
   item: FooterContactItem;
   onPatch: (patch: Partial<FooterContactItem>) => void;
 }) {
+  const tp = useOfficePhrase();
   const labels = commonLabels(tSafe);
   return (
     <>
-      <PanelRow label={labels.heading} align="start">
+      <PanelRow label={tp(labels.heading)} align="start">
         <Input
           value={item.title}
           onChange={(event) => onPatch({ title: event.target.value })}
           className="h-8 text-xs"
-          aria-label={labels.heading}
+          aria-label={tp(labels.heading)}
         />
       </PanelRow>
       {/* Switches, not fields: the number, the address and the mailbox are the
@@ -657,15 +660,16 @@ function SocialFields({
   item: FooterSocialItem;
   onPatch: (patch: Partial<FooterSocialItem>) => void;
 }) {
+  const tp = useOfficePhrase();
   const labels = commonLabels(tSafe);
   return (
     <>
-      <PanelRow label={labels.heading} align="start">
+      <PanelRow label={tp(labels.heading)} align="start">
         <Input
           value={item.title}
           onChange={(event) => onPatch({ title: event.target.value })}
           className="h-8 text-xs"
-          aria-label={labels.heading}
+          aria-label={tp(labels.heading)}
         />
       </PanelRow>
       <p className="text-[11px] leading-snug text-muted-foreground">
@@ -690,15 +694,16 @@ function LinksFields({
   item: FooterLinksItem;
   onPatch: (patch: Partial<FooterLinksItem>) => void;
 }) {
+  const tp = useOfficePhrase();
   const labels = commonLabels(tSafe);
   return (
     <>
-      <PanelRow label={labels.heading} align="start">
+      <PanelRow label={tp(labels.heading)} align="start">
         <Input
           value={item.title}
           onChange={(event) => onPatch({ title: event.target.value })}
           className="h-8 text-xs"
-          aria-label={labels.heading}
+          aria-label={tp(labels.heading)}
         />
       </PanelRow>
 

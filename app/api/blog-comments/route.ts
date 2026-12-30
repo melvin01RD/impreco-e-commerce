@@ -18,6 +18,7 @@ import {
   PUBLIC_BLOG_FILTER,
   publishedBlogDateCondition,
 } from "@/lib/blog/storefront-blog-posts";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 /** Whether the blog shows this post to anyone — what a reader may comment on. */
 async function isShownPost(postId: string): Promise<boolean> {
@@ -31,7 +32,7 @@ async function isShownPost(postId: string): Promise<boolean> {
   );
 }
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   try {
     await connectDB();
     const sp = request.nextUrl.searchParams;
@@ -80,7 +81,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     await connectDB();
     const body = await request.json();
@@ -124,3 +125,6 @@ export async function POST(request: NextRequest) {
     return handleApiError(error);
   }
 }
+
+export const GET = withLocalizedMessages(getHandler);
+export const POST = withLocalizedMessages(postHandler);

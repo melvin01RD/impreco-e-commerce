@@ -46,6 +46,7 @@ import type {
 } from "@/lib/ai-authoring/types";
 import type { CollectionCondition } from "@/types";
 import type { ProductPickerItem } from "@/types/product-list";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const collectionSchema = z.object({
   title: z.string().min(1, "Title is required").max(255),
@@ -85,6 +86,7 @@ interface CollectionFormProps {
 }
 
 export function CollectionForm({ collectionId }: CollectionFormProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const params = useParams<{ locale?: string }>();
   const locale = typeof params.locale === "string" ? params.locale : "en";
@@ -191,7 +193,7 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
         }
       } catch (error) {
         console.error("Failed to fetch collection:", error);
-        toast.error("Failed to load collection");
+        toast.error(tp("Failed to load collection"));
       } finally {
         setIsFetching(false);
       }
@@ -249,15 +251,15 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
       if (res.ok && result.success) {
         toast.success(
           collectionId
-            ? "Collection updated successfully"
-            : "Collection created successfully",
+            ? tp("Collection updated successfully")
+            : tp("Collection created successfully"),
         );
         router.back();
       } else {
-        toast.error(result.message || "Failed to save collection");
+        toast.error(result.message || tp("Failed to save collection"));
       }
     } catch {
-      toast.error("An error occurred");
+      toast.error(tp("An error occurred"));
     } finally {
       setIsLoading(false);
     }
@@ -278,7 +280,7 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
 
   const ensureTitleForAI = () => {
     if (watchedTitle.trim()) return true;
-    toast.error("Add a collection title before using AI generation");
+    toast.error(tp("Add a collection title before using AI generation"));
     return false;
   };
 
@@ -337,17 +339,17 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
       >
         <AdminFormStickyHeader
           className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
-          title={collectionId ? "Edit Collection" : "New Collection"}
+          title={collectionId ? tp("Edit Collection") : tp("New Collection")}
           description={
             collectionId
-              ? "Update collection details and visibility"
-              : "Create a new collection for your catalog"
+              ? tp("Update collection details and visibility")
+              : tp("Create a new collection for your catalog")
           }
           actions={
             <>
               <Button type="submit" disabled={isLoading} size="sm">
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {collectionId ? "Update Collection" : "Create Collection"}
+                {collectionId ? tp("Update Collection") : tp("Create Collection")}
               </Button>
               <Button
                 type="button"
@@ -355,7 +357,7 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                 size="sm"
                 onClick={() => router.back()}
               >
-                Cancel
+                {tp("Cancel")}
               </Button>
             </>
           }
@@ -367,9 +369,9 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
             {/* Basic Info */}
             <Card>
               <CardHeader>
-                <CardTitle>Collection Details</CardTitle>
+                <CardTitle>{tp("Collection Details")}</CardTitle>
                 <CardDescription>
-                  Basic information about the collection
+                  {tp("Basic information about the collection")}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -378,10 +380,10 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                   name="title"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Title *</FormLabel>
+                      <FormLabel>{tp("Title *")}</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="e.g. Summer Collection"
+                          placeholder={tp("e.g. Summer Collection")}
                           {...field}
                         />
                       </FormControl>
@@ -396,10 +398,10 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                   render={({ field }) => (
                     <FormItem>
                       <div className="flex items-center justify-between gap-2">
-                        <FormLabel>Description</FormLabel>
+                        <FormLabel>{tp("Description")}</FormLabel>
                         <AiGenerateMenu
-                          label="Generate"
-                          placeholder="Describe this collection in a sentence or two…"
+                          label={tp("Generate")}
+                          placeholder={tp("Describe this collection in a sentence or two…")}
                           minChars={DESCRIPTION_MIN_CHARS}
                           maxChars={DESCRIPTION_MAX_CHARS}
                           request={descriptionRequest}
@@ -418,7 +420,7 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                       </div>
                       <FormControl>
                         <Textarea
-                          placeholder="Describe this collection..."
+                          placeholder={tp("Describe this collection...")}
                           rows={4}
                           {...field}
                         />
@@ -434,7 +436,7 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                   name="imageUrl"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Collection Image</FormLabel>
+                      <FormLabel>{tp("Collection Image")}</FormLabel>
                       <MediaUploader
                         maxFiles={1}
                         acceptTypes={["image"]}
@@ -500,11 +502,9 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
             {/* Collection Type */}
             <Card>
               <CardHeader>
-                <CardTitle>Kind</CardTitle>
+                <CardTitle>{tp("Kind")}</CardTitle>
                 <CardDescription>
-                  A Look is a styled outfit — its image and the pieces in it.
-                  The storefront&apos;s Get the Look and Looks sections draw
-                  from Looks; everything else works like any collection.
+                  {tp("A Look is a styled outfit — its image and the pieces in it. The storefront's Get the Look and Looks sections draw from Looks; everything else works like any collection.")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -519,13 +519,13 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                             [
                               {
                                 value: "collection",
-                                title: "Collection",
-                                hint: "A shelf of products",
+                                title: tp("Collection"),
+                                hint: tp("A shelf of products"),
                               },
                               {
                                 value: "look",
-                                title: "Look",
-                                hint: "An outfit: image + pieces",
+                                title: tp("Look"),
+                                hint: tp("An outfit: image + pieces"),
                               },
                             ] as const
                           ).map((option) => (
@@ -551,10 +551,10 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                                 className="flex flex-col items-center justify-center cursor-pointer gap-1 w-full"
                               >
                                 <span className="text-lg font-semibold">
-                                  {option.title}
+                                  {tp(option.title)}
                                 </span>
                                 <span className="text-sm text-muted-foreground text-center">
-                                  {option.hint}
+                                  {tp(option.hint)}
                                 </span>
                               </Label>
                             </div>
@@ -570,9 +570,9 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
 
             <Card>
               <CardHeader>
-                <CardTitle>Collection Type</CardTitle>
+                <CardTitle>{tp("Collection Type")}</CardTitle>
                 <CardDescription>
-                  Choose how products are added to this collection
+                  {tp("Choose how products are added to this collection")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -604,10 +604,10 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                               className="flex flex-col items-center justify-center cursor-pointer gap-1 w-full"
                             >
                               <span className="text-lg font-semibold">
-                                Manual
+                                {tp("Manual")}
                               </span>
                               <span className="text-sm text-muted-foreground text-center">
-                                Add products one by one
+                                {tp("Add products one by one")}
                               </span>
                             </Label>
                           </div>
@@ -632,10 +632,10 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                               className="flex flex-col items-center justify-center cursor-pointer gap-1 w-full"
                             >
                               <span className="text-lg font-semibold">
-                                Automated
+                                {tp("Automated")}
                               </span>
                               <span className="text-sm text-muted-foreground text-center">
-                                Products added by conditions
+                                {tp("Products added by conditions")}
                               </span>
                             </Label>
                           </div>
@@ -671,16 +671,16 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
               title={watchedTitle}
               description={watchedDescription}
               entityLabel="collection"
-              emptyTitle="Untitled Collection"
+              emptyTitle={tp("Untitled Collection")}
               emptyHandle="collection-handle"
               pathPrefix="collections"
-              titlePlaceholder={watchedTitle || "Collection page title"}
+              titlePlaceholder={watchedTitle || tp("Collection page title")}
               handlePlaceholder="summer-collection"
               defaultEditing
               aiGenerateAction={
                 <AiGenerateMenu<AIAuthoringSeoDraft>
-                  label="Improve SEO"
-                  placeholder="Describe the SEO you want — keywords to target, tone, focus…"
+                  label={tp("Improve SEO")}
+                  placeholder={tp("Describe the SEO you want — keywords to target, tone, focus…")}
                   allowAttachment={false}
                   request={seoRequest}
                   loading={aiAuthoring.isLoading("collection-seo")}
@@ -741,7 +741,7 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
             {/* Status */}
             <Card>
               <CardHeader>
-                <CardTitle>Status</CardTitle>
+                <CardTitle>{tp("Status")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <FormField
@@ -754,8 +754,8 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                           value={field.value}
                           onChange={field.onChange}
                         >
-                          <option value="draft">Draft</option>
-                          <option value="active">Active</option>
+                          <option value="draft">{tp("Draft")}</option>
+                          <option value="active">{tp("Active")}</option>
                         </NativeSelect>
                       </FormControl>
                       <FormMessage />
@@ -768,7 +768,7 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
             {/* Publishing */}
             <Card>
               <CardHeader>
-                <CardTitle>Publishing</CardTitle>
+                <CardTitle>{tp("Publishing")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -777,7 +777,7 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                   render={({ field }) => (
                     <FormItem className="flex items-center justify-between rounded-lg border p-3">
                       <div className="space-y-0.5">
-                        <FormLabel>Online Store</FormLabel>
+                        <FormLabel>{tp("Online Store")}</FormLabel>
                       </div>
                       <Switch
                         checked={field.value}
@@ -793,7 +793,7 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                   render={({ field }) => (
                     <FormItem className="flex items-center justify-between rounded-lg border p-3">
                       <div className="space-y-0.5">
-                        <FormLabel>Point of Sale</FormLabel>
+                        <FormLabel>{tp("Point of Sale")}</FormLabel>
                       </div>
                       <Switch
                         checked={field.value}
@@ -808,7 +808,7 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
             {/* Sort Order */}
             <Card>
               <CardHeader>
-                <CardTitle>Sort Order</CardTitle>
+                <CardTitle>{tp("Sort Order")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <FormField
@@ -821,16 +821,16 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                           value={field.value}
                           onChange={field.onChange}
                         >
-                          <option value="manual">Manual</option>
-                          <option value="best-selling">Best Selling</option>
-                          <option value="title-asc">Alphabetically, A-Z</option>
+                          <option value="manual">{tp("Manual")}</option>
+                          <option value="best-selling">{tp("Best Selling")}</option>
+                          <option value="title-asc">{tp("Alphabetically, A-Z")}</option>
                           <option value="title-desc">
-                            Alphabetically, Z-A
+                            {tp("Alphabetically, Z-A")}
                           </option>
-                          <option value="price-asc">Price, Low to High</option>
-                          <option value="price-desc">Price, High to Low</option>
-                          <option value="created-desc">Date, New to Old</option>
-                          <option value="created-asc">Date, Old to New</option>
+                          <option value="price-asc">{tp("Price, Low to High")}</option>
+                          <option value="price-desc">{tp("Price, High to Low")}</option>
+                          <option value="created-desc">{tp("Date, New to Old")}</option>
+                          <option value="created-asc">{tp("Date, Old to New")}</option>
                         </NativeSelect>
                       </FormControl>
                       <FormMessage />
@@ -843,7 +843,7 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
             {/* Position */}
             <Card>
               <CardHeader>
-                <CardTitle>Display Position</CardTitle>
+                <CardTitle>{tp("Display Position")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <FormField
@@ -862,7 +862,7 @@ export function CollectionForm({ collectionId }: CollectionFormProps) {
                         />
                       </FormControl>
                       <FormDescription>
-                        Lower numbers appear first
+                        {tp("Lower numbers appear first")}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>

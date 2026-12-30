@@ -30,6 +30,7 @@ import {
 } from "@/components/admin/variants-manager/helpers";
 import { ImageSelectorModal } from "@/components/admin/variants-manager/variant-edit-modal";
 import { AppImage } from "@/components/ui/app-image";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 function isColorOptionName(name: string | undefined) {
   const normalized = (name || "").trim().toLowerCase();
@@ -77,6 +78,7 @@ function VariantRow({
   onSelectChange: (selected: boolean) => void;
   locations: InventoryLocationLite[];
 }) {
+  const tp = useOfficePhrase();
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const visibleOptionValues = variant.optionValues.filter(
@@ -106,7 +108,7 @@ function VariantRow({
             e.stopPropagation();
             setPickerOpen(true);
           }}
-          title="Select image from product media"
+          title={tp("Select image from product media")}
           className={cn(
             "relative h-10 w-10 rounded border-2 border-dotted border-primary/50 bg-muted/30 flex items-center justify-center overflow-hidden cursor-pointer transition-all hover:border-primary hover:bg-primary/5",
             mediaUrl && "border-solid border-transparent"
@@ -186,6 +188,7 @@ function VariantAvailableCell({
   locations: InventoryLocationLite[];
   onUpdate: (variant: ProductVariant) => void;
 }) {
+  const tp = useOfficePhrase();
   const [open, setOpen] = useState(false);
 
   const setLocationQuantity = (locationId: string, qty: number) => {
@@ -266,7 +269,7 @@ function VariantAvailableCell({
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72">
         <div className="space-y-2">
-          <div className="text-sm font-medium">Inventory by location</div>
+          <div className="text-sm font-medium">{tp("Inventory by location")}</div>
           {locations.map((loc) => {
             const qty =
               variant.locationInventory?.find(
@@ -281,7 +284,7 @@ function VariantAvailableCell({
                   {loc.name}
                   {loc.isDefault && (
                     <Badge variant="outline" className="ml-1.5 text-[10px]">
-                      Default
+                      {tp("Default")}
                     </Badge>
                   )}
                 </div>
@@ -302,7 +305,7 @@ function VariantAvailableCell({
           })}
           <Separator />
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">Total</span>
+            <span className="text-muted-foreground">{tp("Total")}</span>
             <span className="font-medium">{total}</span>
           </div>
         </div>
@@ -377,6 +380,7 @@ function BulkNumberPopover({
   parseValue: (value: string) => number;
   onApply: (value: number) => void;
 }) {
+  const tp = useOfficePhrase();
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
 
@@ -425,7 +429,7 @@ function BulkNumberPopover({
                 setValue("");
               }}
             >
-              Cancel
+              {tp("Cancel")}
             </Button>
             <Button
               type="button"
@@ -433,7 +437,7 @@ function BulkNumberPopover({
               onClick={apply}
               disabled={!isValid}
             >
-              Apply
+              {tp("Apply")}
             </Button>
           </div>
         </div>
@@ -481,13 +485,14 @@ export function BulkStockPopover({
   locationName?: string;
   onApply: (quantity: number) => void;
 }) {
+  const tp = useOfficePhrase();
   const variantLabel = `variant${count !== 1 ? "s" : ""}`;
   const locationSuffix = locationName ? ` at ${locationName}` : "";
 
   return (
     <BulkNumberPopover
       buttonLabel="Set stock"
-      heading={`Set stock for ${count} ${variantLabel}${locationSuffix}`}
+      heading={tp("Set stock for {count} {variantLabel}{locationSuffix}", { count, variantLabel, locationSuffix })}
       placeholder="0"
       step="1"
       parseValue={(rawValue) => parseInt(rawValue, 10)}
@@ -527,6 +532,7 @@ export function VariantGroup({
   onBulkImageSet: (variantIds: string[], mediaId: string | undefined) => void;
   locations: InventoryLocationLite[];
 }) {
+  const tp = useOfficePhrase();
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const allSelected = variants.every((v) => selectedVariants.has(v.id));
@@ -569,7 +575,7 @@ export function VariantGroup({
             e.stopPropagation();
             setPickerOpen(true);
           }}
-          title="Select image from product media"
+          title={tp("Select image from product media")}
           className={cn(
             "relative h-10 w-10 rounded border-2 border-dotted border-primary/50 bg-muted/30 flex items-center justify-center overflow-hidden cursor-pointer transition-all hover:border-primary hover:bg-primary/5",
             groupMediaUrl && "border-solid border-transparent"
@@ -600,7 +606,7 @@ export function VariantGroup({
             )}
           </div>
           <span className="text-xs text-muted-foreground">
-            {variants.length} variant{variants.length !== 1 ? "s" : ""}
+            {variants.length} {tp("variant")}{variants.length !== 1 ? "s" : ""}
           </span>
         </div>
 

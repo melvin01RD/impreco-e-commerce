@@ -75,6 +75,7 @@ import { StudioSidePanelBody } from "./studio-side-panel";
 import { useStudioStrings } from "./use-studio-strings";
 import { useHydrated } from "@/hooks/use-client-value";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type AiImageStudioProps = {
   open: boolean;
@@ -170,6 +171,7 @@ export function AiImageStudio({
   saveLabel = "Save",
   promptPlaceholder,
 }: AiImageStudioProps) {
+  const tp = useOfficePhrase();
   const strings = useStudioStrings();
   const promptCategories =
     surface === "hero_banner"
@@ -475,10 +477,10 @@ export function AiImageStudio({
       });
       setEffects(NEUTRAL_EFFECTS);
       view.resetCompare();
-      toast.success("Effects applied");
+      toast.success(tp("Effects applied"));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Could not apply effects",
+        error instanceof Error ? error.message : tp("Could not apply effects"),
       );
     } finally {
       setApplyingEffects(false);
@@ -555,7 +557,7 @@ export function AiImageStudio({
               size="icon"
               className="size-9 shrink-0"
               onClick={requestClose}
-              aria-label="Back"
+              aria-label={tp("Back")}
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
@@ -594,7 +596,7 @@ export function AiImageStudio({
               >
                 <Link href={posHref}>
                   <ShoppingCart className="h-4 w-4" />
-                  <span className="hidden sm:inline">POS</span>
+                  <span className="hidden sm:inline">{tp("POS")}</span>
                 </Link>
               </Button>
             ) : null}
@@ -607,7 +609,7 @@ export function AiImageStudio({
               >
                 <a href={browseHref} target="_blank" rel="noopener noreferrer">
                   <Globe className="h-4 w-4" />
-                  <span className="hidden sm:inline">Browse Website</span>
+                  <span className="hidden sm:inline">{tp("Browse Website")}</span>
                 </a>
               </Button>
             ) : null}

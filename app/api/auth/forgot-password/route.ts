@@ -8,6 +8,7 @@ import { afterResponse } from "@/lib/after-response";
 import { sendAccountAccessEmail } from "@/lib/auth/account-access";
 import { LOCALE_COOKIE_NAME } from "@/lib/i18n/locale-prefix";
 import * as z from "zod";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 const ForgotPasswordSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -33,7 +34,7 @@ async function tooManyRequests(request: NextRequest, resetIn: number) {
  * a reply that came back slower when a reset was mailed said the address was
  * registered.
  */
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = await request.json();
 
@@ -111,3 +112,5 @@ async function sendResetLink(email: string, locale: string | null) {
     console.error("Failed to send password reset email.");
   }
 }
+
+export const POST = withLocalizedMessages(postHandler);

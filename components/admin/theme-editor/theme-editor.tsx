@@ -48,6 +48,7 @@ import {
   SegmentedControl,
   SelectControl,
 } from "./token-controls";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** Which surface each text-like role is read against, for the AA badge. */
 const CONTRAST_AGAINST: Partial<Record<ColorRole, ColorRole>> = {
@@ -82,7 +83,7 @@ export function ThemeEditor({
   brand: BrandColors;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const [saved, setSaved] = useState(initialTokens);
   const [tokens, setTokens] = useState(initialTokens);
   /**

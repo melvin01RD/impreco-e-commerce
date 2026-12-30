@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast-notification";
 import { WarningBanner } from "@/components/ui/warning-banner";
 import { apiClient, describeApiError } from "@/lib/api/client";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Shown to a vendor this store has not cleared for pre-orders yet.
@@ -24,6 +25,7 @@ export function VendorPreorderAccessNotice(props: {
   maxLeadDays: number;
   maxDepositPercent: number;
 }) {
+  const tp = useOfficePhrase();
   const [requested, setRequested] = useState(Boolean(props.requestedAt));
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -32,7 +34,7 @@ export function VendorPreorderAccessNotice(props: {
     try {
       await apiClient.post("/api/vendor/preorder-access");
       setRequested(true);
-      toast.success("Request sent — the store will review it");
+      toast.success(tp("Request sent — the store will review it"));
     } catch (error) {
       toast.error(describeApiError(error, "Could not send the request"));
     } finally {
@@ -45,8 +47,8 @@ export function VendorPreorderAccessNotice(props: {
       icon={requested ? Clock3 : Lock}
       title={
         requested
-          ? "Your pre-order request is with the store"
-          : "This store reviews vendors before they can sell pre-orders"
+          ? tp("Your pre-order request is with the store")
+          : tp("This store reviews vendors before they can sell pre-orders")
       }
       action={
         !requested ? (
@@ -58,14 +60,14 @@ export function VendorPreorderAccessNotice(props: {
             disabled={isSubmitting}
             onClick={() => void request()}
           >
-            {isSubmitting ? "Sending..." : "Request access"}
+            {isSubmitting ? tp("Sending...") : tp("Request access")}
           </Button>
         ) : null
       }
     >
       {requested
-        ? "You will be able to open pre-orders as soon as it is approved. Anything already selling is unaffected."
-        : `Once approved you can take deposits ahead of a release. Release dates can be up to ${props.maxLeadDays} days out, and deposits up to ${props.maxDepositPercent}% of the price.`}
+        ? tp("You will be able to open pre-orders as soon as it is approved. Anything already selling is unaffected.")
+        : tp("Once approved you can take deposits ahead of a release. Release dates can be up to {maxLeadDays} days out, and deposits up to {maxDepositPercent}% of the price.", { maxLeadDays: props.maxLeadDays, maxDepositPercent: props.maxDepositPercent })}
     </WarningBanner>
   );
 }

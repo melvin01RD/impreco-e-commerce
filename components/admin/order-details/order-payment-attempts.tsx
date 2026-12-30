@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/intl/money";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * Every payment tried for this order, including the ones that failed.
@@ -125,7 +126,7 @@ export async function OrderPaymentAttempts({
               dateTime={row.createdAt ? new Date(row.createdAt).toISOString() : undefined}
             >
               {row.createdAt
-                ? new Date(row.createdAt).toLocaleString()
+                ? new Date(row.createdAt).toLocaleString(readerLocale())
                 : ""}
             </time>
           </div>

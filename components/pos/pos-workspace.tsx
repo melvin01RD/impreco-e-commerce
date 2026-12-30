@@ -42,6 +42,7 @@ import type {
 } from "@/components/pos/pos-types";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
 import { useHydrated } from "@/hooks/use-client-value";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type POSStockStatusFilter = "all" | "in_stock" | "out_of_stock";
 type POSScanSource = "hardware" | "camera";
@@ -85,6 +86,7 @@ export function POSWorkspace({
   cashierName,
   initialData,
 }: POSWorkspaceProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
 
   // Search state (lifted from POSTerminal)
@@ -294,7 +296,7 @@ export function POSWorkspace({
 
       const name = locations.find((location) => location.id === nextId)?.name;
       toast.success(
-        name ? `Now selling from ${name}` : "Now selling from shared stock",
+        name ? tp("Now selling from {name}", { name }) : tp("Now selling from shared stock"),
       );
     },
     [locationId, locations],
@@ -372,7 +374,7 @@ export function POSWorkspace({
       // Sync first; the move is worth less than the reassurance.
       if (offline.queued.length > 0) {
         toast.error(
-          "Sales taken at this counter have not reached the server yet. Sync them before moving the register.",
+          tp("Sales taken at this counter have not reached the server yet. Sync them before moving the register."),
         );
         return;
       }
@@ -394,7 +396,7 @@ export function POSWorkspace({
         const res = await fetch(`/api/pos/products?${params.toString()}`);
         const json = await res.json();
         if (!res.ok || !json.success) {
-          throw new Error(json.message || "Lookup failed");
+          throw new Error(json.message || tp("Lookup failed"));
         }
 
         setProbe(revalidateHeldCart(cart, json.data.products ?? []));
@@ -402,7 +404,7 @@ export function POSWorkspace({
         // The register has not moved and the cart is untouched, so the cashier
         // can simply try again.
         toast.error(
-          "Could not check stock at that counter. The register has not moved.",
+          tp("Could not check stock at that counter. The register has not moved."),
         );
         closeSwitchDialog();
       } finally {
@@ -424,7 +426,7 @@ export function POSWorkspace({
 
     const hold = holdSaleRef.current;
     if (!hold) {
-      toast.error("The sale could not be held. The register has not moved.");
+      toast.error(tp("The sale could not be held. The register has not moved."));
       return;
     }
 
@@ -451,7 +453,7 @@ export function POSWorkspace({
     commitLocation(switchTarget.id);
     if (probe.adjustments.length > 0) {
       toast.warning(
-        `Sale re-checked · ${describeHeldOrderAdjustments(probe.adjustments)}`,
+        tp("Sale re-checked · {adjustments}", { adjustments: describeHeldOrderAdjustments(probe.adjustments) }),
       );
     }
     closeSwitchDialog();
@@ -637,7 +639,7 @@ export function POSWorkspace({
             message: itemName,
             // Flagged so the cashier knows this line was priced from a snapshot
             // rather than from live stock.
-            detail: "OFFLINE",
+            detail: tp("OFFLINE"),
           });
           setScanQuery("");
           scanInputRef.current?.focus();
@@ -656,8 +658,8 @@ export function POSWorkspace({
           message,
           detail:
             local.status === "multiple"
-              ? "MULTIPLE_MATCHES"
-              : "OFFLINE_NO_MATCH",
+              ? tp("MULTIPLE_MATCHES")
+              : tp("OFFLINE_NO_MATCH"),
         });
       }
     },
@@ -737,7 +739,7 @@ export function POSWorkspace({
         document.querySelector('[role="dialog"], [role="alertdialog"]')
       ) {
         playPOSSound("error");
-        toast.error("Close the open dialog, then scan again.");
+        toast.error(tp("Close the open dialog, then scan again."));
         return;
       }
       enqueueScannedCode(code, "hardware");
@@ -833,11 +835,11 @@ export function POSWorkspace({
                     onClick={() => requestLocationSwitch(leftBehind.id)}
                     className="cursor-pointer rounded-lg border border-amber-300 bg-white/70 px-2.5 py-1 text-xs font-medium transition-colors hover:bg-white dark:border-amber-900/60 dark:bg-amber-950/40 dark:hover:bg-amber-950/70"
                   >
-                    Go back to {leftBehind.name}
+                    {tp("Go back to")} {leftBehind.name}
                   </button>
                   <button
                     type="button"
-                    aria-label="Dismiss"
+                    aria-label={tp("Dismiss")}
                     onClick={() => setLeftBehind(null)}
                     className="ml-auto cursor-pointer rounded-full p-1 transition-colors hover:bg-amber-100 dark:hover:bg-amber-950/60"
                   >
@@ -849,7 +851,7 @@ export function POSWorkspace({
               <span className="font-semibold">
                 {leftBehind.count} {leftBehind.count === 1 ? "sale" : "sales"}
               </span>{" "}
-              still held at {leftBehind.name}
+              {tp("still held at")} {leftBehind.name}
             </WarningBanner>
           ) : null}
 

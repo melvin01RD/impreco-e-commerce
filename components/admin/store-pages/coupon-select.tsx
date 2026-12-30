@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { NativeSelect } from "@/components/ui/native-select";
 import { apiClient } from "@/lib/api/client";
 import { useStoreBuilderScope } from "./builder-scope";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface CouponOption {
   _id: string;
@@ -38,6 +39,7 @@ export function CouponSelect({
   /** Shown in place of the list when the store has no active discounts. */
   emptyLabel: string;
 }) {
+  const tp = useOfficePhrase();
   // The store's discounts by default; a vendor's builder lists their own.
   const { couponsEndpoint } = useStoreBuilderScope();
   const [options, setOptions] = useState<CouponOption[] | null>(null);
@@ -65,12 +67,12 @@ export function CouponSelect({
   /** "SUMMER20 — 20% off" : enough to tell two discounts apart at a glance. */
   const describe = (option: CouponOption) => {
     if (option.type === "percentage" && typeof option.value === "number") {
-      return `${option.code} — ${option.value}% off`;
+      return tp("{code} — {value}% off", { code: option.code, value: option.value });
     }
     if (option.type === "fixed" && typeof option.value === "number") {
-      return `${option.code} — ${option.value} off`;
+      return tp("{code} — {value} off", { code: option.code, value: option.value });
     }
-    if (option.type === "free_shipping") return `${option.code} — free shipping`;
+    if (option.type === "free_shipping") return tp("{code} — free shipping", { code: option.code });
     return option.code;
   };
 

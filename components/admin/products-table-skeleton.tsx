@@ -7,8 +7,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export function ProductsTableSkeleton() {
+  const tp = useOfficePhrase();
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
@@ -20,13 +22,13 @@ export function ProductsTableSkeleton() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[80px]">Image</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Vendor</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead>Stock</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="w-[70px]">Actions</TableHead>
+              <TableHead className="w-[80px]">{tp("Image")}</TableHead>
+              <TableHead>{tp("Name")}</TableHead>
+              <TableHead>{tp("Vendor")}</TableHead>
+              <TableHead>{tp("Price")}</TableHead>
+              <TableHead>{tp("Stock")}</TableHead>
+              <TableHead>{tp("Status")}</TableHead>
+              <TableHead className="w-[70px]">{tp("Actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { DemoTemplate } from "@/components/store/template-demo-dialog";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * Loaded on the first open, not with the page: the store layout imports this
@@ -46,6 +47,7 @@ export function TemplateDemoPill({
   activeThemeId: string;
   templates: DemoTemplate[];
 }) {
+  const tp = useStorePhrase();
   const [open, setOpen] = useState(false);
   // Stays mounted after the first open so the close animation still plays.
   const [requested, setRequested] = useState(false);
@@ -78,7 +80,7 @@ export function TemplateDemoPill({
           onFocus={preloadTemplateDemoDialog}
           aria-haspopup="dialog"
           aria-expanded={open}
-          aria-label="Explore store demos"
+          aria-label={tp("Explore store demos")}
           className="group relative flex w-[72px] flex-col items-center gap-1.5 overflow-hidden rounded-r-2xl bg-linear-to-br from-fuchsia-500 via-violet-600 to-indigo-700 px-1.5 pb-3 pt-3.5 text-center text-white shadow-[0_16px_40px_-12px_rgba(124,58,237,0.9)] ring-2 ring-white transition-[translate,filter] duration-300 hover:translate-x-1 hover:brightness-110 focus-visible:outline-none focus-visible:ring-amber-300 md:w-[88px] md:gap-2 md:px-2 md:pb-4 md:pt-5"
         >
           {!open ? (
@@ -99,12 +101,12 @@ export function TemplateDemoPill({
             {templates.length}
           </span>
           <span className="block text-[11px] font-bold leading-[1.15] md:text-[13px]">
-            Store
+            {tp("Store")}
             <br />
-            Demos
+            {tp("Demos")}
           </span>
           <span className="mt-0.5 block rounded-full bg-white px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-violet-700 shadow-sm md:px-2.5 md:py-1 md:text-[10px]">
-            Explore
+            {tp("Explore")}
           </span>
         </button>
         {/* Notification dot on the tab's outer corner. */}

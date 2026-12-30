@@ -21,6 +21,7 @@ import { toast } from "@/components/ui/toast-notification";
 import { apiClient } from "@/lib/api/client";
 import { getSession } from "@/lib/auth/auth-client";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * "Request a quote" — the form behind the button a `priceOnRequest` product
@@ -83,6 +84,7 @@ export function QuoteRequestDialog({
   onOpenChange: (open: boolean) => void;
   target: QuoteRequestTarget;
 }) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const [form, setForm] = useState<QuoteFormState>(() =>
     emptyForm(target.quantity ?? 1),
@@ -270,7 +272,7 @@ export function QuoteRequestDialog({
             {/* Honeypot. Hidden from people and from assistive tech; a bot that
                 fills every field it can find identifies itself here. */}
             <div className="hidden" aria-hidden="true">
-              <label htmlFor="quote-website">Website</label>
+              <label htmlFor="quote-website">{tp("Website")}</label>
               <input
                 id="quote-website"
                 type="text"

@@ -19,6 +19,8 @@ import { toast } from "@/components/ui/toast-notification";
 import { apiClient, ApiClientError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 import { useCurrency } from "@/providers/currency-provider";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * A vendor's offers on its abandoned checkouts: a discount sent by hand to the
@@ -60,8 +62,9 @@ function TypeChoice({
   value: OfferType;
   onChange: (next: OfferType) => void;
 }) {
+  const tp = useOfficePhrase();
   return (
-    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Discount type">
+    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={tp("Discount type")}>
       {(
         [
           ["percentage", "Percent off"],
@@ -141,10 +144,11 @@ function ValidityChoice({
   onChange: (next: number) => void;
   max: number;
 }) {
+  const tp = useOfficePhrase();
   const choices = VALIDITY_CHOICES.filter((days) => days <= max);
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-2 text-sm font-medium">Valid for</legend>
+      <legend className="mb-2 text-sm font-medium">{tp("Valid for")}</legend>
       <div className="flex flex-wrap gap-2">
         {choices.map((days) => {
           const selected = value === days;
@@ -162,7 +166,7 @@ function ValidityChoice({
               )}
             >
               {selected ? <Check className="h-3.5 w-3.5" /> : null}
-              {days === 1 ? "1 day" : `${days} days`}
+              {days === 1 ? tp("1 day") : tp("{days} days", { days })}
             </button>
           );
         })}
@@ -211,6 +215,7 @@ export function SendOfferDialog({
   limits: AbandonedOfferLimits;
   onSent?: () => void;
 }) {
+  const tp = useOfficePhrase();
   const { formatPrice } = useCurrency();
   const [type, setType] = useState<OfferType>("percentage");
   const [value, setValue] = useState<number | null>(Math.min(10, limits.maxPercent));
@@ -226,7 +231,7 @@ export function SendOfferDialog({
       ? round2((subtotal * (value ?? 0)) / 100)
       : Math.min(value ?? 0, subtotal);
   const problem = valueProblem(type, value, limits, maxAmount, formatPrice);
-  const until = new Date(openedAt + validDays * 24 * 60 * 60 * 1000).toLocaleDateString();
+  const until = new Date(openedAt + validDays * 24 * 60 * 60 * 1000).toLocaleDateString(readerLocale());
 
   const send = async () => {
     if (problem) return;
@@ -236,10 +241,10 @@ export function SendOfferDialog({
         `/api/vendor/abandoned-checkouts/${checkoutId}/offer`,
         { type, value, validDays },
       );
-      if (result?.outcome === "sent") toast.success("Offer sent to the shopper");
+      if (result?.outcome === "sent") toast.success(tp("Offer sent to the shopper"));
       else if (result?.outcome === "queued") {
-        toast.info("Offer queued — delivery is being retried");
-      } else toast.error("The offer could not be sent");
+        toast.info(tp("Offer queued — delivery is being retried"));
+      } else toast.error(tp("The offer could not be sent"));
       onSent?.();
       onOpenChange(false);
     } catch (error) {
@@ -256,18 +261,16 @@ export function SendOfferDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Send an offer</DialogTitle>
+          <DialogTitle>{tp("Send an offer")}</DialogTitle>
           <DialogDescription>
-            The store emails the shopper a discount on your items in this
-            checkout. You won&apos;t see who they are, and the discount comes off
-            your earnings.
+            {tp("The store emails the shopper a discount on your items in this checkout. You won't see who they are, and the discount comes off your earnings.")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4">
           {shown ? (
             <p className="text-sm">
-              <span className="text-muted-foreground">Your items: </span>
+              <span className="text-muted-foreground">{tp("Your items:")} </span>
               {shown}
               {more}
             </p>
@@ -283,7 +286,7 @@ export function SendOfferDialog({
 
           <div className="grid gap-1.5">
             <Label htmlFor="abandoned-offer-value">
-              {type === "percentage" ? "Discount" : "Amount off"}
+              {type === "percentage" ? tp("Discount") : tp("Amount off")}
             </Label>
             <ValueInput
               id="abandoned-offer-value"
@@ -294,23 +297,23 @@ export function SendOfferDialog({
             />
             <p className={cn("text-xs", problem && value !== null ? "text-destructive" : "text-muted-foreground")}>
               {problem && value !== null
-                ? problem
+                ? tp(problem)
                 : type === "percentage"
-                  ? `Up to ${limits.maxPercent}%.`
-                  : `Up to ${formatPrice(maxAmount)} on these items.`}
+                  ? tp("Up to {maxPercent}%.", { maxPercent: limits.maxPercent })
+                  : tp("Up to {maxAmount} on these items.", { maxAmount: formatPrice(maxAmount) })}
             </p>
           </div>
 
           <div className="flex items-center justify-between gap-4 rounded-xl border bg-muted/30 px-4 py-3">
             <div>
-              <div className="text-xs text-muted-foreground">The shopper pays for your items</div>
+              <div className="text-xs text-muted-foreground">{tp("The shopper pays for your items")}</div>
               <div className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
                 {formatPrice(Math.max(0, subtotal - discount))}
               </div>
             </div>
             <div className="text-end text-xs leading-relaxed text-muted-foreground">
-              <div className="tabular-nums">Was {formatPrice(subtotal)}</div>
-              <div className="tabular-nums">You give {formatPrice(discount)}</div>
+              <div className="tabular-nums">{tp("Was")} {formatPrice(subtotal)}</div>
+              <div className="tabular-nums">{tp("You give")} {formatPrice(discount)}</div>
             </div>
           </div>
 
@@ -319,19 +322,18 @@ export function SendOfferDialog({
           <div className="flex items-start gap-2.5 rounded-lg bg-primary/10 px-3 py-2.5 text-xs leading-relaxed text-primary">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              One offer per checkout. The code works once, only for this
-              shopper, until {until}.
+              {tp("One offer per checkout. The code works once, only for this shopper, until")} {until}.
             </span>
           </div>
         </div>
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {tp("Cancel")}
           </Button>
           <Button type="button" onClick={() => void send()} disabled={saving || Boolean(problem)}>
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            Send offer
+            {tp("Send offer")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -356,6 +358,7 @@ export function AutomaticOfferDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const tp = useOfficePhrase();
   const { formatPrice } = useCurrency();
   const [loaded, setLoaded] = useState<RuleResponse | null>(null);
   const [enabled, setEnabled] = useState(false);
@@ -402,7 +405,7 @@ export function AutomaticOfferDialog({
         value: value ?? (type === "percentage" ? 10 : 1),
         validDays,
       });
-      toast.success(enabled ? "Automatic offer saved" : "Automatic offer turned off");
+      toast.success(enabled ? tp("Automatic offer saved") : tp("Automatic offer turned off"));
       onOpenChange(false);
     } catch (error) {
       toast.error(errorText(error, "Could not save your automatic offer"));
@@ -415,11 +418,9 @@ export function AutomaticOfferDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Automatic offer</DialogTitle>
+          <DialogTitle>{tp("Automatic offer")}</DialogTitle>
           <DialogDescription>
-            Sent with the store&apos;s second reminder to shoppers who leave your
-            products in a checkout. Where a checkout holds several sellers&apos;
-            goods, the seller with the most in it makes the offer.
+            {tp("Sent with the store's second reminder to shoppers who leave your products in a checkout. Where a checkout holds several sellers' goods, the seller with the most in it makes the offer.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -432,7 +433,7 @@ export function AutomaticOfferDialog({
         ) : (
           <div className="grid gap-4">
             <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="abandoned-offer-auto">Send an automatic offer</Label>
+              <Label htmlFor="abandoned-offer-auto">{tp("Send an automatic offer")}</Label>
               <Switch
                 id="abandoned-offer-auto"
                 checked={enabled}
@@ -450,7 +451,7 @@ export function AutomaticOfferDialog({
               />
               <div className="grid gap-1.5">
                 <Label htmlFor="abandoned-offer-auto-value">
-                  {type === "percentage" ? "Discount" : "Amount off"}
+                  {type === "percentage" ? tp("Discount") : tp("Amount off")}
                 </Label>
                 <ValueInput
                   id="abandoned-offer-auto-value"
@@ -462,8 +463,8 @@ export function AutomaticOfferDialog({
                 <p className={cn("text-xs", problem ? "text-destructive" : "text-muted-foreground")}>
                   {problem ??
                     (type === "percentage"
-                      ? `Up to ${limits.maxPercent}%.`
-                      : `Never more than ${limits.maxPercent}% of your items in a checkout: a larger amount is lowered to fit.`)}
+                      ? tp("Up to {maxPercent}%.", { maxPercent: limits.maxPercent })
+                      : tp("Never more than {maxPercent}% of your items in a checkout: a larger amount is lowered to fit.", { maxPercent: limits.maxPercent }))}
                 </p>
               </div>
               <ValidityChoice value={validDays} onChange={setValidDays} max={limits.maxValidDays} />
@@ -473,9 +474,7 @@ export function AutomaticOfferDialog({
               <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  The store&apos;s automatic recovery emails are off, so this offer
-                  won&apos;t go out until the store turns them on. You can still
-                  send offers by hand.
+                  {tp("The store's automatic recovery emails are off, so this offer won't go out until the store turns them on. You can still send offers by hand.")}
                 </span>
               </div>
             ) : null}
@@ -484,7 +483,7 @@ export function AutomaticOfferDialog({
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {tp("Cancel")}
           </Button>
           <Button
             type="button"
@@ -492,7 +491,7 @@ export function AutomaticOfferDialog({
             disabled={saving || !loaded || Boolean(problem)}
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            Save
+            {tp("Save")}
           </Button>
         </DialogFooter>
       </DialogContent>

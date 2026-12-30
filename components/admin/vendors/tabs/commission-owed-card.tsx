@@ -20,6 +20,8 @@ import { apiClient } from "@/lib/api/client";
 import { useCurrencyFormatter } from "@/providers/currency-provider";
 import { formatCurrency } from "@/lib/intl/money";
 import { resolveCurrency } from "@/lib/intl/currencies";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * The other direction of the money.
@@ -67,6 +69,7 @@ const STATUS_VARIANT = {
 } as const;
 
 export function CommissionOwedCard({ vendorId }: { vendorId: string }) {
+  const tp = useOfficePhrase();
   const { confirm } = useConfirmation();
   const [data, setData] = useState<CommissionResponse | null>(null);
   // Null is the store's own currency; set when the admin switches to another
@@ -87,7 +90,7 @@ export function CommissionOwedCard({ vendorId }: { vendorId: string }) {
         .then((res) => setData(res))
         .catch((error) => {
           console.error("Failed to load commission balance:", error);
-          toast.error("Failed to load the commission balance");
+          toast.error(tp("Failed to load the commission balance"));
         })
         .finally(() => setIsLoading(false)),
     [vendorId, currency],
@@ -104,11 +107,11 @@ export function CommissionOwedCard({ vendorId }: { vendorId: string }) {
         `/api/admin/vendors/${vendorId}/commission`,
         data?.currency ? { currency: data.currency } : {},
       );
-      toast.success("Invoice raised");
+      toast.success(tp("Invoice raised"));
       await load();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Could not raise the invoice",
+        error instanceof Error ? error.message : tp("Could not raise the invoice"),
       );
     } finally {
       setIsBusy(false);
@@ -118,10 +121,10 @@ export function CommissionOwedCard({ vendorId }: { vendorId: string }) {
   const act = async (invoice: CommissionInvoice, action: "collect" | "cancel") => {
     if (action === "cancel") {
       const ok = await confirm({
-        title: "Cancel this invoice?",
+        title: tp("Cancel this invoice?"),
         description:
-          "The sales it covers go back into the outstanding balance and can be invoiced again.",
-        confirmText: "Cancel invoice",
+          tp("The sales it covers go back into the outstanding balance and can be invoiced again."),
+        confirmText: tp("Cancel invoice"),
         variant: "destructive",
       });
       if (!ok) return;
@@ -134,12 +137,12 @@ export function CommissionOwedCard({ vendorId }: { vendorId: string }) {
         action,
       });
       toast.success(
-        action === "collect" ? "Recorded as collected" : "Invoice cancelled",
+        action === "collect" ? tp("Recorded as collected") : tp("Invoice cancelled"),
       );
       await load();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "That did not go through",
+        error instanceof Error ? error.message : tp("That did not go through"),
       );
     } finally {
       setIsBusy(false);
@@ -156,11 +159,10 @@ export function CommissionOwedCard({ vendorId }: { vendorId: string }) {
           <div>
             <CardTitle className="flex items-center gap-2">
               <Banknote className="h-4 w-4" />
-              Commission owed by this vendor
+              {tp("Commission owed by this vendor")}
             </CardTitle>
             <CardDescription>
-              Cash, COD and own-terminal sales the platform never received — so
-              the commission could not be deducted from a payout
+              {tp("Cash, COD and own-terminal sales the platform never received — so the commission could not be deducted from a payout")}
             </CardDescription>
           </div>
           <Button
@@ -169,7 +171,7 @@ export function CommissionOwedCard({ vendorId }: { vendorId: string }) {
             onClick={raise}
             disabled={isLoading || isBusy || !owed || owed.amount <= 0}
           >
-            Raise invoice
+            {tp("Raise invoice")}
           </Button>
         </div>
       </CardHeader>
@@ -184,13 +186,12 @@ export function CommissionOwedCard({ vendorId }: { vendorId: string }) {
             </p>
             <p className="text-sm text-muted-foreground">
               {!owed?.orderCount ? (
-                "Nothing outstanding — this vendor's sales all settled through the platform."
+                tp("Nothing outstanding — this vendor's sales all settled through the platform.")
               ) : (
                 <>
-                  Across {owed.orderCount.toLocaleString()} order
-                  {owed.orderCount === 1 ? "" : "s"} they collected themselves ·{" "}
-                  {format(owed.grossSales)} gross. Refunds are already deducted;
-                  anything on an open invoice below is excluded.
+                  {tp("Across")} {owed.orderCount.toLocaleString(readerLocale())} {tp("order")}
+                  {owed.orderCount === 1 ? "" : "s"} {tp("they collected themselves ·")}{" "}
+                  {format(owed.grossSales)} {tp("gross. Refunds are already deducted; anything on an open invoice below is excluded.")}
                 </>
               )}
             </p>
@@ -202,8 +203,7 @@ export function CommissionOwedCard({ vendorId }: { vendorId: string }) {
             {owed?.otherCurrencies?.length ? (
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <span>
-                  Also owed in {owed.otherCurrencies.join(", ")} — currencies
-                  are never added together. Switch to bill it:
+                  {tp("Also owed in")} {owed.otherCurrencies.join(", ")} {tp("— currencies are never added together. Switch to bill it:")}
                 </span>
                 {owed.otherCurrencies.map((code) => (
                   <Button
@@ -243,9 +243,9 @@ export function CommissionOwedCard({ vendorId }: { vendorId: string }) {
                         </Badge>
                       </div>
                       <p className="truncate text-xs text-muted-foreground">
-                        {invoice.orderCount.toLocaleString()} order
+                        {invoice.orderCount.toLocaleString(readerLocale())} {tp("order")}
                         {invoice.orderCount === 1 ? "" : "s"} ·{" "}
-                        {new Date(invoice.createdAt).toLocaleDateString()}
+                        {new Date(invoice.createdAt).toLocaleDateString(readerLocale())}
                         {invoice.note ? ` · ${invoice.note}` : ""}
                       </p>
                     </div>
@@ -258,14 +258,14 @@ export function CommissionOwedCard({ vendorId }: { vendorId: string }) {
                           disabled={isBusy}
                           onClick={() => act(invoice, "cancel")}
                         >
-                          Cancel
+                          {tp("Cancel")}
                         </Button>
                         <Button
                           size="sm"
                           disabled={isBusy}
                           onClick={() => act(invoice, "collect")}
                         >
-                          Mark collected
+                          {tp("Mark collected")}
                         </Button>
                       </div>
                     )}
@@ -277,9 +277,7 @@ export function CommissionOwedCard({ vendorId }: { vendorId: string }) {
             <Alert>
               <Info className="h-4 w-4" />
               <AlertDescription>
-                Marking an invoice collected records money received outside the
-                platform — a bank transfer or cash. It does not charge the
-                vendor.
+                {tp("Marking an invoice collected records money received outside the platform — a bank transfer or cash. It does not charge the vendor.")}
               </AlertDescription>
             </Alert>
           </>

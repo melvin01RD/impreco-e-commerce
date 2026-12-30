@@ -1,6 +1,7 @@
 import { Landmark } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type LogoProps = { className?: string };
 
@@ -31,8 +32,9 @@ function LogoBadge({
 }
 
 export function StripeLogo({ className }: LogoProps) {
+  const tp = useOfficePhrase();
   return (
-    <LogoBadge bg="bg-[#635BFF]" className={className} label="Stripe">
+    <LogoBadge bg="bg-[#635BFF]" className={className} label={tp("Stripe")}>
       <svg
         viewBox="0 0 24 24"
         xmlns="http://www.w3.org/2000/svg"
@@ -46,10 +48,11 @@ export function StripeLogo({ className }: LogoProps) {
 }
 
 export function PayPalLogo({ className }: LogoProps) {
+  const tp = useOfficePhrase();
   return (
     <Image
       src="/images/payments/PayPal Double-P Logo on Light Background.png"
-      alt="PayPal"
+      alt={tp("PayPal")}
       width={40}
       height={40}
       className={cn("h-10 w-10 shrink-0 object-contain", className)}
@@ -58,8 +61,9 @@ export function PayPalLogo({ className }: LogoProps) {
 }
 
 export function RazorpayLogo({ className }: LogoProps) {
+  const tp = useOfficePhrase();
   return (
-    <LogoBadge bg="bg-[#0C2451]" className={className} label="Razorpay">
+    <LogoBadge bg="bg-[#0C2451]" className={className} label={tp("Razorpay")}>
       <svg
         viewBox="0 0 24 24"
         xmlns="http://www.w3.org/2000/svg"
@@ -81,8 +85,9 @@ export function RazorpayLogo({ className }: LogoProps) {
 }
 
 export function PaystackLogo({ className }: LogoProps) {
+  const tp = useOfficePhrase();
   return (
-    <LogoBadge bg="bg-[#011B33]" className={className} label="Paystack">
+    <LogoBadge bg="bg-[#011B33]" className={className} label={tp("Paystack")}>
       <svg
         viewBox="0 0 24 24"
         xmlns="http://www.w3.org/2000/svg"
@@ -96,10 +101,11 @@ export function PaystackLogo({ className }: LogoProps) {
 }
 
 export function PesapalLogo({ className }: LogoProps) {
+  const tp = useOfficePhrase();
   return (
     <Image
       src="/images/payments/Blue Rounded App Icon with White Letter p.png"
-      alt="Pesapal"
+      alt={tp("Pesapal")}
       width={40}
       height={40}
       className={cn("h-10 w-10 shrink-0 rounded-lg object-contain", className)}
@@ -108,10 +114,11 @@ export function PesapalLogo({ className }: LogoProps) {
 }
 
 export function IotecLogo({ className }: LogoProps) {
+  const tp = useOfficePhrase();
   return (
     <Image
       src="/images/payments/Minimal White Monogram on Blue.png"
-      alt="ioTec Pay"
+      alt={tp("ioTec Pay")}
       width={40}
       height={40}
       className={cn("h-10 w-10 shrink-0 rounded-lg object-contain", className)}
@@ -120,10 +127,11 @@ export function IotecLogo({ className }: LogoProps) {
 }
 
 export function OrangeMoneyLogo({ className }: LogoProps) {
+  const tp = useOfficePhrase();
   return (
     <Image
       src="/images/payments/Mirrored White Arrows on Orange.png"
-      alt="Orange Money"
+      alt={tp("Orange Money")}
       width={40}
       height={40}
       className={cn("h-10 w-10 shrink-0 object-contain", className)}
@@ -132,10 +140,11 @@ export function OrangeMoneyLogo({ className }: LogoProps) {
 }
 
 export function MtnMomoLogo({ className }: LogoProps) {
+  const tp = useOfficePhrase();
   return (
     <Image
       src="/images/payments/MTN Logo on Vibrant Yellow.png"
-      alt="MTN Mobile Money"
+      alt={tp("MTN Mobile Money")}
       width={40}
       height={40}
       className={cn("h-10 w-10 shrink-0 object-contain", className)}
@@ -144,8 +153,9 @@ export function MtnMomoLogo({ className }: LogoProps) {
 }
 
 export function TurnstileLogo({ className }: LogoProps) {
+  const tp = useOfficePhrase();
   return (
-    <LogoBadge bg="bg-amber-500" className={className} label="Cloudflare Turnstile">
+    <LogoBadge bg="bg-amber-500" className={className} label={tp("Cloudflare Turnstile")}>
       <svg
         viewBox="0 0 24 24"
         xmlns="http://www.w3.org/2000/svg"

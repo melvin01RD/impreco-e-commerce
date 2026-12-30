@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { format } from "date-fns";
+import { format } from "@/lib/intl/reader-date";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +16,7 @@ import { ImageUploadField } from "@/components/admin/settings/fields/image-uploa
 import { SettingsTabHeader } from "./settings-tab-header";
 import { StickySaveFooter } from "./sticky-save-footer";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 function toDateTimeLocalValue(value?: string) {
   if (!value) return "";
@@ -38,14 +39,15 @@ export function MaintenanceSettingsTab(props: {
   updateNestedField: (path: string, value: unknown) => void;
   onSave: () => void | Promise<unknown>;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const { settings, isSaving, isDirty, updateNestedField, onSave } = props;
   const maintenance = settings.maintenance || { enabled: false };
   const translate = useFallbackTranslator(t);
   // What a visitor reads when the fields are left blank.
-  const defaultTitle = MAINTENANCE_COPY.title(
-    settings.general?.storeName?.trim() || DEFAULT_STORE_NAME,
-  );
+  const defaultTitle = tp("{storeName} is temporarily offline", {
+    storeName: settings.general?.storeName?.trim() || DEFAULT_STORE_NAME,
+  });
   const countdownDate = maintenance.countdownEndsAt
     ? new Date(maintenance.countdownEndsAt)
     : null;
@@ -117,7 +119,7 @@ export function MaintenanceSettingsTab(props: {
                           event.target.value,
                         )
                       }
-                      placeholder={MAINTENANCE_COPY.message}
+                      placeholder={tp(MAINTENANCE_COPY.message)}
                       rows={5}
                     />
                   </div>
@@ -287,7 +289,7 @@ export function MaintenanceSettingsTab(props: {
                             : "text-muted-foreground",
                         )}
                       >
-                        {maintenance.message?.trim() || MAINTENANCE_COPY.message}
+                        {maintenance.message?.trim() || tp(MAINTENANCE_COPY.message)}
                       </p>
                     </div>
 

@@ -16,6 +16,7 @@ import type {
   HeaderNavMenu,
 } from "@/lib/site-config/header-layout";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 const CLOSE_DELAY = 120;
 
@@ -51,6 +52,7 @@ export function NavDropdown({
   menu?: HeaderNavMenu;
   onNavigate?: () => void;
 }) {
+  const tp = useStorePhrase();
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -132,7 +134,7 @@ export function NavDropdown({
                       Audio Accessories" truncated to "Headphones & Au…" is
                       the failure this design exists to avoid. */}
                   <span className="line-clamp-2 text-sm font-semibold leading-snug transition-colors group-hover/tile:text-primary">
-                    {child.label || "Link"}
+                    {child.label || tp("Link")}
                   </span>
                   {child.description ? (
                     <span className="line-clamp-2 text-xs leading-snug text-muted-foreground">
@@ -151,7 +153,7 @@ export function NavDropdown({
               onClick={close}
               className="flex items-center rounded-md px-3 py-2 text-sm transition-colors hover:bg-muted"
             >
-              {child.label || "Link"}
+              {child.label || tp("Link")}
             </Link>
           ))
         )}

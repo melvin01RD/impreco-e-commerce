@@ -20,6 +20,7 @@ import {
   statusesInGroup,
 } from "@/lib/notifications/delivery-log-groups";
 import * as z from "zod";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 const DELIVERY_STATUSES: EmailDeliveryStatus[] = [
   "queued",
@@ -58,7 +59,7 @@ const RetryDeliveriesSchema = z.object({
   search: z.string().max(200).optional(),
 });
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return denied;
 
@@ -145,7 +146,7 @@ export async function GET(request: NextRequest) {
   });
 }
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const demoBlock = getDemoModeMutationResponse();
@@ -183,7 +184,7 @@ export async function POST(request: NextRequest) {
   });
 }
 
-export async function DELETE(request: NextRequest) {
+async function deleteHandler(request: NextRequest) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const demoBlock = getDemoModeMutationResponse();
@@ -214,3 +215,7 @@ export async function DELETE(request: NextRequest) {
     data: { deleted: result.deletedCount },
   });
 }
+
+export const GET = withLocalizedMessages(getHandler);
+export const POST = withLocalizedMessages(postHandler);
+export const DELETE = withLocalizedMessages(deleteHandler);

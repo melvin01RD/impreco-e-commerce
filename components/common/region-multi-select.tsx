@@ -13,6 +13,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import { regionsForCountry } from "@/components/common/region-select";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 const normalize = (value: string) => value.trim().toLowerCase();
 
@@ -71,6 +72,7 @@ export function RegionMultiSelect({
   disabled = false,
   modal = false,
 }: RegionMultiSelectProps) {
+  const tp = useStorePhrase();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -164,7 +166,7 @@ export function RegionMultiSelect({
                 ? placeholder
                 : selected.length === 1
                   ? selected[0]
-                  : `${selected.length} regions selected`}
+                  : tp("{count} regions selected", { count: selected.length })}
             </span>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
@@ -233,7 +235,7 @@ export function RegionMultiSelect({
                 type="button"
                 onClick={() => remove(label)}
                 className="rounded-full p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
-                aria-label={`Remove ${label}`}
+                aria-label={tp("Remove {label}", { label })}
               >
                 <X className="h-3 w-3" />
               </button>

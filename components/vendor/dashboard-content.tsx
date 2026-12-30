@@ -36,6 +36,7 @@ import type {
   VendorDashboardData,
   VendorRecentOrder,
 } from "@/lib/vendors/vendor-dashboard-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** The page's resolved period (`resolveDashboardPeriod`), as the picker takes it. */
 interface VendorDashboardPeriod {
@@ -71,6 +72,7 @@ export function VendorDashboardContent({
   setupMode?: boolean;
   period: VendorDashboardPeriod;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const intlLocale = useLocale();
   const params = useParams();
@@ -115,23 +117,23 @@ export function VendorDashboardContent({
       {
         href: "/vendor/products/new",
         icon: <Plus className="size-5" />,
-        title: "Add a product",
+        title: tp("Add a product"),
         description:
-          "Create product drafts now. They stay hidden from customers until subscription payment activates your store.",
+          tp("Create product drafts now. They stay hidden from customers until subscription payment activates your store."),
       },
       {
         href: "/vendor/products",
         icon: <Package className="size-5" />,
-        title: "Prepare your catalog",
+        title: tp("Prepare your catalog"),
         description:
-          "Review products, inventory, categories, collections, and brands.",
+          tp("Review products, inventory, categories, collections, and brands."),
       },
       {
         href: "/vendor/settings",
         icon: <Settings className="size-5" />,
-        title: "Configure your store",
+        title: tp("Configure your store"),
         description:
-          "Finish store details, branding, shipping, and notification settings.",
+          tp("Finish store details, branding, shipping, and notification settings."),
       },
     ];
 
@@ -139,16 +141,15 @@ export function VendorDashboardContent({
       <div className="space-y-6">
         <div>
           <h2 className="text-2xl font-bold text-foreground">
-            Store setup dashboard
+            {tp("Store setup dashboard")}
           </h2>
           <p className="mt-1 text-muted-foreground">
-            Prepare your store during the seven-day setup period. Selling and
-            financial activity will unlock only after payment.
+            {tp("Prepare your store during the seven-day setup period. Selling and financial activity will unlock only after payment.")}
           </p>
         </div>
         <section className="overflow-hidden border bg-card">
           <div className="border-b px-5 py-4">
-            <h3 className="font-semibold text-foreground">Setup checklist</h3>
+            <h3 className="font-semibold text-foreground">{tp("Setup checklist")}</h3>
           </div>
           <div className="divide-y">
             {setupActions.map((action) => (

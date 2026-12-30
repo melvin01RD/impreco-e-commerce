@@ -6,6 +6,7 @@ import { ChevronDown, X } from "lucide-react";
 import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 import { useHydrated } from "@/hooks/use-client-value";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Lazy-loaded on demand (see product-purchase.tsx) so the static guide charts
 // below ship to the client only when a shopper opens the size guide.
@@ -968,6 +969,7 @@ export default function ProductSizeGuide({
   product,
   onClose,
 }: ProductSizeGuideProps) {
+  const tp = useStorePhrase();
   const mounted = useHydrated();
   const [sizeGuideLine, setSizeGuideLine] = useState<SizeGuideLine>(() =>
     inferSizeGuideLine(product),
@@ -1008,18 +1010,18 @@ export default function ProductSizeGuide({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Size guide"
+        aria-label={tp("Size guide")}
         className="absolute left-1/2 top-1/2 h-[min(620px,calc(100vh-3rem))] w-[min(1100px,calc(100vw-2.25rem))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-sm border bg-background shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border px-7 py-3">
           <h2 className="text-base font-semibold leading-[0.95] tracking-tight text-foreground">
-            Size guide
+            {tp("Size guide")}
           </h2>
           <button
             type="button"
             className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-muted text-muted-foreground hover:bg-muted/80"
-            aria-label="Close size guide"
+            aria-label={tp("Close size guide")}
             onClick={() => onClose()}
           >
             <X className="h-4 w-4" />
@@ -1029,7 +1031,7 @@ export default function ProductSizeGuide({
         <div className="h-[calc(100%-86px)] overflow-y-auto px-7 py-6 text-foreground">
           <div className="grid gap-4 md:grid-cols-3">
             <label className="space-y-2">
-              <span className="text-[12px] text-muted-foreground">Line</span>
+              <span className="text-[12px] text-muted-foreground">{tp("Line")}</span>
               <div className="relative">
                 <NativeSelect
                   value={sizeGuideLine}
@@ -1040,7 +1042,7 @@ export default function ProductSizeGuide({
                 >
                   {SIZE_GUIDE_LINES.map((line) => (
                     <option key={line.value} value={line.value}>
-                      {line.label}
+                      {tp(line.label)}
                     </option>
                   ))}
                 </NativeSelect>
@@ -1050,7 +1052,7 @@ export default function ProductSizeGuide({
 
             <label className="space-y-2">
               <span className="text-[12px] text-muted-foreground">
-                Size guide type
+                {tp("Size guide type")}
               </span>
               <div className="relative">
                 <NativeSelect
@@ -1062,7 +1064,7 @@ export default function ProductSizeGuide({
                 >
                   {SIZE_GUIDE_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>
-                      {type.label}
+                      {tp(type.label)}
                     </option>
                   ))}
                 </NativeSelect>
@@ -1071,7 +1073,7 @@ export default function ProductSizeGuide({
             </label>
 
             <label className="space-y-2">
-              <span className="text-[12px] text-muted-foreground">Region</span>
+              <span className="text-[12px] text-muted-foreground">{tp("Region")}</span>
               <div className="relative">
                 <NativeSelect
                   value={sizeGuideRegion}
@@ -1134,7 +1136,7 @@ export default function ProductSizeGuide({
                   gridTemplateColumns: `118px repeat(${measurementColumns.length}, minmax(92px, 1fr))`,
                 }}
               >
-                <div className="bg-muted px-4 py-4 font-medium">Size</div>
+                <div className="bg-muted px-4 py-4 font-medium">{tp("Size")}</div>
                 {measurementColumns.map((column, index) => (
                   <div
                     key={`${sizeGuideRegion}-${column}-${index}`}
@@ -1176,7 +1178,7 @@ export default function ProductSizeGuide({
 
           <div className="mt-8 space-y-5 text-sm leading-[1.35] text-muted-foreground">
             <h3 className="text-base font-semibold leading-none text-foreground">
-              Fit tips
+              {tp("Fit tips")}
             </h3>
             {sizeGuideChart.fitTips.map((tip) => (
               <p key={tip}>{tip}</p>
@@ -1185,7 +1187,7 @@ export default function ProductSizeGuide({
 
           <div className="mt-8">
             <h3 className="text-sm font-semibold leading-none text-foreground">
-              How to measure
+              {tp("How to measure")}
             </h3>
             <ul className="mt-4 list-disc space-y-1 pl-6 text-sm leading-[1.35] text-muted-foreground">
               {sizeGuideChart.measureTips.map((tip) => (
@@ -1201,7 +1203,7 @@ export default function ProductSizeGuide({
 
           <div className="mt-8">
             <h3 className="mb-4 text-sm font-semibold leading-none text-foreground">
-              International size equivalents
+              {tp("International size equivalents")}
             </h3>
             <div className="overflow-hidden rounded-md border border-border">
               <div

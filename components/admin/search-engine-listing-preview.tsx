@@ -20,6 +20,7 @@ import { useAppSettings } from "@/providers/app-settings-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SeoChecklist } from "@/components/admin/seo-checklist";
 import { escapeRegExp, foldForSlug } from "@/lib/strings";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const DEFAULT_PREVIEW_BASE_URL =
   process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
@@ -115,7 +116,7 @@ export function SearchEngineListingPreview({
   description = "",
   entityLabel = "page",
   emptyTitle,
-  emptyDescription = "No description available.",
+  emptyDescription,
   emptyHandle,
   storeName,
   baseUrl,
@@ -124,7 +125,7 @@ export function SearchEngineListingPreview({
   metaDescriptionPlaceholder,
   handlePlaceholder,
   tags,
-  tagsPlaceholder = "Add a tag and press Enter",
+  tagsPlaceholder,
   titleMaxChars = 70,
   descriptionMaxChars = 160,
   helperText,
@@ -139,6 +140,7 @@ export function SearchEngineListingPreview({
   onHandleChange,
   onTagsChange,
 }: SearchEngineListingPreviewProps) {
+  const tp = useOfficePhrase();
   const { storeName: configuredStoreName, faviconUrl } = useAppSettings();
   const [isEditing, setIsEditing] = useState(defaultEditing);
   const [previewBaseUrl, setPreviewBaseUrl] = useState(
@@ -176,9 +178,11 @@ export function SearchEngineListingPreview({
     `${generateSearchHandle(entityLabel) || "page"}-handle`;
   const displayHandle = handle || fallbackHandle;
   const displayTitle =
-    pageTitle || title || emptyTitle || `Untitled ${capitalize(entityLabel)}`;
+    pageTitle || title || emptyTitle || tp("Untitled");
   const displayDescription =
-    metaDescription || strippedDescription || emptyDescription;
+    metaDescription || strippedDescription ||
+    emptyDescription ||
+    tp("No description available.");
   const listingSegments = [...pathSegments, displayHandle];
   const resolvedBaseUrl = baseUrl || previewBaseUrl;
   // Mirrors the real listing: with no favicon configured there is no icon to
@@ -191,9 +195,9 @@ export function SearchEngineListingPreview({
     ...listingSegments,
   ].join(" › ");
   const prefixLabel = pathSegments.length ? `${pathSegments.join("/")}/` : "";
-  const resolvedStoreName = storeName || configuredStoreName || "Your Store";
+  const resolvedStoreName = storeName || configuredStoreName || tp("Your Store");
   const resolvedHelperText =
-    helperText || "Showing auto-filled values from title & excerpt.";
+    helperText || tp("Showing auto-filled values from title & excerpt.");
   const previewBadgeLabel =
     resolvedStoreName.trim().charAt(0).toUpperCase() ||
     capitalize(entityLabel).charAt(0);
@@ -278,9 +282,9 @@ export function SearchEngineListingPreview({
     <Card className="gap-4 overflow-hidden border-border">
       <CardHeader className="flex flex-row items-start justify-between space-y-0 border-b border-border bg-muted/20 px-5">
         <div className="space-y-1">
-          <CardTitle>Search Engine Listing</CardTitle>
+          <CardTitle>{tp("Search Engine Listing")}</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Auto-filled from title &amp; excerpt. Customize to override.
+            {tp("Auto-filled from title & excerpt. Customize to override.")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -293,12 +297,12 @@ export function SearchEngineListingPreview({
             className="rounded-[6px] border-border px-4 text-[12px] text-muted-foreground hover:bg-muted"
             aria-label={
               isEditing
-                ? "Hide search engine listing editor"
-                : "Edit search engine listing"
+                ? tp("Hide search engine listing editor")
+                : tp("Edit search engine listing")
             }
           >
             <Pencil className="h-3 w-3" />
-            {isEditing ? "Hide SEO" : "Edit SEO"}
+            {isEditing ? tp("Hide SEO") : tp("Edit SEO")}
           </Button>
         </div>
       </CardHeader>
@@ -310,7 +314,7 @@ export function SearchEngineListingPreview({
                 <AppImage
                   key={faviconSrc}
                   src={faviconSrc}
-                  alt={`${resolvedStoreName} favicon`}
+                  alt={tp("{resolvedStoreName} favicon", { resolvedStoreName })}
                   className="h-5 w-5 rounded-full border border-border object-cover"
                   height={24}
                   width={24}
@@ -341,7 +345,7 @@ export function SearchEngineListingPreview({
           <div className="space-y-4 border-t border-border pt-5">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <Label htmlFor={titleInputId}>Page title</Label>
+                <Label htmlFor={titleInputId}>{tp("Page title")}</Label>
                 {pageTitleAction}
               </div>
               <Input
@@ -351,7 +355,7 @@ export function SearchEngineListingPreview({
                 onChange={(event) =>
                   onPageTitleChange(event.target.value.slice(0, titleMaxChars))
                 }
-                placeholder={titlePlaceholder || title || "Enter page title"}
+                placeholder={titlePlaceholder || title || tp("Enter page title")}
               />
               <p className="text-xs text-muted-foreground">
                 {pageTitle.length}/{titleMaxChars}
@@ -360,7 +364,7 @@ export function SearchEngineListingPreview({
 
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <Label htmlFor={descriptionInputId}>Meta description</Label>
+                <Label htmlFor={descriptionInputId}>{tp("Meta description")}</Label>
                 {metaDescriptionAction}
               </div>
               <Textarea
@@ -375,7 +379,7 @@ export function SearchEngineListingPreview({
                 placeholder={
                   metaDescriptionPlaceholder ||
                   strippedDescription ||
-                  "Enter meta description for search engines"
+                  tp("Enter meta description for search engines")
                 }
                 rows={3}
               />
@@ -385,7 +389,7 @@ export function SearchEngineListingPreview({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor={handleInputId}>URL handle</Label>
+              <Label htmlFor={handleInputId}>{tp("URL handle")}</Label>
               <div className="flex items-center">
                 {prefixLabel ? (
                   <span className="mr-1 whitespace-nowrap text-sm text-muted-foreground">
@@ -421,7 +425,7 @@ export function SearchEngineListingPreview({
 
             {showTagsInput ? (
               <div className="space-y-2">
-                <Label>Tags</Label>
+                <Label>{tp("Tags")}</Label>
                 <div className="flex gap-2">
                   <Input
                     value={tagInput}
@@ -433,14 +437,14 @@ export function SearchEngineListingPreview({
                       }
                     }}
                     onBlur={addTag}
-                    placeholder={tagsPlaceholder}
+                    placeholder={tagsPlaceholder ?? tp("Add a tag and press Enter")}
                   />
                   <Button
                     type="button"
                     variant="outline"
                     size="icon"
                     onClick={addTag}
-                    aria-label="Add SEO tag"
+                    aria-label={tp("Add SEO tag")}
                   >
                     <Plus className="h-4 w-4" />
                   </Button>
@@ -453,7 +457,7 @@ export function SearchEngineListingPreview({
                         <button
                           type="button"
                           onClick={() => removeTag(tag)}
-                          aria-label={`Remove ${tag}`}
+                          aria-label={tp("Remove {tag}", { tag })}
                           className="inline-flex rounded-sm text-muted-foreground hover:text-foreground"
                         >
                           <X className="h-3 w-3" />

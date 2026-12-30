@@ -32,6 +32,8 @@ import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { apiClient } from "@/lib/api/client";
 import { useCurrency } from "@/providers/currency-provider";
 import type { VendorSubscriptionSummary } from "../vendor-detail-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface PlanOption {
   _id: string;
@@ -83,7 +85,7 @@ function billingDistress(subscription?: VendorSubscriptionSummary | null) {
     return {
       title: "Subscription is past due",
       detail: subscription.gracePeriodEnd
-        ? `Access ends ${new Date(subscription.gracePeriodEnd).toLocaleString()} unless payment succeeds.`
+        ? `Access ends ${new Date(subscription.gracePeriodEnd).toLocaleString(readerLocale())} unless payment succeeds.`
         : "Payment has not been collected for the current period.",
     };
   }
@@ -144,6 +146,7 @@ const INVOICE_STATUS_MAP = {
  * it is the evidence behind the subscription figure in the Payouts tab.
  */
 function InvoiceHistory({ vendorId }: { vendorId: string }) {
+  const tp = useOfficePhrase();
   const { formatPrice } = useCurrency();
   const [rows, setRows] = useState<InvoiceRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -175,7 +178,7 @@ function InvoiceHistory({ vendorId }: { vendorId: string }) {
       .catch((error) => {
         if (!active) return;
         console.error("Failed to load subscription invoices:", error);
-        toast.error("Failed to load billing history");
+        toast.error(tp("Failed to load billing history"));
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -189,7 +192,7 @@ function InvoiceHistory({ vendorId }: { vendorId: string }) {
   const columns: DataTableColumn<InvoiceRow>[] = [
     {
       id: "invoice",
-      header: "Invoice",
+      header: tp("Invoice"),
       cell: (row) => (
         <span className="font-mono text-xs">{row.providerInvoiceId}</span>
       ),
@@ -197,18 +200,18 @@ function InvoiceHistory({ vendorId }: { vendorId: string }) {
     },
     {
       id: "date",
-      header: "Date",
+      header: tp("Date"),
       cell: (row) => <DateCell date={row.createdAt} format="medium" />,
       className: "w-[130px]",
     },
     {
       id: "period",
-      header: "Period",
+      header: tp("Period"),
       cell: (row) =>
         row.periodStart && row.periodEnd ? (
           <span className="text-xs text-muted-foreground">
-            {new Date(row.periodStart).toLocaleDateString()} –{" "}
-            {new Date(row.periodEnd).toLocaleDateString()}
+            {new Date(row.periodStart).toLocaleDateString(readerLocale())} –{" "}
+            {new Date(row.periodEnd).toLocaleDateString(readerLocale())}
           </span>
         ) : (
           <span className="text-muted-foreground">—</span>
@@ -216,7 +219,7 @@ function InvoiceHistory({ vendorId }: { vendorId: string }) {
     },
     {
       id: "status",
-      header: "Status",
+      header: tp("Status"),
       cell: (row) => (
         <div className="min-w-0">
           <StatusCell status={row.status} statusMap={INVOICE_STATUS_MAP} />
@@ -227,7 +230,7 @@ function InvoiceHistory({ vendorId }: { vendorId: string }) {
           )}
           {!row.failureMessage && row.attemptCount > 1 && (
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {row.attemptCount} attempts
+              {row.attemptCount} {tp("attempts")}
             </p>
           )}
         </div>
@@ -236,13 +239,13 @@ function InvoiceHistory({ vendorId }: { vendorId: string }) {
     },
     {
       id: "amount",
-      header: "Amount",
+      header: tp("Amount"),
       cell: (row) => (
         <div className="min-w-0">
           <CurrencyCell value={row.amountPaid || row.amountDue} />
           {row.amountRefunded > 0 && (
             <p className="truncate text-xs text-muted-foreground">
-              refunded {formatPrice(row.amountRefunded)}
+              {tp("refunded")} {formatPrice(row.amountRefunded)}
             </p>
           )}
         </div>
@@ -254,9 +257,9 @@ function InvoiceHistory({ vendorId }: { vendorId: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Billing history</CardTitle>
+        <CardTitle>{tp("Billing history")}</CardTitle>
         <CardDescription>
-          Every subscription invoice for this vendor, newest first
+          {tp("Every subscription invoice for this vendor, newest first")}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -268,7 +271,7 @@ function InvoiceHistory({ vendorId }: { vendorId: string }) {
           loadingMode="rows"
           pagination={pagination ?? undefined}
           onPageChange={setPage}
-          emptyMessage="This vendor has never been invoiced"
+          emptyMessage={tp("This vendor has never been invoiced")}
         />
       </CardContent>
     </Card>
@@ -282,6 +285,7 @@ export function SubscriptionTab({
   subscription,
   onSubscriptionChange,
 }: SubscriptionTabProps) {
+  const tp = useOfficePhrase();
   const { formatPrice } = useCurrency();
   const { confirm } = useConfirmation();
   const showPlans = Boolean(plansEnabled && vendorId);
@@ -333,11 +337,11 @@ export function SubscriptionTab({
   const handleRecordPayment = async () => {
     if (!vendorId) return;
     const confirmed = await confirm({
-      title: "Record offline payment",
+      title: tp("Record offline payment"),
       description:
-        "Extends the subscription by one full billing period, exactly as a gateway payment would. Use for payments collected outside the gateways (bank transfer, cash) or to comp the vendor.",
-      confirmText: "Record payment",
-      cancelText: "Cancel",
+        tp("Extends the subscription by one full billing period, exactly as a gateway payment would. Use for payments collected outside the gateways (bank transfer, cash) or to comp the vendor."),
+      confirmText: tp("Record payment"),
+      cancelText: tp("Cancel"),
     });
     if (!confirmed) return;
     setIsRecordingPayment(true);
@@ -345,11 +349,11 @@ export function SubscriptionTab({
       await apiClient.patch(`/api/admin/vendors/${vendorId}/subscription`, {
         action: "record_payment",
       });
-      toast.success("Payment recorded — the period was extended");
+      toast.success(tp("Payment recorded — the period was extended"));
       onSubscriptionChange?.();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to record payment",
+        error instanceof Error ? error.message : tp("Failed to record payment"),
       );
     } finally {
       setIsRecordingPayment(false);
@@ -390,13 +394,13 @@ export function SubscriptionTab({
         planId: selectedPlan,
       });
       toast.success(
-        subscription?.planName ? "Plan change staged" : "Plan assigned",
+        subscription?.planName ? tp("Plan change staged") : tp("Plan assigned"),
       );
       setSelectedPlan("");
       onSubscriptionChange?.();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to assign plan",
+        error instanceof Error ? error.message : tp("Failed to assign plan"),
       );
     } finally {
       setIsAssigning(false);
@@ -406,16 +410,14 @@ export function SubscriptionTab({
   const handleCancel = async () => {
     if (!vendorId) return;
     const ok = await confirm({
-      title: "Cancel subscription",
+      title: tp("Cancel subscription"),
       description: cancelsAtPeriodEnd
-        ? `Stripe will cancel at the end of the current paid period. Access and commission remain unchanged until then.${
-            hasScheduledDowngrade
+        ? tp("Stripe will cancel at the end of the current paid period. Access and commission remain unchanged until then.{plan}", { plan: hasScheduledDowngrade
               ? " The scheduled downgrade is dropped — the subscription ends instead of moving to the cheaper plan."
-              : ""
-          }`
-        : "The subscription is cancelled immediately and the plan benefit ends now — any remaining prepaid time is forfeited.",
-      confirmText: cancelsAtPeriodEnd ? "Schedule cancellation" : "Cancel now",
-      cancelText: "Keep plan",
+              : "" })
+        : tp("The subscription is cancelled immediately and the plan benefit ends now — any remaining prepaid time is forfeited."),
+      confirmText: cancelsAtPeriodEnd ? tp("Schedule cancellation") : tp("Cancel now"),
+      cancelText: tp("Keep plan"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -425,15 +427,15 @@ export function SubscriptionTab({
       await apiClient.delete(`/api/admin/vendors/${vendorId}/subscription`);
       toast.success(
         cancelsAtPeriodEnd
-          ? "Cancellation scheduled for the current period end"
-          : "Subscription cancelled",
+          ? tp("Cancellation scheduled for the current period end")
+          : tp("Subscription cancelled"),
       );
       onSubscriptionChange?.();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to cancel subscription",
+          : tp("Failed to cancel subscription"),
       );
     } finally {
       setIsCancelling(false);
@@ -445,13 +447,13 @@ export function SubscriptionTab({
     setIsReversingCancellation(true);
     try {
       await apiClient.patch(`/api/admin/vendors/${vendorId}/subscription`, {});
-      toast.success("Scheduled cancellation reversed");
+      toast.success(tp("Scheduled cancellation reversed"));
       onSubscriptionChange?.();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to reverse cancellation",
+          : tp("Failed to reverse cancellation"),
       );
     } finally {
       setIsReversingCancellation(false);
@@ -461,12 +463,10 @@ export function SubscriptionTab({
   const handleCancelScheduledChange = async () => {
     if (!vendorId) return;
     const ok = await confirm({
-      title: "Cancel scheduled downgrade",
-      description: `The vendor stays on ${
-        subscription?.planName || "their current plan"
-      } and keeps being billed for it. The staged change is dropped at the gateway as well.`,
-      confirmText: "Cancel downgrade",
-      cancelText: "Keep downgrade",
+      title: tp("Cancel scheduled downgrade"),
+      description: tp("The vendor stays on {plan} and keeps being billed for it. The staged change is dropped at the gateway as well.", { plan: subscription?.planName || "their current plan" }),
+      confirmText: tp("Cancel downgrade"),
+      cancelText: tp("Keep downgrade"),
     });
     if (!ok) return;
 
@@ -475,13 +475,13 @@ export function SubscriptionTab({
       await apiClient.patch(`/api/admin/vendors/${vendorId}/subscription`, {
         action: "cancel_scheduled_change",
       });
-      toast.success("Scheduled downgrade cancelled");
+      toast.success(tp("Scheduled downgrade cancelled"));
       onSubscriptionChange?.();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to cancel the scheduled downgrade",
+          : tp("Failed to cancel the scheduled downgrade"),
       );
     } finally {
       setIsCancellingChange(false);
@@ -492,9 +492,9 @@ export function SubscriptionTab({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Subscription Plan</CardTitle>
+          <CardTitle>{tp("Subscription Plan")}</CardTitle>
           <CardDescription>
-            Vendor subscription plans are not enabled for this store.
+            {tp("Vendor subscription plans are not enabled for this store.")}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -505,10 +505,9 @@ export function SubscriptionTab({
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Subscription Plan</CardTitle>
+          <CardTitle>{tp("Subscription Plan")}</CardTitle>
           <CardDescription>
-            Assign or cancel this vendor&apos;s subscription plan. The
-            plan&apos;s commission rate is projected onto the vendor.
+            {tp("Assign or cancel this vendor's subscription plan. The plan's commission rate is projected onto the vendor.")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -535,67 +534,67 @@ export function SubscriptionTab({
                   {formatPrice(subscription.price ?? 0)}
                   {formatInterval(subscription.billingInterval)}
                   {typeof subscription.commissionRateSnapshot === "number"
-                    ? ` · ${subscription.commissionRateSnapshot}% commission`
+                    ? tp("· {commissionRateSnapshot}% commission", { commissionRateSnapshot: subscription.commissionRateSnapshot })
                     : ""}
                 </p>
                 {subscription.pendingChangeStatus ? (
                   <p className="text-xs text-muted-foreground">
-                    Pending {subscription.pendingChangeType}:{" "}
-                    {subscription.pendingPlanName || "current plan"} (
+                    {tp("Pending")} {subscription.pendingChangeType}:{" "}
+                    {subscription.pendingPlanName || tp("current plan")} (
                     {subscription.pendingChangeStatus.replaceAll("_", " ")})
                     {subscription.pendingChangeEffectiveAt
                       ? ` · ${new Date(
                           subscription.pendingChangeEffectiveAt,
-                        ).toLocaleString()}`
+                        ).toLocaleString(readerLocale())}`
                       : ""}
                   </p>
                 ) : null}
                 <div className="grid gap-x-6 gap-y-1 pt-2 text-xs text-muted-foreground sm:grid-cols-2">
                   <span>
-                    Provider: {subscription.providerStatus || "not started"}
+                    {tp("Provider:")} {subscription.providerStatus || tp("not started")}
                   </span>
                   <span>
-                    Price: {subscription.stripePriceId || "not linked"}
+                    {tp("Price:")} {subscription.stripePriceId || tp("not linked")}
                   </span>
                   <span>
-                    Latest invoice:{" "}
+                    {tp("Latest invoice:")}{" "}
                     {subscription.lastPayment?.providerInvoiceId ||
                       subscription.stripeLatestInvoiceId ||
                       "none"}
                   </span>
                   <span>
-                    Invoice status:{" "}
+                    {tp("Invoice status:")}{" "}
                     {subscription.lastPayment?.status || "unknown"}
                   </span>
                   <span>
-                    Period:{" "}
+                    {tp("Period:")}{" "}
                     {subscription.currentPeriodStart
                       ? new Date(
                           subscription.currentPeriodStart,
-                        ).toLocaleDateString()
+                        ).toLocaleDateString(readerLocale())
                       : "—"}{" "}
                     –{" "}
                     {subscription.currentPeriodEnd
                       ? new Date(
                           subscription.currentPeriodEnd,
-                        ).toLocaleDateString()
+                        ).toLocaleDateString(readerLocale())
                       : "—"}
                   </span>
                   <span>
-                    Grace deadline:{" "}
+                    {tp("Grace deadline:")}{" "}
                     {subscription.gracePeriodEnd
-                      ? new Date(subscription.gracePeriodEnd).toLocaleString()
+                      ? new Date(subscription.gracePeriodEnd).toLocaleString(readerLocale())
                       : "none"}
                   </span>
                   <span>
-                    Last reconciled:{" "}
+                    {tp("Last reconciled:")}{" "}
                     {subscription.lastReconciledAt
-                      ? new Date(subscription.lastReconciledAt).toLocaleString()
+                      ? new Date(subscription.lastReconciledAt).toLocaleString(readerLocale())
                       : "never"}
                   </span>
                   {subscription.lastReconcileError ? (
                     <span className="text-destructive sm:col-span-2">
-                      Reconciliation error: {subscription.lastReconcileError}
+                      {tp("Reconciliation error:")} {subscription.lastReconcileError}
                     </span>
                   ) : null}
                 </div>
@@ -613,7 +612,7 @@ export function SubscriptionTab({
                       {isCancellingChange && (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       )}
-                      Cancel scheduled downgrade
+                      {tp("Cancel scheduled downgrade")}
                     </Button>
                   )}
                   {hasPendingCancellation ? (
@@ -627,7 +626,7 @@ export function SubscriptionTab({
                       {isReversingCancellation && (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       )}
-                      Keep subscription
+                      {tp("Keep subscription")}
                     </Button>
                   ) : (
                     <Button
@@ -641,8 +640,8 @@ export function SubscriptionTab({
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       )}
                       {cancelsAtPeriodEnd
-                        ? "Cancel at period end"
-                        : "Cancel subscription"}
+                        ? tp("Cancel at period end")
+                        : tp("Cancel subscription")}
                     </Button>
                   )}
                   {canRecordPayment ? (
@@ -656,7 +655,7 @@ export function SubscriptionTab({
                       {isRecordingPayment && (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       )}
-                      Record payment / extend
+                      {tp("Record payment / extend")}
                     </Button>
                   ) : null}
                 </div>
@@ -664,7 +663,7 @@ export function SubscriptionTab({
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              This vendor is not on a subscription plan.
+              {tp("This vendor is not on a subscription plan.")}
             </p>
           )}
 
@@ -672,7 +671,7 @@ export function SubscriptionTab({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex-1 space-y-2">
                 <Label>
-                  {subscription?.planName ? "Change plan" : "Assign plan"}
+                  {subscription?.planName ? tp("Change plan") : tp("Assign plan")}
                 </Label>
                 <Select
                   value={selectedPlan}
@@ -683,10 +682,10 @@ export function SubscriptionTab({
                     <SelectValue
                       placeholder={
                         isLoadingPlans
-                          ? "Loading plans…"
+                          ? tp("Loading plans…")
                           : plans.length === 0
-                            ? "No active plans"
-                            : "Select a plan"
+                            ? tp("No active plans")
+                            : tp("Select a plan")
                       }
                     />
                   </SelectTrigger>
@@ -709,7 +708,7 @@ export function SubscriptionTab({
                 {isAssigning && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
-                Assign
+                {tp("Assign")}
               </Button>
             </div>
           )}

@@ -26,6 +26,7 @@ import type { ProductVariant as VariantData } from "@/components/admin/variants-
 import type { ProductFormData } from "@/components/admin/product-form/schema";
 import { VendorPreorderAccessNotice } from "@/components/vendor/preorder-access-notice";
 import type { VendorPreorderAccess } from "@/lib/products/form-options-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Why this vendor cannot switch a pre-order on, in one line — or null when
@@ -66,6 +67,7 @@ export function PreorderCard({
   deferredBalanceSupported = true,
   access,
 }: PreorderCardProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const locked = Boolean(access && !access.allowed);
   const watchedPreorderEnabled =
@@ -161,7 +163,7 @@ export function PreorderCard({
             />
           ) : (
             <p className="text-muted-foreground text-sm">
-              {preorderLockMessage(access)}
+              {tp(preorderLockMessage(access) ?? "")}
             </p>
           )
         ) : null}
@@ -188,7 +190,7 @@ export function PreorderCard({
                       <FormMessage className="text-xs leading-4" />
                       {releaseDateError ? (
                         <p className="text-destructive text-xs leading-4">
-                          {releaseDateError}
+                          {tp(releaseDateError)}
                         </p>
                       ) : null}
                     </div>
@@ -231,7 +233,7 @@ export function PreorderCard({
                 render={({ field }) => (
                   <FormItem className="gap-1.5">
                     <FormLabel className="leading-5">
-                      Payment collection
+                      {tp("Payment collection")}
                     </FormLabel>
                     <Select
                       value={field.value}
@@ -243,26 +245,24 @@ export function PreorderCard({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="full">Full payment</SelectItem>
+                        <SelectItem value="full">{tp("Full payment")}</SelectItem>
                         <SelectItem
                           value="deposit"
                           disabled={!deferredBalanceSupported}
                         >
-                          Deposit
+                          {tp("Deposit")}
                         </SelectItem>
                         <SelectItem
                           value="pay_later"
                           disabled={!deferredBalanceSupported}
                         >
-                          Pay later
+                          {tp("Pay later")}
                         </SelectItem>
                       </SelectContent>
                     </Select>
                     {!deferredBalanceSupported ? (
                       <p className="text-muted-foreground text-xs leading-4">
-                        Only full payment is available: no payment method on
-                        this store can charge the rest later. Turn on card
-                        payments to offer a deposit.
+                        {tp("Only full payment is available: no payment method on this store can charge the rest later. Turn on card payments to offer a deposit.")}
                       </p>
                     ) : null}
                     <FormMessage className="text-xs leading-4" />
@@ -276,7 +276,7 @@ export function PreorderCard({
                 render={({ field }) => (
                   <FormItem className="gap-1.5">
                     <FormLabel className="leading-5">
-                      Deposit type
+                      {tp("Deposit type")}
                     </FormLabel>
                     <Select
                       value={field.value}
@@ -289,8 +289,8 @@ export function PreorderCard({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="percentage">Percentage</SelectItem>
-                        <SelectItem value="fixed">Fixed amount</SelectItem>
+                        <SelectItem value="percentage">{tp("Percentage")}</SelectItem>
+                        <SelectItem value="fixed">{tp("Fixed amount")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage className="text-xs leading-4" />
@@ -304,7 +304,7 @@ export function PreorderCard({
                 render={({ field }) => (
                   <FormItem className="gap-1.5">
                     <FormLabel className="leading-5">
-                      Deposit value
+                      {tp("Deposit value")}
                     </FormLabel>
                     <FormControl>
                       <NumberInput
@@ -335,7 +335,7 @@ export function PreorderCard({
                 render={({ field }) => (
                   <FormItem className="gap-1.5">
                     <FormLabel className="leading-5">
-                      Supplier ETA
+                      {tp("Supplier ETA")}
                     </FormLabel>
                     <FormControl>
                       <Input type="date" {...field} />
@@ -351,10 +351,10 @@ export function PreorderCard({
                 render={({ field }) => (
                   <FormItem className="gap-1.5">
                     <FormLabel className="leading-5">
-                      Batch name
+                      {tp("Batch name")}
                     </FormLabel>
                     <FormControl>
-                      <Input placeholder="Spring drop" {...field} />
+                      <Input placeholder={tp("Spring drop")} {...field} />
                     </FormControl>
                     <FormMessage className="text-xs leading-4" />
                   </FormItem>

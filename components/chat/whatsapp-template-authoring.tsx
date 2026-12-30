@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast-notification";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface WhatsAppTemplateAuthoringProps {
   connectionId: string;
@@ -27,6 +28,7 @@ export function WhatsAppTemplateAuthoring({
   connectionId,
   disabled = false,
 }: WhatsAppTemplateAuthoringProps) {
+  const tp = useStorePhrase();
   const t = useTranslations("chat");
   const tr = useFallbackTranslator(t);
 
@@ -208,7 +210,7 @@ export function WhatsAppTemplateAuthoring({
           <Input
             id={`template-language-${connectionId}`}
             value={form.language}
-            placeholder="en_US"
+            placeholder={tp("en_US")}
             onChange={(event) =>
               setForm((current) => ({
                 ...current,

@@ -41,6 +41,7 @@ import {
   THERMAL_PRINTER_PROFILE_KEY,
 } from "@/lib/printing/qz-client";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export interface BarcodeLabelInventoryItem {
   id: string;
@@ -94,6 +95,7 @@ export function BarcodeLabelStudio({
   onOpenChange,
   items,
 }: BarcodeLabelStudioProps) {
+  const tp = useOfficePhrase();
   const { formatPrice } = useCurrency();
   // Named after the store, since this string is what the operator sees in the
   // OS print queue.
@@ -192,12 +194,12 @@ export function BarcodeLabelStudio({
       const found = await findQzPrinters();
       setPrinters(found);
       if (!printerName && found[0]) setPrinterName(found[0]);
-      toast.success(`${found.length} printer${found.length === 1 ? "" : "s"} found`);
+      toast.success(tp("{count} printer{s} found", { count: found.length, s: found.length === 1 ? "" : "s" }));
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "QZ Tray is not running or configured",
+          : tp("QZ Tray is not running or configured"),
       );
     } finally {
       setIsDiscovering(false);
@@ -210,9 +212,9 @@ export function BarcodeLabelStudio({
       await printRawWithQz(printerName, buildRawJobs(), {
         jobName: `${storeName} product barcode labels`,
       });
-      toast.success(`${totalCopies} label${totalCopies === 1 ? "" : "s"} sent to printer`);
+      toast.success(tp("{totalCopies} label{s} sent to printer", { totalCopies, s: totalCopies === 1 ? "" : "s" }));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Direct print failed");
+      toast.error(error instanceof Error ? error.message : tp("Direct print failed"));
     } finally {
       setIsPrinting(false);
     }
@@ -307,11 +309,10 @@ export function BarcodeLabelStudio({
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-6xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Barcode className="h-5 w-5" /> Product barcode labels
+            <Barcode className="h-5 w-5" /> {tp("Product barcode labels")}
           </DialogTitle>
           <DialogDescription>
-            Print standards-compliant stock labels through the browser or send
-            native ZPL/TSPL commands to a thermal printer with QZ Tray.
+            {tp("Print standards-compliant stock labels through the browser or send native ZPL/TSPL commands to a thermal printer with QZ Tray.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -319,33 +320,33 @@ export function BarcodeLabelStudio({
           <div className="space-y-4">
             <div className="grid gap-3 rounded-lg border p-4 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <Label>Label size</Label>
+                <Label>{tp("Label size")}</Label>
                 <Select value={preset} onValueChange={(value) => setPreset(value as LabelPreset)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="40x25">40 × 25 mm</SelectItem>
-                    <SelectItem value="50x30">50 × 30 mm</SelectItem>
-                    <SelectItem value="60x40">60 × 40 mm</SelectItem>
+                    <SelectItem value="40x25">{tp("40 × 25 mm")}</SelectItem>
+                    <SelectItem value="50x30">{tp("50 × 30 mm")}</SelectItem>
+                    <SelectItem value="60x40">{tp("60 × 40 mm")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Printer language</Label>
+                <Label>{tp("Printer language")}</Label>
                 <Select value={language} onValueChange={(value) => setLanguage(value as ThermalPrinterLanguage)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="zpl">ZPL / ZPL emulation</SelectItem>
-                    <SelectItem value="tspl">TSPL / TSPL emulation</SelectItem>
+                    <SelectItem value="zpl">{tp("ZPL / ZPL emulation")}</SelectItem>
+                    <SelectItem value="tspl">{tp("TSPL / TSPL emulation")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Resolution</Label>
+                <Label>{tp("Resolution")}</Label>
                 <Select value={String(dpi)} onValueChange={(value) => setDpi(value === "300" ? 300 : 203)}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="203">203 DPI</SelectItem>
-                    <SelectItem value="300">300 DPI</SelectItem>
+                    <SelectItem value="203">{tp("203 DPI")}</SelectItem>
+                    <SelectItem value="300">{tp("300 DPI")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -354,15 +355,15 @@ export function BarcodeLabelStudio({
             <div className="flex flex-wrap gap-5 rounded-lg border p-4 text-sm">
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={useStockQuantity} onChange={(event) => setUseStockQuantity(event.target.checked)} />
-                Print current on-hand quantity
+                {tp("Print current on-hand quantity")}
               </label>
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={showSku} onChange={(event) => setShowSku(event.target.checked)} />
-                Show SKU
+                {tp("Show SKU")}
               </label>
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={showPrice} onChange={(event) => setShowPrice(event.target.checked)} />
-                Show price
+                {tp("Show price")}
               </label>
             </div>
 
@@ -372,7 +373,7 @@ export function BarcodeLabelStudio({
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{item.productName}</p>
                     <p className="truncate font-mono text-xs text-muted-foreground">
-                      {item.variantName ? `${item.variantName} · ` : ""}{item.barcode || "No barcode"}
+                      {item.variantName ? `${item.variantName} · ` : ""}{item.barcode || tp("No barcode")}
                     </p>
                   </div>
                   <NumberInput
@@ -387,7 +388,7 @@ export function BarcodeLabelStudio({
                       if (next === undefined) return;
                       setCopies((current) => ({ ...current, [item.id]: next }));
                     }}
-                    aria-label={`Copies for ${item.productName}`}
+                    aria-label={tp("Copies for {productName}", { productName: item.productName })}
                   />
                 </div>
               ))}
@@ -396,7 +397,7 @@ export function BarcodeLabelStudio({
 
           <div className="space-y-4">
             <div className="rounded-lg border bg-muted/20 p-4">
-              <p className="mb-3 text-sm font-medium">Print preview</p>
+              <p className="mb-3 text-sm font-medium">{tp("Print preview")}</p>
               <div
                 className="mx-auto flex flex-col overflow-hidden bg-white p-3 text-black shadow-sm ring-1 ring-border"
                 style={{
@@ -410,40 +411,40 @@ export function BarcodeLabelStudio({
                     {previewItem.variantName ? <p className="truncate text-[10px]">{previewItem.variantName}</p> : null}
                     <div className="flex min-h-0 flex-1 items-center" dangerouslySetInnerHTML={{ __html: previewSvg }} />
                     <div className="flex justify-between text-[9px]">
-                      <span>{showSku ? `SKU ${previewItem.sku}` : ""}</span>
+                      <span>{showSku ? tp("SKU {sku}", { sku: previewItem.sku }) : ""}</span>
                       <strong>{showPrice ? formatPrice(previewItem.price) : ""}</strong>
                     </div>
                   </>
                 ) : (
-                  <div className="flex flex-1 items-center justify-center text-xs text-muted-foreground">Select inventory items with barcodes</div>
+                  <div className="flex flex-1 items-center justify-center text-xs text-muted-foreground">{tp("Select inventory items with barcodes")}</div>
                 )}
               </div>
               <p className="mt-3 text-center text-xs text-muted-foreground">
-                {validItems.length} SKU · {totalCopies} labels
+                {validItems.length} {tp("SKU ·")} {totalCopies} {tp("labels")}
               </p>
             </div>
 
             <div className="space-y-2 rounded-lg border p-4">
               <div className="flex gap-2">
                 <Select value={printerName} onValueChange={setPrinterName}>
-                  <SelectTrigger className="min-w-0 flex-1"><SelectValue placeholder="Select QZ printer" /></SelectTrigger>
+                  <SelectTrigger className="min-w-0 flex-1"><SelectValue placeholder={tp("Select QZ printer")} /></SelectTrigger>
                   <SelectContent>
                     {printers.map((printer) => <SelectItem key={printer} value={printer}>{printer}</SelectItem>)}
                   </SelectContent>
                 </Select>
-                <Button type="button" variant="outline" size="icon" onClick={discoverPrinters} disabled={isDiscovering} title="Discover printers">
+                <Button type="button" variant="outline" size="icon" onClick={discoverPrinters} disabled={isDiscovering} title={tp("Discover printers")}>
                   {isDiscovering ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                 </Button>
               </div>
               <Button type="button" className="w-full" onClick={directPrint} disabled={!printerName || isPrinting || validItems.length === 0}>
                 {isPrinting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Printer className="mr-2 h-4 w-4" />}
-                Direct thermal print
+                {tp("Direct thermal print")}
               </Button>
               <Button type="button" variant="outline" className="w-full" onClick={browserPrint} disabled={validItems.length === 0}>
-                <Printer className="mr-2 h-4 w-4" /> Browser / driver print
+                <Printer className="mr-2 h-4 w-4" /> {tp("Browser / driver print")}
               </Button>
               <Button type="button" variant="ghost" className="w-full" onClick={() => downloadText(`storify-product-labels.${language}`, buildRawJobs().join("\n"))} disabled={validItems.length === 0}>
-                <Download className="mr-2 h-4 w-4" /> Download {language.toUpperCase()}
+                <Download className="mr-2 h-4 w-4" /> {tp("Download")} {language.toUpperCase()}
               </Button>
             </div>
           </div>

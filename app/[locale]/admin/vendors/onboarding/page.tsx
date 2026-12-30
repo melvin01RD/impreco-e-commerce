@@ -8,6 +8,7 @@ import { resolveOnboardingConfig } from "@/lib/vendors/vendor-onboarding";
 import { Card, CardContent } from "@/components/ui/card";
 import { OnboardingFlowBuilder } from "@/components/admin/onboarding-flow-builder";
 import { requireAdminPageAccess } from "@/lib/access/admin-page-guard";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -16,6 +17,7 @@ interface PageProps {
 export default async function AdminVendorOnboardingPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tp = officePhraseFor(locale);
 
   await requireAdminPageAccess(locale);
 
@@ -29,9 +31,9 @@ export default async function AdminVendorOnboardingPage({ params }: PageProps) {
         <Card className="w-full max-w-md text-center">
           <CardContent className="space-y-2 py-10">
             <Store className="mx-auto h-8 w-8 text-muted-foreground" />
-            <h2 className="text-lg font-semibold">Marketplace mode is off</h2>
+            <h2 className="text-lg font-semibold">{tp("Marketplace mode is off")}</h2>
             <p className="text-sm text-muted-foreground">
-              Enable multi-vendor mode to customize the vendor onboarding flow.
+              {tp("Enable multi-vendor mode to customize the vendor onboarding flow.")}
             </p>
           </CardContent>
         </Card>

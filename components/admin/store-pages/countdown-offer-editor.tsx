@@ -26,6 +26,7 @@ import { EditorGroup, FieldRenderer, isCompactField, isFieldShown } from "./fiel
 import { EditorShell, PanelGroup } from "./editor-shell";
 import { OptionTile } from "./slider-setup-panels";
 import { useStoreBuilderScope } from "./builder-scope";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type TSafe = ReturnType<typeof createTSafe>;
 
@@ -65,7 +66,7 @@ export function CountdownOfferEditor({
   sectionId: string;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const { productsEndpoint } = useStoreBuilderScope();
   const [layoutOpen, setLayoutOpen] = useState(false);
 

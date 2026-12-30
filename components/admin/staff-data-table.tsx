@@ -33,6 +33,7 @@ import { useListNavigation } from "@/hooks/use-list-navigation";
 import { apiClient } from "@/lib/api/client";
 import { useAdminPhrase } from "@/hooks/use-admin-phrase";
 import { resolveMemberStatus } from "@/lib/access/staff-member-status";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface StaffListItem {
   _id: string;
@@ -135,6 +136,7 @@ export function StaffDataTable({
   data,
   pagination,
 }: StaffDataTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const tr = useAdminPhrase();
   const router = useRouter();
@@ -182,7 +184,7 @@ export function StaffDataTable({
         params.set("status", list.activeTab);
       }
       const res = await fetch(`${apiBasePath}/export?${params.toString()}`);
-      if (!res.ok) throw new Error("Export failed");
+      if (!res.ok) throw new Error(tp("Export failed"));
 
       const url = URL.createObjectURL(await res.blob());
       const link = document.createElement("a");

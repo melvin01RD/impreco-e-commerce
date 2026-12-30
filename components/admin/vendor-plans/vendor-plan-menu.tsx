@@ -21,6 +21,7 @@ import {
   type AdminPlanAction,
   type AdminVendorPlan,
 } from "@/components/admin/vendor-plans/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface VendorPlanMenuProps {
   plan: AdminVendorPlan;
@@ -34,6 +35,7 @@ interface VendorPlanMenuProps {
  * what to do instead.
  */
 export function VendorPlanMenu({ plan, busy = false, onAction }: VendorPlanMenuProps) {
+  const tp = useOfficePhrase();
   const archived = plan.status === "archived";
   const deleteBlocked = planDeleteBlockedReason(plan);
 
@@ -45,7 +47,7 @@ export function VendorPlanMenu({ plan, busy = false, onAction }: VendorPlanMenuP
           variant="ghost"
           size="icon-sm"
           disabled={busy}
-          aria-label={`Actions for ${plan.name}`}
+          aria-label={tp("Actions for {name}", { name: plan.name })}
           className="text-muted-foreground hover:text-foreground"
         >
           <MoreVertical className="size-4" />
@@ -54,23 +56,23 @@ export function VendorPlanMenu({ plan, busy = false, onAction }: VendorPlanMenuP
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuItem onSelect={() => onAction("edit", plan)}>
           <Pencil />
-          Edit
+          {tp("Edit")}
         </DropdownMenuItem>
         {!archived && !plan.isDefault ? (
           <DropdownMenuItem onSelect={() => onAction("makeDefault", plan)}>
             <Star />
-            Make default
+            {tp("Make default")}
           </DropdownMenuItem>
         ) : null}
         {archived ? (
           <DropdownMenuItem onSelect={() => onAction("restore", plan)}>
             <ArchiveRestore />
-            Restore
+            {tp("Restore")}
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem onSelect={() => onAction("archive", plan)}>
             <Archive />
-            Archive
+            {tp("Archive")}
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
@@ -80,7 +82,7 @@ export function VendorPlanMenu({ plan, busy = false, onAction }: VendorPlanMenuP
           onSelect={() => onAction("delete", plan)}
         >
           <Trash2 />
-          Delete
+          {tp("Delete")}
         </DropdownMenuItem>
         {deleteBlocked ? (
           <p className="px-2 pb-1.5 pl-8 text-xs leading-4 text-muted-foreground">

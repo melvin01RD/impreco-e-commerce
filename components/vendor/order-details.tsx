@@ -3,7 +3,7 @@
 import Link from "@/components/language/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { format } from "date-fns";
+import { format } from "@/lib/intl/reader-date";
 import {
   ArrowLeft,
   CheckCircle,
@@ -67,6 +67,9 @@ import type { AddressHold } from "@/lib/orders/address-hold-policy";
 import { OrderShipmentsCard } from "@/components/shipping/order-shipments-card";
 import { getPaymentMethodMeta } from "@/components/common/payment-method-meta";
 import { OpenReturnDialog } from "@/components/admin/returns/open-return-dialog";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import type { Phrase } from "@/lib/i18n/phrases/translate";
+import { countryNameForReader } from "@/lib/intl/country-name";
 
 interface VendorOrderItem {
   name: string;
@@ -179,7 +182,7 @@ interface VendorOrderDetailsProps {
   canDeleteOrder?: boolean;
 }
 
-function statusBadge(status: string) {
+function statusBadge(status: string, tp: Phrase) {
   const map: Record<
     string,
     {
@@ -201,12 +204,12 @@ function statusBadge(status: string) {
   return (
     <Badge variant={config.variant} className="gap-1">
       <Icon className="h-3.5 w-3.5" />
-      {config.label}
+      {tp(config.label)}
     </Badge>
   );
 }
 
-function paymentBadge(paymentStatus: string) {
+function paymentBadge(paymentStatus: string, tp: Phrase) {
   const variants: Record<
     string,
     "default" | "secondary" | "outline" | "destructive"
@@ -233,7 +236,7 @@ function paymentBadge(paymentStatus: string) {
       variant={variants[paymentStatus] || "secondary"}
       className={paymentStatus === "paid" ? "bg-green-600 hover:bg-green-700" : ""}
     >
-      {labels[paymentStatus] || paymentStatus}
+      {tp(labels[paymentStatus] || paymentStatus)}
     </Badge>
   );
 }
@@ -255,12 +258,13 @@ function PaymentBlockedLabel({
   blocked: boolean;
   children: React.ReactNode;
 }) {
+  const tp = useOfficePhrase();
   return (
     <span className="flex min-w-0 flex-col">
       <span>{children}</span>
       {blocked ? (
         <span className="text-[11.5px] leading-tight text-muted-foreground">
-          Payment not received
+          {tp("Payment not received")}
         </span>
       ) : null}
     </span>
@@ -284,6 +288,7 @@ export function VendorOrderDetails({
   canEditOrder = false,
   canDeleteOrder = false,
 }: VendorOrderDetailsProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const { formatPrice } = useCurrency();
   const { confirm } = useConfirmation();
@@ -317,7 +322,7 @@ export function VendorOrderDetails({
       setError(
         error instanceof Error && error.message
           ? error.message
-          : "Failed to load order",
+          : tp("Failed to load order"),
       );
     } finally {
       setIsLoading(false);
@@ -374,10 +379,10 @@ export function VendorOrderDetails({
         // can send it, and it has been told.
         if (updated?.refund?.failed) {
           toast.warning(
-            "Order cancelled, but the shopper's refund could not be sent automatically. The store admin has been told.",
+            tp("Order cancelled, but the shopper's refund could not be sent automatically. The store admin has been told."),
           );
         } else {
-          toast.success("Order updated");
+          toast.success(tp("Order updated"));
         }
         setShipDialog(false);
         setTrackingNumber("");
@@ -386,7 +391,7 @@ export function VendorOrderDetails({
         toast.error(
           error instanceof Error && error.message
             ? error.message
-            : "Failed to update order",
+            : tp("Failed to update order"),
         );
       } finally {
         setIsUpdating(false);
@@ -402,15 +407,15 @@ export function VendorOrderDetails({
         await apiClient.post(`/api/vendor/orders/${orderId}/pickup`, { action });
         toast.success(
           action === "ready"
-            ? "Customer can now collect this order"
-            : "Pickup marked as collected",
+            ? tp("Customer can now collect this order")
+            : tp("Pickup marked as collected"),
         );
         await fetchOrder();
       } catch (error) {
         toast.error(
           error instanceof Error && error.message
             ? error.message
-            : "Failed to update pickup",
+            : tp("Failed to update pickup"),
         );
       } finally {
         setIsUpdating(false);
@@ -427,7 +432,7 @@ export function VendorOrderDetails({
         carrier: carrier || "Internal fulfillment",
       });
       const response = await fetch(`/api/vendor/orders/${orderId}/shipping-label`);
-      if (!response.ok) throw new Error("Failed to generate shipping label");
+      if (!response.ok) throw new Error(tp("Failed to generate shipping label"));
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
@@ -437,9 +442,9 @@ export function VendorOrderDetails({
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
-      toast.success("Shipping label downloaded");
+      toast.success(tp("Shipping label downloaded"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to create shipping label");
+      toast.error(error instanceof Error ? error.message : tp("Failed to create shipping label"));
     } finally {
       setIsShippingLabelLoading(false);
     }
@@ -453,16 +458,16 @@ export function VendorOrderDetails({
         carrier: carrier || "Internal fulfillment",
       });
       const response = await fetch(`/api/vendor/orders/${orderId}/shipping-label`);
-      if (!response.ok) throw new Error("Failed to generate shipping label");
+      if (!response.ok) throw new Error(tp("Failed to generate shipping label"));
       await printPdfBlobWithQz(
         getSavedThermalPrinterName(),
         await response.blob(),
         { widthIn: 4, heightIn: 6 },
       );
-      toast.success("4 × 6 shipping label sent to thermal printer");
+      toast.success(tp("4 × 6 shipping label sent to thermal printer"));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to print shipping label",
+        error instanceof Error ? error.message : tp("Failed to print shipping label"),
       );
     } finally {
       setIsShippingLabelLoading(false);
@@ -471,10 +476,10 @@ export function VendorOrderDetails({
 
   const handleCancel = useCallback(async () => {
     const shouldCancel = await confirm({
-      title: "Cancel order",
-      description: "Are you sure you want to cancel this order?",
-      confirmText: "Cancel order",
-      cancelText: "Keep order",
+      title: tp("Cancel order"),
+      description: tp("Are you sure you want to cancel this order?"),
+      confirmText: tp("Cancel order"),
+      cancelText: tp("Keep order"),
       variant: "destructive",
     });
 
@@ -484,10 +489,10 @@ export function VendorOrderDetails({
 
   const handleMarkAsPaid = useCallback(async () => {
     const shouldMarkPaid = await confirm({
-      title: "Mark as paid",
-      description: "Mark this order as paid?",
-      confirmText: "Mark as paid",
-      cancelText: "Cancel",
+      title: tp("Mark as paid"),
+      description: tp("Mark this order as paid?"),
+      confirmText: tp("Mark as paid"),
+      cancelText: tp("Cancel"),
     });
     if (!shouldMarkPaid) return;
 
@@ -497,13 +502,13 @@ export function VendorOrderDetails({
         paymentStatus: "paid",
       });
 
-      toast.success("Order marked as paid");
+      toast.success(tp("Order marked as paid"));
       await fetchOrder();
     } catch (error) {
       toast.error(
         error instanceof Error && error.message
           ? error.message
-          : "Failed to update order",
+          : tp("Failed to update order"),
       );
     } finally {
       setIsUpdating(false);
@@ -515,14 +520,14 @@ export function VendorOrderDetails({
       setIsUpdating(true);
       try {
         await apiClient.put(`/api/vendor/returns/${request._id}`, payload);
-        toast.success("Return updated");
+        toast.success(tp("Return updated"));
         await fetchReturns();
         await fetchOrder();
       } catch (error) {
         toast.error(
           error instanceof Error && error.message
             ? error.message
-            : "Failed to update return",
+            : tp("Failed to update return"),
         );
       } finally {
         setIsUpdating(false);
@@ -541,12 +546,12 @@ export function VendorOrderDetails({
         <Button variant="outline" size="sm" asChild>
           <Link href="/vendor/orders">
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to orders
+            {tp("Back to orders")}
           </Link>
         </Button>
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
-            {error || "Order not found"}
+            {error || tp("Order not found")}
           </CardContent>
         </Card>
       </div>
@@ -625,14 +630,14 @@ export function VendorOrderDetails({
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold tracking-tight">
-              Order #{order.orderNumber}
+              {tp("Order #")}{order.orderNumber}
             </h1>
-            {paymentBadge(order.paymentStatus)}
-            {statusBadge(subOrder.status)}
+            {paymentBadge(order.paymentStatus, tp)}
+            {statusBadge(subOrder.status, tp)}
             {pickup ? (
               <Badge variant="outline" className="gap-1">
                 <MapPin className="h-3.5 w-3.5" />
-                Pickup · {pickup.status}
+                {tp("Pickup ·")} {pickup.status}
               </Badge>
             ) : shipsFrom ? (
               // Which of the merchant's branches this order is packed at. The
@@ -641,17 +646,17 @@ export function VendorOrderDetails({
               // hold the most, and nothing recorded which.
               <Badge variant="outline" className="gap-1">
                 <MapPin className="h-3.5 w-3.5" />
-                Ships from {shipsFrom}
+                {tp("Ships from")} {shipsFrom}
               </Badge>
             ) : null}
           </div>
           <p className="mt-1 text-muted-foreground">
-            Placed on {format(new Date(order.createdAt), "MMMM d, yyyy, h:mm a")}
+            {tp("Placed on")} {format(new Date(order.createdAt), "MMMM d, yyyy, h:mm a")}
           </p>
           {returnRequests.length > 0 ? (
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="text-sm font-medium text-muted-foreground">
-                Return requests
+                {tp("Return requests")}
               </span>
               {returnRequests.map((request) => (
                 <Badge
@@ -675,7 +680,7 @@ export function VendorOrderDetails({
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handlePrint}>
             <Printer className="mr-2 h-4 w-4" />
-            Print
+            {tp("Print")}
           </Button>
           {!isPickup ? (
             <>
@@ -690,17 +695,17 @@ export function VendorOrderDetails({
                 ) : (
                   <Package className="mr-2 h-4 w-4" />
                 )}
-                Shipping label
+                {tp("Shipping label")}
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => void printShippingLabelDirect()}
                 disabled={isShippingLabelLoading}
-                title="Print the 4 × 6 PDF with the saved QZ thermal printer"
+                title={tp("Print the 4 × 6 PDF with the saved QZ thermal printer")}
               >
                 <Printer className="mr-2 h-4 w-4" />
-                Print 4 × 6
+                {tp("Print 4 × 6")}
               </Button>
             </>
           ) : null}
@@ -709,7 +714,7 @@ export function VendorOrderDetails({
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="icon" className="h-9 w-9">
                   <MoreHorizontal className="h-4 w-4" />
-                  <span className="sr-only">More actions</span>
+                  <span className="sr-only">{tp("More actions")}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -725,7 +730,7 @@ export function VendorOrderDetails({
                       <Package className="h-4 w-4" />
                     )}
                     <PaymentBlockedLabel blocked={paymentBlocked}>
-                      Start processing
+                      {tp("Start processing")}
                     </PaymentBlockedLabel>
                   </DropdownMenuItem>
                 ) : null}
@@ -737,7 +742,7 @@ export function VendorOrderDetails({
                   >
                     <Truck className="h-4 w-4" />
                     <PaymentBlockedLabel blocked={paymentBlocked}>
-                      Mark shipped
+                      {tp("Mark shipped")}
                     </PaymentBlockedLabel>
                   </DropdownMenuItem>
                 ) : null}
@@ -749,7 +754,7 @@ export function VendorOrderDetails({
                   >
                     <CheckCircle className="h-4 w-4" />
                     <PaymentBlockedLabel blocked={paymentBlocked}>
-                      Mark delivered
+                      {tp("Mark delivered")}
                     </PaymentBlockedLabel>
                   </DropdownMenuItem>
                 ) : null}
@@ -759,7 +764,7 @@ export function VendorOrderDetails({
                     onClick={() => void updatePickup("ready")}
                   >
                     <Package className="h-4 w-4" />
-                    Mark ready for collection
+                    {tp("Mark ready for collection")}
                   </DropdownMenuItem>
                 ) : null}
                 {canMarkPickupCollected ? (
@@ -768,7 +773,7 @@ export function VendorOrderDetails({
                     onClick={() => void updatePickup("collected")}
                   >
                     <CheckCircle className="h-4 w-4" />
-                    Mark collected
+                    {tp("Mark collected")}
                   </DropdownMenuItem>
                 ) : null}
                 {canCancel ? (
@@ -778,7 +783,7 @@ export function VendorOrderDetails({
                     onClick={handleCancel}
                   >
                     <XCircle className="h-4 w-4" />
-                    Cancel order
+                    {tp("Cancel order")}
                   </DropdownMenuItem>
                 ) : null}
                 {(canStartProcessing ||
@@ -799,13 +804,13 @@ export function VendorOrderDetails({
                     onClick={() => void handleMarkAsPaid()}
                   >
                     <CircleDollarSign className="h-4 w-4" />
-                    Mark as paid
+                    {tp("Mark as paid")}
                   </DropdownMenuItem>
                 ) : null}
                 {canOpenReturn ? (
                   <DropdownMenuItem onClick={() => setOpenReturnDialog(true)}>
                     <Undo2 className="h-4 w-4" />
-                    Open a return
+                    {tp("Open a return")}
                   </DropdownMenuItem>
                 ) : null}
                 {requestedReturns.map((request) => (
@@ -815,7 +820,7 @@ export function VendorOrderDetails({
                     onClick={() => void updateReturn(request, { status: "approved" })}
                   >
                     <CheckCircle className="h-4 w-4" />
-                    Approve return
+                    {tp("Approve return")}
                   </DropdownMenuItem>
                 ))}
                 {receivableReturns.map((request) => (
@@ -825,7 +830,7 @@ export function VendorOrderDetails({
                     onClick={() => void updateReturn(request, { status: "received" })}
                   >
                     <Package className="h-4 w-4" />
-                    Mark return received
+                    {tp("Mark return received")}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -834,7 +839,7 @@ export function VendorOrderDetails({
           <Button variant="outline" size="sm" asChild className="shrink-0">
             <Link href="/vendor/orders">
               <ArrowLeft className="h-4 w-4" />
-              Back
+              {tp("Back")}
             </Link>
           </Button>
         </div>
@@ -854,16 +859,16 @@ export function VendorOrderDetails({
         <div className="xl:col-span-2 space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Items in this shipment</CardTitle>
+              <CardTitle>{tp("Items in this shipment")}</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Item</TableHead>
-                    <TableHead>Price</TableHead>
-                    <TableHead>Qty</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
+                    <TableHead>{tp("Item")}</TableHead>
+                    <TableHead>{tp("Price")}</TableHead>
+                    <TableHead>{tp("Qty")}</TableHead>
+                    <TableHead className="text-right">{tp("Total")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -888,7 +893,7 @@ export function VendorOrderDetails({
                           <div>
                             <p className="font-medium">{item.name}</p>
                             {item.sku ? (
-                              <p className="text-xs text-muted-foreground">SKU: {item.sku}</p>
+                              <p className="text-xs text-muted-foreground">{tp("SKU:")} {item.sku}</p>
                             ) : null}
                           </div>
                         </div>
@@ -905,22 +910,22 @@ export function VendorOrderDetails({
 
               <div className="space-y-2 border-t bg-muted/30 p-6">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Shipment subtotal</span>
+                  <span className="text-muted-foreground">{tp("Shipment subtotal")}</span>
                   <span>{formatPrice(subOrder.subtotal)}</span>
                 </div>
                 {saleAdjustments >= 0.01 ? (
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Discounts & refunds</span>
+                    <span className="text-muted-foreground">{tp("Discounts & refunds")}</span>
                     <span>-{formatPrice(saleAdjustments)}</span>
                   </div>
                 ) : null}
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Commission</span>
+                  <span className="text-muted-foreground">{tp("Commission")}</span>
                   <span>-{formatPrice(finance.commission)}</span>
                 </div>
                 <Separator />
                 <div className="flex items-center justify-between text-base font-semibold">
-                  <span>Your earnings</span>
+                  <span>{tp("Your earnings")}</span>
                   <span>{formatPrice(finance.earnings)}</span>
                 </div>
               </div>
@@ -942,11 +947,11 @@ export function VendorOrderDetails({
 
           <Card>
             <CardHeader>
-              <CardTitle>Fulfillment timeline</CardTitle>
+              <CardTitle>{tp("Fulfillment timeline")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-center justify-between rounded-md border p-3">
-                <span className="text-sm">Order placed</span>
+                <span className="text-sm">{tp("Order placed")}</span>
                 <span className="text-sm text-muted-foreground">
                   {format(new Date(order.createdAt), "MMM d, yyyy h:mm a")}
                 </span>
@@ -955,7 +960,7 @@ export function VendorOrderDetails({
               {pickup && pickupWindow ? (
                 <div className="rounded-md border border-primary/20 bg-primary/5 p-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-medium">Pickup window</span>
+                    <span className="text-sm font-medium">{tp("Pickup window")}</span>
                     <span className="text-right text-sm text-muted-foreground">
                       {pickupWindow}
                     </span>
@@ -968,7 +973,7 @@ export function VendorOrderDetails({
 
               {pickup?.readyAt ? (
                 <div className="flex items-center justify-between rounded-md border p-3">
-                  <span className="text-sm">Ready for collection</span>
+                  <span className="text-sm">{tp("Ready for collection")}</span>
                   <span className="text-sm text-muted-foreground">
                     {format(new Date(pickup.readyAt), "MMM d, yyyy h:mm a")}
                   </span>
@@ -977,7 +982,7 @@ export function VendorOrderDetails({
 
               {pickup?.collectedAt ? (
                 <div className="flex items-center justify-between rounded-md border p-3">
-                  <span className="text-sm">Collected</span>
+                  <span className="text-sm">{tp("Collected")}</span>
                   <span className="text-sm text-muted-foreground">
                     {format(new Date(pickup.collectedAt), "MMM d, yyyy h:mm a")}
                   </span>
@@ -986,7 +991,7 @@ export function VendorOrderDetails({
 
               {subOrder.shippedAt ? (
                 <div className="flex items-center justify-between rounded-md border p-3">
-                  <span className="text-sm">Marked shipped</span>
+                  <span className="text-sm">{tp("Marked shipped")}</span>
                   <span className="text-sm text-muted-foreground">
                     {format(new Date(subOrder.shippedAt), "MMM d, yyyy h:mm a")}
                   </span>
@@ -995,7 +1000,7 @@ export function VendorOrderDetails({
 
               {subOrder.deliveredAt ? (
                 <div className="flex items-center justify-between rounded-md border p-3">
-                  <span className="text-sm">Marked delivered</span>
+                  <span className="text-sm">{tp("Marked delivered")}</span>
                   <span className="text-sm text-muted-foreground">
                     {format(new Date(subOrder.deliveredAt), "MMM d, yyyy h:mm a")}
                   </span>
@@ -1004,7 +1009,7 @@ export function VendorOrderDetails({
 
               {subOrder.trackingNumber ? (
                 <div className="flex items-center justify-between rounded-md border p-3">
-                  <span className="text-sm">Tracking number</span>
+                  <span className="text-sm">{tp("Tracking number")}</span>
                   <span className="font-mono text-sm">{subOrder.trackingNumber}</span>
                 </div>
               ) : null}
@@ -1016,7 +1021,7 @@ export function VendorOrderDetails({
           {pickup ? (
             <Card>
               <CardHeader>
-                <CardTitle>Pickup details</CardTitle>
+                <CardTitle>{tp("Pickup details")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <div className="flex items-start gap-2">
@@ -1030,7 +1035,7 @@ export function VendorOrderDetails({
                 </div>
                 <Separator />
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Collection status</span>
+                  <span className="text-muted-foreground">{tp("Collection status")}</span>
                   <span className="capitalize">{pickup.status}</span>
                 </div>
               </CardContent>
@@ -1038,7 +1043,7 @@ export function VendorOrderDetails({
           ) : null}
           <Card>
             <CardHeader>
-              <CardTitle>Customer</CardTitle>
+              <CardTitle>{tp("Customer")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div className="flex items-start gap-2">
@@ -1050,8 +1055,8 @@ export function VendorOrderDetails({
                     </p>
                   ) : (
                     <>
-                      <p className="font-medium">{order.customerId?.name || "Guest"}</p>
-                      <p className="text-muted-foreground">{order.customerId?.email || "No email"}</p>
+                      <p className="font-medium">{order.customerId?.name || tp("Guest")}</p>
+                      <p className="text-muted-foreground">{order.customerId?.email || tp("No email")}</p>
                     </>
                   )}
                 </div>
@@ -1078,7 +1083,7 @@ export function VendorOrderDetails({
                     {address?.city ? ", " : ""}
                     {address?.state || ""} {address?.postalCode || ""}
                   </p>
-                  <p>{address?.country || ""}</p>
+                  <p>{countryNameForReader(address?.country) || ""}</p>
                   {address?.phone ? (
                     <p className="text-muted-foreground">{address.phone}</p>
                   ) : null}
@@ -1095,15 +1100,15 @@ export function VendorOrderDetails({
 
           <Card>
             <CardHeader>
-              <CardTitle>Payment</CardTitle>
+              <CardTitle>{tp("Payment")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Status</span>
-                {paymentBadge(order.paymentStatus)}
+                <span className="text-muted-foreground">{tp("Status")}</span>
+                {paymentBadge(order.paymentStatus, tp)}
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Method</span>
+                <span className="text-muted-foreground">{tp("Method")}</span>
                 <span>
                   {order.paymentMethod
                     ? getPaymentMethodMeta(t, order.paymentMethod).label
@@ -1114,35 +1119,35 @@ export function VendorOrderDetails({
               {finance.charge ? (
                 <>
                   <Separator className="my-3" />
-                  <p className="font-medium">Customer pays</p>
+                  <p className="font-medium">{tp("Customer pays")}</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Items</span>
+                    <span className="text-muted-foreground">{tp("Items")}</span>
                     <span>{formatPrice(finance.charge.merchandise)}</span>
                   </div>
                   {!isPickup ? (
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Shipping</span>
+                      <span className="text-muted-foreground">{tp("Shipping")}</span>
                       <span>
                         {finance.charge.shipping > 0
                           ? formatPrice(finance.charge.shipping)
-                          : "Free"}
+                          : tp("Free")}
                       </span>
                     </div>
                   ) : null}
                   {finance.charge.tax > 0 ? (
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Tax</span>
+                      <span className="text-muted-foreground">{tp("Tax")}</span>
                       <span>{formatPrice(finance.charge.tax)}</span>
                     </div>
                   ) : null}
                   {finance.charge.duty > 0 ? (
                     <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Import duty</span>
+                      <span className="text-muted-foreground">{tp("Import duty")}</span>
                       <span>{formatPrice(finance.charge.duty)}</span>
                     </div>
                   ) : null}
                   <div className="flex items-center justify-between font-semibold">
-                    <span>Total</span>
+                    <span>{tp("Total")}</span>
                     <span>{formatPrice(finance.charge.total)}</span>
                   </div>
                 </>
@@ -1157,7 +1162,7 @@ export function VendorOrderDetails({
                     // owes the tax and delivery as well.
                     <div className="rounded-md border border-primary/30 bg-primary/5 p-3">
                       <p className="text-xs text-muted-foreground">
-                        Collect on delivery
+                        {tp("Collect on delivery")}
                       </p>
                       <p className="text-lg font-semibold">
                         {formatPrice(finance.charge.total)}
@@ -1167,32 +1172,30 @@ export function VendorOrderDetails({
                   {finance.storePromotion ? (
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">
-                        Store promotion, paid by the store
+                        {tp("Store promotion, paid by the store")}
                       </span>
                       <span>{formatPrice(finance.storePromotion)}</span>
                     </div>
                   ) : null}
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Billed to you by the store</span>
+                    <span className="text-muted-foreground">{tp("Billed to you by the store")}</span>
                     <span>{formatPrice(finance.billedToVendor)}</span>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    You take this payment yourself, so nothing is paid out to
-                    you for it. The store bills you its{" "}
+                    {tp("You take this payment yourself, so nothing is paid out to you for it. The store bills you its")}{" "}
                     {finance.billedToVendor > finance.commission + 0.005
-                      ? "commission and the delivery charge"
+                      ? tp("commission and the delivery charge")
                       : "commission"}{" "}
-                    instead
+                    {tp("instead")}
                     {finance.storePromotion
-                      ? ", less the discount it paid for on this sale"
+                      ? tp(", less the discount it paid for on this sale")
                       : ""}
                     .
                   </p>
                 </div>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  The store collects this payment and pays your earnings out to
-                  you.
+                  {tp("The store collects this payment and pays your earnings out to you.")}
                 </p>
               )}
             </CardContent>
@@ -1203,26 +1206,26 @@ export function VendorOrderDetails({
       <Dialog open={shipDialog} onOpenChange={setShipDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Mark as shipped</DialogTitle>
+            <DialogTitle>{tp("Mark as shipped")}</DialogTitle>
             <DialogDescription>
-              Add an optional tracking number before confirming shipment.
+              {tp("Add an optional tracking number before confirming shipment.")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="vendor-details-carrier">Carrier</Label>
+              <Label htmlFor="vendor-details-carrier">{tp("Carrier")}</Label>
               <Input
                 id="vendor-details-carrier"
-                placeholder="Carrier name"
+                placeholder={tp("Carrier name")}
                 value={carrier}
                 onChange={(event) => setCarrier(event.target.value)}
               />
             </div>
             <div className="space-y-2">
-            <Label htmlFor="vendor-details-tracking">Tracking number</Label>
+            <Label htmlFor="vendor-details-tracking">{tp("Tracking number")}</Label>
             <Input
               id="vendor-details-tracking"
-              placeholder="Enter tracking number"
+              placeholder={tp("Enter tracking number")}
               value={trackingNumber}
               onChange={(event) => setTrackingNumber(event.target.value)}
             />
@@ -1230,7 +1233,7 @@ export function VendorOrderDetails({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShipDialog(false)}>
-              Cancel
+              {tp("Cancel")}
             </Button>
             <Button disabled={isUpdating} onClick={() => updateStatus("shipped", trackingNumber, carrier)}>
               {isUpdating ? (
@@ -1238,7 +1241,7 @@ export function VendorOrderDetails({
               ) : (
                 <Truck className="mr-2 h-4 w-4" />
               )}
-              Confirm shipment
+              {tp("Confirm shipment")}
             </Button>
           </DialogFooter>
         </DialogContent>

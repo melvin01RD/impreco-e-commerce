@@ -29,6 +29,7 @@ import { isVectorImageType } from "@/lib/storage/content-type";
 import { isShopper } from "@/lib/media-upload/upload-policy";
 import { resolveUploadScope } from "@/lib/storage/upload-scope";
 import * as z from "zod";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 const PresignedUploadSchema = z.object({
   fileName: z.string().min(1).max(512),
@@ -37,7 +38,7 @@ const PresignedUploadSchema = z.object({
   customPath: z.string().max(200).optional(),
 });
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     // Same authentication rule as /api/upload: any signed-in user may upload
     // (customers post review and profile images), anonymous callers may not.
@@ -170,3 +171,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withLocalizedMessages(postHandler);

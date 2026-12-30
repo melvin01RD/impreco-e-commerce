@@ -4,6 +4,8 @@ import { CACHE_TAGS } from "@/lib/cache-invalidation";
 import { DEFAULT_LANGUAGE } from "@/config/branding.config";
 import { normalizeContentPagesSettings } from "@/lib/site-config/content-pages-config";
 import { connectDB } from "@/lib/db";
+import { localizeShippedCopy } from "@/lib/i18n/phrases/shipped";
+import { resolveLocaleRouting } from "@/lib/i18n/locale-prefix";
 import { normalizeCheckoutSettings } from "@/lib/checkout/checkout-config";
 import { normalizeFooterSettings } from "@/lib/site-config/footer-config";
 import { normalizeHeaderSettings } from "@/lib/site-config/header-config";
@@ -29,6 +31,10 @@ export const getStorefrontSettings = unstable_cache(
     const resolvedAnalytics = resolveAnalyticsConfig(analytics);
     const general = settings.general;
     const social = settings.social;
+    // What the template ships in English reads in the store's language here;
+    // the panel edits the stored text.
+    const shipped = <T>(content: T) =>
+      localizeShippedCopy(content, resolveLocaleRouting(general).storeDefault);
 
     return {
       analytics: {
@@ -46,15 +52,15 @@ export const getStorefrontSettings = unstable_cache(
         settings.productCard,
         settings.onlineStore?.activeTheme,
       ),
-      contentPages: normalizeContentPagesSettings(settings.contentPages),
+      contentPages: shipped(normalizeContentPagesSettings(settings.contentPages)),
       /**
        * The return window new orders are sold with, in days — what
        * `{windowDays}` stands for in page copy, so a policy page can never
        * promise a window the store does not enforce.
        */
       returnWindowDays: resolveReturnPolicy(settings).windowDays,
-      footerSettings: normalizeFooterSettings(settings.footer),
-      headerSettings: normalizeHeaderSettings(settings.header),
+      footerSettings: shipped(normalizeFooterSettings(settings.footer)),
+      headerSettings: shipped(normalizeHeaderSettings(settings.header)),
       // The home page's section list is NOT here: it lives in the theme
       // engine's own cached fetcher (lib/storefront/pages/get-home-page.ts).
       /** Fallback locale for translatable section content (`lt()`). */

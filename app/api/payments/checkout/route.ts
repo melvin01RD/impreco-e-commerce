@@ -68,12 +68,13 @@ import { startPayPalCheckout } from "@/lib/checkout/gateway-start/paypal";
 import { startPaystackCheckout } from "@/lib/checkout/gateway-start/paystack";
 import { startPesapalCheckout } from "@/lib/checkout/gateway-start/pesapal";
 import { startRazorpayCheckout } from "@/lib/checkout/gateway-start/razorpay";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 /**
  * POST /api/payments/checkout
  * Create checkout payment session/order
  */
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   // One read of the store's settings for the whole checkout — see
   // lib/api/request-scope.ts. This route never writes them.
   return withRequestScope(() => placeCheckout(request));
@@ -780,3 +781,5 @@ async function placeCheckout(request: NextRequest) {
     return handleApiError(error);
   }
 }
+
+export const POST = withLocalizedMessages(postHandler);

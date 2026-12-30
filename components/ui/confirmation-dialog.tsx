@@ -11,6 +11,7 @@ import {
 import dynamic from "next/dynamic";
 import type { ConfirmationOptions } from "@/components/ui/confirm-dialog";
 import { useIdlePreload } from "@/hooks/use-idle-preload";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface ConfirmationContextType {
   confirm: (options: ConfirmationOptions) => Promise<boolean>;
@@ -34,6 +35,7 @@ const preloadConfirmDialog = () => import("@/components/ui/confirm-dialog");
  * Confirmation Dialog Provider
  */
 export function ConfirmationProvider({ children }: { children: ReactNode }) {
+  const tp = useStorePhrase();
   const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = useState<ConfirmationOptions | null>(null);
   const resolveRef = useRef<((value: boolean) => void) | null>(null);
@@ -52,9 +54,9 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
     (itemName: string): Promise<boolean> => {
       return confirm({
         type: "danger",
-        title: "Delete Confirmation",
-        description: `Are you sure you want to delete "${itemName}"? This action cannot be undone.`,
-        confirmText: "Delete",
+        title: tp("Delete Confirmation"),
+        description: tp("Are you sure you want to delete \"{itemName}\"? This action cannot be undone.", { itemName }),
+        confirmText: tp("Delete"),
         confirmVariant: "destructive",
       });
     },
@@ -65,10 +67,10 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
     (action: string, description?: string): Promise<boolean> => {
       return confirm({
         type: "warning",
-        title: `Confirm ${action}`,
+        title: tp("Confirm {action}", { action }),
         description:
-          description || `Are you sure you want to ${action.toLowerCase()}?`,
-        confirmText: "Confirm",
+          description || tp("Are you sure you want to {toLowerCase}?", { toLowerCase: action.toLowerCase() }),
+        confirmText: tp("Confirm"),
       });
     },
     [confirm],
@@ -106,8 +108,8 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
           }}
           onConfirm={handleConfirm}
           type={type}
-          title={options.title}
-          description={options.description}
+          title={tp(options.title)}
+          description={tp(options.description)}
           confirmText={options.confirmText || undefined}
           cancelText={options.cancelText || undefined}
           confirmVariant={options.confirmVariant}

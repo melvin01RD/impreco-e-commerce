@@ -53,6 +53,7 @@ import {
   type VendorPageAnnouncement,
   type VendorPageSettings,
 } from "@/lib/vendors/vendor-store-page";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const IMAGE_ACCEPT = ".jpg,.jpeg,.png,.webp";
 const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
@@ -118,7 +119,7 @@ export function VendorLandingPageActions({
   storeImage?: string;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<SettingsTab>("store");
   const [saved, setSaved] = useState(initialSettings);
@@ -1024,6 +1025,7 @@ function SegmentedControl<T extends string>({
   options: { value: T; label: string }[];
   disabled?: boolean;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div
       role="radiogroup"
@@ -1047,7 +1049,7 @@ function SegmentedControl<T extends string>({
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {option.label}
+            {tp(option.label)}
           </button>
         );
       })}

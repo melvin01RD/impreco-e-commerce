@@ -6,6 +6,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast-notification";
 import { SubscriptionPaymentDialog } from "@/components/vendor/subscription-payment-dialog";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * Past-due banner. Stripe subscriptions route to the Stripe billing portal
@@ -21,6 +23,7 @@ export function VendorBillingAlert({
   provider?: string | null;
   gracePeriodEnd?: string | null;
 }) {
+  const tp = useOfficePhrase();
   const [loading, setLoading] = useState(false);
   const [renewOpen, setRenewOpen] = useState(false);
   const isStripe = provider === "stripe";
@@ -35,12 +38,12 @@ export function VendorBillingAlert({
       });
       const body = await response.json().catch(() => null);
       if (!response.ok || !body?.data?.url) {
-        toast.error(body?.message || "Could not open billing settings");
+        toast.error(body?.message || tp("Could not open billing settings"));
         return;
       }
       window.location.assign(body.data.url);
     } catch {
-      toast.error("Could not open billing settings");
+      toast.error(tp("Could not open billing settings"));
     } finally {
       setLoading(false);
     }
@@ -51,15 +54,15 @@ export function VendorBillingAlert({
       <Alert variant="destructive">
         <CreditCard className="h-4 w-4" />
         <AlertTitle>
-          {isStripe ? "Subscription payment failed" : "Subscription renewal due"}
+          {isStripe ? tp("Subscription payment failed") : tp("Subscription renewal due")}
         </AlertTitle>
         <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <span>
-            {isStripe ? "Update your payment method" : "Renew your plan"}
+            {isStripe ? tp("Update your payment method") : tp("Renew your plan")}
             {gracePeriodEnd
-              ? ` before ${new Date(gracePeriodEnd).toLocaleString()}`
-              : " during the grace period"}{" "}
-            to keep your store active.
+              ? tp("before {gracePeriodEnd}", { gracePeriodEnd: new Date(gracePeriodEnd).toLocaleString(readerLocale()) })
+              : tp("during the grace period")}{" "}
+            {tp("to keep your store active.")}
           </span>
           <Button
             type="button"
@@ -69,7 +72,7 @@ export function VendorBillingAlert({
             disabled={loading}
             className="shrink-0"
           >
-            {loading ? "Opening..." : isStripe ? "Update payment" : "Renew now"}
+            {loading ? tp("Opening...") : isStripe ? tp("Update payment") : tp("Renew now")}
           </Button>
         </AlertDescription>
       </Alert>
@@ -80,8 +83,8 @@ export function VendorBillingAlert({
           locale={locale}
           endpoint="/api/vendor/subscription/renew"
           excludeStripe
-          title="Renew your plan"
-          description="Pay for the next billing period to keep your store active."
+          title={tp("Renew your plan")}
+          description={tp("Pay for the next billing period to keep your store active.")}
         />
       ) : null}
     </>

@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useRef } from "react";
 import {
-  DndContext,
   closestCenter,
   KeyboardSensor,
   PointerSensor,
@@ -10,6 +9,7 @@ import {
   useSensors,
   DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   arrayMove,
   SortableContext,
@@ -53,6 +53,7 @@ import {
 import { VISUAL_OPTIONS } from "@/components/admin/variants-manager/visual-options";
 import type { GlobalVariantOption } from "@/components/admin/variants-manager/use-global-variants";
 import type { GlobalVariantVisual } from "@/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const DEFAULT_COLOR_CODE = "#000000";
 
@@ -89,6 +90,7 @@ function OptionNameCombobox({
   onNameChange: (name: string) => void;
   onPick: (variant: GlobalVariantOption) => void;
 }) {
+  const tp = useOfficePhrase();
   const [open, setOpen] = useState(autoOpen);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -133,7 +135,7 @@ function OptionNameCombobox({
         <div className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-lg border bg-popover shadow-md">
           <p className="flex items-center gap-1.5 border-b px-3 py-2 text-xs font-medium text-muted-foreground">
             <Layers className="size-3.5" />
-            Saved variants
+            {tp("Saved variants")}
           </p>
           <div className="max-h-56 overflow-y-auto p-1">
             {suggestions.map((variant) => (
@@ -172,7 +174,7 @@ function OptionNameCombobox({
                   )}
                   {variant.values.length === 0 && (
                     <span className="text-xs text-muted-foreground">
-                      No values
+                      {tp("No values")}
                     </span>
                   )}
                 </span>
@@ -211,6 +213,7 @@ function SortableValueItem({
   onColorChange: (newColor: string) => void;
   onRemove: () => void;
 }) {
+  const tp = useOfficePhrase();
   const {
     attributes,
     listeners,
@@ -254,7 +257,7 @@ function SortableValueItem({
           onChange={onColorChange}
           alpha={false}
           align="end"
-          ariaLabel={`Pick color for ${value || "option value"}`}
+          ariaLabel={tp("Pick color for {value}", { value: value || "option value" })}
           className="h-8 w-10"
         />
       )}
@@ -293,6 +296,7 @@ export function OptionEditor({
   globalVariants?: GlobalVariantOption[];
   existingOptionNames?: string[];
 }) {
+  const tp = useOfficePhrase();
   const [newValue, setNewValue] = useState("");
   const [newValueColor, setNewValueColor] = useState(DEFAULT_COLOR_CODE);
   const [savingForReuse, setSavingForReuse] = useState(false);
@@ -379,13 +383,13 @@ export function OptionEditor({
       });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.success) {
-        throw new Error(json?.error || "Failed to save variant");
+        throw new Error(json?.error || tp("Failed to save variant"));
       }
       setSavedForReuse(true);
-      toast.success(`"${optionName}" saved to global variants`);
+      toast.success(tp("\"{optionName}\" saved to global variants", { optionName }));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to save variant",
+        error instanceof Error ? error.message : tp("Failed to save variant"),
       );
     } finally {
       setSavingForReuse(false);
@@ -536,7 +540,7 @@ export function OptionEditor({
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="text-sm font-medium text-muted-foreground">
-                Option name
+                {tp("Option name")}
               </label>
               <OptionNameCombobox
                 value={option.name}
@@ -561,7 +565,7 @@ export function OptionEditor({
 
             <div>
               <label className="text-sm font-medium text-muted-foreground">
-                Visual
+                {tp("Visual")}
               </label>
               <Select
                 value={resolvedVisual}
@@ -577,7 +581,7 @@ export function OptionEditor({
                     <SelectItem key={opt.value} value={opt.value}>
                       <span className="flex items-center gap-2">
                         {opt.icon}
-                        {opt.label}
+                        {tp(opt.label)}
                       </span>
                     </SelectItem>
                   ))}
@@ -589,7 +593,7 @@ export function OptionEditor({
           {/* Option values */}
           <div>
             <label className="text-sm font-medium text-muted-foreground">
-              Option values
+              {tp("Option values")}
             </label>
             <div className="mt-2 space-y-2">
               <DndContext
@@ -641,7 +645,7 @@ export function OptionEditor({
                   onBlur={() => {
                     if (newValue.trim()) handleAddValue();
                   }}
-                  placeholder="Add another value"
+                  placeholder={tp("Add another value")}
                   className="flex-1"
                 />
                 {isColorOption && (
@@ -650,7 +654,7 @@ export function OptionEditor({
                     onChange={setNewValueColor}
                     alpha={false}
                     align="end"
-                    ariaLabel="Pick color for new option value"
+                    ariaLabel={tp("Pick color for new option value")}
                     className="h-8 w-10"
                   />
                 )}
@@ -679,7 +683,7 @@ export function OptionEditor({
             onClick={onDelete}
             className="text-destructive hover:text-destructive"
           >
-            Delete
+            {tp("Delete")}
           </Button>
         ) : (
           <div />
@@ -693,26 +697,26 @@ export function OptionEditor({
               onClick={handleSaveForReuse}
               disabled={savingForReuse || savedForReuse}
               className="gap-1.5"
-              title="Add this option to Global Variants for future products"
+              title={tp("Add this option to Global Variants for future products")}
             >
               {savedForReuse ? (
                 <>
-                  <Check className="h-4 w-4" /> Saved for reuse
+                  <Check className="h-4 w-4" /> {tp("Saved for reuse")}
                 </>
               ) : savingForReuse ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Saving…
+                  <Loader2 className="h-4 w-4 animate-spin" /> {tp("Saving…")}
                 </>
               ) : (
                 <>
-                  <Layers className="h-4 w-4" /> Save for reuse
+                  <Layers className="h-4 w-4" /> {tp("Save for reuse")}
                 </>
               )}
             </Button>
           )}
           <Button type="button" size="sm" onClick={onToggle}>
             <Check className="mr-1 h-4 w-4" />
-            Done
+            {tp("Done")}
           </Button>
         </div>
       </div>

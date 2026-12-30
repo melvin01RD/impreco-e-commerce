@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AppImage } from "@/components/ui/app-image";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type UploadResponse = {
   success?: boolean;
@@ -31,6 +32,7 @@ export function ImageUploadField(props: {
   /** Optional trailing control rendered inline with the upload/clear buttons (e.g. an AI Studio launcher). */
   action?: ReactNode;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.mediaPicker");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -78,7 +80,7 @@ export function ImageUploadField(props: {
       (file.type && file.type.startsWith("image/")) ||
       /\.(png|jpe?g|webp|gif|svg|ico)$/i.test(file.name);
     if (!looksLikeImage) {
-      setError("Please select an image file");
+      setError(tp("Please select an image file"));
       return;
     }
     await uploadFile(file);

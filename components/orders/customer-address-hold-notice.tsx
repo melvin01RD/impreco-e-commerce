@@ -19,6 +19,7 @@ import {
   AddressCorrectionForm,
   type CorrectableAddress,
 } from "@/components/orders/address-correction-form";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * "We can't deliver to your address" — the customer's side of an address hold.
@@ -38,7 +39,7 @@ type CustomerHold = {
 
 function longDay(value?: string | Date) {
   if (!value) return "";
-  return new Intl.DateTimeFormat("en", { month: "long", day: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat(readerLocale() ?? "en", { month: "long", day: "numeric" }).format(new Date(value));
 }
 
 export function CustomerAddressHoldNotice(props: {

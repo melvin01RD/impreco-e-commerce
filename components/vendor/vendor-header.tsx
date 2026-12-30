@@ -33,6 +33,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AppImage } from "@/components/ui/app-image";
 import { cn } from "@/lib/utils";
 import { DEFAULT_STORE_NAME } from "@/config/branding.config";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface VendorHeaderProps {
   user: {
@@ -53,6 +54,7 @@ export function VendorHeader({
   storeLogo,
   posEnabled,
 }: VendorHeaderProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
@@ -116,7 +118,7 @@ export function VendorHeader({
               <span className="relative block h-8 w-32 overflow-hidden">
                 <AppImage
                   src={storeLogo}
-                  alt={`${storeName || "Store"} logo`}
+                  alt={tp("{Store} logo", { Store: storeName || "Store" })}
                   width={128}
                   height={32}
                   className="h-8 w-full object-contain object-left"
@@ -164,7 +166,7 @@ export function VendorHeader({
           >
             <Link href={`/${locale}/vendor/pos`}>
               <ShoppingCart className="h-4 w-4" />
-              <span className="hidden sm:inline">POS</span>
+              <span className="hidden sm:inline">{tp("POS")}</span>
             </Link>
           </Button>
         ) : null}

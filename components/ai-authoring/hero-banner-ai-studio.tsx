@@ -19,6 +19,7 @@ import { AiStudioMenu } from "./ai-studio-menu";
 import { useAiSurfaceAllowed } from "@/components/ai-authoring/ai-availability-provider";
 import type { UploadedImage } from "./upload-image";
 import { isRecord } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type Props = {
   locale: string;
@@ -131,6 +132,7 @@ function HeroBannerAiStudioInstance({
   alt,
   onChange,
 }: Props) {
+  const tp = useOfficePhrase();
   const [open, setOpen] = useState(false);
   const [sessionImages, setSessionImages] = useState<StudioImage[]>([]);
 
@@ -160,7 +162,7 @@ function HeroBannerAiStudioInstance({
       return response;
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Hero banner generation failed",
+        error instanceof Error ? error.message : tp("Hero banner generation failed"),
       );
       return null;
     }
@@ -177,7 +179,7 @@ function HeroBannerAiStudioInstance({
   return (
     <>
       <AiStudioMenu
-        label="Open AI Studio for this Hero slide"
+        label={tp("Open AI Studio for this Hero slide")}
         subjectNoun="hero banner"
         onOpenStudio={() => setOpen(true)}
       />
@@ -189,7 +191,7 @@ function HeroBannerAiStudioInstance({
         breadcrumbRoot="Home page"
         breadcrumbLeaf="Hero banner"
         savedMessage="Hero banner applied"
-        saveLabel="Use banner"
+        saveLabel={tp("Use banner")}
         subjectNoun="hero banner"
         promptPlaceholder={'Describe a 1360 x 314 banner. Add labelled text such as Headline: "Summer Sale" or Button: "Shop now".'}
         persistKey={`home-hero-slide-${slideIdentity}-${valueHash(value)}`}
@@ -206,7 +208,7 @@ function HeroBannerAiStudioInstance({
         onUpload={trackUpload}
         onSave={(result) => {
           if (!isApplicableHeroBannerResult(result)) {
-            toast.error("The generated banner did not match the Hero contract");
+            toast.error(tp("The generated banner did not match the Hero contract"));
             return false;
           }
           onChange(

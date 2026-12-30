@@ -19,6 +19,7 @@ import {
   returnsFieldsFromBody,
 } from "@/lib/locations/location-api";
 import { auditCatalogCreate, LOCATION_AUDIT } from "@/lib/catalog/catalog-audit";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 /**
  * Inventory locations for the caller's own store.
@@ -35,7 +36,7 @@ import { auditCatalogCreate, LOCATION_AUDIT } from "@/lib/catalog/catalog-audit"
  * say where those products are kept.
  */
 
-export async function GET(request: Request) {
+async function getHandler(request: Request) {
   try {
     const authResult = await requireScope("read");
     if (!authResult.ok) return authResult.response;
@@ -67,7 +68,7 @@ export async function GET(request: Request) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const authResult = await requireScope("write");
     if (!authResult.ok) return authResult.response;
@@ -147,3 +148,6 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const GET = withLocalizedMessages(getHandler);
+export const POST = withLocalizedMessages(postHandler);

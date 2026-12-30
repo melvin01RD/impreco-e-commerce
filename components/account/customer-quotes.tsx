@@ -15,6 +15,7 @@ import { useSuspenseResource } from "@/hooks/use-suspense-resource";
 import { useCurrency } from "@/providers/currency-provider";
 import type { QuoteRequestRow } from "@/lib/quotes/quotes";
 import { shopperQuoteState, type ShopperQuoteState } from "@/lib/quotes/quote-status";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * "I asked for a price — where is it?"
@@ -53,7 +54,7 @@ function formatDate(value?: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? ""
-    : date.toLocaleDateString(undefined, {
+    : date.toLocaleDateString(readerLocale(), {
         day: "numeric",
         month: "long",
         year: "numeric",

@@ -27,6 +27,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import * as z from "zod";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 const ResetPasswordSchema = z
   .object({
@@ -41,6 +42,7 @@ const ResetPasswordSchema = z
 type ResetPasswordInput = z.infer<typeof ResetPasswordSchema>;
 
 function ResetPasswordContent() {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -122,7 +124,7 @@ function ResetPasswordContent() {
           // invalid-link screen and its "Request a new link" button.
           setIsValidToken(false);
         } else {
-          setError(result.message || "An error occurred");
+          setError(result.message || tp("An error occurred"));
         }
         return;
       }
@@ -133,7 +135,7 @@ function ResetPasswordContent() {
         router.push("/login");
       }, 3000);
     } catch {
-      setError("An error occurred. Please try again.");
+      setError(tp("An error occurred. Please try again."));
     } finally {
       setIsLoading(false);
     }
@@ -145,7 +147,7 @@ function ResetPasswordContent() {
       <Card className="shadow-lg">
         <CardContent className="flex flex-col items-center justify-center py-12">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mb-4" />
-          <p className="text-muted-foreground">Validating reset link...</p>
+          <p className="text-muted-foreground">{tp("Validating reset link...")}</p>
         </CardContent>
       </Card>
     );
@@ -310,11 +312,12 @@ function ResetPasswordContent() {
 }
 
 function ResetPasswordFallback() {
+  const tp = useStorePhrase();
   return (
     <Card className="shadow-lg">
       <CardContent className="flex flex-col items-center justify-center py-12">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mb-4" />
-        <p className="text-muted-foreground">Loading...</p>
+        <p className="text-muted-foreground">{tp("Loading...")}</p>
       </CardContent>
     </Card>
   );

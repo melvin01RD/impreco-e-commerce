@@ -57,6 +57,7 @@ import {
   SliderSetupDialog,
   type SliderSetupKind,
 } from "./slider-setup-panels";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface CategoryOption {
   _id: string;
@@ -111,7 +112,7 @@ export function HeroSliderStudio({
   migrate?: (instance: SectionInstance) => SectionInstance;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   // The store's sliders by default; a vendor's builder offers its own.
   const builderScope = useStoreBuilderScope();
 
@@ -732,6 +733,7 @@ function CellContentDialog({
   onPatchCell: (index: number, patch: Record<string, unknown>) => void;
   tSafe: ReturnType<typeof createTSafe>;
 }) {
+  const tp = useOfficePhrase();
   const cell = readSliderCell(blocks[state.index]?.settings);
   const title =
     state.mode === "sliders"
@@ -772,7 +774,7 @@ function CellContentDialog({
                 <ArrowLeft className="h-4 w-4" />
               </button>
             ) : null}
-            {title}
+            {tp(title)}
           </DialogTitle>
         </DialogHeader>
 
@@ -815,8 +817,8 @@ function CellContentDialog({
                 <span className="grid h-11 w-11 place-items-center rounded-md bg-accent text-foreground">
                   <Icon className="h-5 w-5" />
                 </span>
-                <span className="text-sm font-semibold">{label}</span>
-                <span className="text-xs text-muted-foreground">{hint}</span>
+                <span className="text-sm font-semibold">{tp(label)}</span>
+                <span className="text-xs text-muted-foreground">{tp(hint)}</span>
               </button>
             ))}
           </div>

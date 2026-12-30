@@ -8,6 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast-notification";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface Comment {
   _id: string;
@@ -18,6 +20,7 @@ interface Comment {
 }
 
 export function CommentsSection({ postId }: { postId: string }) {
+  const tp = useStorePhrase();
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -52,7 +55,7 @@ export function CommentsSection({ postId }: { postId: string }) {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.authorName.trim() || !form.authorEmail.trim() || !form.content.trim()) {
-      toast.error("Fill in all fields");
+      toast.error(tp("Fill in all fields"));
       return;
     }
     setSubmitting(true);
@@ -66,16 +69,16 @@ export function CommentsSection({ postId }: { postId: string }) {
       if (res.ok && data.success) {
         toast.success(
           data.data?.status === "approved"
-            ? "Comment posted"
-            : "Comment submitted for review",
+            ? tp("Comment posted")
+            : tp("Comment submitted for review"),
         );
         setForm({ authorName: "", authorEmail: "", content: "" });
         fetchComments();
       } else {
-        toast.error(data.error || "Failed to post comment");
+        toast.error(data.error || tp("Failed to post comment"));
       }
     } catch {
-      toast.error("Failed to post comment");
+      toast.error(tp("Failed to post comment"));
     } finally {
       setSubmitting(false);
     }
@@ -84,7 +87,7 @@ export function CommentsSection({ postId }: { postId: string }) {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-xl font-semibold tracking-tight">Comments</h2>
+        <h2 className="text-xl font-semibold tracking-tight">{tp("Comments")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {comments.length} {comments.length === 1 ? "comment" : "comments"}
         </p>
@@ -110,7 +113,7 @@ export function CommentsSection({ postId }: { postId: string }) {
         </ul>
       ) : comments.length === 0 ? (
         <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-          Be the first to comment.
+          {tp("Be the first to comment.")}
         </p>
       ) : (
         <ul className="space-y-4">
@@ -123,7 +126,7 @@ export function CommentsSection({ postId }: { postId: string }) {
                 <div>
                   <p className="text-sm font-semibold">{c.authorName}</p>
                   <p className="text-xs text-muted-foreground">
-                    {new Date(c.createdAt).toLocaleDateString()}
+                    {new Date(c.createdAt).toLocaleDateString(readerLocale())}
                   </p>
                 </div>
               </div>
@@ -136,10 +139,10 @@ export function CommentsSection({ postId }: { postId: string }) {
       )}
 
       <form onSubmit={onSubmit} className="space-y-4 rounded-xl border bg-card p-6">
-        <h3 className="text-base font-semibold">Leave a comment</h3>
+        <h3 className="text-base font-semibold">{tp("Leave a comment")}</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <Label htmlFor="authorName">Name</Label>
+            <Label htmlFor="authorName">{tp("Name")}</Label>
             <Input
               id="authorName"
               className="mt-1"
@@ -149,7 +152,7 @@ export function CommentsSection({ postId }: { postId: string }) {
             />
           </div>
           <div>
-            <Label htmlFor="authorEmail">Email</Label>
+            <Label htmlFor="authorEmail">{tp("Email")}</Label>
             <Input
               id="authorEmail"
               type="email"
@@ -161,7 +164,7 @@ export function CommentsSection({ postId }: { postId: string }) {
           </div>
         </div>
         <div>
-          <Label htmlFor="content">Comment</Label>
+          <Label htmlFor="content">{tp("Comment")}</Label>
           <Textarea
             id="content"
             className="mt-1"
@@ -177,7 +180,7 @@ export function CommentsSection({ postId }: { postId: string }) {
           ) : (
             <Send className="mr-2 h-4 w-4" />
           )}
-          Post comment
+          {tp("Post comment")}
         </Button>
       </form>
     </div>

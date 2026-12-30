@@ -4,6 +4,7 @@ import { setRequestLocale, getTranslations } from "next-intl/server";
 import { StoreBreadcrumb } from "@/components/store/store-breadcrumb";
 import { BrandsPageClient } from "@/components/store/brands-page-client";
 import { getStorefrontBrands } from "@/lib/brands/storefront-brands";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -33,6 +34,7 @@ async function getInitialBrands() {
 export default async function BrandsPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tp = storePhraseFor(locale);
   const { storeDefault } = await getLocaleRouting();
   const [t, { brands, pagination }] = await Promise.all([
     getTranslations({ locale }),
@@ -51,7 +53,7 @@ export default async function BrandsPage({ params }: PageProps) {
       <div className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight">{t("nav.brands")}</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
-          Browse products by your favorite brands.
+          {tp("Browse products by your favorite brands.")}
         </p>
       </div>
 

@@ -10,6 +10,7 @@ import {
   type BlogArticleCardData,
 } from "@/components/store/blog/blog-article-card";
 import { ElectronicsSectionHeading } from "@/components/store/sections/themes/electronics-section-heading";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type TopArticle = BlogArticleCardData;
 
@@ -35,6 +36,7 @@ export function TopArticlesCarousel({
   desktopColumns = 4,
   themedHeading = false,
 }: Props) {
+  const tp = useStorePhrase();
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -93,7 +95,7 @@ export function TopArticlesCarousel({
             href="/blog"
             className="group inline-flex items-center gap-1.5 text-xs font-semibold text-foreground transition-colors hover:text-primary sm:gap-3 sm:text-sm"
           >
-            All Articles
+            {tp("All Articles")}
             <MoveRight className="h-4 w-5 transition-transform group-hover:translate-x-1 sm:h-5 sm:w-8" strokeWidth={1.5} />
           </Link>
           <div className="hidden items-center gap-2 sm:flex">
@@ -104,7 +106,7 @@ export function TopArticlesCarousel({
               className="h-8 w-8 rounded-full border-border/70 bg-background text-muted-foreground shadow-none hover:text-foreground"
               onClick={() => scrollByAmount(-1)}
               disabled={!canScrollLeft}
-              aria-label="Previous"
+              aria-label={tp("Previous")}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -115,7 +117,7 @@ export function TopArticlesCarousel({
               className="h-8 w-8 rounded-full border-border/70 bg-background text-muted-foreground shadow-none hover:text-foreground"
               onClick={() => scrollByAmount(1)}
               disabled={!canScrollRight}
-              aria-label="Next"
+              aria-label={tp("Next")}
             >
               <ChevronRight className="h-4 w-4" />
             </Button>

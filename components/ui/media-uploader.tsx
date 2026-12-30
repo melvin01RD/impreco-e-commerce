@@ -25,7 +25,6 @@ import {
   Play,
 } from "lucide-react";
 import {
-  DndContext,
   closestCenter,
   KeyboardSensor,
   PointerSensor,
@@ -33,6 +32,7 @@ import {
   useSensors,
   DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   arrayMove,
   SortableContext,
@@ -65,6 +65,7 @@ import {
   type PickedLibraryFile,
 } from "./media-library-picker";
 import { ModelViewer } from "./model-viewer";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * Files from one pick or drop that upload at the same time. A product takes
@@ -258,6 +259,7 @@ export function MediaUploader({
   maxVideoSizeMB = 1024,
   maxModelSizeMB = 500,
 }: MediaUploaderProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const [isDragging, setIsDragging] = useState(false);
   const [pendingUploads, setPendingUploads] = useState<PendingUpload[]>([]);
@@ -294,7 +296,7 @@ export function MediaUploader({
     uploadDescription ??
     (acceptTypes.length === 3
       ? t("admin.productForm.media.dropzoneHelp")
-      : getDefaultUploadDescription(acceptTypes));
+      : tp(getDefaultUploadDescription(acceptTypes)));
   const resolvedCoverHint =
     coverHint === undefined
       ? t("admin.productForm.media.coverHint")
@@ -366,17 +368,17 @@ export function MediaUploader({
             ? maxVideoSizeMB
             : maxModelSizeMB;
       if (sizeMB > limit) {
-        return `File too large (${sizeMB.toFixed(1)}MB > ${limit}MB limit)`;
+        return tp("File too large ({sizeMB}MB > {limit}MB limit)", { sizeMB: sizeMB.toFixed(1), limit });
       }
       if (!acceptTypes.includes(kind)) {
-        return `${kind} files are not allowed here`;
+        return tp("{kind} files are not allowed here", { kind });
       }
       if (normalizedAllowedExtensions?.length) {
         const extension = getFileExtension(file.name);
         if (!extension || !normalizedAllowedExtensions.includes(extension)) {
-          return `Only ${normalizedAllowedExtensions
+          return tp("Only {join} files are allowed", { join: normalizedAllowedExtensions
             .map((ext) => ext.toUpperCase())
-            .join(", ")} files are allowed`;
+            .join(", ") });
         }
       }
       return null;
@@ -441,7 +443,7 @@ export function MediaUploader({
                   ...p,
                   status: "error",
                   error:
-                    err instanceof Error ? err.message : "Upload failed",
+                    err instanceof Error ? err.message : tp("Upload failed"),
                 }
               : p,
           ),
@@ -1210,6 +1212,7 @@ function MediaThumb({
   fit?: "cover" | "contain";
   className?: string;
 }) {
+  const tp = useStorePhrase();
   const objectFitClass = fit === "contain" ? "object-contain" : "object-cover";
 
   if (media.type === "image") {
@@ -1255,7 +1258,7 @@ function MediaThumb({
   return (
     <ModelViewer
       src={media.url}
-      alt={media.alt || media.filename || "3D model"}
+      alt={media.alt || media.filename || tp("3D model")}
       className={className}
       // In the small grid tile, show preview without forcing user interaction.
       autoRotate
@@ -1291,6 +1294,7 @@ function SortableTile({
   previewTileClassName?: string;
   showCoverBadge: boolean;
 }) {
+  const tp = useStorePhrase();
   const {
     attributes,
     listeners,
@@ -1322,7 +1326,7 @@ function SortableTile({
         type="button"
         onClick={onOpen}
         className="absolute inset-0 h-full w-full"
-        aria-label="Open media details"
+        aria-label={tp("Open media details")}
       >
         <MediaThumb media={media} fit={previewFit} />
       </button>
@@ -1333,7 +1337,7 @@ function SortableTile({
         {...attributes}
         {...listeners}
         className="absolute right-2 top-2 z-10 cursor-grab rounded bg-background/80 p-1 opacity-0 backdrop-blur-sm transition-opacity hover:bg-background group-hover:opacity-100 active:cursor-grabbing"
-        aria-label="Drag to reorder"
+        aria-label={tp("Drag to reorder")}
       >
         <GripVertical className="h-3.5 w-3.5" />
       </button>
@@ -1368,7 +1372,7 @@ function SortableTile({
       {showCoverBadge && isCover && (
         <div className="absolute bottom-2 left-2 z-10 flex items-center gap-1 rounded bg-foreground/85 px-1.5 py-0.5 text-[10px] font-medium text-background backdrop-blur-sm">
           <Star className="h-3 w-3 fill-current" />
-          Cover
+          {tp("Cover")}
         </div>
       )}
 
@@ -1387,10 +1391,10 @@ function SortableTile({
               onEditWithAi(media);
             }}
             className="pointer-events-auto flex items-center gap-1 rounded bg-background/90 px-1.5 py-0.5 text-[10px] font-medium hover:bg-background"
-            aria-label="Edit with AI"
+            aria-label={tp("Edit with AI")}
           >
             <Wand2 className="h-3 w-3" />
-            Edit
+            {tp("Edit")}
           </button>
         )}
         {!isCover && (
@@ -1402,7 +1406,7 @@ function SortableTile({
             }}
             className="pointer-events-auto rounded bg-background/90 px-1.5 py-0.5 text-[10px] font-medium hover:bg-background"
           >
-            Set as cover
+            {tp("Set as cover")}
           </button>
         )}
         <button
@@ -1412,7 +1416,7 @@ function SortableTile({
             onRemove();
           }}
           className="pointer-events-auto rounded bg-destructive/90 px-1 py-0.5 text-destructive-foreground hover:bg-destructive"
-          aria-label="Delete"
+          aria-label={tp("Delete")}
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -1436,6 +1440,7 @@ function PendingTile({
   previewFit: "cover" | "contain";
   previewTileClassName?: string;
 }) {
+  const tp = useStorePhrase();
   const isError = pending.status === "error";
   return (
     <div
@@ -1479,8 +1484,8 @@ function PendingTile({
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
             <p className="mt-2 text-xs font-medium">
               {typeof pending.progress === "number"
-                ? `Uploading… ${pending.progress}%`
-                : "Uploading…"}
+                ? tp("Uploading… {progress}%", { progress: pending.progress })
+                : tp("Uploading…")}
             </p>
             <p className="mt-0.5 truncate px-2 text-[10px] text-muted-foreground">
               {pending.file.name}
@@ -1491,7 +1496,7 @@ function PendingTile({
                 aria-valuenow={pending.progress}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-label={`Uploading ${pending.file.name}`}
+                aria-label={tp("Uploading {name}", { name: pending.file.name })}
                 className="mt-2 h-1 w-3/4 overflow-hidden rounded-full bg-muted"
               >
                 <div
@@ -1504,7 +1509,7 @@ function PendingTile({
         ) : (
           <>
             <AlertCircle className="h-6 w-6 text-destructive" />
-            <p className="mt-2 text-xs font-medium">Upload failed</p>
+            <p className="mt-2 text-xs font-medium">{tp("Upload failed")}</p>
             <p className="mt-0.5 truncate px-2 text-[10px] text-muted-foreground">
               {pending.error}
             </p>
@@ -1516,7 +1521,7 @@ function PendingTile({
                 className="h-7 px-2 text-xs"
                 onClick={onRetry}
               >
-                <RefreshCw className="mr-1 h-3 w-3" /> Retry
+                <RefreshCw className="mr-1 h-3 w-3" /> {tp("Retry")}
               </Button>
               <Button
                 type="button"
@@ -1525,7 +1530,7 @@ function PendingTile({
                 className="h-7 px-2 text-xs"
                 onClick={onDismiss}
               >
-                Dismiss
+                {tp("Dismiss")}
               </Button>
             </div>
           </>
@@ -1556,6 +1561,7 @@ function MediaDetailModal({
   onGenerateAlt?: (media: UploadedMedia) => Promise<string | null>;
   canSetCover: boolean;
 }) {
+  const tp = useStorePhrase();
   const [naturalDims, setNaturalDims] = useState<{
     mediaId: string;
     w: number;
@@ -1589,7 +1595,7 @@ function MediaDetailModal({
             outside it. */}
         <DialogHeader className="min-w-0">
           <DialogTitle className="truncate pr-8" title={media.filename || undefined}>
-            {media.filename || "Media details"}
+            {media.filename || tp("Media details")}
           </DialogTitle>
         </DialogHeader>
 
@@ -1622,7 +1628,7 @@ function MediaDetailModal({
                 <ExternalVideoPlayer
                   provider={media.provider}
                   embedId={media.embedId}
-                  title={media.alt || media.filename || "External video"}
+                  title={media.alt || media.filename || tp("External video")}
                   thumbnailUrl={media.thumbnailUrl}
                 />
               </div>
@@ -1631,7 +1637,7 @@ function MediaDetailModal({
               // scroll to zoom.
               <ModelViewer
                 src={media.url}
-                alt={media.alt || media.filename || "3D model"}
+                alt={media.alt || media.filename || tp("3D model")}
                 autoRotate
                 cameraControls
               />
@@ -1643,7 +1649,7 @@ function MediaDetailModal({
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <label className="text-xs font-medium text-muted-foreground">
-                    Alt text
+                    {tp("Alt text")}
                   </label>
                   {onGenerateAlt ? (
                     <button
@@ -1657,20 +1663,20 @@ function MediaDetailModal({
                       ) : (
                         <Sparkles className="h-3 w-3" />
                       )}
-                      Write with AI
+                      {tp("Write with AI")}
                     </button>
                   ) : null}
                 </div>
                 <textarea
                   value={media.alt || ""}
                   onChange={(e) => onUpdateAlt(media._id, e.target.value)}
-                  placeholder="Describe this image for screen readers and SEO"
+                  placeholder={tp("Describe this image for screen readers and SEO")}
                   rows={3}
                   className="mt-1 w-full rounded-md border bg-transparent px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-ring"
                 />
                 {!media.alt && (
                   <p className="mt-1 text-[11px] text-muted-foreground">
-                    Alt text helps screen readers and search engines.
+                    {tp("Alt text helps screen readers and search engines.")}
                   </p>
                 )}
               </div>
@@ -1679,18 +1685,18 @@ function MediaDetailModal({
             {onUpdateFit && media.type === "image" ? (
               <div className="space-y-1.5">
                 <p className="text-xs font-medium text-muted-foreground">
-                  Fit on the product page
+                  {tp("Fit on the product page")}
                 </p>
                 <div
                   role="radiogroup"
-                  aria-label="Fit on the product page"
+                  aria-label={tp("Fit on the product page")}
                   className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1"
                 >
                   {(
                     [
-                      { value: "auto", label: "Auto" },
-                      { value: "contain", label: "Fit" },
-                      { value: "cover", label: "Fill" },
+                      { value: "auto", label: tp("Auto") },
+                      { value: "contain", label: tp("Fit") },
+                      { value: "cover", label: tp("Fill") },
                     ] as const
                   ).map((option) => {
                     const selected = (media.fit ?? "auto") === option.value;
@@ -1708,39 +1714,39 @@ function MediaDetailModal({
                             : "text-muted-foreground hover:text-foreground",
                         )}
                       >
-                        {option.label}
+                        {tp(option.label)}
                       </button>
                     );
                   })}
                 </div>
                 <p className="text-[11px] leading-snug text-muted-foreground">
                   {media.fit === "cover"
-                    ? "Fills the frame edge to edge — for lifestyle and model shots."
+                    ? tp("Fills the frame edge to edge — for lifestyle and model shots.")
                     : media.fit === "contain"
-                      ? "Floats inside the frame with padding — for cut-outs on a transparent background."
-                      : "Follows the product page's Image fit setting."}
+                      ? tp("Floats inside the frame with padding — for cut-outs on a transparent background.")
+                      : tp("Follows the product page's Image fit setting.")}
                 </p>
               </div>
             ) : null}
 
             <dl className="space-y-1.5 text-xs">
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Type</dt>
+                <dt className="text-muted-foreground">{tp("Type")}</dt>
                 <dd className="font-medium capitalize">{media.type}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Format</dt>
+                <dt className="text-muted-foreground">{tp("Format")}</dt>
                 <dd className="font-medium uppercase">
                   {media.mimeType.split("/")[1] || "—"}
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Size</dt>
+                <dt className="text-muted-foreground">{tp("Size")}</dt>
                 <dd className="font-medium">{formatBytes(media.size)}</dd>
               </div>
               {(currentNaturalDims || (media.width && media.height)) && (
                 <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Dimensions</dt>
+                  <dt className="text-muted-foreground">{tp("Dimensions")}</dt>
                   <dd className="font-medium">
                     {currentNaturalDims
                       ? `${currentNaturalDims.w} × ${currentNaturalDims.h}`
@@ -1760,7 +1766,7 @@ function MediaDetailModal({
                   onClick={() => onEditWithAi(media)}
                 >
                   <Wand2 className="mr-1.5 h-3.5 w-3.5" />
-                  Edit with AI
+                  {tp("Edit with AI")}
                 </Button>
               )}
               {canSetCover && (
@@ -1772,7 +1778,7 @@ function MediaDetailModal({
                   onClick={() => onSetCover(media._id)}
                 >
                   <Star className="mr-1.5 h-3.5 w-3.5" />
-                  Set as cover
+                  {tp("Set as cover")}
                 </Button>
               )}
               <Button
@@ -1783,7 +1789,7 @@ function MediaDetailModal({
                 onClick={() => onDelete(media._id)}
               >
                 <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-                Delete
+                {tp("Delete")}
               </Button>
             </div>
           </div>

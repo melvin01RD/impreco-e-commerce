@@ -45,6 +45,7 @@ import {
 } from "./product-grid-columns";
 import { NumberInput } from "@/components/ui/number-input";
 import { clampDesktopColumns } from "@/lib/storefront/sections/shelf-columns";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type ProductCategory =
   | string
@@ -126,6 +127,7 @@ export function HomeProductsSectionClient({
   desktopColumns = 4,
   allCategoriesHref = "/categories",
 }: HomeProductsSectionClientProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const safeDesktopColumns = clampDesktopColumns(desktopColumns);
 
@@ -180,6 +182,7 @@ export function HomeProductsSectionClient({
     [allCategories],
   );
 
+  const tabLabel = (tab: string) => (tab === "All Items" ? tp(tab) : tab);
   const [activeTab, setActiveTab] = useState(tabItems[0] || "All Items");
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -300,7 +303,7 @@ export function HomeProductsSectionClient({
           {title ||
             (t.has("home.findFavoriteProducts")
               ? t("home.findFavoriteProducts")
-              : "Find your favorite products.")}
+              : tp("Find your favorite products."))}
         </h2>
 
         <div className="mt-4 flex items-center justify-between gap-3 sm:mt-8 sm:flex-wrap sm:gap-4">
@@ -317,7 +320,7 @@ export function HomeProductsSectionClient({
                   type="button"
                   className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-button border border-border bg-background px-3.5 text-xs font-semibold text-foreground"
                 >
-                  <span className="max-w-36 truncate">{activeTab}</span>
+                  <span className="max-w-36 truncate">{tabLabel(activeTab)}</span>
                   <ChevronDown
                     className={cn(
                       "h-3.5 w-3.5 transition-transform",
@@ -345,7 +348,7 @@ export function HomeProductsSectionClient({
                             : "text-muted-foreground",
                         )}
                       >
-                        <span className="truncate">{tab}</span>
+                        <span className="truncate">{tabLabel(tab)}</span>
                         {isActive && <Check className="h-4 w-4 shrink-0" />}
                       </button>
                     );
@@ -399,7 +402,7 @@ export function HomeProductsSectionClient({
                       : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
                   )}
                 >
-                  {tab}
+                  {tabLabel(tab)}
                 </button>
               );
             })}
@@ -437,7 +440,7 @@ export function HomeProductsSectionClient({
                       )}
                     >
                       <Tags className="h-4 w-4" />
-                      Categories
+                      {tp("Categories")}
                       <ChevronDown className="h-4 w-4" />
                       {selectedCategories.length > 0 && (
                         <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1 text-xs font-semibold text-background">
@@ -448,7 +451,7 @@ export function HomeProductsSectionClient({
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-72 rounded-md p-4">
                     <div className="space-y-3">
-                      <p className="text-sm font-semibold">Categories</p>
+                      <p className="text-sm font-semibold">{tp("Categories")}</p>
                       {allCategories.slice(0, 8).map((category) => {
                         const checked = selectedCategories.includes(category);
                         return (
@@ -486,7 +489,7 @@ export function HomeProductsSectionClient({
                       )}
                     >
                       <Palette className="h-4 w-4" />
-                      Colors
+                      {tp("Colors")}
                       <ChevronDown className="h-4 w-4" />
                       {selectedColors.length > 0 && (
                         <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1 text-xs font-semibold text-background">
@@ -497,7 +500,7 @@ export function HomeProductsSectionClient({
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-72 rounded-md p-4">
                     <div className="space-y-3">
-                      <p className="text-sm font-semibold">Colors</p>
+                      <p className="text-sm font-semibold">{tp("Colors")}</p>
                       {allColors.slice(0, 10).map((color) => {
                         const checked = selectedColors.includes(color);
                         return (
@@ -535,7 +538,7 @@ export function HomeProductsSectionClient({
                       )}
                     >
                       <Ruler className="h-4 w-4" />
-                      Sizes
+                      {tp("Sizes")}
                       <ChevronDown className="h-4 w-4" />
                       {selectedSizes.length > 0 && (
                         <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1 text-xs font-semibold text-background">
@@ -546,7 +549,7 @@ export function HomeProductsSectionClient({
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-72 rounded-md p-4">
                     <div className="space-y-3">
-                      <p className="text-sm font-semibold">Sizes</p>
+                      <p className="text-sm font-semibold">{tp("Sizes")}</p>
                       {allSizes.slice(0, 10).map((size) => {
                         const checked = selectedSizes.includes(size);
                         return (
@@ -584,7 +587,7 @@ export function HomeProductsSectionClient({
                       )}
                     >
                       <DollarSign className="h-4 w-4" />
-                      Price
+                      {tp("Price")}
                       <ChevronDown className="h-4 w-4" />
                       {hasPriceFilter && (
                         <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1 text-xs font-semibold text-background">
@@ -595,7 +598,7 @@ export function HomeProductsSectionClient({
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-80 rounded-md p-4">
                     <div className="space-y-4">
-                      <p className="text-sm font-semibold">Price</p>
+                      <p className="text-sm font-semibold">{tp("Price")}</p>
                       <Slider
                         min={minPriceBound}
                         max={maxPriceBound}
@@ -609,7 +612,7 @@ export function HomeProductsSectionClient({
                       />
                       <div className="grid grid-cols-2 gap-3">
                         <label className="space-y-1 text-xs text-muted-foreground">
-                          Min
+                          {tp("Min")}
                           <NumberInput
                             min={minPriceBound}
                             max={priceRange[1]}
@@ -625,7 +628,7 @@ export function HomeProductsSectionClient({
                           />
                         </label>
                         <label className="space-y-1 text-xs text-muted-foreground">
-                          Max
+                          {tp("Max")}
                           <NumberInput
                             min={priceRange[0]}
                             max={maxPriceBound}
@@ -653,7 +656,7 @@ export function HomeProductsSectionClient({
                     className="text-sm font-medium text-muted-foreground hover:text-foreground"
                     onClick={clearAllFilters}
                   >
-                    Clear
+                    {tp("Clear")}
                   </button>
                 )}
                 <Popover>
@@ -663,7 +666,7 @@ export function HomeProductsSectionClient({
                       className="inline-flex h-10 items-center gap-2 rounded-button border border-border px-4 text-sm font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                     >
                       <SlidersHorizontal className="h-4 w-4" />
-                      {currentSortLabel}
+                      {tp(currentSortLabel)}
                       <ChevronDown className="h-4 w-4" />
                     </button>
                   </PopoverTrigger>
@@ -683,7 +686,7 @@ export function HomeProductsSectionClient({
                                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                             )}
                           >
-                            {option.label}
+                            {tp(option.label)}
                             {isSelected && <Check className="h-4 w-4" />}
                           </button>
                         );
@@ -716,7 +719,7 @@ export function HomeProductsSectionClient({
 
             <div className="flex-1 space-y-6 overflow-y-auto px-4 py-4">
               <FilterCheckGroup
-                title="Categories"
+                title={tp("Categories")}
                 options={allCategories.slice(0, 8)}
                 selected={selectedCategories}
                 onToggle={(value) =>
@@ -729,7 +732,7 @@ export function HomeProductsSectionClient({
               />
 
               <FilterCheckGroup
-                title="Colors"
+                title={tp("Colors")}
                 options={allColors.slice(0, 10)}
                 selected={selectedColors}
                 onToggle={(value) =>
@@ -738,7 +741,7 @@ export function HomeProductsSectionClient({
               />
 
               <FilterCheckGroup
-                title="Sizes"
+                title={tp("Sizes")}
                 options={allSizes.slice(0, 10)}
                 selected={selectedSizes}
                 onToggle={(value) =>
@@ -747,7 +750,7 @@ export function HomeProductsSectionClient({
               />
 
               <div className="space-y-4">
-                <p className="text-sm font-semibold">Price</p>
+                <p className="text-sm font-semibold">{tp("Price")}</p>
                 <Slider
                   min={minPriceBound}
                   max={maxPriceBound}
@@ -761,7 +764,7 @@ export function HomeProductsSectionClient({
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <label className="space-y-1 text-xs text-muted-foreground">
-                    Min
+                    {tp("Min")}
                     <NumberInput
                       min={minPriceBound}
                       max={priceRange[1]}
@@ -777,7 +780,7 @@ export function HomeProductsSectionClient({
                     />
                   </label>
                   <label className="space-y-1 text-xs text-muted-foreground">
-                    Max
+                    {tp("Max")}
                     <NumberInput
                       min={priceRange[0]}
                       max={maxPriceBound}
@@ -796,7 +799,7 @@ export function HomeProductsSectionClient({
               </div>
 
               <div className="space-y-2">
-                <p className="text-sm font-semibold">Sort</p>
+                <p className="text-sm font-semibold">{tp("Sort")}</p>
                 <div className="space-y-1">
                   {sortOptions.map((option) => {
                     const isSelected = option.value === sortBy;
@@ -812,7 +815,7 @@ export function HomeProductsSectionClient({
                             : "text-muted-foreground",
                         )}
                       >
-                        {option.label}
+                        {tp(option.label)}
                         {isSelected && <Check className="h-4 w-4" />}
                       </button>
                     );
@@ -829,14 +832,14 @@ export function HomeProductsSectionClient({
                 onClick={clearAllFilters}
                 disabled={!hasAnyFilterApplied}
               >
-                Clear
+                {tp("Clear")}
               </Button>
               <Button
                 type="button"
                 className="h-11 flex-1"
                 onClick={() => setIsFilterSheetOpen(false)}
               >
-                {`Show ${filteredProducts.length}`}
+                {tp("Show {count}", { count: filteredProducts.length })}
               </Button>
             </div>
           </SheetContent>

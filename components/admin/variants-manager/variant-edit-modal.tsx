@@ -31,6 +31,7 @@ import {
   type ProductVariant,
 } from "@/components/admin/variants-manager/helpers";
 import { AppImage } from "@/components/ui/app-image";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export function ImageSelectorModal({
   open,
@@ -49,17 +50,18 @@ export function ImageSelectorModal({
   isBulk?: boolean;
   bulkCount?: number;
 }) {
+  const tp = useOfficePhrase();
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="gap-6 sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl">
             {isBulk
-              ? `Select image for ${bulkCount} variant${bulkCount !== 1 ? "s" : ""}`
-              : "Select variant image"}
+              ? tp("Select image for {bulkCount} variant{s}", { bulkCount, s: bulkCount !== 1 ? "s" : "" })
+              : tp("Select variant image")}
           </DialogTitle>
           <DialogDescription>
-            Pick an image from the product media gallery.
+            {tp("Pick an image from the product media gallery.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -80,7 +82,7 @@ export function ImageSelectorModal({
                     : "border-border"
                 )}
               >
-                None
+                {tp("None")}
               </button>
               {mediaItems.map((m) => (
                 <button
@@ -112,8 +114,7 @@ export function ImageSelectorModal({
           {/* Empty state */}
           {mediaItems.length === 0 && (
             <p className="text-center text-sm text-muted-foreground py-4">
-              No product media available. Upload images in the Media section
-              first.
+              {tp("No product media available. Upload images in the Media section first.")}
             </p>
           )}
         </div>
@@ -151,6 +152,7 @@ export function VariantEditModal({
    */
   preordersOff?: boolean;
 }) {
+  const tp = useOfficePhrase();
   const { currency } = useCurrency();
   const currencySymbol = currency?.symbol || currency?.code || "USD";
   const [createVariant, setCreateVariant] = useState(true);
@@ -318,10 +320,10 @@ export function VariantEditModal({
       <DialogContent className="max-h-[90vh] gap-0 overflow-y-auto p-0 sm:max-w-[620px]">
         <DialogHeader className="border-b px-4 py-4">
           <DialogTitle className="text-base">
-            Edit {variant?.name || "variant"}
+            {tp("Edit")} {variant?.name || "variant"}
           </DialogTitle>
           <DialogDescription className="sr-only">
-            Edit this variant price, compare-at price, cost, SKU, and barcode.
+            {tp("Edit this variant price, compare-at price, cost, SKU, and barcode.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -334,7 +336,7 @@ export function VariantEditModal({
                 onChange={(event) => setCreateVariant(event.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 accent-foreground"
               />
-              Create this variant
+              {tp("Create this variant")}
             </Label>
           </div>
 
@@ -342,7 +344,7 @@ export function VariantEditModal({
             <div className="grid gap-3 md:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="variant-price" className="text-sm font-normal">
-                  Price
+                  {tp("Price")}
                 </Label>
                 <CurrencyInput
                   id="variant-price"
@@ -360,7 +362,7 @@ export function VariantEditModal({
                   htmlFor="variant-compare-price"
                   className="text-sm font-normal"
                 >
-                  Compare-at price
+                  {tp("Compare-at price")}
                 </Label>
                 <CurrencyInput
                   id="variant-compare-price"
@@ -376,27 +378,27 @@ export function VariantEditModal({
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-sm font-normal">Barcode standard</Label>
+                <Label className="text-sm font-normal">{tp("Barcode standard")}</Label>
                 <Select value={barcodeFormat} onValueChange={(value) => setBarcodeFormat(value as typeof barcodeFormat)}>
                   <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="auto">Auto-detect</SelectItem>
-                    <SelectItem value="ean13">EAN-13 / GTIN-13</SelectItem>
-                    <SelectItem value="upca">UPC-A / GTIN-12</SelectItem>
-                    <SelectItem value="gtin14">GTIN-14</SelectItem>
-                    <SelectItem value="code128">Code 128 (internal)</SelectItem>
+                    <SelectItem value="auto">{tp("Auto-detect")}</SelectItem>
+                    <SelectItem value="ean13">{tp("EAN-13 / GTIN-13")}</SelectItem>
+                    <SelectItem value="upca">{tp("UPC-A / GTIN-12")}</SelectItem>
+                    <SelectItem value="gtin14">{tp("GTIN-14")}</SelectItem>
+                    <SelectItem value="code128">{tp("Code 128 (internal)")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-sm font-normal">Identifier source</Label>
+                <Label className="text-sm font-normal">{tp("Identifier source")}</Label>
                 <Select value={barcodeSource} onValueChange={(value) => setBarcodeSource(value as typeof barcodeSource)}>
                   <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="unspecified">Not specified</SelectItem>
-                    <SelectItem value="manufacturer">Manufacturer assigned</SelectItem>
-                    <SelectItem value="gs1">GS1 issued</SelectItem>
-                    <SelectItem value="internal">Internal store code</SelectItem>
+                    <SelectItem value="unspecified">{tp("Not specified")}</SelectItem>
+                    <SelectItem value="manufacturer">{tp("Manufacturer assigned")}</SelectItem>
+                    <SelectItem value="gs1">{tp("GS1 issued")}</SelectItem>
+                    <SelectItem value="internal">{tp("Internal store code")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -404,7 +406,7 @@ export function VariantEditModal({
 
             <div className="flex flex-wrap gap-2">
               <div className="flex h-8 items-center gap-2 rounded-md border px-3 text-sm">
-                <span>Cost</span>
+                <span>{tp("Cost")}</span>
                 <span className="text-muted-foreground">{currencySymbol}</span>
                 <input
                   type="number"
@@ -417,7 +419,7 @@ export function VariantEditModal({
                 />
               </div>
               <div className="flex h-8 items-center gap-2 rounded-md border px-3 text-sm">
-                <span>Profit</span>
+                <span>{tp("Profit")}</span>
                 <span className="text-muted-foreground">
                   {profit === null
                     ? "--"
@@ -425,7 +427,7 @@ export function VariantEditModal({
                 </span>
               </div>
               <div className="flex h-8 items-center gap-2 rounded-md border px-3 text-sm">
-                <span>Margin</span>
+                <span>{tp("Margin")}</span>
                 <span className="text-muted-foreground">
                   {margin === null ? "--" : `${margin.toFixed(1)}%`}
                 </span>
@@ -435,7 +437,7 @@ export function VariantEditModal({
 
           <div className="space-y-4 border-b px-4 py-4">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold">Inventory</h3>
+              <h3 className="text-sm font-semibold">{tp("Inventory")}</h3>
               <Button
                 type="button"
                 variant="outline"
@@ -445,13 +447,13 @@ export function VariantEditModal({
                 className="h-8 gap-2"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                Auto-generate
+                {tp("Auto-generate")}
               </Button>
             </div>
             <div className="grid gap-3 md:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="variant-sku" className="text-sm font-normal">
-                  SKU (Stock Keeping Unit)
+                  {tp("SKU (Stock Keeping Unit)")}
                 </Label>
                 <Input
                   id="variant-sku"
@@ -465,7 +467,7 @@ export function VariantEditModal({
                   htmlFor="variant-barcode"
                   className="text-sm font-normal"
                 >
-                  Barcode (ISBN, UPC, GTIN, etc.)
+                  {tp("Barcode (ISBN, UPC, GTIN, etc.)")}
                 </Label>
                 <Input
                   id="variant-barcode"
@@ -479,7 +481,7 @@ export function VariantEditModal({
 
           <div className="space-y-4 border-b px-4 py-4">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold">Shipping</h3>
+              <h3 className="text-sm font-semibold">{tp("Shipping")}</h3>
               <Label className="flex items-center gap-2 text-sm font-normal">
                 <input
                   type="checkbox"
@@ -487,12 +489,12 @@ export function VariantEditModal({
                   onChange={(event) => setRequiresShipping(event.target.checked)}
                   className="h-4 w-4 rounded border-gray-300 accent-foreground"
                 />
-                Requires shipping
+                {tp("Requires shipping")}
               </Label>
             </div>
             {requiresShipping && (
               <div className="flex items-center justify-between gap-3">
-                <Label className="text-sm font-normal">Returns</Label>
+                <Label className="text-sm font-normal">{tp("Returns")}</Label>
                 <Select
                   value={finalSaleChoice}
                   onValueChange={(value) =>
@@ -503,9 +505,9 @@ export function VariantEditModal({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="product">Same as product</SelectItem>
-                    <SelectItem value="yes">Final sale</SelectItem>
-                    <SelectItem value="no">Returnable</SelectItem>
+                    <SelectItem value="product">{tp("Same as product")}</SelectItem>
+                    <SelectItem value="yes">{tp("Final sale")}</SelectItem>
+                    <SelectItem value="no">{tp("Returnable")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -514,7 +516,7 @@ export function VariantEditModal({
               <div className="grid gap-3 md:grid-cols-[1fr_140px]">
                 <div className="space-y-1.5">
                   <Label htmlFor="variant-weight" className="text-sm font-normal">
-                    Weight override
+                    {tp("Weight override")}
                   </Label>
                   <Input
                     id="variant-weight"
@@ -524,11 +526,11 @@ export function VariantEditModal({
                     value={weight}
                     onChange={(event) => setWeight(event.target.value)}
                     className="h-9"
-                    placeholder="Use product weight"
+                    placeholder={tp("Use product weight")}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-sm font-normal">Unit</Label>
+                  <Label className="text-sm font-normal">{tp("Unit")}</Label>
                   <Select
                     value={weightUnit}
                     onValueChange={(value) =>
@@ -555,7 +557,7 @@ export function VariantEditModal({
               <div className="flex items-center justify-between gap-3">
                 <h3 className="flex items-center gap-2 text-sm font-semibold">
                   <CalendarClock className="h-4 w-4" />
-                  Pre-order
+                  {tp("Pre-order")}
                 </h3>
                 <Label className="flex items-center gap-2 text-sm font-normal">
                   <input
@@ -565,7 +567,7 @@ export function VariantEditModal({
                     onChange={(event) => setPreorderEnabled(event.target.checked)}
                     className="h-4 w-4 rounded border-gray-300 accent-foreground"
                   />
-                  Enable
+                  {tp("Enable")}
                 </Label>
               </div>
 
@@ -580,7 +582,7 @@ export function VariantEditModal({
                   <div className="grid gap-3 md:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label htmlFor="variant-preorder-release" className="text-sm font-normal">
-                        Expected ship date
+                        {tp("Expected ship date")}
                       </Label>
                       <Input
                         id="variant-preorder-release"
@@ -594,7 +596,7 @@ export function VariantEditModal({
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="variant-preorder-limit" className="text-sm font-normal">
-                        Pre-order limit
+                        {tp("Pre-order limit")}
                       </Label>
                       <Input
                         id="variant-preorder-limit"
@@ -609,7 +611,7 @@ export function VariantEditModal({
 
                   <div className="grid gap-3 md:grid-cols-3">
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-normal">Payment</Label>
+                      <Label className="text-sm font-normal">{tp("Payment")}</Label>
                       <Select
                         value={preorderPaymentMode}
                         onValueChange={(value) =>
@@ -622,14 +624,14 @@ export function VariantEditModal({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="full">Full payment</SelectItem>
-                          <SelectItem value="deposit">Deposit</SelectItem>
-                          <SelectItem value="pay_later">Pay later</SelectItem>
+                          <SelectItem value="full">{tp("Full payment")}</SelectItem>
+                          <SelectItem value="deposit">{tp("Deposit")}</SelectItem>
+                          <SelectItem value="pay_later">{tp("Pay later")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-sm font-normal">Deposit type</Label>
+                      <Label className="text-sm font-normal">{tp("Deposit type")}</Label>
                       <Select
                         value={preorderDepositType}
                         onValueChange={(value) =>
@@ -641,14 +643,14 @@ export function VariantEditModal({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="percentage">Percentage</SelectItem>
-                          <SelectItem value="fixed">Fixed</SelectItem>
+                          <SelectItem value="percentage">{tp("Percentage")}</SelectItem>
+                          <SelectItem value="fixed">{tp("Fixed")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="variant-preorder-deposit" className="text-sm font-normal">
-                        Deposit value
+                        {tp("Deposit value")}
                       </Label>
                       <Input
                         id="variant-preorder-deposit"
@@ -668,7 +670,7 @@ export function VariantEditModal({
                   <div className="grid gap-3 md:grid-cols-2">
                     <div className="space-y-1.5">
                       <Label htmlFor="variant-supplier-eta" className="text-sm font-normal">
-                        Supplier ETA
+                        {tp("Supplier ETA")}
                       </Label>
                       <Input
                         id="variant-supplier-eta"
@@ -682,21 +684,21 @@ export function VariantEditModal({
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="variant-batch-name" className="text-sm font-normal">
-                        Batch
+                        {tp("Batch")}
                       </Label>
                       <Input
                         id="variant-batch-name"
                         value={preorderBatchName}
                         onChange={(event) => setPreorderBatchName(event.target.value)}
                         className="h-9"
-                        placeholder="Spring drop"
+                        placeholder={tp("Spring drop")}
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1.5">
                     <Label htmlFor="variant-preorder-message" className="text-sm font-normal">
-                      Storefront message
+                      {tp("Storefront message")}
                     </Label>
                     <Input
                       id="variant-preorder-message"
@@ -711,16 +713,16 @@ export function VariantEditModal({
           )}
 
           <div className="border-b px-4 py-4 text-sm text-muted-foreground">
-            Save the product to edit more variant details.
+            {tp("Save the product to edit more variant details.")}
           </div>
         </div>
 
         <DialogFooter className="bg-muted/30 px-4 py-3">
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
-            Cancel
+            {tp("Cancel")}
           </Button>
           <Button type="button" size="sm" onClick={handleDone}>
-            Done
+            {tp("Done")}
           </Button>
         </DialogFooter>
       </DialogContent>

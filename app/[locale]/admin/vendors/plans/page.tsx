@@ -14,6 +14,7 @@ import {
 } from "@/config/permissions.config";
 import { getExternalVendorFilter } from "@/lib/vendors/multi-vendor";
 import { DEFAULT_VENDOR_COMMISSION_RATE } from "@/lib/orders/order-settings";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -28,6 +29,7 @@ function countsById(rows: CountRow[]): Map<string, number> {
 export default async function AdminVendorPlansPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tp = officePhraseFor(locale);
 
   await requireAdminPageAccess(locale);
 
@@ -43,9 +45,9 @@ export default async function AdminVendorPlansPage({ params }: PageProps) {
         <Card className="w-full max-w-md text-center">
           <CardContent className="space-y-2 py-10">
             <Layers className="mx-auto h-8 w-8 text-muted-foreground" />
-            <h2 className="text-lg font-semibold">Subscription plans are off</h2>
+            <h2 className="text-lg font-semibold">{tp("Subscription plans are off")}</h2>
             <p className="text-sm text-muted-foreground">
-              Enable subscription plans in Vendor Configuration to manage plans.
+              {tp("Enable subscription plans in Vendor Configuration to manage plans.")}
             </p>
           </CardContent>
         </Card>

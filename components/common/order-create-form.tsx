@@ -51,6 +51,8 @@ import {
 } from "@/lib/intl/country-availability";
 import { cn } from "@/lib/utils";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 type ProductVariant = {
   _id?: string;
@@ -154,7 +156,7 @@ function missingAddressMessage(
   ];
   const missing = checks.filter(([, isMissing]) => isMissing).map(([part]) => part);
   if (missing.length === 0) return null;
-  const parts = new Intl.ListFormat("en", { type: "conjunction" }).format(missing);
+  const parts = new Intl.ListFormat(readerLocale() ?? "en", { type: "conjunction" }).format(missing);
   return `Add the ${parts} to the shipping address`;
 }
 
@@ -303,6 +305,7 @@ export function OrderCreateForm({
   variant,
   postalCodeRequired,
 }: OrderCreateFormProps) {
+  const tp = useStorePhrase();
   const router = useRouter();
   const { formatPrice, currency } = useCurrency();
   const { countryAvailability, shippingOriginCountry } = useAppSettings();
@@ -398,12 +401,12 @@ export function OrderCreateForm({
       const data = await response.json();
       if (requestId !== productRequestRef.current) return;
       if (!response.ok || data.success === false) {
-        throw new Error(readApiMessage(data));
+        throw new Error(tp(readApiMessage(data)));
       }
       setProducts(data.data?.data || []);
     } catch (error) {
       if (requestId !== productRequestRef.current) return;
-      toast.error(error instanceof Error ? error.message : "Products could not be loaded");
+      toast.error(error instanceof Error ? error.message : tp("Products could not be loaded"));
     } finally {
       if (requestId === productRequestRef.current) setIsLoadingProducts(false);
     }
@@ -423,7 +426,7 @@ export function OrderCreateForm({
       const data = await response.json();
       if (requestId !== customerRequestRef.current) return;
       if (!response.ok || data.success === false) {
-        throw new Error(readApiMessage(data));
+        throw new Error(tp(readApiMessage(data)));
       }
 
       const customerProfiles: unknown[] = Array.isArray(data.data?.data)
@@ -437,7 +440,7 @@ export function OrderCreateForm({
       setCustomers(nextCustomers);
     } catch (error) {
       if (requestId !== customerRequestRef.current) return;
-      toast.error(error instanceof Error ? error.message : "Customers could not be loaded");
+      toast.error(error instanceof Error ? error.message : tp("Customers could not be loaded"));
     } finally {
       if (requestId === customerRequestRef.current) setIsLoadingCustomers(false);
     }
@@ -544,11 +547,11 @@ export function OrderCreateForm({
     };
 
     if (!fullName) {
-      toast.error("First name or last name is required");
+      toast.error(tp("First name or last name is required"));
       return;
     }
     if (!email) {
-      toast.error("Email is required");
+      toast.error(tp("Email is required"));
       return;
     }
     const addressProblem = missingAddressMessage(
@@ -583,7 +586,7 @@ export function OrderCreateForm({
 
       const data = await response.json().catch(() => null);
       if (!response.ok || data?.success === false) {
-        throw new Error(readApiMessage(data));
+        throw new Error(tp(readApiMessage(data)));
       }
 
       const createdCustomer = mapCustomerProfileToCustomer(data?.data?.profile) || {
@@ -593,7 +596,7 @@ export function OrderCreateForm({
         phone,
       };
       if (!createdCustomer.id) {
-        throw new Error("Customer created but could not be selected");
+        throw new Error(tp("Customer created but could not be selected"));
       }
 
       setCustomers((current) => [
@@ -603,10 +606,10 @@ export function OrderCreateForm({
       handleSelectCustomer(createdCustomer);
       setCreateCustomerForm(emptyCreateCustomerForm(defaultCountry));
       setCreateCustomerDialogOpen(false);
-      toast.success("Customer created successfully");
+      toast.success(tp("Customer created successfully"));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Customer could not be created",
+        error instanceof Error ? error.message : tp("Customer could not be created"),
       );
     } finally {
       setIsCreatingCustomer(false);
@@ -655,11 +658,11 @@ export function OrderCreateForm({
 
   const saveOrder = async (markAsPaid: boolean) => {
     if (!selectedCustomer) {
-      toast.error("Select a customer before creating the order");
+      toast.error(tp("Select a customer before creating the order"));
       return;
     }
     if (lines.length === 0) {
-      toast.error("Add at least one product");
+      toast.error(tp("Add at least one product"));
       return;
     }
     const addressProblem = missingAddressMessage(shippingAddress, postalCodeRequired);
@@ -695,13 +698,13 @@ export function OrderCreateForm({
       });
       const data = await response.json().catch(() => null);
       if (!response.ok || data?.success === false) {
-        throw new Error(readApiMessage(data));
+        throw new Error(tp(readApiMessage(data)));
       }
-      toast.success(markAsPaid ? "Order marked as paid" : "Draft order saved");
+      toast.success(markAsPaid ? tp("Order marked as paid") : tp("Draft order saved"));
       router.push(`${ordersPath}/${data.data?._id}`);
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Order could not be created");
+      toast.error(error instanceof Error ? error.message : tp("Order could not be created"));
     } finally {
       setIsSaving(false);
     }
@@ -716,12 +719,12 @@ export function OrderCreateForm({
       className="space-y-6 -mx-2 md:mx-0"
     >
       <AdminFormStickyHeader
-        title="Create order"
-        description={hasDraftChanges ? "Unsaved draft order" : "New draft order"}
+        title={tp("Create order")}
+        description={hasDraftChanges ? tp("Unsaved draft order") : tp("New draft order")}
         flushWithAdminShell
         status={
           <Badge variant="outline" className="shrink-0">
-            Draft
+            {tp("Draft")}
           </Badge>
         }
         actions={
@@ -732,7 +735,7 @@ export function OrderCreateForm({
               disabled={isSaving || !hasDraftChanges}
             >
               {isSaving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
-              Save
+              {tp("Save")}
             </Button>
             <Button
               type="button"
@@ -743,7 +746,7 @@ export function OrderCreateForm({
               className="shrink-0"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back
+              {tp("Back")}
             </Button>
           </>
         }
@@ -753,7 +756,7 @@ export function OrderCreateForm({
         <div className="space-y-4 lg:col-span-2">
           <Card className="gap-2">
             <CardHeader>
-              <CardTitle className="text-sm">Products</CardTitle>
+              <CardTitle className="text-sm">{tp("Products")}</CardTitle>
               <CardAction className="flex items-center gap-2">
                 <Button
                   type="button"
@@ -762,11 +765,11 @@ export function OrderCreateForm({
                   onClick={() => setProductDialogOpen(true)}
                 >
                   <Plus className="h-4 w-4" />
-                  Add product
+                  {tp("Add product")}
                 </Button>
                 <Button type="button" variant="outline" size="sm" disabled>
                   <Plus className="h-4 w-4" />
-                  Add custom item
+                  {tp("Add custom item")}
                 </Button>
               </CardAction>
             </CardHeader>
@@ -811,14 +814,14 @@ export function OrderCreateForm({
                       onValueChange={(next) => {
                         if (next !== undefined) updateLineQuantity(line.key, next);
                       }}
-                      aria-label={`Quantity for ${line.productName}`}
+                      aria-label={tp("Quantity for {productName}", { productName: line.productName })}
                     />
                     <div className="text-right text-sm">
                       <div className="font-medium">
                         {formatPrice(line.price * line.quantity)}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {formatPrice(line.price)} each
+                        {formatPrice(line.price)} {tp("each")}
                       </div>
                     </div>
                     <Button
@@ -826,7 +829,7 @@ export function OrderCreateForm({
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => removeLine(line.key)}
-                      aria-label={`Remove ${line.productName}`}
+                      aria-label={tp("Remove {productName}", { productName: line.productName })}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -834,7 +837,7 @@ export function OrderCreateForm({
                 ))
               ) : (
                 <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
-                  No products added yet.
+                  {tp("No products added yet.")}
                 </div>
               )}
             </CardContent>
@@ -842,33 +845,33 @@ export function OrderCreateForm({
 
           <Card className="gap-2">
             <CardHeader>
-              <CardTitle className="text-sm">Payment</CardTitle>
+              <CardTitle className="text-sm">{tp("Payment")}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="rounded-md border">
-                <PaymentRow label="Subtotal" detail={`${lines.length} item${lines.length === 1 ? "" : "s"}`} value={formatPrice(subtotal)} />
-                <PaymentInputRow label="Add discount" value={discount} onChange={setDiscount} prefix={currency.symbol} />
-                <PaymentInputRow label="Add shipping or delivery" value={shippingCost} onChange={setShippingCost} prefix={currency.symbol} />
-                <PaymentInputRow label="Estimated tax" value={taxRate} onChange={setTaxRate} suffix="% VAT" />
-                <PaymentRow label="Total" value={formatPrice(total)} strong />
+                <PaymentRow label={tp("Subtotal")} detail={tp("{count} item{s}", { count: lines.length, s: lines.length === 1 ? "" : "s" })} value={formatPrice(subtotal)} />
+                <PaymentInputRow label={tp("Add discount")} value={discount} onChange={setDiscount} prefix={currency.symbol} />
+                <PaymentInputRow label={tp("Add shipping or delivery")} value={shippingCost} onChange={setShippingCost} prefix={currency.symbol} />
+                <PaymentInputRow label={tp("Estimated tax")} value={taxRate} onChange={setTaxRate} suffix={tp("% VAT")} />
+                <PaymentRow label={tp("Total")} value={formatPrice(total)} strong />
                 <div className="flex items-center gap-2 border-t px-4 py-3 text-sm">
                   <Checkbox
                     checked={paymentDueLater}
                     onCheckedChange={setPaymentDueLater}
                   />
-                  <span>Payment due later</span>
+                  <span>{tp("Payment due later")}</span>
                 </div>
               </div>
             </CardContent>
             <div className="flex flex-col gap-3 px-6 pt-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-muted-foreground">
                 {lines.length > 0
-                  ? "Send an invoice or mark this manual order as paid."
-                  : "Add a product to calculate total and view payment options."}
+                  ? tp("Send an invoice or mark this manual order as paid.")
+                  : tp("Add a product to calculate total and view payment options.")}
               </p>
               <div className="flex items-center gap-2">
                 <Button type="button" variant="outline" size="sm" disabled={lines.length === 0}>
-                  Send invoice
+                  {tp("Send invoice")}
                 </Button>
                 <Button
                   type="button"
@@ -876,7 +879,7 @@ export function OrderCreateForm({
                   onClick={() => void saveOrder(!paymentDueLater)}
                   disabled={isSaving || lines.length === 0}
                 >
-                  {paymentDueLater ? "Save order" : "Mark as paid"}
+                  {paymentDueLater ? tp("Save order") : tp("Mark as paid")}
                 </Button>
               </div>
             </div>
@@ -884,16 +887,16 @@ export function OrderCreateForm({
         </div>
 
         <div className="space-y-4">
-          <SideCard title="Notes" actionIcon={<Edit3 className="h-4 w-4" />}>
+          <SideCard title={tp("Notes")} actionIcon={<Edit3 className="h-4 w-4" />}>
             <Textarea
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
-              placeholder="No notes"
+              placeholder={tp("No notes")}
               className="min-h-12 resize-none border-0 px-0 shadow-none focus-visible:ring-0"
             />
           </SideCard>
 
-          <SideCard title="Customer">
+          <SideCard title={tp("Customer")}>
             <div className="relative">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -905,7 +908,7 @@ export function OrderCreateForm({
                     setCustomerMenuOpen(true);
                     setSelectedCustomer(null);
                   }}
-                  placeholder="Search or create a customer"
+                  placeholder={tp("Search or create a customer")}
                   className="pl-9"
                 />
               </div>
@@ -918,13 +921,13 @@ export function OrderCreateForm({
                     className="flex w-full items-center gap-2 bg-muted px-3 py-2 text-left text-sm hover:bg-accent"
                   >
                     <Plus className="h-4 w-4" />
-                    Create a new customer
+                    {tp("Create a new customer")}
                   </button>
                   <div className="max-h-64 overflow-auto py-1">
                     {isLoadingCustomers ? (
                       <div className="flex items-center gap-2 px-3 py-3 text-sm text-muted-foreground">
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Loading customers
+                        {tp("Loading customers")}
                       </div>
                     ) : customers.length > 0 ? (
                       customers.map((customer) => (
@@ -943,7 +946,7 @@ export function OrderCreateForm({
                       ))
                     ) : (
                       <div className="px-3 py-3 text-sm text-muted-foreground">
-                        No customers found
+                        {tp("No customers found")}
                       </div>
                     )}
                   </div>
@@ -959,34 +962,34 @@ export function OrderCreateForm({
           </SideCard>
 
           {selectedCustomer ? (
-            <SideCard title="Shipping address">
+            <SideCard title={tp("Shipping address")}>
               <div className="grid grid-cols-2 gap-2">
-                <Input placeholder="First name" value={shippingAddress.firstName} onChange={(event) => updateAddress("firstName", event.target.value)} />
-                <Input placeholder="Last name" value={shippingAddress.lastName} onChange={(event) => updateAddress("lastName", event.target.value)} />
+                <Input placeholder={tp("First name")} value={shippingAddress.firstName} onChange={(event) => updateAddress("firstName", event.target.value)} />
+                <Input placeholder={tp("Last name")} value={shippingAddress.lastName} onChange={(event) => updateAddress("lastName", event.target.value)} />
               </div>
-              <Input placeholder="Street address" value={shippingAddress.street} onChange={(event) => updateAddress("street", event.target.value)} />
-              <Input placeholder="Apartment, suite, etc." value={shippingAddress.apartment} onChange={(event) => updateAddress("apartment", event.target.value)} />
+              <Input placeholder={tp("Street address")} value={shippingAddress.street} onChange={(event) => updateAddress("street", event.target.value)} />
+              <Input placeholder={tp("Apartment, suite, etc.")} value={shippingAddress.apartment} onChange={(event) => updateAddress("apartment", event.target.value)} />
               <div className="grid grid-cols-2 gap-2">
-                <Input placeholder="City" value={shippingAddress.city} onChange={(event) => updateAddress("city", event.target.value)} />
-                <Input placeholder="State" value={shippingAddress.state} onChange={(event) => updateAddress("state", event.target.value)} />
+                <Input placeholder={tp("City")} value={shippingAddress.city} onChange={(event) => updateAddress("city", event.target.value)} />
+                <Input placeholder={tp("State")} value={shippingAddress.state} onChange={(event) => updateAddress("state", event.target.value)} />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <Input placeholder="Postal code" value={shippingAddress.postalCode} onChange={(event) => updateAddress("postalCode", event.target.value)} />
+                <Input placeholder={tp("Postal code")} value={shippingAddress.postalCode} onChange={(event) => updateAddress("postalCode", event.target.value)} />
                 <CountrySelect
                   value={shippingAddress.country}
                   onChange={(country) => updateAddress("country", country)}
-                  placeholder="Select country"
+                  placeholder={tp("Select country")}
                 />
               </div>
-              <Input placeholder="Phone" value={shippingAddress.phone} onChange={(event) => updateAddress("phone", event.target.value)} />
+              <Input placeholder={tp("Phone")} value={shippingAddress.phone} onChange={(event) => updateAddress("phone", event.target.value)} />
             </SideCard>
           ) : null}
 
-          <SideCard title="Tags" actionIcon={<Edit3 className="h-4 w-4" />}>
+          <SideCard title={tp("Tags")} actionIcon={<Edit3 className="h-4 w-4" />}>
             <Input
               value={tags}
               onChange={(event) => setTags(event.target.value)}
-              placeholder="vip, wholesale"
+              placeholder={tp("vip, wholesale")}
             />
           </SideCard>
         </div>
@@ -995,7 +998,7 @@ export function OrderCreateForm({
       <Dialog open={productDialogOpen} onOpenChange={setProductDialogOpen}>
         <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-2xl">
           <DialogHeader className="border-b px-4 py-4">
-            <DialogTitle className="text-base">Select products</DialogTitle>
+            <DialogTitle className="text-base">{tp("Select products")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 border-b p-4">
             <div className="grid gap-2 sm:grid-cols-[1fr_190px]">
@@ -1005,34 +1008,34 @@ export function OrderCreateForm({
                   autoFocus
                   value={productSearch}
                   onChange={(event) => setProductSearch(event.target.value)}
-                  placeholder="Search products"
+                  placeholder={tp("Search products")}
                   className="pl-9"
                 />
               </div>
               <Select value="all" disabled>
                 <SelectTrigger className="w-full">
-                  <SelectValue>Search by All</SelectValue>
+                  <SelectValue>{tp("Search by All")}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Search by All</SelectItem>
+                  <SelectItem value="all">{tp("Search by All")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <Button type="button" variant="outline" size="sm" disabled>
-              Add filter
+              {tp("Add filter")}
               <Plus className="h-4 w-4" />
             </Button>
           </div>
           <div className="grid grid-cols-[1fr_120px_120px] border-b px-4 py-2 text-xs text-muted-foreground">
-            <span>Product</span>
-            <span className="text-right">Available</span>
-            <span className="text-right">Price</span>
+            <span>{tp("Product")}</span>
+            <span className="text-right">{tp("Available")}</span>
+            <span className="text-right">{tp("Price")}</span>
           </div>
           <div className="h-[390px] overflow-auto">
             {isLoadingProducts ? (
               <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Loading products
+                {tp("Loading products")}
               </div>
             ) : productOptions.length > 0 ? (
               productOptions.map((option) => {
@@ -1094,7 +1097,7 @@ export function OrderCreateForm({
               })
             ) : (
               <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                No products found
+                {tp("No products found")}
               </div>
             )}
           </div>
@@ -1107,14 +1110,14 @@ export function OrderCreateForm({
               variant="outline"
               onClick={() => setProductDialogOpen(false)}
             >
-              Cancel
+              {tp("Cancel")}
             </Button>
             <Button
               type="button"
               onClick={handleAddSelectedProducts}
               disabled={selectedProductKeys.length === 0}
             >
-              Add
+              {tp("Add")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1132,38 +1135,38 @@ export function OrderCreateForm({
       >
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="text-base">New customer</DialogTitle>
+            <DialogTitle className="text-base">{tp("New customer")}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="new-customer-first-name">First name</Label>
+                  <Label htmlFor="new-customer-first-name">{tp("First name")}</Label>
                   <Input
                     id="new-customer-first-name"
                     value={createCustomerForm.firstName}
                     onChange={(event) =>
                       setCreateCustomerField("firstName", event.target.value)
                     }
-                    placeholder="First name"
+                    placeholder={tp("First name")}
                     disabled={isCreatingCustomer}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="new-customer-last-name">Last name</Label>
+                  <Label htmlFor="new-customer-last-name">{tp("Last name")}</Label>
                   <Input
                     id="new-customer-last-name"
                     value={createCustomerForm.lastName}
                     onChange={(event) =>
                       setCreateCustomerField("lastName", event.target.value)
                     }
-                    placeholder="Last name"
+                    placeholder={tp("Last name")}
                     disabled={isCreatingCustomer}
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="new-customer-email">Email</Label>
+                <Label htmlFor="new-customer-email">{tp("Email")}</Label>
                 <Input
                   id="new-customer-email"
                   type="email"
@@ -1176,7 +1179,7 @@ export function OrderCreateForm({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="new-customer-phone">Phone number</Label>
+                <Label htmlFor="new-customer-phone">{tp("Phone number")}</Label>
                 <Input
                   id="new-customer-phone"
                   value={createCustomerForm.phone}
@@ -1188,26 +1191,26 @@ export function OrderCreateForm({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="new-customer-shipping-street">Shipping street</Label>
+                <Label htmlFor="new-customer-shipping-street">{tp("Shipping street")}</Label>
                 <Input
                   id="new-customer-shipping-street"
                   value={createCustomerForm.shippingStreet}
                   onChange={(event) =>
                     setCreateCustomerField("shippingStreet", event.target.value)
                   }
-                  placeholder="House, road, area"
+                  placeholder={tp("House, road, area")}
                   disabled={isCreatingCustomer}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="new-customer-shipping-apartment">Apartment, suite, etc.</Label>
+                <Label htmlFor="new-customer-shipping-apartment">{tp("Apartment, suite, etc.")}</Label>
                 <Input
                   id="new-customer-shipping-apartment"
                   value={createCustomerForm.shippingApartment}
                   onChange={(event) =>
                     setCreateCustomerField("shippingApartment", event.target.value)
                   }
-                  placeholder="Optional"
+                  placeholder={tp("Optional")}
                   disabled={isCreatingCustomer}
                 />
               </div>
@@ -1215,59 +1218,59 @@ export function OrderCreateForm({
             <div className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="new-customer-shipping-city">Shipping city</Label>
+                  <Label htmlFor="new-customer-shipping-city">{tp("Shipping city")}</Label>
                   <Input
                     id="new-customer-shipping-city"
                     value={createCustomerForm.shippingCity}
                     onChange={(event) =>
                       setCreateCustomerField("shippingCity", event.target.value)
                     }
-                    placeholder="City"
+                    placeholder={tp("City")}
                     disabled={isCreatingCustomer}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="new-customer-shipping-state">Shipping state</Label>
+                  <Label htmlFor="new-customer-shipping-state">{tp("Shipping state")}</Label>
                   <Input
                     id="new-customer-shipping-state"
                     value={createCustomerForm.shippingState}
                     onChange={(event) =>
                       setCreateCustomerField("shippingState", event.target.value)
                     }
-                    placeholder="State"
+                    placeholder={tp("State")}
                     disabled={isCreatingCustomer}
                   />
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="new-customer-shipping-postal">Postal code</Label>
+                  <Label htmlFor="new-customer-shipping-postal">{tp("Postal code")}</Label>
                   <Input
                     id="new-customer-shipping-postal"
                     value={createCustomerForm.shippingPostalCode}
                     onChange={(event) =>
                       setCreateCustomerField("shippingPostalCode", event.target.value)
                     }
-                    placeholder={postalCodeRequired ? "Postal code" : "Optional"}
+                    placeholder={postalCodeRequired ? tp("Postal code") : tp("Optional")}
                     disabled={isCreatingCustomer}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="new-customer-shipping-country">Country</Label>
+                  <Label htmlFor="new-customer-shipping-country">{tp("Country")}</Label>
                   <CountrySelect
                     id="new-customer-shipping-country"
                     value={createCustomerForm.shippingCountry}
                     onChange={(country) =>
                       setCreateCustomerField("shippingCountry", country)
                     }
-                    placeholder="Select country"
-                    searchPlaceholder="Search countries..."
+                    placeholder={tp("Select country")}
+                    searchPlaceholder={tp("Search countries...")}
                     disabled={isCreatingCustomer}
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="new-customer-shipping-phone">Shipping phone</Label>
+                <Label htmlFor="new-customer-shipping-phone">{tp("Shipping phone")}</Label>
                 <Input
                   id="new-customer-shipping-phone"
                   value={createCustomerForm.shippingPhone}
@@ -1279,26 +1282,26 @@ export function OrderCreateForm({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="new-customer-tags">Tags</Label>
+                <Label htmlFor="new-customer-tags">{tp("Tags")}</Label>
                 <Input
                   id="new-customer-tags"
                   value={createCustomerForm.tagsInput}
                   onChange={(event) =>
                     setCreateCustomerField("tagsInput", event.target.value)
                   }
-                  placeholder="vip, wholesale"
+                  placeholder={tp("vip, wholesale")}
                   disabled={isCreatingCustomer}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="new-customer-notes">Notes</Label>
+                <Label htmlFor="new-customer-notes">{tp("Notes")}</Label>
                 <Textarea
                   id="new-customer-notes"
                   value={createCustomerForm.notes}
                   onChange={(event) =>
                     setCreateCustomerField("notes", event.target.value)
                   }
-                  placeholder="Private internal notes"
+                  placeholder={tp("Private internal notes")}
                   className="min-h-28"
                   disabled={isCreatingCustomer}
                 />
@@ -1312,7 +1315,7 @@ export function OrderCreateForm({
               onClick={() => setCreateCustomerDialogOpen(false)}
               disabled={isCreatingCustomer}
             >
-              Cancel
+              {tp("Cancel")}
             </Button>
             <Button
               type="button"
@@ -1322,7 +1325,7 @@ export function OrderCreateForm({
               {isCreatingCustomer ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : null}
-              Create customer
+              {tp("Create customer")}
             </Button>
           </DialogFooter>
         </DialogContent>

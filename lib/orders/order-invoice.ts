@@ -1,4 +1,7 @@
-import { addDays, format } from "date-fns";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
+import { readerLanguage } from "@/lib/intl/reader-locale";
+import { addDays } from "date-fns";
+import { format } from "@/lib/intl/reader-date";
 import { DEFAULT_CURRENCY, DEFAULT_STORE_NAME } from "@/config/branding.config";
 import { PAYMENT_STATUS } from "@/config/app.config";
 import type { InvoiceData, InvoiceItem } from "@/lib/orders/invoice-pdf";
@@ -96,6 +99,7 @@ export function buildOrderInvoiceData(
   customerName?: string,
   customerEmail?: string,
 ): InvoiceData {
+  const tr = officePhraseFor(readerLanguage());
   const currency = settings.general?.defaultCurrency || DEFAULT_CURRENCY;
   const storeName = settings.general?.storeName || DEFAULT_STORE_NAME;
   const storeEmail = settings.general?.storeEmail || "";
@@ -131,8 +135,8 @@ export function buildOrderInvoiceData(
 
   return {
     invoiceNumber: order.orderNumber,
-    documentLabel: "Commercial invoice",
-    invoiceNumberLabel: "Order number",
+    documentLabel: tr("Commercial invoice"),
+    invoiceNumberLabel: tr("Order number"),
     notes: "Documento comercial. No es un comprobante fiscal electrónico (e-CF).",
     status: mapOrderPaymentStatusToInvoiceStatus(order.paymentStatus),
     dateCreated: format(createdAt, "dd MMM yyyy"),
@@ -149,8 +153,8 @@ export function buildOrderInvoiceData(
     to: buildInvoiceAddress(
       shipping,
       walkIn
-        ? "Walk-in customer"
-        : customerName || customer?.name || shipping.fullName || "Customer",
+        ? tr("Walk-in customer")
+        : customerName || customer?.name || shipping.fullName || tr("Customer"),
       walkIn ? undefined : customerEmail || customer?.email,
     ),
     items,

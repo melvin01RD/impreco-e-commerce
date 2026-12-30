@@ -1,14 +1,16 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductSkeleton } from "@/components/products/product-grid";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Route-level fallback shown instantly on navigation while the server resolves
 // the category + product query. Mirrors the page layout (breadcrumb, category
 // header card, product grid) so content swaps in with minimal layout shift.
 export default function CategoryDetailLoading() {
+  const tp = useStorePhrase();
   return (
     <div className="container mx-auto px-4 py-8" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading category...
+        {tp("Loading category...")}
       </p>
 
       <Skeleton className="mb-6 h-5 w-64 max-w-full" />

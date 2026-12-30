@@ -51,6 +51,7 @@ import type {
   AIAuthoringRequest,
   AIAuthoringSeoDraft,
 } from "@/lib/ai-authoring/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const brandSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -112,6 +113,7 @@ export function BrandForm({
   apiBase = "/api/brands",
   area = "admin",
 }: BrandFormProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const params = useParams<{ locale?: string }>();
   const locale = typeof params.locale === "string" ? params.locale : "en";
@@ -163,7 +165,7 @@ export function BrandForm({
         });
       } catch (error) {
         console.error("Failed to fetch brand:", error);
-        toast.error("Failed to load brand");
+        toast.error(tp("Failed to load brand"));
       } finally {
         setIsFetching(false);
       }
@@ -184,12 +186,12 @@ export function BrandForm({
       }
 
       toast.success(
-        brandId ? "Brand updated successfully" : "Brand created successfully",
+        brandId ? tp("Brand updated successfully") : tp("Brand created successfully"),
       );
       router.push(basePath);
     } catch (error) {
       toast.error(
-        error instanceof ApiClientError ? error.message : "An error occurred",
+        error instanceof ApiClientError ? error.message : tp("An error occurred"),
       );
     } finally {
       setIsLoading(false);
@@ -232,7 +234,7 @@ export function BrandForm({
 
   const ensureNameForAI = () => {
     if (watchedName.trim()) return true;
-    toast.error("Add a brand name before using AI generation");
+    toast.error(tp("Add a brand name before using AI generation"));
     return false;
   };
 
@@ -288,18 +290,18 @@ export function BrandForm({
       >
         <AdminFormStickyHeader
           className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
-          title={watchedName || (brandId ? "Edit Brand" : "Add brand")}
+          title={watchedName || (brandId ? tp("Edit Brand") : tp("Add brand"))}
           status={
             <>
               <Badge
                 variant={watchedActive ? "default" : "outline"}
                 className="shrink-0"
               >
-                {watchedActive ? "Active" : "Inactive"}
+                {watchedActive ? tp("Active") : tp("Inactive")}
               </Badge>
               {watchedFeatured ? (
                 <Badge variant="secondary" className="shrink-0">
-                  Featured
+                  {tp("Featured")}
                 </Badge>
               ) : null}
             </>
@@ -310,7 +312,7 @@ export function BrandForm({
                 {isLoading ? (
                   <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
                 ) : null}
-                Save
+                {tp("Save")}
               </Button>
               <Button
                 type="button"
@@ -320,7 +322,7 @@ export function BrandForm({
                 className="shrink-0"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Back
+                {tp("Back")}
               </Button>
             </>
           }
@@ -330,7 +332,7 @@ export function BrandForm({
           <div className="space-y-4 lg:col-span-2">
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Details</CardTitle>
+                <CardTitle>{tp("Details")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -338,9 +340,9 @@ export function BrandForm({
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Name *</FormLabel>
+                      <FormLabel>{tp("Name *")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Apple" {...field} />
+                        <Input placeholder={tp("Apple")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -353,10 +355,10 @@ export function BrandForm({
                   render={({ field }) => (
                     <FormItem>
                       <div className="flex items-center justify-between gap-2">
-                        <FormLabel>Description</FormLabel>
+                        <FormLabel>{tp("Description")}</FormLabel>
                         <AiGenerateMenu
-                          label="Generate"
-                          placeholder="Describe this brand in a sentence or two…"
+                          label={tp("Generate")}
+                          placeholder={tp("Describe this brand in a sentence or two…")}
                           minChars={DESCRIPTION_MIN_CHARS}
                           maxChars={DESCRIPTION_MAX_CHARS}
                           request={descriptionRequest}
@@ -373,7 +375,7 @@ export function BrandForm({
                       </div>
                       <FormControl>
                         <Textarea
-                          placeholder="Describe this brand..."
+                          placeholder={tp("Describe this brand...")}
                           rows={4}
                           {...field}
                         />
@@ -391,12 +393,12 @@ export function BrandForm({
                   name="website"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Website</FormLabel>
+                      <FormLabel>{tp("Website")}</FormLabel>
                       <FormControl>
                         <Input placeholder="https://brand.com" {...field} />
                       </FormControl>
                       <FormDescription>
-                        Optional link to the brand&apos;s official website.
+                        {tp("Optional link to the brand's official website.")}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -407,7 +409,7 @@ export function BrandForm({
 
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Logo</CardTitle>
+                <CardTitle>{tp("Logo")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <FormField
@@ -473,9 +475,7 @@ export function BrandForm({
                         />
                       </FormControl>
                       <FormDescription>
-                        Brand logo shown on the storefront brands page and on
-                        product pages. Use a transparent square image for best
-                        results.
+                        {tp("Brand logo shown on the storefront brands page and on product pages. Use a transparent square image for best results.")}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -491,16 +491,16 @@ export function BrandForm({
               title={watchedName}
               description={watchedDescription}
               entityLabel="brand"
-              emptyTitle="Untitled Brand"
+              emptyTitle={tp("Untitled Brand")}
               emptyHandle="brand-handle"
               pathPrefix="brands"
-              titlePlaceholder={watchedName || "Brand name"}
+              titlePlaceholder={watchedName || tp("Brand name")}
               handlePlaceholder="apple"
               defaultEditing
               aiGenerateAction={
                 <AiGenerateMenu<AIAuthoringSeoDraft>
-                  label="Improve SEO"
-                  placeholder="Describe the SEO you want — keywords to target, tone, focus…"
+                  label={tp("Improve SEO")}
+                  placeholder={tp("Describe the SEO you want — keywords to target, tone, focus…")}
                   allowAttachment={false}
                   request={seoRequest}
                   loading={aiAuthoring.isLoading("brand-seo")}
@@ -561,20 +561,20 @@ export function BrandForm({
             {area === "vendor" ? (
               <Card className="gap-2">
                 <CardHeader>
-                  <CardTitle>Review status</CardTitle>
+                  <CardTitle>{tp("Review status")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
                     {brandId
-                      ? "Edits to a brand's name or logo are re-submitted for admin review before going live. Visibility and featured placement are managed by the store admin."
-                      : "New brands are submitted for admin review. Once approved they become visible on the storefront and available to assign to products."}
+                      ? tp("Edits to a brand's name or logo are re-submitted for admin review before going live. Visibility and featured placement are managed by the store admin.")
+                      : tp("New brands are submitted for admin review. Once approved they become visible on the storefront and available to assign to products.")}
                   </p>
                 </CardContent>
               </Card>
             ) : (
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Status</CardTitle>
+                <CardTitle>{tp("Status")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -582,7 +582,7 @@ export function BrandForm({
                   name="isActive"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Status</FormLabel>
+                      <FormLabel>{tp("Status")}</FormLabel>
                       <Select
                         value={field.value ? "active" : "inactive"}
                         onValueChange={(value) =>
@@ -591,21 +591,21 @@ export function BrandForm({
                       >
                         <FormControl>
                           <SelectTrigger className="w-full text-start">
-                            <SelectValue placeholder="Select status" />
+                            <SelectValue placeholder={tp("Select status")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent position="popper" sideOffset={4}>
                           <SelectItem
                             value="active"
-                            description="Visible in brand navigation and filters"
+                            description={tp("Visible in brand navigation and filters")}
                           >
-                            Active
+                            {tp("Active")}
                           </SelectItem>
                           <SelectItem
                             value="inactive"
-                            description="Hidden from the storefront"
+                            description={tp("Hidden from the storefront")}
                           >
-                            Inactive
+                            {tp("Inactive")}
                           </SelectItem>
                         </SelectContent>
                       </Select>
@@ -620,10 +620,9 @@ export function BrandForm({
                   render={({ field }) => (
                     <FormItem className="flex items-center justify-between rounded-lg border p-3">
                       <div className="space-y-0.5">
-                        <FormLabel>Featured brand</FormLabel>
+                        <FormLabel>{tp("Featured brand")}</FormLabel>
                         <FormDescription>
-                          Highlight this brand in the storefront featured brands
-                          section.
+                          {tp("Highlight this brand in the storefront featured brands section.")}
                         </FormDescription>
                       </div>
                       <FormControl>
@@ -641,7 +640,7 @@ export function BrandForm({
 
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Organization</CardTitle>
+                <CardTitle>{tp("Organization")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -649,7 +648,7 @@ export function BrandForm({
                   name="displayOrder"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Display order</FormLabel>
+                      <FormLabel>{tp("Display order")}</FormLabel>
                       <FormControl>
                         <NumberInput
                           min={0}
@@ -661,7 +660,7 @@ export function BrandForm({
                         />
                       </FormControl>
                       <FormDescription>
-                        Lower numbers appear first.
+                        {tp("Lower numbers appear first.")}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -671,9 +670,9 @@ export function BrandForm({
                 {brandId && productCount !== null ? (
                   <div className="flex items-center justify-between rounded-lg border bg-muted/30 p-3">
                     <div className="space-y-0.5">
-                      <p className="text-sm font-medium">Products</p>
+                      <p className="text-sm font-medium">{tp("Products")}</p>
                       <p className="text-xs text-muted-foreground">
-                        Products assigned to this brand.
+                        {tp("Products assigned to this brand.")}
                       </p>
                     </div>
                     <span className="text-sm font-semibold">{productCount}</span>

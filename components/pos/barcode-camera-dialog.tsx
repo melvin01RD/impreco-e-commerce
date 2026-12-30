@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type BarcodeDetectorResult = { rawValue?: string };
 type BarcodeDetectorInstance = {
@@ -73,6 +74,7 @@ export function BarcodeCameraDialog({
   onScan,
   isResolving,
 }: BarcodeCameraDialogProps) {
+  const tp = useOfficePhrase();
   // The <video> is rendered inside a portalled Radix DialogContent, which
   // renders nothing on the first pass after `open` flips true. A plain ref is
   // therefore still null when a start effect keyed on `open` fires, and the
@@ -180,7 +182,7 @@ export function BarcodeCameraDialog({
 
       if (!navigator.mediaDevices?.getUserMedia) {
         setError(
-          "Camera access is not available in this browser. It also needs a secure (https) connection.",
+          tp("Camera access is not available in this browser. It also needs a secure (https) connection."),
         );
         return;
       }
@@ -205,7 +207,7 @@ export function BarcodeCameraDialog({
       } catch (err) {
         if (stopped) return;
         release();
-        setError(describeCameraError(err));
+        setError(tp(describeCameraError(err)));
       }
     }
 
@@ -226,16 +228,16 @@ export function BarcodeCameraDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ScanLine className="h-5 w-5" />
-            Camera scanner
+            {tp("Camera scanner")}
           </DialogTitle>
           <DialogDescription>
             {mode === "native"
-              ? "Using browser barcode detection."
+              ? tp("Using browser barcode detection.")
               : mode === "zxing"
-                ? "Using ZXing camera detection."
+                ? tp("Using ZXing camera detection.")
                 : error
-                  ? "Camera scanner unavailable."
-                  : "Starting camera scanner..."}
+                  ? tp("Camera scanner unavailable.")
+                  : tp("Starting camera scanner...")}
           </DialogDescription>
         </DialogHeader>
 
@@ -255,7 +257,7 @@ export function BarcodeCameraDialog({
             ) : (
               <Camera className="h-3.5 w-3.5" />
             )}
-            {isResolving ? "Resolving scan" : "Ready to scan"}
+            {isResolving ? tp("Resolving scan") : tp("Ready to scan")}
           </div>
         </div>
 
@@ -273,11 +275,11 @@ export function BarcodeCameraDialog({
               onClick={() => setAttempt((value) => value + 1)}
             >
               <RotateCcw className="h-4 w-4" />
-              Try again
+              {tp("Try again")}
             </Button>
           ) : null}
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Close
+            {tp("Close")}
           </Button>
         </div>
       </DialogContent>

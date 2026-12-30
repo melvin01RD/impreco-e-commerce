@@ -13,6 +13,7 @@ import {
   countryCodeForValue,
   countryNameForCode,
 } from "@/lib/intl/country-availability";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 export const CARRIER_PROVIDERS = ["shippo", "shiprocket"] as const;
 export type CarrierProvider = (typeof CARRIER_PROVIDERS)[number];
@@ -145,7 +146,7 @@ export function shippoOriginHint(
     from
       ? `Shippo's own carrier accounts do not collect from ${from} —`
       : "Shippo's own carrier accounts do not collect from this address —",
-    `they ship from ${new Intl.ListFormat("en", {
+    `they ship from ${new Intl.ListFormat(readerLocale() ?? "en", {
       type: "conjunction",
     }).format(served)} only.`,
     "Connect your own carrier account in Shippo to ship from here;",
@@ -185,7 +186,7 @@ export function carrierRouteRefusal(
     from
       ? `${label} cannot dispatch from ${from}.`
       : `${label} cannot dispatch from this address.`,
-    `It ships only from ${new Intl.ListFormat("en", {
+    `It ships only from ${new Intl.ListFormat(readerLocale() ?? "en", {
       type: "conjunction",
     }).format(served)}.`,
   ].join(" ");

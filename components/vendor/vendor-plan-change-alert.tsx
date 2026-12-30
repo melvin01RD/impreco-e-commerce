@@ -5,6 +5,7 @@ import { ArrowUpCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast-notification";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export function VendorPlanChangeAlert({
   locale,
@@ -15,6 +16,7 @@ export function VendorPlanChangeAlert({
   planName?: string | null;
   status: "awaiting_vendor" | "awaiting_payment";
 }) {
+  const tp = useOfficePhrase();
   const [loading, setLoading] = useState(false);
 
   async function act() {
@@ -37,7 +39,7 @@ export function VendorPlanChangeAlert({
         body?.data?.paymentUrl ||
         body?.data?.url;
       if (!response.ok) {
-        toast.error(body?.message || "Could not continue the plan change");
+        toast.error(body?.message || tp("Could not continue the plan change"));
         return;
       }
       if (url) {
@@ -46,12 +48,12 @@ export function VendorPlanChangeAlert({
       }
       toast.success(
         body?.data?.status === "applied"
-          ? "Upgrade activated"
-          : "Upgrade confirmed; Stripe is processing payment",
+          ? tp("Upgrade activated")
+          : tp("Upgrade confirmed; Stripe is processing payment"),
       );
       window.location.reload();
     } catch {
-      toast.error("Could not continue the plan change");
+      toast.error(tp("Could not continue the plan change"));
     } finally {
       setLoading(false);
     }
@@ -60,12 +62,12 @@ export function VendorPlanChangeAlert({
   return (
     <Alert>
       <ArrowUpCircle className="h-4 w-4" />
-      <AlertTitle>Paid plan upgrade</AlertTitle>
+      <AlertTitle>{tp("Paid plan upgrade")}</AlertTitle>
       <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <span>
           {status === "awaiting_vendor"
-            ? `Confirm the${planName ? ` ${planName}` : ""} upgrade. Your current plan remains active until Stripe confirms payment.`
-            : "The upgrade payment is pending. Complete or review it in Stripe billing."}
+            ? tp("Confirm the{planName} upgrade. Your current plan remains active until Stripe confirms payment.", { planName: planName ? ` ${planName}` : "" })
+            : tp("The upgrade payment is pending. Complete or review it in Stripe billing.")}
         </span>
         <Button
           type="button"
@@ -75,10 +77,10 @@ export function VendorPlanChangeAlert({
           className="shrink-0"
         >
           {loading
-            ? "Opening..."
+            ? tp("Opening...")
             : status === "awaiting_vendor"
-              ? "Confirm upgrade"
-              : "Review payment"}
+              ? tp("Confirm upgrade")
+              : tp("Review payment")}
         </Button>
       </AlertDescription>
     </Alert>

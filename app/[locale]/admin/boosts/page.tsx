@@ -24,6 +24,7 @@ import { BoostCampaignListQuerySchema } from "@/lib/validations";
 import { fetchBoostCampaignList } from "@/lib/boosts/boost-campaign-list";
 import { formatCurrency } from "@/lib/intl/money";
 import { resolveCurrency } from "@/lib/intl/currencies";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -131,7 +132,7 @@ export default async function AdminBoostsPage({
       // CTR is a fraction of these same views, so it rides under them rather
       // than taking a sixth cell of its own.
       title: tSafe("boosts.stats.impressions", "Impressions"),
-      value: stats.impressions.toLocaleString(),
+      value: stats.impressions.toLocaleString(readerLocale()),
       description: stats.impressions
         ? `${tSafe("boosts.stats.ctrDescription", "Click-through rate")} ${((stats.clicks / stats.impressions) * 100).toFixed(1)}%`
         : tSafe(

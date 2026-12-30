@@ -21,6 +21,7 @@ import { toast } from "@/components/ui/toast-notification";
 import { AdminListSkeleton } from "@/components/admin/admin-list-skeleton";
 import { cn } from "@/lib/utils";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface AccessRequestRow {
   _id: string;
@@ -56,6 +57,7 @@ const DURATION_KEYS: Record<string, string> = {
  * leaves the decision standing.
  */
 export function AccessRequestsTable({ locale }: { locale: string }) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.accessRequests");
   const tPacks = useTranslations("permissionPacks");
   const [status, setStatus] = useState<"pending" | "decided">("pending");
@@ -237,7 +239,7 @@ export function AccessRequestsTable({ locale }: { locale: string }) {
                     </div>
 
                     <p className="text-sm leading-relaxed text-pretty">
-                      {row.reason}
+                      {tp(row.reason)}
                     </p>
 
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -372,9 +374,7 @@ export function AccessRequestsTable({ locale }: { locale: string }) {
       )}
 
       <p className="text-sm text-muted-foreground text-pretty">
-        Approving writes one override per permission on that vendor, carrying the
-        reason and expiry above plus an audit entry. It never edits their plan —
-        so a later upgrade or downgrade leaves the decision intact.
+        {tp("Approving writes one override per permission on that vendor, carrying the reason and expiry above plus an audit entry. It never edits their plan — so a later upgrade or downgrade leaves the decision intact.")}
       </p>
     </div>
   );

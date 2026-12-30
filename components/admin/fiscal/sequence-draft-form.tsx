@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type Gate = { enabled:boolean; environment:'testecf'; activationEnabled:false; transmissionEnabled:false };
 type Api<T> = { success:boolean; data?:T; error?:string };
@@ -22,6 +23,7 @@ async function postDraft(action:'issuerDraft'|'rangeDraft',input:Record<string,u
 }
 
 export function SequenceDraftForm(){
+  const tp = useOfficePhrase();
   const [gate,setGate]=useState<Gate|null>(null);
   const [loading,setLoading]=useState(true);
   const [working,setWorking]=useState(false);
@@ -95,8 +97,8 @@ export function SequenceDraftForm(){
     }catch{notice(false,'No fue posible calcular el hash localmente.');}
   }
 
-  return <section className="space-y-4 rounded-xl border bg-card p-4 md:p-6" aria-label="Registro seguro de borradores fiscales">
-    <h2 className="text-lg font-semibold">H1-C/C · Registrar borradores fiscales</h2>
+  return <section className="space-y-4 rounded-xl border bg-card p-4 md:p-6" aria-label={tp("Registro seguro de borradores fiscales")}>
+    <h2 className="text-lg font-semibold">{tp("H1-C/C · Registrar borradores fiscales")}</h2>
     <p className="text-sm text-muted-foreground">Solo TesteCF. Registrar NO autoriza ni activa un rango, NO reserva números y NO envía facturas a DGII.</p>
     {loading?<p role="status">Comprobando habilitación...</p>:gate?.enabled?
       <p className="rounded-md border p-3 text-sm">Registro de borradores habilitado en la base de desarrollo. Las evidencias deben proceder de fuentes autorizadas; el hash no valida su autenticidad.</p>:
@@ -111,20 +113,20 @@ export function SequenceDraftForm(){
         <button disabled={working} type="submit" className="rounded-md border bg-secondary px-4 py-2 text-sm disabled:opacity-50">Guardar emisor en borrador</button>
       </form>
       <form className="space-y-3 rounded-lg border p-4" onSubmit={e=>void createRange(e)}>
-        <h3 className="font-semibold">2. Rango · borrador</h3>
-        <label className="block text-sm">RNC ya registrado<input required pattern="[0-9]{9}|[0-9]{11}" inputMode="numeric" maxLength={11} className={COMMON_INPUT} value={rangeIssuer} onChange={e=>setRangeIssuer(e.target.value)}/></label>
-        <label className="block text-sm">Tipo e-CF<select className={COMMON_INPUT} value={type} onChange={e=>setType(e.target.value as FiscalType)}>
+        <h3 className="font-semibold">{tp("2. Rango · borrador")}</h3>
+        <label className="block text-sm">{tp("RNC ya registrado")}<input required pattern="[0-9]{9}|[0-9]{11}" inputMode="numeric" maxLength={11} className={COMMON_INPUT} value={rangeIssuer} onChange={e=>setRangeIssuer(e.target.value)}/></label>
+        <label className="block text-sm">{tp("Tipo e-CF")}<select className={COMMON_INPUT} value={type} onChange={e=>setType(e.target.value as FiscalType)}>
           {(['E31','E32','E33','E34'] as const).map(v=><option key={v} value={v}>{v}</option>)}
         </select></label>
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-sm">Inicio<input required pattern="[0-9]{1,10}" inputMode="numeric" className={COMMON_INPUT} value={startNumber} onChange={e=>setStartNumber(e.target.value)}/></label>
-          <label className="block text-sm">Fin<input required pattern="[0-9]{1,10}" inputMode="numeric" className={COMMON_INPUT} value={endNumber} onChange={e=>setEndNumber(e.target.value)}/></label>
+          <label className="block text-sm">{tp("Inicio")}<input required pattern="[0-9]{1,10}" inputMode="numeric" className={COMMON_INPUT} value={startNumber} onChange={e=>setStartNumber(e.target.value)}/></label>
+          <label className="block text-sm">{tp("Fin")}<input required pattern="[0-9]{1,10}" inputMode="numeric" className={COMMON_INPUT} value={endNumber} onChange={e=>setEndNumber(e.target.value)}/></label>
           <label className="block text-sm">Válido desde<input type="date" className={COMMON_INPUT} value={validFrom} onChange={e=>setValidFrom(e.target.value)}/></label>
           <label className="block text-sm">Vence el<input type="date" className={COMMON_INPUT} value={expiresOn} onChange={e=>setExpiresOn(e.target.value)}/></label>
         </div>
         <label className="block text-sm">Referencia de autorización DGII<input required minLength={8} maxLength={250} className={COMMON_INPUT} value={authorizationRef} onChange={e=>setAuthorizationRef(e.target.value)}/></label>
         <label className="block text-sm">Documento de evidencia (solo cálculo local de hash)<input type="file" accept=".pdf,.xml,.txt,.json" className={COMMON_INPUT} onChange={e=>void hashLocalFile(e.currentTarget.files?.[0])}/></label>
-        <label className="block text-sm">SHA-256 de la evidencia (64 caracteres)<input required pattern="[a-fA-F0-9]{64}" maxLength={64} className={COMMON_INPUT} value={evidenceHash} onChange={e=>setEvidenceHash(e.target.value)}/></label>
+        <label className="block text-sm">{tp("SHA-256 de la evidencia (64 caracteres)")}<input required pattern="[a-fA-F0-9]{64}" maxLength={64} className={COMMON_INPUT} value={evidenceHash} onChange={e=>setEvidenceHash(e.target.value)}/></label>
         <p className="text-xs text-muted-foreground">No inventes ni importes rangos de QA. El hash comprueba integridad de un archivo, no autorización oficial.</p>
         <button disabled={working} type="submit" className="rounded-md border bg-secondary px-4 py-2 text-sm disabled:opacity-50">Guardar rango en borrador</button>
       </form>

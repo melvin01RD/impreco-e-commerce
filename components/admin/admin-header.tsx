@@ -37,6 +37,7 @@ import { useAppTheme } from "@/providers/theme-provider";
 import { AppImage } from "@/components/ui/app-image";
 import { cn } from "@/lib/utils";
 import { confirmLeaveSettings } from "@/components/admin/settings/settings-leave-check";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface AdminHeaderProps {
   user: {
@@ -55,6 +56,7 @@ export function AdminHeader({
   role,
   posEnabled,
 }: AdminHeaderProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
@@ -152,7 +154,7 @@ export function AdminHeader({
               <span className="relative block h-8 w-32 overflow-hidden">
                 <AppImage
                   src={activeLogoUrl}
-                  alt="Logo"
+                  alt={tp("Logo")}
                   width={128}
                   height={32}
                   className="h-8 w-full object-contain object-left"
@@ -185,7 +187,7 @@ export function AdminHeader({
           <Button variant="outline" size="sm" className="rounded-xl gap-2 border-primary/30 text-primary hover:bg-primary/5 dark:border-border dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground" asChild>
             <Link href={`/${locale}/admin/pos`}>
               <ShoppingCart className="h-4 w-4" />
-              <span className="hidden sm:inline">POS</span>
+              <span className="hidden sm:inline">{tp("POS")}</span>
             </Link>
           </Button>
         ) : null}

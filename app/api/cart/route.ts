@@ -35,6 +35,7 @@ import {
 } from "@/lib/catalog/product-visibility";
 import { getPurchasableQuantity } from "@/lib/products/stock-policy";
 import { isQuoteOnlyProduct } from "@/lib/products/quote-pricing";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 // Cart item type for type annotations
 interface CartItem {
@@ -73,7 +74,7 @@ type LeanProduct = {
  * GET /api/cart
  * Get current user's cart
  */
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   try {
     await connectDB();
 
@@ -130,7 +131,7 @@ export async function GET(request: NextRequest) {
  * POST /api/cart
  * Add item to cart
  */
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     await connectDB();
 
@@ -339,7 +340,7 @@ export async function POST(request: NextRequest) {
  * PUT /api/cart
  * Update cart item quantity
  */
-export async function PUT(request: NextRequest) {
+async function putHandler(request: NextRequest) {
   try {
     await connectDB();
 
@@ -413,7 +414,7 @@ export async function PUT(request: NextRequest) {
  * DELETE /api/cart
  * Clear cart or remove specific item
  */
-export async function DELETE(request: NextRequest) {
+async function deleteHandler(request: NextRequest) {
   try {
     await connectDB();
 
@@ -476,3 +477,8 @@ export async function DELETE(request: NextRequest) {
     return handleApiError(error);
   }
 }
+
+export const GET = withLocalizedMessages(getHandler);
+export const POST = withLocalizedMessages(postHandler);
+export const PUT = withLocalizedMessages(putHandler);
+export const DELETE = withLocalizedMessages(deleteHandler);

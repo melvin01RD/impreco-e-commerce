@@ -25,6 +25,7 @@ import { formatProductCompareAtPrice, formatProductPrice, getProductDiscountPerc
 import { productRequiresVariantSelection } from "@/lib/products/variant-selection";
 import { getSwatchColor } from "@/lib/products/color-swatch";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type StudioPreviewColor = { value: string; colorCode?: string };
 
@@ -54,6 +55,7 @@ export function StorefrontCardPreview({
   alt,
   product,
 }: StorefrontCardPreviewProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const { formatPrice } = useCurrency();
   const tf = useFallbackTranslator(t);
@@ -87,7 +89,7 @@ export function StorefrontCardPreview({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={imageUrl}
-              alt={alt || product.name || "Product image"}
+              alt={alt || product.name || tp("Product image")}
               draggable={false}
               className="h-full w-full select-none object-cover transition-transform duration-500 group-hover:scale-105"
             />
@@ -121,7 +123,7 @@ export function StorefrontCardPreview({
             <span className="flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-full bg-foreground px-3 text-xs font-semibold leading-none text-background shadow-lg">
               <ShoppingBag className="h-4 w-4 shrink-0" />
               <span className="min-w-0 truncate whitespace-nowrap">
-                {actionLabel}
+                {tp(actionLabel)}
               </span>
             </span>
             <span className="flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-full border border-border/60 bg-background/95 px-3 text-xs font-semibold leading-none text-foreground shadow-lg">
@@ -157,7 +159,7 @@ export function StorefrontCardPreview({
           )}
 
           <h3 className="line-clamp-1 text-sm font-semibold leading-tight text-foreground">
-            {product.name?.trim() || "Product title"}
+            {product.name?.trim() || tp("Product title")}
           </h3>
 
           {selectedColorName && (

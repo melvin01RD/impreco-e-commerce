@@ -30,6 +30,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { csvLine, parseCsv } from "@/lib/catalog/csv";
 import { cn } from "@/lib/utils";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * Importing a CSV a few hundred rows at a time, with a preview first: the
@@ -365,8 +366,8 @@ export function ChunkedImportDialog<TOptions>({
     if (records.length > entity.maxRows) {
       setFileError(
         t("tooManyRows", {
-          count: records.length.toLocaleString(),
-          max: entity.maxRows.toLocaleString(),
+          count: records.length.toLocaleString(readerLocale()),
+          max: entity.maxRows.toLocaleString(readerLocale()),
         }),
       );
       return;
@@ -610,7 +611,7 @@ export function ChunkedImportDialog<TOptions>({
                   <span className="text-sm font-medium">{t("dropTitle")}</span>
                   <span className="text-xs text-muted-foreground">
                     {t("dropHint", {
-                      rows: entity.maxRows.toLocaleString(),
+                      rows: entity.maxRows.toLocaleString(readerLocale()),
                       size: Math.round(entity.maxFileBytes / (1024 * 1024)),
                     })}
                   </span>
@@ -634,10 +635,10 @@ export function ChunkedImportDialog<TOptions>({
                   <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
                   <span className="truncate">
                     {phase.step === "checking"
-                      ? t("checking", { done: progressDone.toLocaleString(), total: total.toLocaleString() })
+                      ? t("checking", { done: progressDone.toLocaleString(readerLocale()), total: total.toLocaleString(readerLocale()) })
                       : phase.stopping
                         ? t("stopping")
-                        : t("importing", { done: progressDone.toLocaleString(), total: total.toLocaleString() })}
+                        : t("importing", { done: progressDone.toLocaleString(readerLocale()), total: total.toLocaleString(readerLocale()) })}
                   </span>
                 </span>
                 <span className="shrink-0 tabular-nums text-muted-foreground">{percent}%</span>
@@ -663,7 +664,7 @@ export function ChunkedImportDialog<TOptions>({
               {countTiles.map((tile) => (
                 <div key={tile.label} className="rounded-lg border px-3 py-3 text-center">
                   <p className={cn("text-2xl font-semibold tabular-nums", tile.tone)}>
-                    {tile.value.toLocaleString()}
+                    {tile.value.toLocaleString(readerLocale())}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">{tile.label}</p>
                 </div>
@@ -701,7 +702,7 @@ export function ChunkedImportDialog<TOptions>({
             <div className="overflow-hidden rounded-lg border">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/40 px-3 py-2">
                 <p className="text-sm font-medium">
-                  {t("problemsTitle", { count: problems.length.toLocaleString() })}
+                  {t("problemsTitle", { count: problems.length.toLocaleString(readerLocale()) })}
                 </p>
                 <Button type="button" variant="ghost" size="sm" onClick={downloadProblems}>
                   <Download className="h-4 w-4" />
@@ -732,7 +733,7 @@ export function ChunkedImportDialog<TOptions>({
               </ul>
               {problems.length > VISIBLE_PROBLEMS && (
                 <p className="border-t px-3 py-2 text-xs text-muted-foreground">
-                  {t("moreProblems", { count: (problems.length - VISIBLE_PROBLEMS).toLocaleString() })}
+                  {t("moreProblems", { count: (problems.length - VISIBLE_PROBLEMS).toLocaleString(readerLocale()) })}
                 </p>
               )}
             </div>

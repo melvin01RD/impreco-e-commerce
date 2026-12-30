@@ -5,6 +5,7 @@ import { Box, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppImage } from "@/components/ui/app-image";
 import { ModelViewer } from "@/components/ui/model-viewer";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /*
  * One media item in its frame, and its thumbnail: what the product gallery
@@ -255,13 +256,14 @@ export function GalleryThumbnail({
   /** "cover" fills the tile edge to edge; "contain" floats the shot in it. */
   fit?: "contain" | "cover";
 }) {
+  const tp = useStorePhrase();
   if (kind === "external_video") {
     return (
       <div className="relative h-full w-full">
         {item.thumbnailUrl ? (
           <AppImage
             src={item.thumbnailUrl}
-            alt={item.alt || `${productName} video thumbnail`}
+            alt={item.alt || tp("{productName} video thumbnail", { productName })}
             fill
             className="object-cover"
             loading="lazy"
@@ -279,7 +281,7 @@ export function GalleryThumbnail({
         {item.thumbnailUrl ? (
           <AppImage
             src={item.thumbnailUrl}
-            alt={item.alt || `${productName} video thumbnail`}
+            alt={item.alt || tp("{productName} video thumbnail", { productName })}
             fill
             className="object-cover"
             loading="lazy"
@@ -304,7 +306,7 @@ export function GalleryThumbnail({
         <div className="relative h-full w-full">
           <AppImage
             src={item.thumbnailUrl}
-            alt={item.alt || `${productName} 3D model thumbnail`}
+            alt={item.alt || tp("{productName} 3D model thumbnail", { productName })}
             fill
             className="object-cover"
             loading="lazy"
@@ -326,7 +328,7 @@ export function GalleryThumbnail({
   return (
     <AppImage
       src={item.url}
-      alt={item.alt || `${productName} thumbnail`}
+      alt={item.alt || tp("{productName} thumbnail", { productName })}
       fill
       className={
         fit === "cover"

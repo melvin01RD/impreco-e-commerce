@@ -53,6 +53,7 @@ import {
   MARKETING_CONSENT_STATE,
   type MarketingConsentState,
 } from "@/config/app.config";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface CustomerListItem {
   _id: string;
@@ -220,6 +221,7 @@ export function CustomersDataTable({
   data,
   pagination,
 }: CustomersDataTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const tm = useTranslations("admin.customerAccountEmail");
   const tr = useAdminPhrase();

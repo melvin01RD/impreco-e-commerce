@@ -15,6 +15,7 @@ import {
 
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
+import { useStorePhrase } from "@/hooks/use-store-phrase"
 
 const Form = FormProvider
 
@@ -136,8 +137,9 @@ function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
+  const tp = useStorePhrase()
   const { error, formMessageId } = useFormField()
-  const body = error ? String(error?.message ?? "") : props.children
+  const body = error ? tp(String(error?.message ?? "")) : props.children
 
   if (!body) {
     return null

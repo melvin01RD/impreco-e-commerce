@@ -45,6 +45,7 @@ import type {
 } from "@/lib/vendors/vendor-onboarding";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
 import { useAppSettings } from "@/providers/app-settings-provider";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 // System field keys the wizard maps to Vendor.documents.* at submit/draft time.
 const DOC_KEYS = new Set([
@@ -86,6 +87,7 @@ export function VendorRegistrationForm({
   locale,
   config,
 }: VendorRegistrationFormProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations("vendor.registration");
   const tAuth = useTranslations("auth");
   const tVendor = useTranslations("vendor");
@@ -391,7 +393,7 @@ export function VendorRegistrationForm({
 
     return {
       storeName: str("storeName"),
-      description: str("description") || `New store on ${marketplaceName}`,
+      description: str("description") || tp("New store on {marketplaceName}", { marketplaceName }),
       logo: null,
       banner: null,
       address: hasAddress ? address : null,
@@ -435,17 +437,17 @@ export function VendorRegistrationForm({
       });
 
       if (result.error) {
-        toast.error(result.error.message || "Failed to create account");
+        toast.error(result.error.message || tp("Failed to create account"));
         return;
       }
 
       setIsLoggedIn(true);
-      toast.success("Account created successfully!");
+      toast.success(tp("Account created successfully!"));
       const next = keyAfter(currentKey) ?? firstNonAccountKey;
       await saveDraft(next);
       setCurrentKey(next);
     } catch {
-      toast.error("Failed to create account");
+      toast.error(tp("Failed to create account"));
     } finally {
       setIsCreatingAccount(false);
     }
@@ -463,7 +465,7 @@ export function VendorRegistrationForm({
   /** Subscription step → select the application plan, then review. */
   const handleSubscriptionStep = async () => {
     if (config.requirePlanSelection && !selectedPlan) {
-      toast.error("Please select a plan to continue");
+      toast.error(tp("Please select a plan to continue"));
       return;
     }
     const next = keyAfter(currentKey);
@@ -520,7 +522,7 @@ export function VendorRegistrationForm({
 
   const onSubmit = async (data: Record<string, unknown>) => {
     if (!termsAccepted) {
-      toast.error("Please accept the vendor subscription terms");
+      toast.error(tp("Please accept the vendor subscription terms"));
       return;
     }
     setIsSubmitting(true);
@@ -544,10 +546,10 @@ export function VendorRegistrationForm({
           vendor: result.data?.vendor,
         });
       } else {
-        toast.error(result.message || "Failed to submit application");
+        toast.error(result.message || tp("Failed to submit application"));
       }
     } catch {
-      toast.error("An error occurred while submitting your application");
+      toast.error(tp("An error occurred while submitting your application"));
     } finally {
       setIsSubmitting(false);
     }
@@ -644,15 +646,14 @@ export function VendorRegistrationForm({
                 <Clock className="h-6 w-6 text-blue-600" />
               </div>
               <h3 className="mb-2 text-lg font-semibold">
-                Application approved, payment required
+                {tp("Application approved, payment required")}
               </h3>
               <p className="mb-4 text-sm text-gray-500">
-                Complete your selected subscription from the vendor dashboard to
-                activate your store.
+                {tp("Complete your selected subscription from the vendor dashboard to activate your store.")}
               </p>
               <Button asChild>
                 <Link href="/vendor/dashboard">
-                  Complete payment <ArrowRight className="ml-2 h-4 w-4" />
+                  {tp("Complete payment")} <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
             </>
@@ -745,11 +746,11 @@ export function VendorRegistrationForm({
               {isCreatingAccount ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Creating your account...
+                  {tp("Creating your account...")}
                 </>
               ) : (
                 <>
-                  Continue <ArrowRight className="ml-2 h-4 w-4" />
+                  {tp("Continue")} <ArrowRight className="ml-2 h-4 w-4" />
                 </>
               )}
             </Button>
@@ -806,7 +807,7 @@ export function VendorRegistrationForm({
                     onClick={goBackAndSave}
                     className="h-11 rounded-xl"
                   >
-                    <ArrowLeft className="mr-2 h-4 w-4" /> Back
+                    <ArrowLeft className="mr-2 h-4 w-4" /> {tp("Back")}
                   </Button>
                 )}
                 <Button
@@ -816,8 +817,8 @@ export function VendorRegistrationForm({
                 >
                   {stepByKey(keyAfter(currentKey) ?? "")?.kind ===
                   ONBOARDING_STEP_KINDS.REVIEW
-                    ? "Review"
-                    : "Continue"}{" "}
+                    ? tp("Review")
+                    : tp("Continue")}{" "}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </div>
@@ -829,11 +830,10 @@ export function VendorRegistrationForm({
           <div className="space-y-4">
             <div>
               <h3 className="text-base font-semibold text-foreground">
-                Choose your plan
+                {tp("Choose your plan")}
               </h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Pick the subscription you want the admin to review with your
-                application.
+                {tp("Pick the subscription you want the admin to review with your application.")}
               </p>
             </div>
 
@@ -845,7 +845,7 @@ export function VendorRegistrationForm({
 
             {config.requirePlanSelection && !selectedPlan && (
               <p className="text-xs text-muted-foreground">
-                Please select a plan to continue.
+                {tp("Please select a plan to continue.")}
               </p>
             )}
 
@@ -857,7 +857,7 @@ export function VendorRegistrationForm({
                   onClick={goBackAndSave}
                   className="h-11 rounded-xl"
                 >
-                  <ArrowLeft className="mr-2 h-4 w-4" /> Back
+                  <ArrowLeft className="mr-2 h-4 w-4" /> {tp("Back")}
                 </Button>
               )}
               <Button
@@ -866,7 +866,7 @@ export function VendorRegistrationForm({
                 disabled={config.requirePlanSelection && !selectedPlan}
                 className="h-11 flex-1 rounded-xl text-base font-semibold"
               >
-                Continue <ArrowRight className="ml-2 h-4 w-4" />
+                {tp("Continue")} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
           </div>
@@ -876,8 +876,7 @@ export function VendorRegistrationForm({
         {kind === ONBOARDING_STEP_KINDS.REVIEW && (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Please review your details before submitting. You can go back and
-              edit anything.
+              {tp("Please review your details before submitting. You can go back and edit anything.")}
             </p>
 
             {steps
@@ -900,12 +899,12 @@ export function VendorRegistrationForm({
               ))}
 
             {config.plansEnabled && (
-              <ReviewSection title="Plan">
+              <ReviewSection title={tp("Plan")}>
                 {selectedPlan ? (
                   <>
-                    <ReviewRow label="Plan" value={selectedPlan.name} />
+                    <ReviewRow label={tp("Plan")} value={selectedPlan.name} />
                     <ReviewRow
-                      label="Price"
+                      label={tp("Price")}
                       value={
                         selectedPlan.billingInterval === "none"
                           ? "Free"
@@ -920,25 +919,25 @@ export function VendorRegistrationForm({
                       }
                     />
                     <ReviewRow
-                      label="Commission"
+                      label={tp("Commission")}
                       value={`${selectedPlan.commissionRate}% per sale`}
                     />
                     {selectedPlanRequiresPayment && (
                       <ReviewRow
-                        label="Payment"
+                        label={tp("Payment")}
                         value="Due within 7 days after admin approval"
                       />
                     )}
                     {selectedPlanTrialDays > 0 && (
                       <ReviewRow
-                        label="Payment"
+                        label={tp("Payment")}
                         value={`Free for ${selectedPlanTrialDays} days after approval — no payment method needed. Your first charge is due when the trial ends.`}
                       />
                     )}
                   </>
                 ) : (
                   <ReviewRow
-                    label="Plan"
+                    label={tp("Plan")}
                     value={`Default commission (${config.defaultCommissionRate}%)`}
                   />
                 )}
@@ -957,16 +956,15 @@ export function VendorRegistrationForm({
                 htmlFor="vendor-subscription-terms"
                 className="text-sm leading-6 text-muted-foreground"
               >
-                I agree to the{" "}
+                {tp("I agree to the")}{" "}
                 <Link
                   href="/terms"
                   target="_blank"
                   className="font-medium text-primary hover:underline"
                 >
-                  vendor and subscription terms
+                  {tp("vendor and subscription terms")}
                 </Link>
-                . If a paid plan is approved, payment is due within 7 days and
-                the subscription renews automatically until cancelled.
+                {tp(". If a paid plan is approved, payment is due within 7 days and the subscription renews automatically until cancelled.")}
               </label>
             </div>
 
@@ -978,7 +976,7 @@ export function VendorRegistrationForm({
                 disabled={isSubmitting}
                 className="h-11 rounded-xl"
               >
-                <ArrowLeft className="mr-2 h-4 w-4" /> Back
+                <ArrowLeft className="mr-2 h-4 w-4" /> {tp("Back")}
               </Button>
               <Button
                 type="submit"
@@ -988,7 +986,7 @@ export function VendorRegistrationForm({
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Creating your store...
+                    {tp("Creating your store...")}
                   </>
                 ) : (
                   t("submitButton")

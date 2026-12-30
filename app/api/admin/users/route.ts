@@ -13,12 +13,13 @@ import { USER_ACCOUNT_STATUS, USER_ROLES } from "@/config/app.config";
 import { validateQuery } from "@/lib/api/validate";
 import { AdminListQuerySchema } from "@/lib/validations";
 import { rateLimitByUser } from "@/lib/api/rate-limit-middleware";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 /**
  * GET /api/admin/users
  * Get all users with search and filter
  */
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   try {
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session) throw new AuthenticationError();
@@ -113,3 +114,5 @@ export async function GET(request: NextRequest) {
     return handleApiError(error);
   }
 }
+
+export const GET = withLocalizedMessages(getHandler);

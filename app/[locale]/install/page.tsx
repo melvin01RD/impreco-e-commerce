@@ -11,16 +11,26 @@ import { isInstalled } from "@/lib/install/status";
 import { isoCurrencyOptions } from "@/lib/intl/iso-currencies";
 import { themePreviewSrc } from "@/lib/storefront/themes/preview";
 import { THEME_MANIFESTS } from "@/lib/storefront/themes/registry";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
 }
 
 /** Never indexed: the wizard exists for exactly one visit per store. */
-export const metadata: Metadata = {
-  title: "Install",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const tp = officePhraseFor(locale);
+
+  return {
+    title: tp("Install"),
+    robots: { index: false, follow: false },
+  };
+}
 
 /**
  * The one-time installation wizard. Hard-locked server-side: the moment the

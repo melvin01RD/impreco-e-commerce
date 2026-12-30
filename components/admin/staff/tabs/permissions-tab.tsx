@@ -27,6 +27,7 @@ import {
   toggleResourceView,
 } from "../staff-permissions";
 import type { StaffArea } from "../staff-detail-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface PermissionsTabProps {
   permissions: StaffPermission[];
@@ -42,6 +43,7 @@ export function PermissionsTab({
   readOnly = false,
   area = "admin",
 }: PermissionsTabProps) {
+  const tp = useOfficePhrase();
   const resources = permissionResourcesFor(area);
   const grantable = useMemo(
     () => grantableInArea(GRANTABLE_STAFF_PERMISSIONS, area),
@@ -72,9 +74,9 @@ export function PermissionsTab({
       <div className="space-y-6 lg:col-span-2">
         <Card>
           <CardHeader>
-            <CardTitle>Start from a role</CardTitle>
+            <CardTitle>{tp("Start from a role")}</CardTitle>
             <CardDescription>
-              Applies a permission set — fine-tune anything below afterwards
+              {tp("Applies a permission set — fine-tune anything below afterwards")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -97,9 +99,9 @@ export function PermissionsTab({
                       isActive && "border-primary bg-primary/5",
                     )}
                   >
-                    <p className="text-sm font-medium">{preset.label}</p>
+                    <p className="text-sm font-medium">{tp(preset.label)}</p>
                     <p className="text-xs text-muted-foreground">
-                      {preset.description}
+                      {tp(preset.description)}
                     </p>
                   </button>
                 );
@@ -107,8 +109,8 @@ export function PermissionsTab({
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
               {activePreset
-                ? `Matches the ${activePreset.label} preset.`
-                : "Custom selection — no preset matches exactly."}
+                ? tp("Matches the {label} preset.", { label: activePreset.label })
+                : tp("Custom selection — no preset matches exactly.")}
             </p>
           </CardContent>
         </Card>
@@ -119,10 +121,10 @@ export function PermissionsTab({
               <div>
                 <CardTitle className="flex items-center gap-2">
                   <Shield className="h-5 w-5" />
-                  Permissions
+                  {tp("Permissions")}
                 </CardTitle>
                 <CardDescription>
-                  Control what this staff member can access
+                  {tp("Control what this staff member can access")}
                 </CardDescription>
               </div>
               <div className="flex gap-2">
@@ -133,7 +135,7 @@ export function PermissionsTab({
                   disabled={readOnly}
                   onClick={() => onChange([...grantable])}
                 >
-                  Select all
+                  {tp("Select all")}
                 </Button>
                 <Button
                   type="button"
@@ -142,7 +144,7 @@ export function PermissionsTab({
                   disabled={readOnly}
                   onClick={() => onChange([])}
                 >
-                  Clear all
+                  {tp("Clear all")}
                 </Button>
               </div>
             </div>
@@ -151,8 +153,7 @@ export function PermissionsTab({
             <div className="overflow-hidden rounded-xl border">
               <div className="border-b bg-muted/50 px-4 py-2.5">
                 <p className="text-xs text-muted-foreground">
-                  Each column is independent. You can allow only create, only
-                  edit, only delete, or any combination per resource.
+                  {tp("Each column is independent. You can allow only create, only edit, only delete, or any combination per resource.")}
                 </p>
               </div>
               <div className="overflow-x-auto">
@@ -160,17 +161,17 @@ export function PermissionsTab({
                   <thead className="bg-background">
                     <tr className="border-b">
                       <th className="px-4 py-3 text-left text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                        Resource
+                        {tp("Resource")}
                       </th>
                       <th className="px-2 py-3 text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                        View
+                        {tp("View")}
                       </th>
                       {PERMISSION_ACTIONS.map((action) => (
                         <th
                           key={action.key}
                           className="px-2 py-3 text-center text-xs font-semibold tracking-wider text-muted-foreground uppercase"
                         >
-                          {action.label}
+                          {tp(action.label)}
                         </th>
                       ))}
                     </tr>
@@ -186,11 +187,11 @@ export function PermissionsTab({
                       >
                         <td className="px-4 py-3">
                           <p className="text-sm font-medium">
-                            {resource.label}
+                            {tp(resource.label)}
                           </p>
                           {resource.hint ? (
                             <p className="text-xs text-muted-foreground">
-                              {resource.hint}
+                              {tp(resource.hint)}
                             </p>
                           ) : null}
                         </td>
@@ -249,8 +250,8 @@ export function PermissionsTab({
       <div className="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle>Summary</CardTitle>
-            <CardDescription>What this staff member can reach</CardDescription>
+            <CardTitle>{tp("Summary")}</CardTitle>
+            <CardDescription>{tp("What this staff member can reach")}</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-semibold tabular-nums">
@@ -265,7 +266,7 @@ export function PermissionsTab({
               aria-valuenow={percent}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-label="Permissions granted"
+              aria-label={tp("Permissions granted")}
             >
               <div
                 className="h-full rounded-full bg-primary transition-all"
@@ -299,18 +300,18 @@ export function PermissionsTab({
                         !anyOn && "text-muted-foreground",
                       )}
                     >
-                      {resource.label}
+                      {tp(resource.label)}
                     </span>
                     <span className="flex flex-wrap justify-end gap-1">
                       {anyOn ? (
                         <>
                           {resource.view ? (
-                            <ChipTag label="View" on={viewOn} />
+                            <ChipTag label={tp("View")} on={viewOn} />
                           ) : null}
                           {actions.map((action) => (
                             <ChipTag
                               key={action.key}
-                              label={action.label}
+                              label={tp(action.label)}
                               on={hasResourceAction(
                                 permissions,
                                 resource,
@@ -321,7 +322,7 @@ export function PermissionsTab({
                         </>
                       ) : (
                         <span className="text-xs text-muted-foreground">
-                          No access
+                          {tp("No access")}
                         </span>
                       )}
                     </span>

@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 import { SummaryStat } from "../summary-stat";
 import type { CustomerHeaderData } from "../customer-detail-types";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface RecentReview {
   _id: string;
@@ -66,7 +68,7 @@ function formatDate(date?: string) {
   if (!date) return "—";
   const parsed = new Date(date);
   if (Number.isNaN(parsed.getTime())) return "—";
-  return parsed.toLocaleDateString(undefined, {
+  return parsed.toLocaleDateString(readerLocale(), {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -80,6 +82,7 @@ export function ActivityTab({
   createdAt,
   stats,
 }: ActivityTabProps) {
+  const tp = useOfficePhrase();
   const [data, setData] = useState<ActivityResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -98,7 +101,7 @@ export function ActivityTab({
       .catch((error) => {
         if (!active) return;
         console.error("Failed to load customer activity:", error);
-        toast.error("Failed to load activity");
+        toast.error(tp("Failed to load activity"));
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -117,20 +120,20 @@ export function ActivityTab({
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryStat
-          label="Reviews"
-          value={(data?.reviewCount ?? stats.totalReviews ?? 0).toLocaleString()}
+          label={tp("Reviews")}
+          value={(data?.reviewCount ?? stats.totalReviews ?? 0).toLocaleString(readerLocale())}
         />
-        <SummaryStat label="Avg. rating" value={averageRating} />
+        <SummaryStat label={tp("Avg. rating")} value={averageRating} />
         <SummaryStat
-          label="Wishlist items"
+          label={tp("Wishlist items")}
           value={(
             data?.wishlistCount ??
             stats.totalWishlistItems ??
             0
-          ).toLocaleString()}
+          ).toLocaleString(readerLocale())}
         />
         <SummaryStat
-          label="Acquisition"
+          label={tp("Acquisition")}
           value={acquisitionSource?.trim() || "Direct"}
         />
       </div>
@@ -138,8 +141,8 @@ export function ActivityTab({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Recent reviews</CardTitle>
-            <CardDescription>Latest product reviews left by this customer</CardDescription>
+            <CardTitle>{tp("Recent reviews")}</CardTitle>
+            <CardDescription>{tp("Latest product reviews left by this customer")}</CardDescription>
           </CardHeader>
           <CardContent>
             {isLoading ? (
@@ -159,7 +162,7 @@ export function ActivityTab({
               </ul>
             ) : !data?.recentReviews.length ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No reviews yet
+                {tp("No reviews yet")}
               </p>
             ) : (
               <ul className="divide-y">
@@ -174,7 +177,7 @@ export function ActivityTab({
                           variant={review.isApproved ? "default" : "outline"}
                           className="shrink-0"
                         >
-                          {review.isApproved ? "Published" : "Pending"}
+                          {review.isApproved ? tp("Published") : tp("Pending")}
                         </Badge>
                       </div>
                       <div className="mt-1 flex items-center gap-2">
@@ -201,25 +204,25 @@ export function ActivityTab({
 
         <Card>
           <CardHeader>
-            <CardTitle>Timeline</CardTitle>
-            <CardDescription>Account activity dates</CardDescription>
+            <CardTitle>{tp("Timeline")}</CardTitle>
+            <CardDescription>{tp("Account activity dates")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                Customer since
+                {tp("Customer since")}
               </p>
               <p className="text-sm font-medium">{formatDate(createdAt)}</p>
             </div>
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                Last active
+                {tp("Last active")}
               </p>
               <p className="text-sm font-medium">{formatDate(lastActiveAt)}</p>
             </div>
             <div>
               <p className="text-xs font-medium text-muted-foreground">
-                Last order
+                {tp("Last order")}
               </p>
               <p className="text-sm font-medium">
                 {formatDate(stats.lastOrderDate)}

@@ -10,6 +10,14 @@ import {
 import sharp from "sharp";
 import { renderBarcodeSvg } from "@/lib/barcode/render";
 import { formatCurrency } from "@/lib/intl/money";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
+import type { Phrase } from "@/lib/i18n/phrases/translate";
+import { countryNameForReader } from "@/lib/intl/country-name";
+import { readerLanguage } from "@/lib/intl/reader-locale";
+
+/** The document's own words, in the language of the store. */
+const tr: Phrase = (english, values) =>
+  officePhraseFor(readerLanguage())(english, values);
 
 interface ShippingLabelAddress {
   name: string;
@@ -109,8 +117,8 @@ function AddressBlock({
       <Text style={styles.addressLine}>
         {address.city}, {address.state} {address.postalCode}
       </Text>
-      <Text style={styles.addressLine}>{address.country}</Text>
-      {address.phone ? <Text style={styles.addressLine}>Tel: {address.phone}</Text> : null}
+      <Text style={styles.addressLine}>{countryNameForReader(address.country)}</Text>
+      {address.phone ? <Text style={styles.addressLine}>{tr("Tel:")} {address.phone}</Text> : null}
     </>
   );
 }
@@ -130,15 +138,15 @@ function ShippingLabelDocument({
             <Text style={styles.carrier}>{data.carrier}</Text>
             {data.service ? <Text style={styles.service}>{data.service}</Text> : null}
           </View>
-          <Text style={styles.order}>ORDER{"\n"}{data.orderNumber}</Text>
+          <Text style={styles.order}>{tr("ORDER")}{"\n"}{data.orderNumber}</Text>
         </View>
         <View style={styles.addressRow}>
-          <View style={styles.from}><AddressBlock label="FROM" address={data.from} /></View>
-          <View style={styles.to}><AddressBlock label="SHIP TO" address={data.to} /></View>
+          <View style={styles.from}><AddressBlock label={tr("FROM")} address={data.from} /></View>
+          <View style={styles.to}><AddressBlock label={tr("SHIP TO")} address={data.to} /></View>
         </View>
         {data.cashOnDelivery ? (
           <View style={styles.cod}>
-            <Text style={styles.codLabel}>CASH ON DELIVERY — COLLECT</Text>
+            <Text style={styles.codLabel}>{tr("CASH ON DELIVERY — COLLECT")}</Text>
             {/* The ISO code, not the symbol: the label's built-in Helvetica
                 has no glyph for ৳, ₹ or ₦, and a courier reading a blank
                 box would not know what to collect. */}
@@ -158,11 +166,11 @@ function ShippingLabelDocument({
           <Text style={styles.trackingText}>{data.trackingNumber}</Text>
         </View>
         <View style={styles.contents}>
-          <Text style={styles.contentTitle}>PACKAGE CONTENTS</Text>
+          <Text style={styles.contentTitle}>{tr("PACKAGE CONTENTS")}</Text>
           {data.items.slice(0, 8).map((item, index) => (
             <View key={`${item.sku || item.name}-${index}`} style={styles.itemRow}>
               <Text style={styles.itemName}>{item.name}{item.sku ? ` · ${item.sku}` : ""}</Text>
-              <Text style={styles.itemQty}>Qty {item.quantity}</Text>
+              <Text style={styles.itemQty}>{tr("Qty")} {item.quantity}</Text>
             </View>
           ))}
           {data.items.length > 8 ? <Text style={styles.itemName}>+ {data.items.length - 8} more lines</Text> : null}

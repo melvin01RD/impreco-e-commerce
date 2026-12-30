@@ -21,6 +21,7 @@ import {
   DEFAULT_PROFILE_DEMO_MODE,
   type DemoModeState,
 } from "@/lib/demo-mode-shared";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface PasswordFormData {
   oldPassword: string;
@@ -38,6 +39,7 @@ export function ChangePasswordCard({
 }: {
   demoMode?: DemoModeState;
 } = {}) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const translateWithFallback = (key: string, fallbackKey: string) =>
     typeof t.has !== "function" || t.has(key) ? t(key) : t(fallbackKey);
@@ -138,7 +140,7 @@ export function ChangePasswordCard({
       <CardContent>
         {isDemoMode && (
           <WarningBanner icon={LockKeyhole} className="mb-6">
-            {demoMode.message}
+            {tp(demoMode.message)}
           </WarningBanner>
         )}
 

@@ -3,6 +3,7 @@ import { DEFAULT_STORE_NAME } from "@/config/branding.config";
 import type { ISettings } from "@/models/settings.model";
 import { appBaseUrl } from "@/lib/app-url";
 import { escapeHtml } from "@/lib/email/escape-html";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 type VendorApplicationEmailData = {
   vendorEmail: string;
@@ -213,7 +214,7 @@ function paymentDetails(data: VendorPaymentEmailData) {
   const safeCurrency = escapeHtml(data.currency.toUpperCase());
   const safeInterval = escapeHtml(data.billingInterval);
   const due = escapeHtml(
-    new Intl.DateTimeFormat("en", {
+    new Intl.DateTimeFormat(readerLocale() ?? "en", {
       dateStyle: "medium",
       timeStyle: "short",
       timeZone: "UTC",

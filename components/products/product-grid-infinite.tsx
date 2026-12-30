@@ -14,6 +14,7 @@ import {
 import {
   CARD_GRID_GAP,
 } from "@/components/store/product-grid-columns";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /** Cards on the first grid row are above the fold and eager-load their shot. */
 const FIRST_ROW_CARDS = 4;
@@ -94,6 +95,7 @@ export function ProductGridInfinite({
   nextHref,
   className,
 }: ProductGridInfiniteProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
 
   const [products, setProducts] = useState(initialProducts);
@@ -128,7 +130,7 @@ export function ProductGridInfinite({
         const response = await fetch(`/api/products?${query}&page=${nextPage}`, {
           signal: controller.signal,
         });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (!response.ok) throw new Error(tp("HTTP {status}", { status: response.status }));
 
         const payload = (await response.json()) as ProductsApiResponse;
         const incoming = payload?.data?.data ?? [];

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { DEFAULT_STORE_NAME } from "@/config/branding.config";
 import { getUnsubscribePageState } from "@/lib/customers/marketing-consent";
 import { UnsubscribeView } from "@/components/store/unsubscribe-view";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 /**
  * Leaving the marketing list, from the link at the foot of an email.
@@ -22,11 +23,20 @@ import { UnsubscribeView } from "@/components/store/unsubscribe-view";
  * one email address and can do one thing.
  */
 
-export const metadata: Metadata = {
-  title: "Email preferences",
-  // A capability URL has no business in a search index.
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const tp = storePhraseFor(locale);
+
+  return {
+    title: tp("Email preferences"),
+    // A capability URL has no business in a search index.
+    robots: { index: false, follow: false },
+  };
+}
 
 interface PageProps {
   params: Promise<{ locale: string; token: string }>;
@@ -42,6 +52,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 export default async function UnsubscribePage({ params }: PageProps) {
   const { locale, token } = await params;
+  const tp = storePhraseFor(locale);
   setRequestLocale(locale as Locale);
 
   const [link, settings] = await Promise.all([
@@ -61,16 +72,14 @@ export default async function UnsubscribePage({ params }: PageProps) {
             <LinkIcon className="h-5 w-5 text-muted-foreground" aria-hidden />
           </div>
           <h1 className="mt-4 text-xl font-semibold">
-            This link is no longer valid
+            {tp("This link is no longer valid")}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            It may have been mistyped or truncated by an email client. Open the
-            link from the foot of a recent email again, or sign in and change
-            your preferences from your account.
+            {tp("It may have been mistyped or truncated by an email client. Open the link from the foot of a recent email again, or sign in and change your preferences from your account.")}
           </p>
           <div className="mt-6">
             <Button asChild variant="outline" className="rounded-full">
-              <Link href="/">Back to the store</Link>
+              <Link href="/">{tp("Back to the store")}</Link>
             </Button>
           </div>
         </div>

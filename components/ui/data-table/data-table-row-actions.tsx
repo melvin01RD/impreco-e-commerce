@@ -12,6 +12,7 @@ import {
 import { MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { DataTableAction } from "./types";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface DataTableRowActionsProps {
   actions: DataTableAction[];
@@ -22,6 +23,7 @@ export function DataTableRowActions({
   actions,
   variant = "dropdown",
 }: DataTableRowActionsProps) {
+  const tp = useStorePhrase();
   if (actions.length === 0) return null;
 
   const renderInlineAction = (
@@ -151,7 +153,7 @@ export function DataTableRowActions({
                 className="inline-flex h-8 w-8 items-center justify-center border-l border-slate-200 text-slate-900 transition-colors hover:bg-slate-50 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 dark:border-slate-700 dark:text-slate-50 dark:hover:bg-slate-800/70"
               >
                 <MoreVertical className="h-4 w-4" strokeWidth={2.25} />
-                <span className="sr-only">Open menu</span>
+                <span className="sr-only">{tp("Open menu")}</span>
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -235,7 +237,7 @@ export function DataTableRowActions({
           className="h-8 w-8 rounded-[8px] bg-background"
         >
           <MoreVertical className="h-4 w-4" />
-          <span className="sr-only">Open menu</span>
+          <span className="sr-only">{tp("Open menu")}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-max min-w-40 max-w-60">

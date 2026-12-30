@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TransferEventType } from "@/lib/inventory/transfer-rules";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 export interface TransferHistoryEvent {
   _id?: string;
@@ -87,7 +88,7 @@ export function TransferHistory({
                   </p>
                 ) : null}
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {new Date(event.at).toLocaleString()}
+                  {new Date(event.at).toLocaleString(readerLocale())}
                   {event.actorName ? ` · ${event.actorName}` : ""}
                 </p>
               </li>

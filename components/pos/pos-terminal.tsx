@@ -82,6 +82,7 @@ import type { POSSettings } from "@/lib/pos/build-pos-settings";
 import QRCode from "qrcode";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
 import { useHydrated } from "@/hooks/use-client-value";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type POSStockStatusFilter = "all" | "in_stock" | "out_of_stock";
 export type POSMobileTab = "products" | "cart";
@@ -137,6 +138,7 @@ export function POSTerminal({
   controlledState,
   offline,
 }: POSTerminalProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
 
   // Search, filter and cart state live in POSWorkspace so the search/scan bar
@@ -476,7 +478,7 @@ export function POSTerminal({
   );
 
   const refuseDiscount = React.useCallback(() => {
-    toast.error("Only a seat that manages the POS can give a discount");
+    toast.error(tp("Only a seat that manages the POS can give a discount"));
   }, []);
 
   const openLineDiscountDialog = React.useCallback(
@@ -644,7 +646,7 @@ export function POSTerminal({
         (!Number.isFinite(cashReceived) || cashReceived < total)
       ) {
         playPOSSound("error");
-        toast.error("Cash tendered must cover the order total");
+        toast.error(tp("Cash tendered must cover the order total"));
         return false;
       }
 
@@ -931,8 +933,8 @@ export function POSTerminal({
         setLineNoteItemId(null);
         setLastPaymentMethod(paymentMethod);
         setShowSaleCompleteModal(true);
-        toast.success(`Saved offline — receipt ${localReceiptNumber}`, {
-          description: "It will sync automatically when the connection returns.",
+        toast.success(tp("Saved offline — receipt {localReceiptNumber}", { localReceiptNumber }), {
+          description: tp("It will sync automatically when the connection returns."),
         });
         setTimeout(() => playPOSSound("orderComplete"), 400);
         return true;
@@ -1009,12 +1011,12 @@ export function POSTerminal({
     });
     const json = await res.json().catch(() => null);
     if (!res.ok || !json?.success) {
-      throw new Error(json?.message || "Failed to initialize Stripe payment");
+      throw new Error(json?.message || tp("Failed to initialize Stripe payment"));
     }
     const paymentIntentId = String(json.data?.paymentIntentId || "");
     const clientSecret = String(json.data?.clientSecret || "");
     if (!paymentIntentId || !clientSecret) {
-      throw new Error("Failed to initialize Stripe payment");
+      throw new Error(tp("Failed to initialize Stripe payment"));
     }
     return { paymentIntentId, clientSecret };
   }, [
@@ -1030,7 +1032,7 @@ export function POSTerminal({
   const printReceipt = React.useCallback(
     async (receipt: ReceiptPrintPayload | null) => {
       if (!receipt) {
-        toast.error("No receipt data available");
+        toast.error(tp("No receipt data available"));
         return;
       }
 
@@ -1129,7 +1131,7 @@ export function POSTerminal({
       const handle = iframe.contentWindow;
       if (!handle) {
         cleanup();
-        toast.error("Unable to open print preview");
+        toast.error(tp("Unable to open print preview"));
         return;
       }
 
@@ -1354,7 +1356,7 @@ export function POSTerminal({
   const openInvoice = React.useCallback(
     (disposition: "attachment" | "inline") => {
       if (!completedOrder?._id) {
-        toast.error("No invoice is available for this order");
+        toast.error(tp("No invoice is available for this order"));
         return;
       }
 
@@ -1365,7 +1367,7 @@ export function POSTerminal({
         "noopener,noreferrer",
       );
       if (!popup) {
-        toast.error("Unable to open invoice. Please allow popups.");
+        toast.error(tp("Unable to open invoice. Please allow popups."));
       }
     },
     [completedOrder],
@@ -1382,7 +1384,7 @@ export function POSTerminal({
       // Resuming replaces the current cart. Guard against silently
       // discarding a non-empty active cart.
       if (cart.length > 0) {
-        toast.error("Finish or hold the current sale before resuming another.");
+        toast.error(tp("Finish or hold the current sale before resuming another."));
         return;
       }
       if (resumingHeldId) return;
@@ -1400,7 +1402,7 @@ export function POSTerminal({
         const res = await fetch(`/api/pos/products?${params.toString()}`);
         const json = await res.json();
         if (!res.ok || !json.success) {
-          throw new Error(json.message || "Lookup failed");
+          throw new Error(json.message || tp("Lookup failed"));
         }
 
         const { cart: freshCart, adjustments, isEmpty } = revalidateHeldCart(
@@ -1412,7 +1414,7 @@ export function POSTerminal({
           // Nothing left to sell. The hold is kept rather than consumed, so the
           // cashier decides whether to delete it instead of watching it vanish.
           toast.error(
-            "None of the items on this held order are still available. It has been left on the register.",
+            tp("None of the items on this held order are still available. It has been left on the register."),
           );
           return;
         }
@@ -1429,15 +1431,15 @@ export function POSTerminal({
 
         if (adjustments.length > 0) {
           toast.warning(
-            `Held order resumed · ${describeHeldOrderAdjustments(adjustments)}`,
+            tp("Held order resumed · {adjustments}", { adjustments: describeHeldOrderAdjustments(adjustments) }),
           );
         } else {
-          toast.success("Held order resumed");
+          toast.success(tp("Held order resumed"));
         }
       } catch {
         // The hold is untouched, so the cashier can simply try again.
         toast.error(
-          "Could not check current prices and stock. The held order is still on the register.",
+          tp("Could not check current prices and stock. The held order is still on the register."),
         );
       } finally {
         setResumingHeldId(null);
@@ -1479,13 +1481,13 @@ export function POSTerminal({
         toast.error(
           err instanceof Error && err.message
             ? err.message
-            : "Could not hold this order. The sale is still in the cart.",
+            : tp("Could not hold this order. The sale is still in the cart."),
         );
         return false;
       }
 
       setHeldOrders(getHeldOrders(holdScope));
-      toast.success(`Order held${label ? ` · ${label}` : ""}`);
+      toast.success(tp("Order held{label}", { label: label ? ` · ${label}` : "" }));
       // The next sale must not reuse this sale's idempotency key — the server
       // would return this sale's order as the new sale's "success" and the new
       // sale would never be recorded.
@@ -2166,12 +2168,10 @@ export function POSTerminal({
                   // products" leaves a merchant reading this as lost inventory.
                   <>
                     <p className="font-semibold text-foreground/80">
-                      No stock recorded at {settings.posLocationName}
+                      {tp("No stock recorded at")} {settings.posLocationName}
                     </p>
                     <p className="max-w-md text-sm leading-relaxed">
-                      Products that count their units per location hold none
-                      here. Ones that do not track stock by location still sell
-                      from the shared pool — they are just not in this list.
+                      {tp("Products that count their units per location hold none here. Ones that do not track stock by location still sell from the shared pool — they are just not in this list.")}
                     </p>
                   </>
                 ) : (
@@ -2336,7 +2336,7 @@ export function POSTerminal({
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="hidden text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:block">
-                  Order
+                  {tp("Order")}
                 </p>
                 <h2 className="font-semibold text-[15px] leading-tight">
                   {t("pos.currentSale")}
@@ -2404,7 +2404,7 @@ export function POSTerminal({
                     setCustomerMarketingOptIn(event.target.checked)
                   }
                 />
-                <span>Customer agreed to receive news and offers by email</span>
+                <span>{tp("Customer agreed to receive news and offers by email")}</span>
               </label>
               </div>
             ) : isWalkIn ? (
@@ -2445,8 +2445,8 @@ export function POSTerminal({
                     {/* No points to promise while loyalty is hidden (see
                         `isLoyaltyEnabled`). */}
                     {isLoyaltyEnabled()
-                      ? "Earn loyalty, attach to order"
-                      : "Attach to order"}
+                      ? tp("Earn loyalty, attach to order")
+                      : tp("Attach to order")}
                   </p>
                 </div>
                 <kbd className="rounded border border-blue-300/60 bg-blue-100/60 px-1.5 py-0.5 font-mono text-[10px] text-blue-700 dark:text-blue-300 shrink-0">
@@ -2476,8 +2476,8 @@ export function POSTerminal({
                   >
                     <Bookmark className="h-3.5 w-3.5" />
                     <span>
-                      {heldOrders.length} held order
-                      {heldOrders.length === 1 ? "" : "s"} · resume
+                      {heldOrders.length} {tp("held order")}
+                      {heldOrders.length === 1 ? "" : "s"} {tp("· resume")}
                     </span>
                   </button>
                 ) : null}
@@ -2536,8 +2536,8 @@ export function POSTerminal({
                         <span className="ml-1.5 inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
                           <Tag className="h-2.5 w-2.5" />
                           {item.lineDiscount.type === "percent"
-                            ? `${item.lineDiscount.value}% off`
-                            : `${fp(item.lineDiscount.value)} off`}
+                            ? tp("{value}% off", { value: item.lineDiscount.value })
+                            : tp("{value} off", { value: fp(item.lineDiscount.value) })}
                         </span>
                       )}
                       {/* Line note indicator */}
@@ -2561,10 +2561,10 @@ export function POSTerminal({
                                 getLineDiscountAmount(item) /
                                   Math.max(item.quantity, 1),
                             )}{" "}
-                            each
+                            {tp("each")}
                           </>
                         ) : (
-                          <>{fp(item.price)} each</>
+                          <>{fp(item.price)} {tp("each")}</>
                         )}
                       </p>
                     </div>
@@ -2606,8 +2606,8 @@ export function POSTerminal({
                               ? "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30"
                               : "text-muted-foreground/60 hover:text-foreground",
                           )}
-                          aria-label="Add line discount"
-                          title="Add line discount"
+                          aria-label={tp("Add line discount")}
+                          title={tp("Add line discount")}
                         >
                           <Tag className="w-3.5 h-3.5" />
                         </button>
@@ -2619,8 +2619,8 @@ export function POSTerminal({
                               ? "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30"
                               : "text-muted-foreground/60 hover:text-foreground",
                           )}
-                          aria-label="Add line note"
-                          title="Add line note"
+                          aria-label={tp("Add line note")}
+                          title={tp("Add line note")}
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                         </button>
@@ -2670,7 +2670,7 @@ export function POSTerminal({
                 <span className="inline-flex items-center gap-1.5">
                   <Tag className="h-3.5 w-3.5" />
                   <span>
-                    Line discounts · {cart.filter((i) => i.lineDiscount).length}{" "}
+                    {tp("Line discounts ·")} {cart.filter((i) => i.lineDiscount).length}{" "}
                     {cart.filter((i) => i.lineDiscount).length === 1
                       ? "item"
                       : "items"}
@@ -2704,8 +2704,8 @@ export function POSTerminal({
                   <Tag className="h-3.5 w-3.5" />
                   <span>
                     {discount
-                      ? `Discount · ${discount.type === "percent" ? `${discount.value}%` : fp(discount.value)}`
-                      : "Add discount"}
+                      ? tp("Discount · {value}", { value: discount.type === "percent" ? `${discount.value}%` : fp(discount.value) })
+                      : tp("Add discount")}
                   </span>
                 </button>
                 <kbd className="rounded border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
@@ -2717,7 +2717,7 @@ export function POSTerminal({
             {/* TOTAL DUE */}
             <div className="flex items-baseline justify-between border-t border-border/60 pt-3">
               <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Total due
+                {tp("Total due")}
               </span>
               <span className="text-2xl font-bold tabular-nums tracking-tight">
                 {fp(total)}
@@ -2746,13 +2746,13 @@ export function POSTerminal({
                 }
                 aria-label={
                   cart.length > 0
-                    ? "Hold this order"
-                    : `Resume held orders (${heldOrders.length})`
+                    ? tp("Hold this order")
+                    : tp("Resume held orders ({count})", { count: heldOrders.length })
                 }
                 title={
                   cart.length > 0
-                    ? "Park this sale so you can serve another customer (F4)"
-                    : "Resume a parked sale (F4)"
+                    ? tp("Park this sale so you can serve another customer (F4)")
+                    : tp("Resume a parked sale (F4)")
                 }
                 className={cn(
                   "group relative flex h-11 items-center justify-center gap-1.5 rounded-xl border text-sm font-medium transition-all",
@@ -2769,7 +2769,7 @@ export function POSTerminal({
                 {/* "Resume", not "Held": the label has to name the way back,
                     since this button is the register's only route to a parked
                     sale. */}
-                <span>{cart.length > 0 ? "Hold" : "Resume"}</span>
+                <span>{cart.length > 0 ? tp("Hold") : tp("Resume")}</span>
                 {heldOrders.length > 0 ? (
                   <span
                     className={cn(
@@ -2798,7 +2798,7 @@ export function POSTerminal({
                 )}
               >
                 <Tag className="h-4 w-4" />
-                <span>Discount</span>
+                <span>{tp("Discount")}</span>
                 <kbd className="absolute right-1.5 top-1 hidden rounded border border-border/60 bg-muted/40 px-1 font-mono text-[9px] text-muted-foreground sm:inline-block">
                   F3
                 </kbd>
@@ -2824,7 +2824,7 @@ export function POSTerminal({
                 )}
               >
                 <CreditCard className="h-4 w-4" />
-                <span>Checkout</span>
+                <span>{tp("Checkout")}</span>
                 <kbd className="absolute right-1.5 top-1 hidden rounded border border-white/30 bg-white/15 px-1 font-mono text-[9px] sm:inline-block">
                   F9
                 </kbd>
@@ -2849,7 +2849,7 @@ export function POSTerminal({
               )}
             >
               <Package className="h-5 w-5" />
-              <span>Products</span>
+              <span>{tp("Products")}</span>
             </button>
             <button
               type="button"
@@ -2880,8 +2880,8 @@ export function POSTerminal({
                 {cart.length > 0
                   ? fp(total)
                   : heldOrders.length > 0
-                    ? "Held"
-                    : "Cart"}
+                    ? tp("Held")
+                    : tp("Cart")}
               </span>
             </button>
           </div>

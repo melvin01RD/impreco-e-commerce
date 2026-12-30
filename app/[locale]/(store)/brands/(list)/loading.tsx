@@ -1,5 +1,6 @@
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Route-level fallback shown instantly on navigation while the server resolves
 // the brand list. Mirrors brands/page.tsx (header + separator + card grid).
@@ -8,10 +9,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 // list skeleton also wrapped brands/[slug], so a brand page painted the index
 // grid before its own fallback took over.
 export default function BrandsLoading() {
+  const tp = useStorePhrase();
   return (
     <div className="container mx-auto px-4 py-8 lg:py-12" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading brands...
+        {tp("Loading brands...")}
       </p>
 
       <Skeleton className="mb-4 h-5 w-40" />

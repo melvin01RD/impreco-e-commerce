@@ -6,6 +6,7 @@ import { ColorSwatchPicker } from "@/components/admin/color-swatch-picker";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** Shared form primitives for the online-store header/footer builders. */
 
@@ -63,6 +64,7 @@ export function ColorField({
   disabled?: boolean;
   onChange: (value: string) => void;
 }) {
+  const tp = useOfficePhrase();
   return (
     <FieldRow label={label}>
       <div className="flex gap-2">
@@ -76,7 +78,7 @@ export function ColorField({
           disabled={disabled}
           onChange={onChange}
           align="end"
-          ariaLabel={`${label} picker`}
+          ariaLabel={tp("{label} picker", { label })}
         />
       </div>
     </FieldRow>

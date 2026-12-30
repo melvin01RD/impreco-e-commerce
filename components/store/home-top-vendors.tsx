@@ -8,6 +8,7 @@ import type {
   TopVendorSource,
   TopVendorsDisplay,
 } from "@/lib/storefront/sections/top-vendors";
+import { getStorePhrase } from "@/lib/i18n/phrases/server";
 
 /** Which stores the section shows: the part of its settings the read uses. */
 interface TopVendorsQuery {
@@ -73,6 +74,7 @@ export async function HomeTopVendors({
   display,
   preview,
 }: HomeTopVendorsProps) {
+  const tp = await getStorePhrase();
   const [vendors, labels] = await Promise.all([
     fetchTopVendors(
       query.limit,
@@ -87,11 +89,11 @@ export async function HomeTopVendors({
     return sectionEmptyState(
       { preview },
       {
-        title: title || "Top Vendors",
+        title: title || tp("Top Vendors"),
         hint:
           query.source === "manual"
-            ? "Pick approved stores for this section."
-            : "No approved stores to show yet. Approved marketplace stores appear here automatically.",
+            ? tp("Pick approved stores for this section.")
+            : tp("No approved stores to show yet. Approved marketplace stores appear here automatically."),
       },
     );
   }

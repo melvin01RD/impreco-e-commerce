@@ -28,6 +28,7 @@ import {
   sanitizeCountryCodes,
 } from "@/lib/intl/country-availability";
 import { COUNTRIES } from "@/lib/intl/country-options";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export function GeneralSettingsTab(props: {
   settings: Settings;
@@ -36,6 +37,7 @@ export function GeneralSettingsTab(props: {
   updateNestedField: (path: string, value: unknown) => void;
   onSave: () => Promise<boolean> | boolean;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const locale = useLocale();
   const tSafe = useFallbackTranslator(t);
@@ -298,7 +300,7 @@ export function GeneralSettingsTab(props: {
                   onValueChange={handleDefaultLanguageChange}
                   options={LANGUAGE_OPTIONS.map((language) => ({
                     value: language.code,
-                    label: language.name,
+                    label: tp(language.name),
                     keywords: language.englishName,
                   }))}
                   searchPlaceholder={t("admin.settings.general.searchLanguage")}
@@ -463,7 +465,7 @@ export function GeneralSettingsTab(props: {
                           handleToggleLanguage(l.code, Boolean(v))
                         }
                       />
-                      <span className="font-medium truncate">{l.name}</span>
+                      <span className="font-medium truncate">{tp(l.name)}</span>
                     </label>
                     {isDefault ? (
                       <Badge

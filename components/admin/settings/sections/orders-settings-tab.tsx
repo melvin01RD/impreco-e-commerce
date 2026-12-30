@@ -54,6 +54,7 @@ import {
 } from "@/lib/returns/return-shipping";
 import { SettingsTabHeader } from "./settings-tab-header";
 import { StickySaveFooter } from "./sticky-save-footer";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** The number after the prefix in the example; lib/orders/order-number.ts pads to six digits. */
 const EXAMPLE_ORDER_SEQUENCE = "000124";
@@ -77,6 +78,7 @@ export function OrdersSettingsTab(props: {
   onSave: () => void | Promise<unknown>;
   onDiscard?: () => void;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.settings.orders");
   const tSettings = useTranslations("admin.settings");
   const locale = useLocale();
@@ -133,7 +135,7 @@ export function OrdersSettingsTab(props: {
                 onChange={(e) =>
                   updateNestedField("orders.prefix", e.target.value.toUpperCase())
                 }
-                placeholder="ORD"
+                placeholder={tp("ORD")}
                 minLength={2}
                 maxLength={10}
                 pattern="[A-Z0-9]{2,10}"
@@ -453,7 +455,7 @@ export function OrdersSettingsTab(props: {
                 rows={4}
                 maxLength={RETURN_INSTRUCTIONS_MAX_LENGTH}
                 value={returns.instructions ?? ""}
-                placeholder={DEFAULT_RETURN_INSTRUCTIONS}
+                placeholder={tp(DEFAULT_RETURN_INSTRUCTIONS)}
                 onChange={(event) =>
                   updateNestedField("orders.returns.instructions", event.target.value)
                 }

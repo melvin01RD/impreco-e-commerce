@@ -1,5 +1,6 @@
 "use client";
 
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 import dynamic from "next/dynamic";
 import { useSyncExternalStore, type ReactNode } from "react";
 import type { ExternalToast } from "sonner";
@@ -260,6 +261,7 @@ export const toast = {
 // ---------------------------------------------------------------------------
 
 export function ToastProvider() {
+  const tp = useStorePhrase();
   // Pass a concrete theme, never "system": Sonner's "system" value makes it run
   // its own `prefers-color-scheme` listener, which would render dark toasts on
   // a light page for anyone whose OS is set to dark.
@@ -280,9 +282,11 @@ export function ToastProvider() {
       position="bottom-right"
       expand={false}
       closeButton
+      containerAriaLabel={tp("Notifications")}
       gap={8}
       toastOptions={{
         className: "",
+        closeButtonAriaLabel: tp("Close notification"),
       }}
       style={
         {

@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast-notification";
 import { AdminFormStickyHeader } from "@/components/admin/admin-form-sticky-header";
 import { foldForSlug } from "@/lib/strings";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const schema = z.object({
   name: z.string().min(2),
@@ -36,6 +37,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export function BlogCategoryForm({ categoryId }: { categoryId?: string }) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const params = useParams<{ locale?: string }>();
   const locale = typeof params.locale === "string" ? params.locale : "en";
@@ -73,7 +75,7 @@ export function BlogCategoryForm({ categoryId }: { categoryId?: string }) {
           });
         }
       } catch {
-        toast.error("Failed to load category");
+        toast.error(tp("Failed to load category"));
       } finally {
         setIsFetching(false);
       }
@@ -94,13 +96,13 @@ export function BlogCategoryForm({ categoryId }: { categoryId?: string }) {
       });
       const result = await res.json();
       if (res.ok && result.success) {
-        toast.success("Saved");
+        toast.success(tp("Saved"));
         router.push(basePath);
       } else {
-        toast.error(result.error || "Failed to save");
+        toast.error(result.error || tp("Failed to save"));
       }
     } catch {
-      toast.error("An error occurred");
+      toast.error(tp("An error occurred"));
     } finally {
       setIsLoading(false);
     }
@@ -122,16 +124,16 @@ export function BlogCategoryForm({ categoryId }: { categoryId?: string }) {
       >
         <AdminFormStickyHeader
           flushWithAdminShell
-          title={categoryId ? "Edit category" : "Add blog category"}
+          title={categoryId ? tp("Edit category") : tp("Add blog category")}
           actions={
             <>
               <Button type="submit" disabled={isLoading} size="sm">
                 {isLoading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
-                Save
+                {tp("Save")}
               </Button>
               <Button type="button" variant="outline" size="sm" onClick={() => router.back()}>
                 <ArrowLeft className="h-4 w-4" />
-                Back
+                {tp("Back")}
               </Button>
             </>
           }
@@ -140,7 +142,7 @@ export function BlogCategoryForm({ categoryId }: { categoryId?: string }) {
           <div className="space-y-4 lg:col-span-2">
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Details</CardTitle>
+                <CardTitle>{tp("Details")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -148,7 +150,7 @@ export function BlogCategoryForm({ categoryId }: { categoryId?: string }) {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Name *</FormLabel>
+                      <FormLabel>{tp("Name *")}</FormLabel>
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
@@ -161,7 +163,7 @@ export function BlogCategoryForm({ categoryId }: { categoryId?: string }) {
                   name="slug"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>URL handle</FormLabel>
+                      <FormLabel>{tp("URL handle")}</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -183,7 +185,7 @@ export function BlogCategoryForm({ categoryId }: { categoryId?: string }) {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Description</FormLabel>
+                      <FormLabel>{tp("Description")}</FormLabel>
                       <FormControl>
                         <Textarea rows={3} {...field} />
                       </FormControl>
@@ -197,7 +199,7 @@ export function BlogCategoryForm({ categoryId }: { categoryId?: string }) {
           <div className="space-y-4">
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Settings</CardTitle>
+                <CardTitle>{tp("Settings")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -205,7 +207,7 @@ export function BlogCategoryForm({ categoryId }: { categoryId?: string }) {
                   name="isActive"
                   render={({ field }) => (
                     <FormItem className="flex items-center justify-between rounded-md border p-3">
-                      <FormLabel className="m-0">Active</FormLabel>
+                      <FormLabel className="m-0">{tp("Active")}</FormLabel>
                       <FormControl>
                         <Switch checked={field.value} onCheckedChange={field.onChange} />
                       </FormControl>
@@ -217,7 +219,7 @@ export function BlogCategoryForm({ categoryId }: { categoryId?: string }) {
                   name="order"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Display order</FormLabel>
+                      <FormLabel>{tp("Display order")}</FormLabel>
                       <FormControl>
                         <NumberInput
                           min={0}

@@ -21,6 +21,7 @@ import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce
 import { BOOST_CREDIT_OWED_TAB } from "@/config/app.config";
 import type { BoostCampaignListRow } from "@/lib/boosts/boost-campaign-list";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 const STATUS_VARIANTS: Record<string, string> = {
   active: "bg-green-100 text-green-800",
@@ -344,7 +345,7 @@ export function BoostCampaignsTable(props: {
       {
         id: "impressions",
         header: label("boosts.table.impressions", "Impressions"),
-        cell: (row) => row.totalImpressions.toLocaleString(),
+        cell: (row) => row.totalImpressions.toLocaleString(readerLocale()),
         className: "hidden w-[110px] xl:table-cell",
         headerClassName: "hidden xl:table-cell",
         sortable: true,
@@ -354,7 +355,7 @@ export function BoostCampaignsTable(props: {
         // it: at 1280px the extra column pushed the vendor list sideways.
         id: "clicks",
         header: label("boosts.table.clicks", "Clicks"),
-        cell: (row) => row.totalClicks.toLocaleString(),
+        cell: (row) => row.totalClicks.toLocaleString(readerLocale()),
         className: "hidden w-[90px] 2xl:table-cell",
         headerClassName: "hidden 2xl:table-cell",
         hidden: isAdmin,

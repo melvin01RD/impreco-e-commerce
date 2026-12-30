@@ -46,6 +46,7 @@ import type {
   ProductVariant,
   VariantsManagerProps,
 } from "@/components/admin/variants-manager/helpers";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export function VariantsManager({
   options,
@@ -60,6 +61,7 @@ export function VariantsManager({
   preorderLockedReason = null,
   preordersOff = false,
 }: VariantsManagerProps) {
+  const tp = useOfficePhrase();
   const { variants: globalVariants } = useGlobalVariants();
   const isMultiLocation = locations.length > 1;
   const hasAnyLocation = locations.length > 0;
@@ -291,8 +293,8 @@ export function VariantsManager({
           >
             <Plus className="h-4 w-4 rounded-full border border-current p-0.5" />
             {options.length === 0
-              ? "Add options like size or color"
-              : "Add another option"}
+              ? tp("Add options like size or color")
+              : tp("Add another option")}
           </button>
         )}
       </div>
@@ -305,7 +307,7 @@ export function VariantsManager({
           {/* Variants Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Group by</span>
+              <span className="text-sm text-muted-foreground">{tp("Group by")}</span>
               <Select
                 value={activeGroupByOptionId || ""}
                 onValueChange={setGroupByOptionId}
@@ -323,7 +325,7 @@ export function VariantsManager({
               </Select>
             </div>
             <div className="text-sm text-muted-foreground">
-              {variants.length} variant{variants.length !== 1 ? "s" : ""}
+              {variants.length} {tp("variant")}{variants.length !== 1 ? "s" : ""}
             </div>
           </div>
 
@@ -331,7 +333,7 @@ export function VariantsManager({
           {selectedVariants.size > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2 px-3 bg-primary/10 border border-primary/20 rounded-lg">
               <span className="text-sm font-medium whitespace-nowrap">
-                {selectedVariants.size} selected
+                {selectedVariants.size} {tp("selected")}
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <BulkPricePopover
@@ -373,7 +375,7 @@ export function VariantsManager({
                   }}
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  Generate SKUs
+                  {tp("Generate SKUs")}
                 </Button>
                 <Button
                   type="button"
@@ -402,7 +404,7 @@ export function VariantsManager({
                   }}
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  Generate barcodes
+                  {tp("Generate barcodes")}
                 </Button>
                 <BulkStockPopover
                   count={selectedVariants.size}
@@ -425,7 +427,7 @@ export function VariantsManager({
                   onClick={() => {
                     if (
                       confirm(
-                        `Delete ${selectedVariants.size} selected variants?`
+                        tp("Delete {size} selected variants?", { size: selectedVariants.size })
                       )
                     ) {
                       onVariantsChange(
@@ -452,11 +454,11 @@ export function VariantsManager({
                   onClick={handleCollapseAllToggle}
                   className="text-sm hover:underline"
                 >
-                  Variant · {collapseAll ? "Expand" : "Collapse"} all
+                  {tp("Variant ·")} {collapseAll ? tp("Expand") : tp("Collapse")} {tp("all")}
                 </button>
               </div>
-              <div className="w-36 text-center">Price</div>
-              <div className="w-20 text-center">Available</div>
+              <div className="w-36 text-center">{tp("Price")}</div>
+              <div className="w-20 text-center">{tp("Available")}</div>
             </div>
 
             {/* Variant Groups */}
@@ -487,10 +489,10 @@ export function VariantsManager({
             {/* Footer */}
             <div className="py-3 px-3 bg-muted/30 text-sm text-muted-foreground text-center border-t">
               {isMultiLocation
-                ? `Total inventory across ${locations.length} locations: ${totalInventory} available`
+                ? tp("Total inventory across {count} locations: {totalInventory} available", { count: locations.length, totalInventory })
                 : hasAnyLocation
-                  ? `Total inventory at ${defaultLocation?.name ?? locations[0].name}: ${totalInventory} available`
-                  : `Total inventory: ${totalInventory} available`}
+                  ? tp("Total inventory at {name}: {totalInventory} available", { name: defaultLocation?.name ?? locations[0].name, totalInventory })
+                  : tp("Total inventory: {totalInventory} available", { totalInventory })}
             </div>
           </div>
 

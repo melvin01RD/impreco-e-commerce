@@ -15,6 +15,7 @@ import type { CollectionCondition, CollectionConditionField, CollectionCondition
 import { useMultiVendorMode } from "@/providers/app-settings-provider";
 import { apiClient } from "@/lib/api/client";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface CollectionConditionBuilderProps {
   conditions: CollectionCondition[];
@@ -149,8 +150,9 @@ export function CollectionConditionBuilder({
   matchType,
   onMatchTypeChange,
 }: CollectionConditionBuilderProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   // tSafe hands back its fallback as written; fill the fallback's
   // placeholders too, so a missing message still reads as a sentence.
   const tFill = (key: string, fallback: string, values: Record<string, string>) =>
@@ -436,7 +438,7 @@ export function CollectionConditionBuilder({
                     >
                       {operators.map((op) => (
                         <option key={op} value={op}>
-                          {operatorLabel(tSafe, kind, op)}
+                          {tp(operatorLabel(tSafe, kind, op))}
                         </option>
                       ))}
                       {legacyOperator ? (
@@ -537,7 +539,7 @@ export function CollectionConditionBuilder({
                       )}
                     </p>
                   ) : null}
-                  {legacyOperator ? <Attention>{legacyCategoryNote(legacyOperator)}</Attention> : null}
+                  {legacyOperator ? <Attention>{tp(legacyCategoryNote(legacyOperator))}</Attention> : null}
                   {textCategory && categories ? (
                     <Attention>
                       {matchedCategory

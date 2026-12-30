@@ -13,7 +13,7 @@ import {
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { ElectronicsSectionHeading } from "@/components/store/sections/themes/electronics-section-heading";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "@/lib/intl/reader-date";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -29,6 +29,7 @@ import { AppImage } from "@/components/ui/app-image";
 import { usePathname, useRouter } from "@/hooks/use-locale-navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // The write-a-review dialog, with the dialog code it brings, loads when the
 // shopper reaches for its button — pointer or focus — or opens it, and not
@@ -98,6 +99,7 @@ const REVIEWS_PER_PAGE = 6;
  * "Brand response" panel, and numbered pagination at the foot.
  */
 export function ReviewsList({ productId, locale }: ReviewsListProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
@@ -456,7 +458,7 @@ export function ReviewsList({ productId, locale }: ReviewsListProps) {
                     >
                       <AppImage
                         src={src}
-                        alt={`Review image ${idx + 1}`}
+                        alt={tp("Review image {idx}", { idx: idx + 1 })}
                         fill
                         sizes="80px"
                         className="object-cover"

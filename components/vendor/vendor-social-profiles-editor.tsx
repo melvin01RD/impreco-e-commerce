@@ -19,6 +19,7 @@ import {
   type SocialPlatform,
   type SocialProfile,
 } from "@/lib/site-config/social-profiles";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface VendorSocialProfilesEditorLabels {
   platform: string;
@@ -55,6 +56,7 @@ export function VendorSocialProfilesEditor({
   labels,
   disabled = false,
 }: VendorSocialProfilesEditorProps) {
+  const tp = useOfficePhrase();
   const atLimit = value.length >= MAX_SOCIAL_PROFILES;
 
   const update = (id: string, patch: Partial<SocialProfile>) => {
@@ -118,7 +120,7 @@ export function VendorSocialProfilesEditor({
               <SelectContent>
                 {SOCIAL_PLATFORMS.map((platform) => (
                   <SelectItem key={platform} value={platform}>
-                    {SOCIAL_PLATFORM_LABELS[platform]}
+                    {tp(SOCIAL_PLATFORM_LABELS[platform])}
                   </SelectItem>
                 ))}
               </SelectContent>

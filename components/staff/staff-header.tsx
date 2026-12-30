@@ -29,6 +29,7 @@ import { SearchableSelect } from "@/components/ui/searchable-select";
 import { PreferencesDrawer } from "@/components/layout/preferences-drawer";
 import { NotificationDrawer } from "@/components/admin/notification-drawer";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface StaffHeaderProps {
   user: {
@@ -41,6 +42,7 @@ interface StaffHeaderProps {
 }
 
 export function StaffHeader({ user, locale, posEnabled }: StaffHeaderProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
@@ -140,7 +142,7 @@ export function StaffHeader({ user, locale, posEnabled }: StaffHeaderProps) {
           >
             <Link href={`/${locale}/staff/pos`}>
               <ShoppingCart className="h-4 w-4" />
-              <span className="hidden sm:inline">POS</span>
+              <span className="hidden sm:inline">{tp("POS")}</span>
             </Link>
           </Button>
         ) : null}

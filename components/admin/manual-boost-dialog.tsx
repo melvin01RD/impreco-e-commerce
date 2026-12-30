@@ -42,6 +42,7 @@ import {
   type BookingSurface,
 } from "@/lib/boosts/boost-booking";
 import { formatCurrency, quantizeToCurrency } from "@/lib/intl/money";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const API_BASE = "/api/admin/boosts/campaigns";
 /** Widest window the availability read ever asks for; the store's own booking
@@ -132,6 +133,7 @@ export function ManualBoostDialog(props: {
   onOpenChange: (open: boolean) => void;
   onCreated: () => void;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const label = useFallbackTranslator(t);
   const locale = useLocale();
@@ -445,7 +447,7 @@ export function ManualBoostDialog(props: {
           <SelectItem value="all">{label("boosts.booking.allStores", "All stores")}</SelectItem>
           {storeOptions.map((option) => (
             <SelectItem key={option.value} value={option.value}>
-              {option.label}
+              {tp(option.label)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -613,7 +615,7 @@ export function ManualBoostDialog(props: {
                           active ? "border-[5px] border-primary" : "border-muted-foreground/40",
                         )}
                       />
-                      <span className="flex-1 text-sm font-medium">{option.title}</span>
+                      <span className="flex-1 text-sm font-medium">{tp(option.title)}</span>
                       {option.value ? (
                         <span className="text-sm font-semibold">{option.value}</span>
                       ) : null}
@@ -638,7 +640,7 @@ export function ManualBoostDialog(props: {
                               : "text-muted-foreground",
                           )}
                         >
-                          {partHint}
+                          {tp(partHint)}
                         </span>
                       </div>
                     ) : null}

@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format } from "@/lib/intl/reader-date";
 
 /**
  * The time an order was placed, "10:35 AM", for the time line under the date in

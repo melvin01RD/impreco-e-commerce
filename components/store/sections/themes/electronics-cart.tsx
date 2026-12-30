@@ -40,6 +40,7 @@ import {
   useCartPageState,
   type CartLineMetadata,
 } from "@/components/cart/use-cart-page-state";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * One template string, used by the header row and every line, so the columns
@@ -74,6 +75,7 @@ function QtyStepper({
   isUpdating: boolean;
   onChange: (quantity: number) => void;
 }) {
+  const tp = useStorePhrase();
   // The select this replaces capped at max(10, quantity) regardless of
   // stock; the stepper can do better — stop at the shelf when we know
   // where it is, and let the store's own clamp handle it when we don't.
@@ -83,7 +85,7 @@ function QtyStepper({
     <div className="inline-flex h-9 items-center overflow-hidden rounded-[9px] border border-input bg-background">
       <button
         type="button"
-        aria-label="Decrease quantity"
+        aria-label={tp("Decrease quantity")}
         disabled={isUpdating || quantity <= 1}
         onClick={() => onChange(quantity - 1)}
         className="grid h-full w-8 place-items-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
@@ -102,7 +104,7 @@ function QtyStepper({
       </span>
       <button
         type="button"
-        aria-label="Increase quantity"
+        aria-label={tp("Increase quantity")}
         disabled={isUpdating || atMax}
         onClick={() => onChange(quantity + 1)}
         className="grid h-full w-8 place-items-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
@@ -114,6 +116,7 @@ function QtyStepper({
 }
 
 export function ElectronicsCart() {
+  const tp = useStorePhrase();
   const storeDefault = useStoreDefaultLocale();
   const {
     t,
@@ -249,7 +252,7 @@ export function ElectronicsCart() {
             />
           ) : (
             <div className="flex h-full items-center justify-center px-2 text-center text-[11px] text-muted-foreground">
-              No Image
+              {tp("No Image")}
             </div>
           )}
           <WishlistButton
@@ -279,14 +282,14 @@ export function ElectronicsCart() {
                   <p className="flex items-center gap-1.5 font-medium text-primary">
                     <CalendarClock className="h-3.5 w-3.5 shrink-0" aria-hidden />
                     {formatPreorderDate(item.preorderReleaseDate)
-                      ? `Pre-order · ships around ${formatPreorderDate(
+                      ? tp("Pre-order · ships around {preorderReleaseDate}", { preorderReleaseDate: formatPreorderDate(
                           item.preorderReleaseDate,
-                        )}`
-                      : "Pre-order"}
+                        ) })
+                      : tp("Pre-order")}
                   </p>
                   {preorderPayment ? (
                     <p className="text-muted-foreground">
-                      Due now {formatCartPrice(preorderPayment.dueNow)} / later{" "}
+                      {tp("Due now")} {formatCartPrice(preorderPayment.dueNow)} / later{" "}
                       {formatCartPrice(preorderPayment.dueLater)}
                     </p>
                   ) : null}
@@ -295,7 +298,7 @@ export function ElectronicsCart() {
               {isLowStock && (
                 <p className="mt-1.5 flex items-center gap-1 text-[12.5px] font-medium leading-4 text-[#ff5c00]">
                   <Clock3 className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  Only {stock} left
+                  {tp("Only")} {stock} {tp("left")}
                 </p>
               )}
               {item.finalSale ? (
@@ -372,7 +375,7 @@ export function ElectronicsCart() {
             <span className="text-[13.5px] font-medium leading-5 text-muted-foreground">
               {t.has("cart.itemCount")
                 ? t("cart.itemCount", { count: unitCount })
-                : `${unitCount} items`}
+                : tp("{unitCount} items", { unitCount })}
             </span>
           </div>
           <p className="mt-1.5 text-[14px] leading-5 text-muted-foreground">
@@ -388,7 +391,7 @@ export function ElectronicsCart() {
             <p className="mt-6 rounded-[10px] border bg-muted/40 p-3 text-[13px] leading-5 text-muted-foreground">
               {t.has("cart.mixedCartDeliveryOnly")
                 ? t("cart.mixedCartDeliveryOnly", { count: sellerGroups.length })
-                : `Your bag has items from ${sellerGroups.length} sellers, so this order will be delivered. In-store collection is only offered when everything comes from one seller.`}
+                : tp("Your bag has items from {count} sellers, so this order will be delivered. In-store collection is only offered when everything comes from one seller.", { count: sellerGroups.length })}
             </p>
           ) : null}
 

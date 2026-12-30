@@ -11,6 +11,7 @@ import {
 } from "@/lib/pos/register-location";
 import type { POSLocationOption } from "@/lib/pos/list-locations";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The shift-start question: which counter is this register standing at?
@@ -62,6 +63,7 @@ export function POSLocationPicker({
   onConfirm,
   cashierName,
 }: POSLocationPickerProps) {
+  const tp = useOfficePhrase();
   const [query, setQuery] = React.useState("");
   const searchRef = React.useRef<HTMLInputElement>(null);
 
@@ -291,11 +293,10 @@ export function POSLocationPicker({
             <Store className="h-6 w-6" />
           </span>
           <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">
-            Which counter are you at?
+            {tp("Which counter are you at?")}
           </h1>
           <p className="max-w-lg text-sm text-muted-foreground sm:text-[15px]">
-            Stock, held sales and every receipt printed on this register follow
-            this choice.
+            {tp("Stock, held sales and every receipt printed on this register follow this choice.")}
           </p>
         </div>
 
@@ -306,7 +307,7 @@ export function POSLocationPicker({
               ref={searchRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Find your counter..."
+              placeholder={tp("Find your counter...")}
               className="h-11 rounded-xl pl-11"
             />
           </div>
@@ -322,7 +323,7 @@ export function POSLocationPicker({
               <>
                 <section className="flex flex-col gap-2.5">
                   <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-                    Recent on this device
+                    {tp("Recent on this device")}
                   </span>
                   <div className="grid gap-3.5 sm:grid-cols-2">
                     {recents.map((location) =>
@@ -333,7 +334,7 @@ export function POSLocationPicker({
 
                 <section className="flex flex-col gap-2.5">
                   <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-                    Other counters
+                    {tp("Other counters")}
                   </span>
                   <div
                     className={cn(
@@ -351,7 +352,7 @@ export function POSLocationPicker({
               </>
             ) : filtered.length === 0 ? (
               <p className="py-12 text-center text-sm text-muted-foreground">
-                No counter matches that.
+                {tp("No counter matches that.")}
               </p>
             ) : (
               <div
@@ -382,28 +383,27 @@ export function POSLocationPicker({
                 : "cursor-not-allowed bg-muted text-muted-foreground",
             )}
           >
-            {selected ? `Start selling at ${selected.name}` : "Pick a counter"}
+            {selected ? tp("Start selling at {name}", { name: selected.name }) : tp("Pick a counter")}
             <ArrowRight className="h-4 w-4" />
           </button>
 
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
             <span className="text-[13px] text-muted-foreground">
-              {cashierName ? `Signed in as ${cashierName}` : "Signed in"}
+              {cashierName ? tp("Signed in as {cashierName}", { cashierName }) : tp("Signed in")}
             </span>
             {/* Honest about its own reach. Claiming "1–9" covers the list is
                 true at nine counters and a lie at thirty. */}
             <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground">
               {keyOrder.length > MAX_NUMBER_SHORTCUTS ? (
                 <>
-                  <Kbd>1</Kbd>&ndash;<Kbd>9</Kbd> for the first nine, type to
-                  find the rest,
+                  <Kbd>1</Kbd>&ndash;<Kbd>9</Kbd> {tp("for the first nine, type to find the rest,")}
                 </>
               ) : keyOrder.length > 1 ? (
                 <>
-                  Press <Kbd>1</Kbd>&ndash;<Kbd>{keyOrder.length}</Kbd> to pick,
+                  {tp("Press")} <Kbd>1</Kbd>&ndash;<Kbd>{keyOrder.length}</Kbd> {tp("to pick,")}
                 </>
               ) : null}
-              <Kbd>Enter</Kbd> to start
+              <Kbd>{tp("Enter")}</Kbd> {tp("to start")}
             </span>
           </div>
 
@@ -417,7 +417,7 @@ export function POSLocationPicker({
             onClick={() => onConfirm("")}
             className="mx-auto cursor-pointer text-[13px] font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
-            Sell from shared stock instead
+            {tp("Sell from shared stock instead")}
           </button>
         </div>
       </div>

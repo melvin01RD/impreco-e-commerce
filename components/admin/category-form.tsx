@@ -61,6 +61,7 @@ import type {
 import { apiClient } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 import { MAX_MEGA_MENU_DEPTH } from "@/lib/site-config/menu-depth";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** The catalog never nests deeper than the storefront panel can draw. */
 const MAX_CATEGORY_DEPTH = MAX_MEGA_MENU_DEPTH;
@@ -125,6 +126,7 @@ interface CategoryFormProps {
 }
 
 export function CategoryForm({ categoryId }: CategoryFormProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const params = useParams<{ locale?: string }>();
   const locale = typeof params.locale === "string" ? params.locale : "en";
@@ -306,7 +308,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
         );
       } catch (error) {
         console.error("Failed to fetch category:", error);
-        toast.error("Failed to load category");
+        toast.error(tp("Failed to load category"));
       } finally {
         setIsFetching(false);
       }
@@ -361,15 +363,15 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
       if (res.ok && result.success) {
         toast.success(
           categoryId
-            ? "Category updated successfully"
-            : "Category created successfully",
+            ? tp("Category updated successfully")
+            : tp("Category created successfully"),
         );
         router.push(basePath);
       } else {
-        toast.error(result.message || "Failed to save category");
+        toast.error(result.message || tp("Failed to save category"));
       }
     } catch {
-      toast.error("An error occurred");
+      toast.error(tp("An error occurred"));
     } finally {
       setIsLoading(false);
     }
@@ -416,7 +418,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
 
   const ensureNameForAI = () => {
     if (watchedName.trim()) return true;
-    toast.error("Add a category name before using AI generation");
+    toast.error(tp("Add a category name before using AI generation"));
     return false;
   };
 
@@ -475,18 +477,18 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
       >
         <AdminFormStickyHeader
           className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
-          title={watchedName || (categoryId ? "Edit Category" : "Add category")}
+          title={watchedName || (categoryId ? tp("Edit Category") : tp("Add category"))}
           status={
             <>
               <Badge
                 variant={watchedActive ? "default" : "outline"}
                 className="shrink-0"
               >
-                {watchedActive ? "Active" : "Inactive"}
+                {watchedActive ? tp("Active") : tp("Inactive")}
               </Badge>
               {watchedFeatured ? (
                 <Badge variant="secondary" className="shrink-0">
-                  Featured
+                  {tp("Featured")}
                 </Badge>
               ) : null}
             </>
@@ -497,7 +499,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                 {isLoading ? (
                   <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
                 ) : null}
-                Save
+                {tp("Save")}
               </Button>
               <Button
                 type="button"
@@ -507,7 +509,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                 className="shrink-0"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Back
+                {tp("Back")}
               </Button>
             </>
           }
@@ -517,7 +519,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
           <div className="space-y-4 lg:col-span-2">
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Details</CardTitle>
+                <CardTitle>{tp("Details")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -525,9 +527,9 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Name *</FormLabel>
+                      <FormLabel>{tp("Name *")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Electronics" {...field} />
+                        <Input placeholder={tp("Electronics")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -540,10 +542,10 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                   render={({ field }) => (
                     <FormItem>
                       <div className="flex items-center justify-between gap-2">
-                        <FormLabel>Description</FormLabel>
+                        <FormLabel>{tp("Description")}</FormLabel>
                         <AiGenerateMenu
-                          label="Generate"
-                          placeholder="Describe this category in a sentence or two…"
+                          label={tp("Generate")}
+                          placeholder={tp("Describe this category in a sentence or two…")}
                           minChars={DESCRIPTION_MIN_CHARS}
                           maxChars={DESCRIPTION_MAX_CHARS}
                           request={descriptionRequest}
@@ -560,7 +562,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                       </div>
                       <FormControl>
                         <Textarea
-                          placeholder="Describe this category..."
+                          placeholder={tp("Describe this category...")}
                           rows={4}
                           {...field}
                         />
@@ -577,7 +579,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
 
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Media</CardTitle>
+                <CardTitle>{tp("Media")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <FormField
@@ -642,7 +644,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
 
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Icon</CardTitle>
+                <CardTitle>{tp("Icon")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <FormField
@@ -706,9 +708,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                         />
                       </FormControl>
                       <FormDescription>
-                        Small icon shown in the header, megamenu, and category
-                        navigation. Use a transparent square image for best
-                        results.
+                        {tp("Small icon shown in the header, megamenu, and category navigation. Use a transparent square image for best results.")}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -719,7 +719,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
 
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Variants</CardTitle>
+                <CardTitle>{tp("Variants")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <CategoryVariantsEditor
@@ -737,16 +737,16 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
               title={watchedName}
               description={watchedDescription}
               entityLabel="category"
-              emptyTitle="Untitled Category"
+              emptyTitle={tp("Untitled Category")}
               emptyHandle="category-handle"
               pathPrefix="categories"
-              titlePlaceholder={watchedName || "Category name"}
+              titlePlaceholder={watchedName || tp("Category name")}
               handlePlaceholder="electronics"
               defaultEditing
               aiGenerateAction={
                 <AiGenerateMenu<AIAuthoringSeoDraft>
-                  label="Improve SEO"
-                  placeholder="Describe the SEO you want — keywords to target, tone, focus…"
+                  label={tp("Improve SEO")}
+                  placeholder={tp("Describe the SEO you want — keywords to target, tone, focus…")}
                   allowAttachment={false}
                   request={seoRequest}
                   loading={aiAuthoring.isLoading("category-seo")}
@@ -817,7 +817,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
           <div className="space-y-4">
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Status</CardTitle>
+                <CardTitle>{tp("Status")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -825,7 +825,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                   name="isActive"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Status</FormLabel>
+                      <FormLabel>{tp("Status")}</FormLabel>
                       <Select
                         value={field.value ? "active" : "inactive"}
                         onValueChange={(value) =>
@@ -834,21 +834,21 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                       >
                         <FormControl>
                           <SelectTrigger className="w-full text-start">
-                            <SelectValue placeholder="Select status" />
+                            <SelectValue placeholder={tp("Select status")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent position="popper" sideOffset={4}>
                           <SelectItem
                             value="active"
-                            description="Visible in category navigation and filters"
+                            description={tp("Visible in category navigation and filters")}
                           >
-                            Active
+                            {tp("Active")}
                           </SelectItem>
                           <SelectItem
                             value="inactive"
-                            description="Hidden from the storefront"
+                            description={tp("Hidden from the storefront")}
                           >
-                            Inactive
+                            {tp("Inactive")}
                           </SelectItem>
                         </SelectContent>
                       </Select>
@@ -863,10 +863,9 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                   render={({ field }) => (
                     <FormItem className="flex items-center justify-between rounded-lg border p-3">
                       <div className="space-y-0.5">
-                        <FormLabel>Featured category</FormLabel>
+                        <FormLabel>{tp("Featured category")}</FormLabel>
                         <FormDescription>
-                          Show this category in the storefront featured
-                          categories section.
+                          {tp("Show this category in the storefront featured categories section.")}
                         </FormDescription>
                       </div>
                       <FormControl>
@@ -883,7 +882,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
 
             <Card className="gap-2">
               <CardHeader>
-                <CardTitle>Organization</CardTitle>
+                <CardTitle>{tp("Organization")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -891,7 +890,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                   name="parentId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Parent category</FormLabel>
+                      <FormLabel>{tp("Parent category")}</FormLabel>
                       <FormControl>
                         <ParentCategoryPicker
                           categories={parentOptions.options}
@@ -901,7 +900,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                         />
                       </FormControl>
                       <FormDescription>
-                        Select a parent to create a sub-category.
+                        {tp("Select a parent to create a sub-category.")}
                       </FormDescription>
                       <MegaMenuNestingHint
                         parent={
@@ -922,7 +921,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                   name="displayOrder"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Display order</FormLabel>
+                      <FormLabel>{tp("Display order")}</FormLabel>
                       <FormControl>
                         <NumberInput
                           min={0}
@@ -933,7 +932,7 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                           onValueChange={field.onChange}
                         />
                       </FormControl>
-                      <FormDescription>Lower numbers appear first.</FormDescription>
+                      <FormDescription>{tp("Lower numbers appear first.")}</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -942,9 +941,9 @@ export function CategoryForm({ categoryId }: CategoryFormProps) {
                 {categoryId && productCount !== null ? (
                   <div className="flex items-center justify-between rounded-lg border bg-muted/30 p-3">
                     <div className="space-y-0.5">
-                      <p className="text-sm font-medium">Products</p>
+                      <p className="text-sm font-medium">{tp("Products")}</p>
                       <p className="text-xs text-muted-foreground">
-                        Products assigned to this category.
+                        {tp("Products assigned to this category.")}
                       </p>
                     </div>
                     <span className="text-sm font-semibold">
@@ -973,12 +972,13 @@ function ParentCategoryPicker({
   value: string;
   onChange: (id: string) => void;
 }) {
+  const tp = useOfficePhrase();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const selected = categories.find((category) => category._id === value);
   const selectedLabel = selected
     ? getCategoryLabel(selected)
-    : "None (root category)";
+    : tp("None (root category)");
 
   const normalizedQuery = query.trim().toLowerCase();
   const filteredCategories = normalizedQuery
@@ -1020,7 +1020,7 @@ function ParentCategoryPicker({
             autoFocus
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search categories..."
+            placeholder={tp("Search categories...")}
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
         </div>
@@ -1028,13 +1028,13 @@ function ParentCategoryPicker({
         <div className="max-h-72 overflow-y-auto p-1">
           <ParentCategoryOption
             selected={value === "none"}
-            label="None (root category)"
+            label={tp("None (root category)")}
             onSelect={() => handleSelect("none")}
           />
 
           {filteredCategories.length === 0 ? (
             <div className="px-3 py-6 text-center text-sm text-muted-foreground">
-              No categories found.
+              {tp("No categories found.")}
             </div>
           ) : (
             filteredCategories.map((category) => (
@@ -1064,6 +1064,7 @@ function ParentCategoryOption({
   disabled?: boolean;
   onSelect: () => void;
 }) {
+  const tp = useOfficePhrase();
   return (
     <button
       type="button"
@@ -1071,7 +1072,7 @@ function ParentCategoryOption({
       onClick={onSelect}
       title={
         disabled
-          ? `Already at level ${MAX_CATEGORY_DEPTH} — nothing can nest under it.`
+          ? tp("Already at level {MAX_CATEGORY_DEPTH} — nothing can nest under it.", { MAX_CATEGORY_DEPTH })
           : undefined
       }
       className={cn(
@@ -1089,7 +1090,7 @@ function ParentCategoryOption({
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {disabled ? (
         <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide">
-          {`level ${MAX_CATEGORY_DEPTH}`}
+          {tp("level {MAX_CATEGORY_DEPTH}", { MAX_CATEGORY_DEPTH })}
         </span>
       ) : null}
     </button>
@@ -1102,6 +1103,7 @@ function ParentCategoryOption({
  * discovered later in the menu builder.
  */
 function MegaMenuNestingHint({ parent }: { parent: Category | null }) {
+  const tp = useOfficePhrase();
   // `path` is the ancestor names ending in self, so its length is the
   // parent's own level and this category sits one below it.
   const level = parent ? (parent.path?.length || 1) + 1 : 1;
@@ -1114,7 +1116,7 @@ function MegaMenuNestingHint({ parent }: { parent: Category | null }) {
 
   return (
     <div className="mt-2 space-y-2 rounded-lg border bg-muted/30 p-3">
-      <p className="text-xs font-semibold">How this nests in the mega menu</p>
+      <p className="text-xs font-semibold">{tp("How this nests in the mega menu")}</p>
       <div className="space-y-1">
         {rungs.map((rung) => {
           const isCurrent =
@@ -1139,9 +1141,9 @@ function MegaMenuNestingHint({ parent }: { parent: Category | null }) {
                 L{rung.level}
               </span>
               <span className="min-w-0 flex-1 truncate">
-                {rung.from} &rarr;{" "}
+                {tp(rung.from)} &rarr;{" "}
                 <span className={isCurrent ? "font-semibold" : undefined}>
-                  {rung.to}
+                  {tp(rung.to)}
                 </span>
               </span>
             </div>
@@ -1150,12 +1152,12 @@ function MegaMenuNestingHint({ parent }: { parent: Category | null }) {
       </div>
       <p className="text-xs text-muted-foreground">
         {level > 3
-          ? "This category sits deeper than the storefront draws, so the mega menu skips it. Move it up a level to have it appear."
+          ? tp("This category sits deeper than the storefront draws, so the mega menu skips it. Move it up a level to have it appear.")
           : level === 3
-            ? `Deepest level — nothing can nest under it. In the mega menu it is a Link under ${parent?.name || "its parent"}.`
+            ? tp("Deepest level — nothing can nest under it. In the mega menu it is a Link under {parent}.", { parent: parent?.name || "its parent" })
             : parent
-              ? `In the mega menu this becomes a Column under ${parent.name}.`
-              : "With no parent this becomes a row in the mega menu's left rail."}
+              ? tp("In the mega menu this becomes a Column under {name}.", { name: parent.name })
+              : tp("With no parent this becomes a row in the mega menu's left rail.")}
       </p>
     </div>
   );

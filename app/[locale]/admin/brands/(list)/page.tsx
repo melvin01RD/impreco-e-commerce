@@ -11,6 +11,7 @@ import { BrandsDataTable } from "@/components/admin/brands-data-table";
 import { requireAdminPageAccess } from "@/lib/access/admin-page-guard";
 import { fetchBrandList, fetchBrandStats } from "@/lib/catalog/brand-list";
 import { serializeRows } from "@/lib/api/list-query";
+import { getOfficePhrase } from "@/lib/i18n/phrases/server";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -77,41 +78,42 @@ async function BrandsTable({
 }
 
 async function BrandsStats() {
+  const tp = await getOfficePhrase();
   const stats = await fetchBrandStats();
 
   const items: AdminStatsStripItem[] = [
     {
-      title: "Total brands",
+      title: tp("Total brands"),
       value: stats.totalBrands,
-      description: "All brands in your catalog",
+      description: tp("All brands in your catalog"),
       icon: <Tag className="h-5 w-5" />,
       iconClassName: "text-blue-700 bg-blue-100",
     },
     {
-      title: "Active brands",
+      title: tp("Active brands"),
       value: stats.activeBrands,
-      description: "Visible on the storefront",
+      description: tp("Visible on the storefront"),
       icon: <BadgeCheck className="h-5 w-5" />,
       iconClassName: "text-green-700 bg-green-100",
     },
     {
-      title: "Inactive brands",
+      title: tp("Inactive brands"),
       value: stats.inactiveBrands,
-      description: "Hidden from the storefront",
+      description: tp("Hidden from the storefront"),
       icon: <Ban className="h-5 w-5" />,
       iconClassName: "text-rose-700 bg-rose-100",
     },
     {
-      title: "Pending approval",
+      title: tp("Pending approval"),
       value: stats.pendingBrands,
-      description: "Vendor brands awaiting review",
+      description: tp("Vendor brands awaiting review"),
       icon: <Clock className="h-5 w-5" />,
       iconClassName: "text-orange-700 bg-orange-100",
     },
     {
-      title: "Featured brands",
+      title: tp("Featured brands"),
       value: stats.featuredBrands,
-      description: "Highlighted on the storefront",
+      description: tp("Highlighted on the storefront"),
       icon: <Star className="h-5 w-5" />,
       iconClassName: "text-amber-700 bg-amber-100",
     },

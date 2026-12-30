@@ -31,6 +31,7 @@ import {
   isTransferLockStale,
   type TransferAccess,
 } from "@/lib/inventory/transfer-rules";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface TransferItem {
   productId: string;
@@ -326,7 +327,7 @@ export function TransferDetails({
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div className="rounded-lg border p-3">
               <p className="text-xs text-muted-foreground">{t("admin.transfers.details.meta.created")}</p>
-              <p className="text-sm font-medium mt-1">{new Date(record.createdAt).toLocaleString()}</p>
+              <p className="text-sm font-medium mt-1">{new Date(record.createdAt).toLocaleString(readerLocale())}</p>
             </div>
             <div className="rounded-lg border p-3">
               <p className="text-xs text-muted-foreground">
@@ -339,7 +340,7 @@ export function TransferDetails({
                 )}
               </p>
               <p className="text-sm font-medium mt-1">
-                {new Date(record.completedAt || record.shippedAt || record.updatedAt).toLocaleString()}
+                {new Date(record.completedAt || record.shippedAt || record.updatedAt).toLocaleString(readerLocale())}
               </p>
             </div>
             <div className="rounded-lg border p-3">

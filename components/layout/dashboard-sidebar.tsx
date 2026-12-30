@@ -91,6 +91,7 @@ import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { SidebarCountBadge } from "@/components/layout/sidebar-count-badge";
 import { adminSettingsSectionFromPath } from "@/components/admin/settings/settings-sections";
 import { AdminSettingsSidebarNav } from "@/components/admin/settings/settings-sidebar-nav";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Icon mapping
 const iconMap: Record<string, LucideIcon> = {
@@ -1192,6 +1193,7 @@ export function DashboardSidebar({
   vendorPermissions,
   vendorAbandonedCheckouts = false,
 }: DashboardSidebarProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const tSafe = useFallbackTranslator(t);
   const pathname = usePathname();
@@ -1384,7 +1386,7 @@ export function DashboardSidebar({
           {currentFaviconUrl ? (
             <AppImage
               src={currentFaviconUrl}
-              alt="Favicon"
+              alt={tp("Favicon")}
               className="h-8 w-8 object-contain"
               width={32}
               height={32}
@@ -1410,7 +1412,7 @@ export function DashboardSidebar({
         <span className="relative block h-8 w-full overflow-hidden">
           <AppImage
             src={currentLogoUrl}
-            alt="Logo"
+            alt={tp("Logo")}
             className="h-8 w-full object-contain object-left"
             width={224}
             height={32}

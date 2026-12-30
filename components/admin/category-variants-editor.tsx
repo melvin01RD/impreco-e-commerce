@@ -19,6 +19,7 @@ import {
   getOptionNamePlaceholder,
   type ProductOption,
 } from "@/components/admin/variants-manager/helpers";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Category-level variant editor.
@@ -36,6 +37,7 @@ export function CategoryVariantsEditor({
   options: ProductOption[];
   onChange: (options: ProductOption[]) => void;
 }) {
+  const tp = useOfficePhrase();
   const [expandedOptionId, setExpandedOptionId] = useState<string | null>(null);
   const [groupByOptionId, setGroupByOptionId] = useState<string | null>(null);
   const { variants: globalVariants } = useGlobalVariants();
@@ -124,8 +126,8 @@ export function CategoryVariantsEditor({
           >
             <Plus className="h-4 w-4 rounded-full border border-current p-0.5" />
             {options.length === 0
-              ? "Add options like size or color"
-              : "Add another option"}
+              ? tp("Add options like size or color")
+              : tp("Add another option")}
           </button>
         )}
       </div>
@@ -136,7 +138,7 @@ export function CategoryVariantsEditor({
           <Separator />
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Group by</span>
+              <span className="text-sm text-muted-foreground">{tp("Group by")}</span>
               <Select
                 value={activeGroupByOptionId || ""}
                 onValueChange={setGroupByOptionId}
@@ -154,7 +156,7 @@ export function CategoryVariantsEditor({
               </Select>
             </div>
             <div className="text-sm text-muted-foreground">
-              {variantCount} variant{variantCount !== 1 ? "s" : ""}
+              {variantCount} {tp("variant")}{variantCount !== 1 ? "s" : ""}
             </div>
           </div>
         </>

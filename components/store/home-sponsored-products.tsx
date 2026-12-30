@@ -4,6 +4,7 @@ import { HomeNewArrivalsCarouselLazy as HomeNewArrivalsCarousel } from "@/compon
 import { getHomeSponsoredRail } from "@/lib/boosts/sponsored-placement";
 import { sectionEmptyState } from "@/components/store/sections/section-empty-state";
 import type { SectionRenderContext } from "@/lib/storefront/sections/types";
+import { getStorePhrase } from "@/lib/i18n/phrases/server";
 
 /**
  * Home rail — a MIXED shelf under strict-index rendering: the product holding
@@ -36,6 +37,7 @@ export async function HomeSponsoredProducts({
    */
   ctx?: Pick<SectionRenderContext, "preview">;
 }) {
+  const tp = await getStorePhrase();
   const preview = Boolean(ctx?.preview);
   const rail = await getHomeSponsoredRail({ limit });
   if (!rail.live && !preview) return null;
@@ -76,7 +78,7 @@ export async function HomeSponsoredProducts({
       locale={locale}
       products={lane}
       title={tf("common.sponsored", "Sponsored")}
-      subtitle={subtitle}
+      subtitle={tp(subtitle ?? "")}
       desktopColumns={desktopColumns}
       themedHeading={themedHeading}
     />

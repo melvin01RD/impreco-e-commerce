@@ -12,6 +12,8 @@ import { toast } from "@/components/ui/toast-notification";
 import { SubscriptionPaymentDialog } from "@/components/vendor/subscription-payment-dialog";
 import { formatCurrency } from "@/lib/intl/money";
 import { resolveCurrency } from "@/lib/intl/currencies";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * The pending charge is quoted in the currency the plan was priced in, which is
@@ -52,6 +54,7 @@ export function VendorApplicationStatus({
   setupAccessExpired = false,
   trialEnded = false,
 }: VendorApplicationStatusProps) {
+  const tp = useOfficePhrase();
   const router = useRouter();
   const [payOpen, setPayOpen] = useState(false);
   const [isContinuing, setIsContinuing] = useState(false);
@@ -68,13 +71,13 @@ export function VendorApplicationStatus({
       });
       const body = await response.json().catch(() => null);
       if (!response.ok) {
-        toast.error(body?.message || "Could not open the setup dashboard");
+        toast.error(body?.message || tp("Could not open the setup dashboard"));
         return;
       }
       router.replace("/vendor/dashboard");
       router.refresh();
     } catch {
-      toast.error("Could not open the setup dashboard");
+      toast.error(tp("Could not open the setup dashboard"));
     } finally {
       setIsContinuing(false);
     }
@@ -139,11 +142,11 @@ export function VendorApplicationStatus({
             {isPaymentRequired && payment ? (
               <div className="mx-auto mt-6 max-w-md border-y py-4 text-left text-sm">
                 <div className="flex justify-between gap-4">
-                  <span className="text-muted-foreground">Plan</span>
+                  <span className="text-muted-foreground">{tp("Plan")}</span>
                   <span className="font-medium">{payment.planName || "-"}</span>
                 </div>
                 <div className="mt-2 flex justify-between gap-4">
-                  <span className="text-muted-foreground">Price</span>
+                  <span className="text-muted-foreground">{tp("Price")}</span>
                   <span className="font-medium">
                     {formatPlanCharge(
                       Number(payment.price || 0),
@@ -155,11 +158,11 @@ export function VendorApplicationStatus({
                 {trialEnded ? null : (
                   <div className="mt-2 flex justify-between gap-4">
                     <span className="text-muted-foreground">
-                      Setup access until
+                      {tp("Setup access until")}
                     </span>
                     <span className="text-right font-medium">
                       {payment.dueAt
-                        ? `${new Date(payment.dueAt).toLocaleString()}`
+                        ? `${new Date(payment.dueAt).toLocaleString(readerLocale())}`
                         : "-"}
                     </span>
                   </div>
@@ -172,7 +175,7 @@ export function VendorApplicationStatus({
                   onClick={() => setPayOpen(true)}
                   disabled={isContinuing}
                 >
-                  {trialEnded ? "Pay and reopen my store" : "Complete payment"}
+                  {trialEnded ? tp("Pay and reopen my store") : tp("Complete payment")}
                 </Button>
                 {canContinueToDashboard && !setupAccessExpired ? (
                   <Button
@@ -182,8 +185,8 @@ export function VendorApplicationStatus({
                     disabled={isContinuing}
                   >
                     {isContinuing
-                      ? "Opening dashboard..."
-                      : "Continue to dashboard"}
+                      ? tp("Opening dashboard...")
+                      : tp("Continue to dashboard")}
                   </Button>
                 ) : null}
               </div>
@@ -191,7 +194,7 @@ export function VendorApplicationStatus({
             {isRejected ? (
               <div className="mt-6 flex justify-center">
                 <Button asChild>
-                  <Link href="/become-vendor">Update and apply again</Link>
+                  <Link href="/become-vendor">{tp("Update and apply again")}</Link>
                 </Button>
               </div>
             ) : null}
@@ -203,11 +206,11 @@ export function VendorApplicationStatus({
         onOpenChange={setPayOpen}
         locale={locale}
         endpoint="/api/vendor/applications/checkout"
-        title="Complete your subscription payment"
+        title={tp("Complete your subscription payment")}
         description={
           payment?.planName
-            ? `Choose how to pay for the ${payment.planName} plan.`
-            : "Choose how to pay for your vendor plan."
+            ? tp("Choose how to pay for the {planName} plan.", { planName: payment.planName })
+            : tp("Choose how to pay for your vendor plan.")
         }
       />
     </div>

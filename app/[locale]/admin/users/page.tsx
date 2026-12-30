@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AdminUsersTable } from "@/components/admin/users-table";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { requireAdminPageAccess } from "@/lib/access/admin-page-guard";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -23,6 +24,7 @@ export default async function AdminUsersPage({
   const { locale } = await params;
   const search = await searchParams;
   setRequestLocale(locale);
+  const tp = officePhraseFor(locale);
 
   await requireAdminPageAccess(locale);
 
@@ -47,8 +49,8 @@ export default async function AdminUsersPage({
       {/* Users Table */}
       <Card>
         <CardHeader>
-          <CardTitle>All Users</CardTitle>
-          <CardDescription>View and manage registered users</CardDescription>
+          <CardTitle>{tp("All Users")}</CardTitle>
+          <CardDescription>{tp("View and manage registered users")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Suspense fallback={<UsersTableSkeleton />}>

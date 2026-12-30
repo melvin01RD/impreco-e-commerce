@@ -21,6 +21,8 @@ import { toast } from "@/components/ui/toast-notification";
 import { formatCurrency } from "@/lib/intl/money";
 import { resolveCurrency } from "@/lib/intl/currencies";
 import { useAppSettings } from "@/providers/app-settings-provider";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 type Balance = {
   currency: string;
@@ -58,6 +60,7 @@ function money(amount: number, currencyCode: string) {
  * admin gives credit (D3); staff who can see customers see it.
  */
 export function StoreCreditTab({ customerId }: { customerId: string }) {
+  const tp = useOfficePhrase();
   const { defaultCurrency } = useAppSettings();
   const currency = String(defaultCurrency || "USD").toUpperCase();
   const [loading, setLoading] = useState(true);
@@ -107,7 +110,7 @@ export function StoreCreditTab({ customerId }: { customerId: string }) {
 
   const give = async () => {
     if (!amount || amount <= 0) {
-      toast.error("Enter how much credit to give");
+      toast.error(tp("Enter how much credit to give"));
       return;
     }
     setSaving(true);
@@ -125,39 +128,39 @@ export function StoreCreditTab({ customerId }: { customerId: string }) {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.success) throw new Error(data?.message || data?.error || "");
-      toast.success("Store credit given");
+      toast.success(tp("Store credit given"));
       setOpen(false);
       setReloadKey((key) => key + 1);
     } catch (error) {
-      toast.error((error instanceof Error && error.message) || "Could not give store credit");
+      toast.error((error instanceof Error && error.message) || tp("Could not give store credit"));
     } finally {
       setSaving(false);
     }
   };
 
   const date = (value: string) =>
-    new Date(value).toLocaleDateString(undefined, {
+    new Date(value).toLocaleDateString(readerLocale(), {
       day: "numeric",
       month: "short",
       year: "numeric",
     });
 
   const describe = (row: HistoryRow) => {
-    if (row.type === "expire") return "Expired";
+    if (row.type === "expire") return tp("Expired");
     if (row.type === "redeem") {
-      return row.status === "held" ? "Held for a checkout" : "Spent on an order";
+      return row.status === "held" ? tp("Held for a checkout") : tp("Spent on an order");
     }
-    return SOURCE_LABELS[row.source] || "Credit";
+    return tp(SOURCE_LABELS[row.source]) || tp("Credit");
   };
 
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
-        <CardTitle>Store credit</CardTitle>
+        <CardTitle>{tp("Store credit")}</CardTitle>
         {canIssue ? (
           <Button type="button" size="sm" variant="outline" onClick={openDialog}>
             <Plus className="mr-1.5 h-4 w-4" />
-            Give credit
+            {tp("Give credit")}
           </Button>
         ) : null}
       </CardHeader>
@@ -165,7 +168,7 @@ export function StoreCreditTab({ customerId }: { customerId: string }) {
         {loading ? (
           <Skeleton className="h-20 w-full" />
         ) : balances.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No store credit.</p>
+          <p className="text-sm text-muted-foreground">{tp("No store credit.")}</p>
         ) : (
           <div className="flex flex-wrap gap-8">
             {balances.map((entry) => (
@@ -173,7 +176,7 @@ export function StoreCreditTab({ customerId }: { customerId: string }) {
                 <p className="text-2xl font-semibold">{money(entry.balance, entry.currency)}</p>
                 {entry.nextExpiry ? (
                   <p className="text-sm text-muted-foreground">
-                    {money(entry.nextExpiry.amount, entry.currency)} expires{" "}
+                    {money(entry.nextExpiry.amount, entry.currency)} {tp("expires")}{" "}
                     {date(entry.nextExpiry.expiresAt)}
                   </p>
                 ) : null}
@@ -195,7 +198,7 @@ export function StoreCreditTab({ customerId }: { customerId: string }) {
                     {date(row.createdAt)}
                     {row.note ? ` · ${row.note}` : ""}
                     {row.type === "issue" && row.expiresAt
-                      ? ` · expires ${date(row.expiresAt)}`
+                      ? tp("· expires {expiresAt}", { expiresAt: date(row.expiresAt) })
                       : ""}
                   </p>
                 </div>
@@ -214,15 +217,14 @@ export function StoreCreditTab({ customerId }: { customerId: string }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="grid-cols-1">
           <DialogHeader>
-            <DialogTitle>Give store credit</DialogTitle>
+            <DialogTitle>{tp("Give store credit")}</DialogTitle>
             <DialogDescription>
-              With no refund behind it. The customer is emailed, and spends it at
-              checkout on orders in {currency}.
+              {tp("With no refund behind it. The customer is emailed, and spends it at checkout on orders in")} {currency}.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="store-credit-amount">Amount ({currency})</Label>
+              <Label htmlFor="store-credit-amount">{tp("Amount (")}{currency})</Label>
               <NumberInput
                 id="store-credit-amount"
                 min={0}
@@ -233,7 +235,7 @@ export function StoreCreditTab({ customerId }: { customerId: string }) {
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="store-credit-expiry">
-                Expires <span className="text-muted-foreground">(optional)</span>
+                {tp("Expires")} <span className="text-muted-foreground">{tp("(optional)")}</span>
               </Label>
               <Input
                 id="store-credit-expiry"
@@ -244,24 +246,24 @@ export function StoreCreditTab({ customerId }: { customerId: string }) {
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="store-credit-note">
-                Note to the customer <span className="text-muted-foreground">(optional)</span>
+                {tp("Note to the customer")} <span className="text-muted-foreground">{tp("(optional)")}</span>
               </Label>
               <Textarea
                 id="store-credit-note"
                 value={note}
                 maxLength={500}
                 onChange={(event) => setNote(event.target.value)}
-                placeholder="Sorry for the wait on your last order"
+                placeholder={tp("Sorry for the wait on your last order")}
               />
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)} disabled={saving}>
-              Cancel
+              {tp("Cancel")}
             </Button>
             <Button onClick={() => void give()} disabled={saving}>
               {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Give credit
+              {tp("Give credit")}
             </Button>
           </DialogFooter>
         </DialogContent>

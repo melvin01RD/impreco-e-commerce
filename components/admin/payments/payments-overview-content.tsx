@@ -17,6 +17,7 @@ import {
   TextCell,
   type DataTableColumn,
 } from "@/components/ui/data-table";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type OverviewPayload = {
   breakdowns?: { estimatedCollectionReceipts?: number };
@@ -99,6 +100,7 @@ export function PaymentsOverviewContent({
   from: string;
   to: string;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const [data, setData] = useState<OverviewPayload | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -368,7 +370,7 @@ export function PaymentsOverviewContent({
             <p className="text-sm text-muted-foreground">
               {t.has("admin.paymentsOverviewPage.metrics.paidVolume")
                 ? t("admin.paymentsOverviewPage.metrics.paidVolume")
-                : "Paid order volume"}
+                : tp("Paid order volume")}
             </p>
             {isLoading && !data ? (
               <Skeleton className="mt-2 h-9 w-48" />
@@ -407,7 +409,7 @@ export function PaymentsOverviewContent({
                       ? t(
                           "admin.paymentsOverviewPage.metrics.refundedAmountHint",
                         )
-                      : "— gross across all transactions"}
+                      : tp("— gross across all transactions")}
                   </span>
                 </span>
                 <span className="text-sm font-medium tabular-nums">
@@ -418,7 +420,7 @@ export function PaymentsOverviewContent({
                 <span className="text-sm font-semibold">
                   {t.has("admin.paymentsOverviewPage.metrics.netCollected")
                     ? t("admin.paymentsOverviewPage.metrics.netCollected")
-                    : "Net collected"}
+                    : tp("Net collected")}
                 </span>
                 <span className="text-sm font-semibold tabular-nums">
                   {money(netCollected)}
@@ -435,13 +437,13 @@ export function PaymentsOverviewContent({
               <p className="text-base font-semibold">
                 {t.has("admin.paymentsOverviewPage.toVendors")
                   ? t("admin.paymentsOverviewPage.toVendors")
-                  : "To vendors"}
+                  : tp("To vendors")}
               </p>
               {/* A balance, not a flow — it does not move with the period. */}
               <p className="mt-0.5 text-[13px] text-muted-foreground">
                 {t.has("admin.paymentsOverviewPage.asThingsStand")
                   ? t("admin.paymentsOverviewPage.asThingsStand")
-                  : "As things stand now"}
+                  : tp("As things stand now")}
               </p>
               <div className="mt-4">
                 <p className="text-sm text-muted-foreground">
@@ -465,7 +467,7 @@ export function PaymentsOverviewContent({
               >
                 {t.has("admin.paymentsOverviewPage.reviewPayouts")
                   ? t("admin.paymentsOverviewPage.reviewPayouts")
-                  : "Review payouts"}
+                  : tp("Review payouts")}
                 <ArrowRight className="size-3.5" />
               </Link>
             </CardContent>
@@ -478,12 +480,12 @@ export function PaymentsOverviewContent({
             <p className="px-6 text-base font-semibold">
               {t.has("admin.paymentsOverviewPage.needsLook")
                 ? t("admin.paymentsOverviewPage.needsLook")
-                : "Needs a look"}
+                : tp("Needs a look")}
             </p>
             <p className="mt-0.5 px-6 text-[13px] text-muted-foreground">
               {t.has("admin.paymentsOverviewPage.asThingsStand")
                 ? t("admin.paymentsOverviewPage.asThingsStand")
-                : "As things stand now"}
+                : tp("As things stand now")}
             </p>
             <div className="mt-2">
               <AttentionRow
@@ -494,7 +496,7 @@ export function PaymentsOverviewContent({
                 hint={
                   t.has("admin.paymentsOverviewPage.pendingHint")
                     ? t("admin.paymentsOverviewPage.pendingHint")
-                    : "Started at a gateway, never confirmed"
+                    : tp("Started at a gateway, never confirmed")
                 }
               />
               <AttentionRow
@@ -504,7 +506,7 @@ export function PaymentsOverviewContent({
                 hint={
                   t.has("admin.paymentsOverviewPage.refundedHint")
                     ? t("admin.paymentsOverviewPage.refundedHint")
-                    : "Fully or in part"
+                    : tp("Fully or in part")
                 }
               />
             </div>

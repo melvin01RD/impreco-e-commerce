@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** Shared AI brand icon for content-authoring actions (Generate / Improve).
  *  Swapping this single file updates every AI authoring button. AI Studio
@@ -32,6 +33,7 @@ export function AiGenerateButton({
   icon,
   onClick,
 }: AiGenerateButtonProps) {
+  const tp = useOfficePhrase();
   const glyph = loading ? (
     <Loader2
       className={cn("animate-spin", iconOnly ? "h-5 w-5" : "h-3.5 w-3.5")}
@@ -55,8 +57,8 @@ export function AiGenerateButton({
         type="button"
         disabled={disabled || loading}
         onClick={onClick}
-        aria-label={`AI ${label}`}
-        title={`AI ${label}`}
+        aria-label={tp("AI {label}", { label })}
+        title={tp("AI {label}", { label })}
         className={cn(
           "inline-grid h-7 w-7 shrink-0 place-items-center rounded-md transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
           className,
@@ -75,8 +77,8 @@ export function AiGenerateButton({
       disabled={disabled || loading}
       onClick={onClick}
       className={cn("h-7 gap-1.5 px-2 text-xs", className)}
-      aria-label={`AI ${label}`}
-      title={`AI ${label}`}
+      aria-label={tp("AI {label}", { label })}
+      title={tp("AI {label}", { label })}
     >
       {glyph}
       {label}

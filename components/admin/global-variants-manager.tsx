@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  DndContext,
   closestCenter,
   KeyboardSensor,
   PointerSensor,
@@ -10,6 +9,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   arrayMove,
   SortableContext,
@@ -42,6 +42,7 @@ import { resolveColorNameToHex } from "@/lib/products/color-swatch";
 import { isOptionVisual } from "@/lib/products/option-visual";
 import { VISUAL_OPTIONS } from "@/components/admin/variants-manager/visual-options";
 import type { GlobalVariantVisual, IGlobalVariant } from "@/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const DEFAULT_COLOR = "#e11d2a";
 
@@ -131,6 +132,7 @@ function SortableValueRow({
   onRemove: () => void;
   canRemove: boolean;
 }) {
+  const tp = useOfficePhrase();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: item.key });
 
@@ -148,7 +150,7 @@ function SortableValueRow({
       <button
         type="button"
         className="cursor-grab touch-none text-muted-foreground/60 hover:text-muted-foreground"
-        aria-label="Reorder value"
+        aria-label={tp("Reorder value")}
         {...attributes}
         {...listeners}
       >
@@ -168,12 +170,12 @@ function SortableValueRow({
           onChange={onColorChange}
           alpha={false}
           align="end"
-          ariaLabel={`Pick color for ${item.value || "value"}`}
+          ariaLabel={tp("Pick color for {value}", { value: item.value || "value" })}
         >
           <button
             type="button"
-            aria-label={`Pick color for ${item.value || "value"}`}
-            title="Pick color"
+            aria-label={tp("Pick color for {value}", { value: item.value || "value" })}
+            title={tp("Pick color")}
             className="relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-xl border"
             style={{ backgroundColor: isHex(item.colorCode) ? item.colorCode : "#ffffff" }}
           />
@@ -190,7 +192,7 @@ function SortableValueRow({
             ? "hover:bg-muted hover:text-destructive"
             : "cursor-not-allowed opacity-40",
         )}
-        aria-label="Remove value"
+        aria-label={tp("Remove value")}
       >
         <Trash2 className="size-4" />
       </button>
@@ -212,6 +214,7 @@ function GlobalVariantEditor({
   onSave: (draft: Draft) => void;
   onDelete: () => void;
 }) {
+  const tp = useOfficePhrase();
   const [draft, setDraft] = useState<Draft>(initial);
   const [pendingValue, setPendingValue] = useState("");
   const [pendingColor, setPendingColor] = useState(DEFAULT_COLOR);
@@ -303,20 +306,20 @@ function GlobalVariantEditor({
         {/* Variant name + visual */}
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
-            <label className="text-sm font-semibold">Variant Name</label>
+            <label className="text-sm font-semibold">{tp("Variant Name")}</label>
             <Input
               value={draft.name}
               onChange={(e) => handleNameChange(e.target.value)}
-              placeholder="e.g. Color, Size, Storage"
+              placeholder={tp("e.g. Color, Size, Storage")}
               className="h-11 rounded-xl"
             />
             <p className="text-xs text-muted-foreground">
-              Name it “Color” (or “Colour”) to get color swatches automatically.
+              {tp("Name it “Color” (or “Colour”) to get color swatches automatically.")}
             </p>
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-semibold">Visual</label>
+            <label className="text-sm font-semibold">{tp("Visual")}</label>
             <Select
               value={draft.visual}
               onValueChange={(value) =>
@@ -331,7 +334,7 @@ function GlobalVariantEditor({
                   <SelectItem key={option.value} value={option.value}>
                     <span className="flex items-center gap-2">
                       {option.icon}
-                      {option.label}
+                      {tp(option.label)}
                     </span>
                   </SelectItem>
                 ))}
@@ -342,7 +345,7 @@ function GlobalVariantEditor({
 
         {/* Option values */}
         <div className="space-y-3">
-          <label className="text-sm font-semibold">Option Values</label>
+          <label className="text-sm font-semibold">{tp("Option Values")}</label>
 
           <DndContext
             sensors={sensors}
@@ -403,7 +406,7 @@ function GlobalVariantEditor({
                 }
               }}
               onBlur={commitPendingValue}
-              placeholder="Add another value"
+              placeholder={tp("Add another value")}
               className="h-11 flex-1 rounded-xl"
             />
             {isColor && (
@@ -412,12 +415,12 @@ function GlobalVariantEditor({
                 onChange={setPendingColor}
                 alpha={false}
                 align="end"
-                ariaLabel="Pick color for new value"
+                ariaLabel={tp("Pick color for new value")}
               >
                 <button
                   type="button"
-                  aria-label="Pick color for new value"
-                  title="Pick color"
+                  aria-label={tp("Pick color for new value")}
+                  title={tp("Pick color")}
                   className="relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-xl border"
                   style={{ backgroundColor: isHex(pendingColor) ? pendingColor : "#ffffff" }}
                 />
@@ -427,7 +430,7 @@ function GlobalVariantEditor({
               type="button"
               onClick={commitPendingValue}
               className="flex size-11 shrink-0 items-center justify-center rounded-full border text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
-              aria-label="Add value"
+              aria-label={tp("Add value")}
             >
               <Plus className="size-4" />
             </button>
@@ -443,7 +446,7 @@ function GlobalVariantEditor({
             disabled={busy}
             className="rounded-full border-destructive/30 px-6 text-destructive hover:bg-destructive/5 hover:text-destructive"
           >
-            {deleting ? <Loader2 className="size-4 animate-spin" /> : "Delete"}
+            {deleting ? <Loader2 className="size-4 animate-spin" /> : tp("Delete")}
           </Button>
           <Button
             type="button"
@@ -451,7 +454,7 @@ function GlobalVariantEditor({
             disabled={busy}
             className="rounded-full px-8"
           >
-            {saving ? <Loader2 className="size-4 animate-spin" /> : "Save"}
+            {saving ? <Loader2 className="size-4 animate-spin" /> : tp("Save")}
           </Button>
         </div>
       </div>
@@ -467,6 +470,7 @@ function CollapsedRow({
   item: VariantItem;
   onEdit: () => void;
 }) {
+  const tp = useOfficePhrase();
   const isColor = isColorMode(item.name, item.visual);
   return (
     <div className="flex items-center justify-between gap-4 rounded-2xl border bg-card px-5 py-4">
@@ -489,7 +493,7 @@ function CollapsedRow({
             </span>
           ))}
           {item.values.length === 0 && (
-            <span className="text-xs text-muted-foreground">No values yet</span>
+            <span className="text-xs text-muted-foreground">{tp("No values yet")}</span>
           )}
         </div>
       </div>
@@ -497,7 +501,7 @@ function CollapsedRow({
         type="button"
         onClick={onEdit}
         className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        aria-label={`Edit ${item.name}`}
+        aria-label={tp("Edit {name}", { name: item.name })}
       >
         <SquarePen className="size-4" />
       </button>
@@ -507,6 +511,7 @@ function CollapsedRow({
 
 // ── Top-level manager ──────────────────────────────────────────────
 export function GlobalVariantsManager() {
+  const tp = useOfficePhrase();
   const [items, setItems] = useState<VariantItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -537,7 +542,7 @@ export function GlobalVariantsManager() {
       })
       .catch((error) => {
         console.error("Failed to load global variants:", error);
-        toast.error("Could not load global variants");
+        toast.error(tp("Could not load global variants"));
       })
       .finally(() => setLoading(false));
   }, []);
@@ -566,7 +571,7 @@ export function GlobalVariantsManager() {
 
   const handleCreate = async (draft: Draft) => {
     if (!draft.name.trim()) {
-      toast.error("Give the variant a name");
+      toast.error(tp("Give the variant a name"));
       return;
     }
     setSavingId("__new__");
@@ -578,13 +583,13 @@ export function GlobalVariantsManager() {
       });
       const json = await res.json();
       if (!res.ok || !json?.success) {
-        throw new Error(json?.error || "Failed to create variant");
+        throw new Error(json?.error || tp("Failed to create variant"));
       }
       setCreating(false);
       await load();
-      toast.success("Global variant created");
+      toast.success(tp("Global variant created"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to save");
+      toast.error(error instanceof Error ? error.message : tp("Failed to save"));
     } finally {
       setSavingId(null);
     }
@@ -592,7 +597,7 @@ export function GlobalVariantsManager() {
 
   const handleUpdate = async (id: string, draft: Draft) => {
     if (!draft.name.trim()) {
-      toast.error("Give the variant a name");
+      toast.error(tp("Give the variant a name"));
       return;
     }
     setSavingId(id);
@@ -604,13 +609,13 @@ export function GlobalVariantsManager() {
       });
       const json = await res.json();
       if (!res.ok || !json?.success) {
-        throw new Error(json?.error || "Failed to update variant");
+        throw new Error(json?.error || tp("Failed to update variant"));
       }
       setEditingId(null);
       await load();
-      toast.success("Global variant updated");
+      toast.success(tp("Global variant updated"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to save");
+      toast.error(error instanceof Error ? error.message : tp("Failed to save"));
     } finally {
       setSavingId(null);
     }
@@ -624,13 +629,13 @@ export function GlobalVariantsManager() {
       });
       const json = await res.json();
       if (!res.ok || !json?.success) {
-        throw new Error(json?.error || "Failed to delete variant");
+        throw new Error(json?.error || tp("Failed to delete variant"));
       }
       setEditingId(null);
       setItems((prev) => prev.filter((item) => item._id !== id));
-      toast.success("Global variant deleted");
+      toast.success(tp("Global variant deleted"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to delete");
+      toast.error(error instanceof Error ? error.message : tp("Failed to delete"));
     } finally {
       setDeletingId(null);
     }
@@ -647,10 +652,10 @@ export function GlobalVariantsManager() {
       <Card className="rounded-2xl">
         <CardHeader>
           <CardTitle className="text-2xl font-bold tracking-tight">
-            Global Variants
+            {tp("Global Variants")}
           </CardTitle>
           <CardDescription>
-            Create one variant once and use it to any product in the store.
+            {tp("Create one variant once and use it to any product in the store.")}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -705,7 +710,7 @@ export function GlobalVariantsManager() {
               className="flex w-full items-center gap-2 rounded-2xl border bg-card px-5 py-4 text-base font-semibold transition-colors hover:bg-muted/50"
             >
               <Plus className="size-5 rounded-full border border-current p-0.5" />
-              Create Variant
+              {tp("Create Variant")}
             </button>
           )}
         </div>

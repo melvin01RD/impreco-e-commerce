@@ -4,6 +4,7 @@ import { DEFAULT_STORE_NAME } from "@/config/branding.config";
 import { appBaseUrl } from "@/lib/app-url";
 import { formatCurrency } from "@/lib/intl/money";
 import { escapeHtml } from "@/lib/email/escape-html";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * The emails a quote produces: two when it is asked for — one to the store
@@ -177,7 +178,7 @@ export async function sendQuoteOfferEmail(data: QuoteOfferEmailData) {
       settings.email?.fromEmail?.trim();
     const link = `${appBaseUrl()}/account/quotes`;
     const expiry = data.expiresAt
-      ? data.expiresAt.toLocaleDateString("en-GB", {
+      ? data.expiresAt.toLocaleDateString(readerLocale() ?? "en-GB", {
           day: "numeric",
           month: "long",
           year: "numeric",

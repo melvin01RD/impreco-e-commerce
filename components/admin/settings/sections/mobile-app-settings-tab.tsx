@@ -12,6 +12,7 @@ import { SettingSwitchRow } from "@/components/admin/settings/fields/setting-swi
 import { credentialMeta } from "@/components/admin/settings/fields/use-credential-meta";
 import { SettingsTabHeader } from "./settings-tab-header";
 import { StickySaveFooter } from "./sticky-save-footer";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const TOKEN_PATH = "mobileApp.shop.expoAccessToken";
 
@@ -34,6 +35,7 @@ export function MobileAppSettingsTab(props: {
   updateNestedField: (path: string, value: unknown) => void;
   onSave: () => void | Promise<unknown>;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const { settings, isSaving, isDirty, updateNestedField, onSave } = props;
   const shop = settings.mobileApp?.shop ?? {};
@@ -132,7 +134,7 @@ export function MobileAppSettingsTab(props: {
                   <Input
                     id="iosTeamId"
                     value={shop.ios?.teamId ?? ""}
-                    placeholder="ABCDE12345"
+                    placeholder={tp("ABCDE12345")}
                     autoCapitalize="characters"
                     spellCheck={false}
                     onChange={(event) =>
@@ -177,7 +179,7 @@ export function MobileAppSettingsTab(props: {
                     rows={3}
                     className="font-mono text-xs"
                     value={(shop.android?.sha256CertFingerprints ?? []).join("\n")}
-                    placeholder="AB:CD:…:EF"
+                    placeholder={tp("AB:CD:…:EF")}
                     spellCheck={false}
                     onChange={(event) =>
                       updateNestedField(

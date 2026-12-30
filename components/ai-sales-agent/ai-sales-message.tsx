@@ -10,6 +10,7 @@ import type {
   AISalesOrderStatusCard,
   AISalesProductCard,
 } from "@/lib/ai-sales-agent/types";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 export function AISalesHeaderIcon({
   avatarUrl,
@@ -167,6 +168,7 @@ function ActionPill({
   fallbackLabel?: string;
   dense?: boolean;
 }) {
+  const tp = useStorePhrase();
   const spacing = dense ? "mt-0" : "mt-2";
 
   if (action.type === "checkout") {
@@ -179,7 +181,7 @@ function ActionPill({
         )}
         style={{ backgroundColor: primaryColor }}
       >
-        {action.label || fallbackLabel || "Continue"}
+        {action.label || fallbackLabel || tp("Continue")}
       </Link>
     );
   }
@@ -204,7 +206,7 @@ function ActionPill({
       style={{ borderColor: primaryColor, color: primaryColor }}
     >
       {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-      {pending ? label : added ? "Added to your cart!" : label}
+      {pending ? tp(label) : added ? tp("Added to your cart!") : tp(label)}
     </button>
   );
 }

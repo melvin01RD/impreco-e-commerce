@@ -11,6 +11,7 @@ import {
   revokeOtherSessions,
   revokeSession,
 } from "@/lib/auth/session-revocation";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 /**
  * Signing your own devices out is yours to do from any of them, the app's
@@ -28,7 +29,7 @@ const RevokeSessionsSchema = z.object({
   excludeCurrent: z.boolean().default(false),
 });
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     // Get authenticated user
     const session = await auth.api.getSession({
@@ -153,3 +154,5 @@ export async function GET() {
     );
   }
 }
+
+export const POST = withLocalizedMessages(postHandler);

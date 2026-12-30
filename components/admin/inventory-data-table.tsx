@@ -34,6 +34,7 @@ import {
   InventoryUnavailableDialog,
   type UnavailableStockTarget,
 } from "@/components/admin/inventory-unavailable-dialog";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface InventoryItem {
   id: string; // Added unique key for DataTable
@@ -95,8 +96,9 @@ export function InventoryDataTable({
   pagination,
   locations,
 }: InventoryDataTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
-  const printBarcodeLabelsLabel = "Print barcode labels";
+  const printBarcodeLabelsLabel = tp("Print barcode labels");
 
   const [isSaving, setIsSaving] = useState(false);
   const [selectedItems, setSelectedItems] = useState<InventoryItem[]>([]);
@@ -469,8 +471,8 @@ export function InventoryDataTable({
         type: "select",
         options: [
           { label: t("admin.inventory.filters.all"), value: "all" },
-          { label: "Has barcode", value: "withBarcode" },
-          { label: "Missing barcode", value: "withoutBarcode" },
+          { label: tp("Has barcode"), value: "withBarcode" },
+          { label: tp("Missing barcode"), value: "withoutBarcode" },
         ],
       },
     ],

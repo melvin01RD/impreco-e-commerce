@@ -66,6 +66,7 @@ import {
   type NotificationSettings,
 } from "@/lib/notifications/notification-settings";
 import { appBaseUrl } from "@/lib/app-url";
+import { getStoreMessageTranslator } from "@/lib/i18n/phrases/request";
 import { isPosWalkIn } from "@/lib/orders/pos-walk-in";
 import {
   PREORDER_ACCESS_REVIEW_PATH,
@@ -88,6 +89,7 @@ import {
 } from "@/lib/sms/sms";
 import { smsStoreName } from "@/lib/sms/sms-text";
 import { orderStatusMessage } from "@/lib/notifications/order-status-messages";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface CreateNotificationParams {
   userId: string;
@@ -151,7 +153,27 @@ type RecordedNotification = Awaited<ReturnType<typeof recordNotification>>;
  * Create a notification for a user
  */
 export async function createNotification(params: CreateNotificationParams) {
-  return (await recordNotification(params)).notification;
+  return (await recordNotification(await inStoreLanguage(params))).notification;
+}
+
+const clip = (text: string, max: number) =>
+  text.length > max ? `${text.slice(0, max - 1)}…` : text;
+
+/**
+ * The copy below is written in English; it is filed, pushed, mailed and texted
+ * in the store's own language.
+ */
+async function inStoreLanguage<T extends { title: string; message: string }>(
+  copy: T,
+): Promise<T> {
+  await connectDB().catch(() => undefined);
+  const translate = await getStoreMessageTranslator();
+  return {
+    ...copy,
+    // The model's own limits: a translation runs longer than its English.
+    title: clip(translate(copy.title), 100),
+    message: clip(translate(copy.message), 500),
+  };
 }
 
 async function createConfiguredNotification(
@@ -651,7 +673,19 @@ async function deliverNotificationSms(
  * guest has no row to remember by, so both outboxes also carry the event's
  * key themselves (`deliveryKey`).
  */
-async function dispatchNotification(options: DispatchOptions) {
+async function dispatchNotification(original: DispatchOptions) {
+  const options: DispatchOptions = {
+    ...original,
+    notification: await inStoreLanguage(original.notification),
+    ...(original.sms?.message
+      ? {
+          sms: {
+            ...original.sms,
+            message: (await getStoreMessageTranslator())(original.sms.message),
+          },
+        }
+      : {}),
+  };
   const { recipient, channels, notification, settings } = options;
 
   let record: RecordedNotification = { notification: null, duplicate: false };
@@ -1249,7 +1283,7 @@ export async function notifyPreorderCustomerUpdate(
     if (!value) return "";
     const date = value instanceof Date ? value : new Date(value);
     if (Number.isNaN(date.getTime())) return "";
-    return new Intl.DateTimeFormat("en", {
+    return new Intl.DateTimeFormat(readerLocale() ?? "en", {
       month: "short",
       day: "numeric",
       year: "numeric",
@@ -1519,7 +1553,7 @@ export async function deliverPreorderBalanceNotice(params: {
     if (!value) return "";
     const date = value instanceof Date ? value : new Date(value);
     if (Number.isNaN(date.getTime())) return "";
-    return new Intl.DateTimeFormat("en", {
+    return new Intl.DateTimeFormat(readerLocale() ?? "en", {
       month: "short",
       day: "numeric",
       year: "numeric",
@@ -1674,7 +1708,7 @@ export async function notifyAddressHoldCustomer(params: {
   const orderNumber = String((loaded.order as { orderNumber?: string }).orderNumber || "");
 
   const deadline = params.deadline
-    ? new Intl.DateTimeFormat("en", { month: "long", day: "numeric" }).format(
+    ? new Intl.DateTimeFormat(readerLocale() ?? "en", { month: "long", day: "numeric" }).format(
         new Date(params.deadline),
       )
     : "";

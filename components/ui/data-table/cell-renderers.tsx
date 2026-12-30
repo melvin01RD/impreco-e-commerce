@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { AppImage } from "@/components/ui/app-image";
 import { Package } from "lucide-react";
 import { useCurrency } from "@/providers/currency-provider";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * Image cell with optional fallback
@@ -175,6 +177,7 @@ export function StatusCell({
   status,
   statusMap = defaultStatusMap,
 }: StatusCellProps) {
+  const tp = useStorePhrase();
   const config = statusMap[status] || {
     label: status.charAt(0).toUpperCase() + status.slice(1),
     variant: "secondary" as const,
@@ -182,7 +185,7 @@ export function StatusCell({
 
   return (
     <Badge variant={config.variant} className="capitalize">
-      {config.label}
+      {tp(config.label)}
     </Badge>
   );
 }
@@ -251,6 +254,7 @@ export function DateCell({
   format = "medium",
   fallback = "—",
 }: DateCellProps) {
+  const tp = useStorePhrase();
   if (!date) return <span className="text-muted-foreground">{fallback}</span>;
 
   const dateObj = typeof date === "string" ? new Date(date) : date;
@@ -260,12 +264,12 @@ export function DateCell({
     const diff = now.getTime() - dateObj.getTime();
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
-    if (days === 0) return <span>Today</span>;
-    if (days === 1) return <span>Yesterday</span>;
-    if (days < 7) return <span>{days} days ago</span>;
-    if (days < 30) return <span>{Math.floor(days / 7)} weeks ago</span>;
-    if (days < 365) return <span>{Math.floor(days / 30)} months ago</span>;
-    return <span>{Math.floor(days / 365)} years ago</span>;
+    if (days === 0) return <span>{tp("Today")}</span>;
+    if (days === 1) return <span>{tp("Yesterday")}</span>;
+    if (days < 7) return <span>{days} {tp("days ago")}</span>;
+    if (days < 30) return <span>{Math.floor(days / 7)} {tp("weeks ago")}</span>;
+    if (days < 365) return <span>{Math.floor(days / 30)} {tp("months ago")}</span>;
+    return <span>{Math.floor(days / 365)} {tp("years ago")}</span>;
   }
 
   const options: Intl.DateTimeFormatOptions =
@@ -281,7 +285,7 @@ export function DateCell({
           }
         : { year: "numeric", month: "short", day: "numeric" };
 
-  return <span>{dateObj.toLocaleDateString(undefined, options)}</span>;
+  return <span>{dateObj.toLocaleDateString(readerLocale(), options)}</span>;
 }
 
 /**
@@ -300,7 +304,7 @@ export function NumberCell({
   suffix,
   prefix,
 }: NumberCellProps) {
-  const displayValue = value != null ? value.toLocaleString() : fallback;
+  const displayValue = value != null ? value.toLocaleString(readerLocale()) : fallback;
 
   return (
     <span>

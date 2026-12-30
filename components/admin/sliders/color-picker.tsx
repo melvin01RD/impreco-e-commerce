@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Custom solid-color picker (the design's Frame 527): saturation/value
@@ -126,6 +127,7 @@ export function ColorPickerPanel({
   alpha?: boolean;
   className?: string;
 }) {
+  const tp = useOfficePhrase();
   const [hsv, setHsv] = useState(() => hexToHsv(value || "#f1f1f1"));
   const [alpha, setAlpha] = useState(() => hexAlpha(value || "#f1f1f1"));
   const [hexText, setHexText] = useState(value || "#f1f1f1");
@@ -212,7 +214,7 @@ export function ColorPickerPanel({
         onPointerDown={onAlphaPointer}
         className="relative h-3.5 w-full cursor-pointer touch-none rounded-full"
         style={{ background: CHECKERBOARD }}
-        aria-label="Opacity"
+        aria-label={tp("Opacity")}
       >
         <div
           className="absolute inset-0 rounded-full"
@@ -231,7 +233,7 @@ export function ColorPickerPanel({
         />
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold text-foreground">hex</span>
+        <span className="text-xs font-semibold text-foreground">{tp("hex")}</span>
         <Input
           value={hexText}
           onChange={(event) => {
@@ -264,7 +266,7 @@ export function ColorPickerPanel({
                 if (next !== undefined) emit(hsv, next / 100);
               }}
               className="h-8 w-[4.5rem] text-sm"
-              aria-label="Opacity"
+              aria-label={tp("Opacity")}
             />
             <span className="text-xs text-muted-foreground">%</span>
           </>

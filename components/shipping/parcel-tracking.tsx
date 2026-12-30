@@ -12,6 +12,7 @@ import {
   type ScanEvent,
 } from "@/components/shipping/scan-history";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * Copies a parcel's tracking number.
@@ -31,6 +32,7 @@ export function CopyTrackingNumber({
   copiedMessage?: string;
   className?: string;
 }) {
+  const tp = useStorePhrase();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -40,7 +42,7 @@ export function CopyTrackingNumber({
       toast.success(copiedMessage);
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
-      toast.error("Could not copy");
+      toast.error(tp("Could not copy"));
     }
   };
 

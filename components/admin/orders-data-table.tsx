@@ -56,6 +56,7 @@ import {
   getFulfillmentPaymentBlock,
   isFulfillmentTransition,
 } from "@/lib/orders/fulfillment-payment-gate";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Why this order cannot be moved to `target` yet, or null — the same refusal
@@ -237,6 +238,7 @@ export function OrdersDataTable({
   data,
   pagination,
 }: OrdersDataTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const tOr = useFallbackTranslator(t);
   const router = useRouter();
@@ -324,7 +326,7 @@ export function OrdersDataTable({
           .filter(Boolean);
         if (unrefunded.length > 0) {
           toast.warning(
-            `${unrefunded.length} cancelled without a refund: ${unrefunded.join(", ")}. Refund them from each order.`,
+            tp("{count} cancelled without a refund: {join}. Refund them from each order.", { count: unrefunded.length, join: unrefunded.join(", ") }),
           );
         }
 
@@ -346,7 +348,7 @@ export function OrdersDataTable({
         toast.success(
           orderIds.length === 1
             ? t("orders.orderUpdated")
-            : `${updated} orders updated`,
+            : tp("{updated} orders updated", { updated }),
         );
         return true;
       } finally {
@@ -486,7 +488,7 @@ export function OrdersDataTable({
       }
 
       toast.success(
-        deleted === 1 ? "Order deleted" : `${deleted} orders deleted`,
+        deleted === 1 ? tp("Order deleted") : tp("{deleted} orders deleted", { deleted }),
       );
       setDeleteDialog(null);
     } finally {
@@ -793,7 +795,7 @@ export function OrdersDataTable({
             label: t("admin.ordersPage.channel.online"),
             value: "online",
           },
-          { label: "POS", value: "pos" },
+          { label: tp("POS"), value: "pos" },
         ],
       },
     ],
@@ -949,7 +951,7 @@ export function OrdersDataTable({
         return {
           id: action.id,
           label,
-          hint: blocked ? "Payment not received" : undefined,
+          hint: blocked ? tp("Payment not received") : undefined,
           disabled: blocked,
           icon: getActionIcon(action.id),
           variant: action.destructive ? ("destructive" as const) : undefined,
@@ -1026,29 +1028,29 @@ export function OrdersDataTable({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {shipDialog?.count === 1 ? "Mark as shipped" : "Mark orders as shipped"}
+              {shipDialog?.count === 1 ? tp("Mark as shipped") : tp("Mark orders as shipped")}
             </DialogTitle>
             <DialogDescription>
-              Add carrier details now so customers and support can track fulfillment.
+              {tp("Add carrier details now so customers and support can track fulfillment.")}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-2">
             <div className="grid gap-2">
-              <Label htmlFor="order-carrier">Carrier</Label>
+              <Label htmlFor="order-carrier">{tp("Carrier")}</Label>
               <Input
                 id="order-carrier"
                 value={carrier}
                 onChange={(event) => setCarrier(event.target.value)}
-                placeholder="DHL, FedEx, UPS"
+                placeholder={tp("DHL, FedEx, UPS")}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="order-tracking-number">Tracking number</Label>
+              <Label htmlFor="order-tracking-number">{tp("Tracking number")}</Label>
               <Input
                 id="order-tracking-number"
                 value={trackingNumber}
                 onChange={(event) => setTrackingNumber(event.target.value)}
-                placeholder="Tracking number"
+                placeholder={tp("Tracking number")}
               />
             </div>
           </div>
@@ -1059,14 +1061,14 @@ export function OrdersDataTable({
               onClick={() => setShipDialog(null)}
               disabled={isUpdatingStatus}
             >
-              Cancel
+              {tp("Cancel")}
             </Button>
             <Button
               type="button"
               onClick={() => void handleSubmitShipment()}
               disabled={isUpdatingStatus}
             >
-              Mark shipped
+              {tp("Mark shipped")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1079,25 +1081,24 @@ export function OrdersDataTable({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {cancelDialog?.count === 1 ? "Cancel order" : "Cancel orders"}
+              {cancelDialog?.count === 1 ? tp("Cancel order") : tp("Cancel orders")}
             </DialogTitle>
             <DialogDescription>
-              Cancellation restores inventory for eligible orders and cannot be used after shipment.
+              {tp("Cancellation restores inventory for eligible orders and cannot be used after shipment.")}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-2 py-2">
-            <Label htmlFor="order-cancel-reason">Reason</Label>
+            <Label htmlFor="order-cancel-reason">{tp("Reason")}</Label>
             <Textarea
               id="order-cancel-reason"
               value={cancelReason}
               onChange={(event) => setCancelReason(event.target.value)}
-              placeholder="Optional note for the order history"
+              placeholder={tp("Optional note for the order history")}
               className="min-h-24"
             />
             {cancelDialog?.skipped ? (
               <p className="text-sm text-muted-foreground">
-                {cancelDialog.skipped} selected orders will be skipped because
-                their current status cannot be cancelled.
+                {cancelDialog.skipped} {tp("selected orders will be skipped because their current status cannot be cancelled.")}
               </p>
             ) : null}
           </div>
@@ -1108,7 +1109,7 @@ export function OrdersDataTable({
               onClick={() => setCancelDialog(null)}
               disabled={isUpdatingStatus}
             >
-              Keep order
+              {tp("Keep order")}
             </Button>
             <Button
               type="button"
@@ -1116,7 +1117,7 @@ export function OrdersDataTable({
               onClick={() => void handleSubmitCancellation()}
               disabled={isUpdatingStatus}
             >
-              {cancelDialog?.count === 1 ? "Cancel order" : "Cancel orders"}
+              {cancelDialog?.count === 1 ? tp("Cancel order") : tp("Cancel orders")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1130,8 +1131,8 @@ export function OrdersDataTable({
           <DialogHeader>
             <DialogTitle>
               {deleteDialog?.count === 1
-                ? "Delete order"
-                : `Delete ${deleteDialog?.count} orders`}
+                ? tp("Delete order")
+                : tp("Delete {count} orders", { count: deleteDialog?.count })}
             </DialogTitle>
             <DialogDescription>
               This permanently removes the order record — it cannot be undone.
@@ -1147,7 +1148,7 @@ export function OrdersDataTable({
               onClick={() => setDeleteDialog(null)}
               disabled={isDeleting}
             >
-              Keep {deleteDialog?.count === 1 ? "order" : "orders"}
+              {tp("Keep")} {deleteDialog?.count === 1 ? "order" : "orders"}
             </Button>
             <Button
               type="button"
@@ -1156,10 +1157,10 @@ export function OrdersDataTable({
               disabled={isDeleting}
             >
               {isDeleting
-                ? "Deleting..."
+                ? tp("Deleting...")
                 : deleteDialog?.count === 1
-                  ? "Delete order"
-                  : "Delete orders"}
+                  ? tp("Delete order")
+                  : tp("Delete orders")}
             </Button>
           </DialogFooter>
         </DialogContent>

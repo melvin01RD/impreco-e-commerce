@@ -8,6 +8,7 @@ import {
 } from "@/config/branding.config";
 import { isValidLocale, type Locale } from "@/config/i18n.config";
 import { CACHE_TAGS } from "@/lib/cache-invalidation";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 import { buildLocalePath } from "@/lib/i18n/locale-prefix";
 import { getLocaleRouting } from "@/lib/i18n/locale-routing";
 import { appIconPath, appIconVersion } from "@/lib/pwa/pwa-icons";
@@ -352,8 +353,10 @@ export async function storefrontPageMetadata(
   const title = storeMetadata.seo.metaTitle || storeMetadata.storeName;
   const description =
     storeMetadata.seo.metaDescription ||
-    storeMetadata.storeDescription ||
-    appConfig.description;
+    (storeMetadata.storeDescription === appConfig.description
+      ? ""
+      : storeMetadata.storeDescription) ||
+    storePhraseFor(locale)(appConfig.description);
 
   return {
     title: {

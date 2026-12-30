@@ -38,6 +38,7 @@ import type { RegionOption } from "@/lib/intl/country-options";
 import { cn } from "@/lib/utils";
 import type { ResolvedField } from "@/lib/vendors/vendor-onboarding";
 import { useAppSettings } from "@/providers/app-settings-provider";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The country field for a store that sells into exactly one country.
@@ -60,6 +61,7 @@ function SoleCountryField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const tp = useOfficePhrase();
   // Read through a ref: a field rendered inside react-hook-form's render prop
   // gets a fresh `onChange` identity every render, which as a dependency would
   // re-run this effect forever.
@@ -84,7 +86,7 @@ function SoleCountryField({
       className="flex h-10 w-full cursor-default items-center gap-2 rounded-md border bg-muted/50 px-3 text-left text-sm shadow-xs focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
     >
       <Globe className="h-4 w-4 shrink-0 text-muted-foreground" />
-      <span className="min-w-0 truncate">{country.label}</span>
+      <span className="min-w-0 truncate">{tp(country.label)}</span>
     </button>
   );
 }
@@ -141,6 +143,7 @@ export function OnboardingField({
   onPhoneCodeChange,
   onDocumentUploaded,
 }: OnboardingFieldProps) {
+  const tp = useOfficePhrase();
   const [showPassword, setShowPassword] = useState(false);
   const { countryAvailability } = useAppSettings();
   const availableCountries = useMemo(
@@ -254,7 +257,7 @@ export function OnboardingField({
                 value={(f.value as string) ?? ""}
                 onChange={(e) => f.onChange(e.target.value)}
               >
-                <option value="">{placeholder || "Select…"}</option>
+                <option value="">{placeholder || tp("Select…")}</option>
                 {(field.options ?? []).map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
@@ -286,9 +289,9 @@ export function OnboardingField({
                     f.onChange(value);
                     onCountryChange?.(value);
                   }}
-                  placeholder={placeholder || "Select country"}
-                  searchPlaceholder="Search country..."
-                  emptyText="No countries found"
+                  placeholder={placeholder || tp("Select country")}
+                  searchPlaceholder={tp("Search country...")}
+                  emptyText={tp("No countries found")}
                   className="h-10"
                   icon={
                     <Globe className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -309,7 +312,7 @@ export function OnboardingField({
                       // label-based one ("Enter district").
                       placeholder && placeholder !== "Select state"
                         ? placeholder
-                        : `Enter ${label.toLowerCase()}`
+                        : tp("Enter {toLowerCase}", { toLowerCase: label.toLowerCase() })
                     }
                     disabled={disabled}
                     className="h-10 pl-10"
@@ -323,9 +326,9 @@ export function OnboardingField({
                   value={(f.value as string) ?? ""}
                   disabled={disabled || availableStates.length === 0}
                   onValueChange={f.onChange}
-                  placeholder={placeholder || "Select state"}
-                  searchPlaceholder="Search state..."
-                  emptyText="No states found"
+                  placeholder={placeholder || tp("Select state")}
+                  searchPlaceholder={tp("Search state...")}
+                  emptyText={tp("No states found")}
                   className="h-10"
                   icon={
                     <Landmark className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -347,7 +350,7 @@ export function OnboardingField({
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   tabIndex={-1}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? tp("Hide password") : tp("Show password")}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
                 >
                   {showPassword ? (

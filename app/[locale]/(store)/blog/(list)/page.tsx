@@ -20,6 +20,9 @@ import {
   BlogArticleCard,
   type BlogArticleCardData,
 } from "@/components/store/blog/blog-article-card";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -53,6 +56,7 @@ export default async function BlogIndexPage({
   const { locale } = await params;
   const sp = await searchParams;
   setRequestLocale(locale);
+  const tp = storePhraseFor(locale);
   const { storeDefault } = await getLocaleRouting();
 
   const page = typeof sp.page === "string" ? parseInt(sp.page, 10) || 1 : 1;
@@ -96,21 +100,20 @@ export default async function BlogIndexPage({
 
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-[26px] font-bold leading-tight tracking-tight text-foreground md:text-[40px]">
-            Latest Guides and News
+            {tp("Latest Guides and News")}
           </h1>
           <p className="mt-2 text-sm text-foreground/80 md:mt-4 md:text-base">
-            Stories from Overflow on design, user flows, UI, UX and more from
-            the experts.
+            {tp("Stories from Overflow on design, user flows, UI, UX and more from the experts.")}
           </p>
         </div>
 
         {categories.length > 0 ? (
           <nav
-            aria-label="Blog categories"
+            aria-label={tp("Blog categories")}
             className="scrollbar-hide -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 [mask-image:linear-gradient(90deg,#000_92%,transparent)] md:mx-0 md:mt-7 md:flex-wrap md:justify-center md:gap-3 md:overflow-visible md:px-0 md:[mask-image:none]"
           >
             <Link href="/blog" className={chipClass(!categorySlug)}>
-              All
+              {tp("All")}
             </Link>
             {categories.slice(0, 7).map((category) => {
               const isActive = category.slug === categorySlug;
@@ -129,7 +132,7 @@ export default async function BlogIndexPage({
 
         {items.length === 0 ? (
           <div className="mt-10 rounded-xl border border-dashed p-10 text-center text-muted-foreground md:mt-20 md:p-16">
-            No articles published yet.
+            {tp("No articles published yet.")}
           </div>
         ) : (
           <>
@@ -141,7 +144,7 @@ export default async function BlogIndexPage({
               <section className="mt-8 md:mt-20">
                 <div className="flex items-center gap-3">
                   <h2 className="text-[11px] font-bold uppercase tracking-[0.12em] text-foreground md:text-xs">
-                    Latest Articles
+                    {tp("Latest Articles")}
                   </h2>
                   <span aria-hidden className="h-px flex-1 bg-border" />
                   <span className="inline-flex h-5 items-center justify-center rounded-full border border-border px-2 text-[10px] font-semibold text-muted-foreground">
@@ -201,7 +204,7 @@ function formatDate(iso: string) {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(readerLocale() ?? "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -209,6 +212,7 @@ function formatDate(iso: string) {
 }
 
 function AuthorMeta({ post }: { post: BlogListItem }) {
+  const tp = useStorePhrase();
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-muted md:h-10 md:w-10">
@@ -239,13 +243,14 @@ function AuthorMeta({ post }: { post: BlogListItem }) {
 }
 
 function ReadMoreLink({ href }: { href: string }) {
+  const tp = useStorePhrase();
   return (
     <Link
       href={href}
       data-slot="button"
       className="group inline-flex h-9 shrink-0 items-center gap-2 border border-foreground/80 bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary md:h-10 md:px-6 md:text-sm"
     >
-      Read More
+      {tp("Read More")}
       <MoveRight
         strokeWidth={1.5}
         className="h-4 w-4 transition-transform group-hover:translate-x-0.5 md:h-5 md:w-5"
@@ -259,6 +264,7 @@ function FeaturedPost({
 }: {
   post: BlogListItem;
 }) {
+  const tp = useStorePhrase();
   const href = `/blog/${post.slug}`;
 
   return (
@@ -277,11 +283,11 @@ function FeaturedPost({
           />
         ) : (
           <div className="grid h-full w-full place-items-center bg-muted text-sm text-muted-foreground">
-            No image
+            {tp("No image")}
           </div>
         )}
         <span className="absolute left-2.5 top-2.5 inline-flex h-6 items-center rounded-full bg-primary px-2.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground md:hidden">
-          Featured
+          {tp("Featured")}
         </span>
       </Link>
 

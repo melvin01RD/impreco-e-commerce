@@ -52,6 +52,8 @@ import { ShippoLogo, ShiprocketLogo } from "./carrier-brand-logos";
 import { EditDialogHeader, Segmented } from "./dialog-fields";
 import { ItemRow } from "./item-row";
 import { useClientValue } from "@/hooks/use-client-value";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 export type CarrierActions = {
   isBusy: boolean;
@@ -91,7 +93,7 @@ function AuthFailureNotice(props: { failure: CarrierAuthFailure }) {
         <p className="text-muted-foreground">
           {t("authFailedHint")}
           {Number.isFinite(when.getTime())
-            ? ` (${when.toLocaleString()})`
+            ? ` (${when.toLocaleString(readerLocale())})`
             : ""}
         </p>
       </div>
@@ -414,6 +416,7 @@ function ShippoFields(
     updateField: (path: string, value: unknown) => void;
   },
 ) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.settings.shipping.carriers");
   const { settings, updateField } = props;
   const shippo = settings.shipping.carriers?.shippo;
@@ -471,8 +474,8 @@ function ShippoFields(
           <SelectContent>
             <SelectItem value="PDF_4x6">{t("shippo.labelFormats.pdf4x6")}</SelectItem>
             <SelectItem value="PDF">{t("shippo.labelFormats.pdf")}</SelectItem>
-            <SelectItem value="PNG">PNG</SelectItem>
-            <SelectItem value="ZPLII">ZPL II</SelectItem>
+            <SelectItem value="PNG">{tp("PNG")}</SelectItem>
+            <SelectItem value="ZPLII">{tp("ZPL II")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -517,6 +520,7 @@ function ShiprocketFields(
     updateField: (path: string, value: unknown) => void;
   },
 ) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.settings.shipping.carriers");
   const { settings, updateField } = props;
   const shiprocket = settings.shipping.carriers?.shiprocket;
@@ -590,7 +594,7 @@ function ShiprocketFields(
                   event.target.value,
                 )
               }
-              placeholder="Primary"
+              placeholder={tp("Primary")}
             />
           )}
           <Button

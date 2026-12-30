@@ -25,6 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast-notification";
 import { createTSafe } from "@/components/admin/online-store/t-safe";
 import { apiClient, ApiClientError } from "@/lib/api/client";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface LandingPageState {
   slug: string | null;
@@ -46,7 +47,7 @@ export function VendorLandingPageCard({
   readOnly?: boolean;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const locale = useLocale();
   const [state, setState] = useState<LandingPageState | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);

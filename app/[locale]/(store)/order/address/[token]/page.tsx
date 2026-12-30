@@ -11,6 +11,8 @@ import { readOrderAddressToken } from "@/lib/payments/preorder-balance-link";
 import { isAddressHoldOpen, type AddressHold } from "@/lib/orders/address-hold-policy";
 import { OrderAddressLinkView } from "@/components/orders/order-address-link-view";
 import { RouteMessages } from "@/components/language/route-messages";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 /**
  * Correct a delivery address without an account — the page the "we can't
@@ -22,11 +24,20 @@ import { RouteMessages } from "@/components/language/route-messages";
  * a forwarded link reveals as little as it can.
  */
 
-export const metadata: Metadata = {
-  title: "Correct your delivery address",
-  // A capability URL has no business in a search index.
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const tp = storePhraseFor(locale);
+
+  return {
+    title: tp("Correct your delivery address"),
+    // A capability URL has no business in a search index.
+    robots: { index: false, follow: false },
+  };
+}
 
 interface PageProps {
   params: Promise<{ locale: string; token: string }>;
@@ -39,13 +50,14 @@ function Shell({
   title: string;
   children: React.ReactNode;
 }) {
+  const tp = useStorePhrase();
   return (
     <div className="container mx-auto max-w-lg px-4 py-12 sm:py-16">
       <h1 className="mb-6 text-2xl font-semibold">{title}</h1>
       {children}
       <div className="mt-8">
         <Button asChild variant="outline" className="rounded-full">
-          <Link href="/">Back to the store</Link>
+          <Link href="/">{tp("Back to the store")}</Link>
         </Button>
       </div>
     </div>
@@ -65,13 +77,14 @@ function Notice({ icon, title, body }: { icon: React.ReactNode; title: string; b
 }
 
 function InvalidLink() {
+  const tp = useStorePhrase();
   // One message for a forged token and an unknown order alike.
   return (
-    <Shell title="Correct your delivery address">
+    <Shell title={tp("Correct your delivery address")}>
       <Notice
         icon={<LinkIcon className="mt-0.5 h-5 w-5 text-muted-foreground" aria-hidden />}
-        title="This link is not valid"
-        body="It may have been mistyped or truncated by an email client. Open it from your email again, or contact us and we will help."
+        title={tp("This link is not valid")}
+        body={tp("It may have been mistyped or truncated by an email client. Open it from your email again, or contact us and we will help.")}
       />
     </Shell>
   );
@@ -79,6 +92,7 @@ function InvalidLink() {
 
 export default async function OrderAddressPage({ params }: PageProps) {
   const { locale, token } = await params;
+  const tp = storePhraseFor(locale);
   setRequestLocale(locale as Locale);
 
   const orderId = readOrderAddressToken(token);
@@ -103,8 +117,8 @@ export default async function OrderAddressPage({ params }: PageProps) {
       <Shell title={title}>
         <Notice
           icon={<LinkIcon className="mt-0.5 h-5 w-5 text-muted-foreground" aria-hidden />}
-          title="This order has been cancelled"
-          body="There is nothing left to correct. If you were charged, the refund has been issued to your original payment method."
+          title={tp("This order has been cancelled")}
+          body={tp("There is nothing left to correct. If you were charged, the refund has been issued to your original payment method.")}
         />
       </Shell>
     );
@@ -115,8 +129,8 @@ export default async function OrderAddressPage({ params }: PageProps) {
       <Shell title={title}>
         <Notice
           icon={<CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-600" aria-hidden />}
-          title="Your delivery address is all set"
-          body="Nothing needs correcting — your order ships to the address on file."
+          title={tp("Your delivery address is all set")}
+          body={tp("Nothing needs correcting — your order ships to the address on file.")}
         />
       </Shell>
     );

@@ -31,6 +31,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMobileMenu } from "@/stores/mobile-menu";
 import { useHydrated } from "@/hooks/use-client-value";
 import { type Locale } from "@/config/i18n.config";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface StoreBottomNavProps {
   locale: Locale;
@@ -100,6 +101,7 @@ export function StoreBottomNav({
   demoCredentials,
   emailVerificationRequired,
 }: StoreBottomNavProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const pathname = usePathname();
   const { isAuthenticated, isLoading: sessionLoading, user } = useAuth();
@@ -389,7 +391,7 @@ export function StoreBottomNav({
                     </span>
                   )}
                 </span>
-                <span className="max-w-full truncate">{item.label}</span>
+                <span className="max-w-full truncate">{tp(item.label)}</span>
               </>
             );
 

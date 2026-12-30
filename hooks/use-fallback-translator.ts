@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 /**
  * Any next-intl translator, namespaced or not. `never` keys let every
@@ -11,14 +12,16 @@ type Translator = ((key: never, values?: never) => string) & {
 };
 
 /**
- * `t(key)` when the key exists in the loaded messages, the English fallback
- * otherwise. Optional `values` are interpolated into the fallback the same way
- * next-intl fills `{name}` placeholders, so a missing key still reads well.
+ * `t(key)` when the key exists in the loaded messages, the English fallback —
+ * translated when the phrase catalogue has it — otherwise. Optional `values`
+ * are interpolated into the fallback the same way next-intl fills `{name}`
+ * placeholders, so a missing key still reads well.
  *
  * Stable across renders (memoised on `t`), so it can sit in effect and
  * callback dependency arrays without re-running them.
  */
 export function useFallbackTranslator(t: Translator) {
+  const phrase = useStorePhrase();
   return useCallback(
     (
       key: string,
@@ -26,12 +29,8 @@ export function useFallbackTranslator(t: Translator) {
       values?: Record<string, string | number>,
     ): string => {
       if (t.has(key)) return t(key as never, values as never);
-      if (!values) return fallback;
-      return Object.entries(values).reduce(
-        (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
-        fallback,
-      );
+      return phrase(fallback, values);
     },
-    [t],
+    [t, phrase],
   );
 }

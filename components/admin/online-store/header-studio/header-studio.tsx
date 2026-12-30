@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, RotateCcw } from "lucide-react";
 import {
-  DndContext,
   DragOverlay,
   PointerSensor,
   closestCenter,
@@ -15,6 +14,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import { AdminFormStickyHeader } from "@/components/admin/admin-form-sticky-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -70,6 +70,7 @@ import {
   STUDIO_CONTROL_RADIUS,
   itemMeta,
 } from "@/components/admin/online-store/header-studio/layout-style";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface HeaderStudioProps {
   /**
@@ -124,7 +125,8 @@ export function HeaderStudio({ initialChromeSections }: HeaderStudioProps) {
   const t = useTranslations();
   // Memoised on `t`: the load effect depends on it, and a fresh closure per
   // render would refetch the settings forever.
-  const tSafe = useMemo(() => createTSafe(t), [t]);
+  const shippedCopy = useOfficePhrase();
+  const tSafe = useMemo(() => createTSafe(t, shippedCopy), [t, shippedCopy]);
 
   const [header, setHeader] = useState<HeaderSettings | null>(null);
   const [initialHeader, setInitialHeader] = useState<HeaderSettings | null>(
@@ -706,6 +708,7 @@ function DragChip({
   drag: DragData;
   layout: HeaderLayout;
 }) {
+  const tp = useOfficePhrase();
   let item: HeaderLayoutItem | null = null;
   if (drag.kind === "item") {
     item = findHeaderItem(layout, drag.itemId)?.item ?? null;
@@ -721,7 +724,7 @@ function DragChip({
   return (
     <div className="flex h-9 items-center gap-2 rounded-[4px] border bg-background px-3 text-xs font-medium shadow-lg">
       <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-      {meta.label}
+      {tp(meta.label)}
     </div>
   );
 }

@@ -4,8 +4,9 @@ import { auth } from "@/lib/auth/auth";
 import { USER_ROLES } from "@/config/app.config";
 import { retryEmailDelivery } from "@/lib/email/email";
 import { getDemoModeMutationResponse } from "@/lib/demo-mode";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
-export async function POST(
+async function postHandler(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
@@ -29,3 +30,5 @@ export async function POST(
     { status: sent ? 200 : 502 },
   );
 }
+
+export const POST = withLocalizedMessages(postHandler);

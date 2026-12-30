@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 declare module "react" {
   namespace JSX {
@@ -85,6 +86,7 @@ export function ModelViewer({
   preferProxy?: boolean;
   poster?: string;
 }) {
+  const tp = useStorePhrase();
   const rootRef = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLElement>(null);
   const [isInView, setIsInView] = useState(() => loading !== "lazy");
@@ -222,7 +224,7 @@ export function ModelViewer({
       {status === "error" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-muted p-3 text-center">
           <AlertCircle className="h-5 w-5 text-destructive" />
-          <p className="text-xs font-medium">3D viewer failed</p>
+          <p className="text-xs font-medium">{tp("3D viewer failed")}</p>
           <p className="px-2 text-[10px] text-muted-foreground">
             {errorMsg}
           </p>
@@ -237,7 +239,7 @@ export function ModelViewer({
             }}
             className="mt-1 cursor-pointer text-[10px] text-primary underline"
           >
-            Open file directly
+            {tp("Open file directly")}
           </button>
         </div>
       )}

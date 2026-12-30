@@ -8,6 +8,8 @@ import { useCurrency } from "@/providers/currency-provider";
 import { VENDOR_STATUS } from "@/config/app.config";
 import { cn } from "@/lib/utils";
 import type { VendorHeaderData, VendorStats } from "./vendor-detail-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface VendorDetailHeaderProps {
   data: VendorHeaderData;
@@ -97,6 +99,7 @@ export function VendorDetailHeader({
   statsLoading,
   statsError = false,
 }: VendorDetailHeaderProps) {
+  const tp = useOfficePhrase();
   const { formatPrice } = useCurrency();
   const status = STATUS_META[data.status] ?? STATUS_META[VENDOR_STATUS.PENDING];
   const kpiLoading = statsLoading ?? loading;
@@ -118,7 +121,7 @@ export function VendorDetailHeader({
               {data.logo ? (
                 <Image
                   src={data.logo}
-                  alt={data.storeName || "Store"}
+                  alt={data.storeName || tp("Store")}
                   fill
                   sizes="56px"
                   className="object-contain"
@@ -138,13 +141,13 @@ export function VendorDetailHeader({
               <>
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="truncate text-xl font-semibold">
-                    {data.storeName || "Unknown store"}
+                    {data.storeName || tp("Unknown store")}
                   </h2>
                   <Badge variant={status.variant} className="gap-1.5">
                     <span
                       className={cn("h-1.5 w-1.5 rounded-full", status.dot)}
                     />
-                    {status.label}
+                    {tp(status.label)}
                   </Badge>
                   {/* Mirrors the storefront badge, and tracks the Profile
                       switch live so an admin sees what they are awarding
@@ -155,7 +158,7 @@ export function VendorDetailHeader({
                       className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                     >
                       <BadgeCheck className="h-3.5 w-3.5" />
-                      Verified
+                      {tp("Verified")}
                     </Badge>
                   )}
                 </div>
@@ -171,14 +174,14 @@ export function VendorDetailHeader({
       {statsError && !kpiLoading && (
         <div className="flex items-center gap-2 border-t bg-destructive/5 px-4 py-2 text-xs text-destructive">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-          Commerce counts could not be loaded. Refresh to try again.
+          {tp("Commerce counts could not be loaded. Refresh to try again.")}
         </div>
       )}
 
       <div className="grid grid-cols-2 divide-x divide-y border-t sm:grid-cols-4 sm:divide-y-0">
         <KpiCell
-          label="Products"
-          value={(counts.productCount ?? 0).toLocaleString()}
+          label={tp("Products")}
+          value={(counts.productCount ?? 0).toLocaleString(readerLocale())}
           loading={kpiLoading}
           // A tab that has since loaded can supply its own count even when the
           // stats request failed, so each cell judges itself rather than
@@ -186,24 +189,24 @@ export function VendorDetailHeader({
           unavailable={statsError && counts.productCount === undefined}
         />
         <KpiCell
-          label="Orders"
-          value={(counts.orderCount ?? 0).toLocaleString()}
+          label={tp("Orders")}
+          value={(counts.orderCount ?? 0).toLocaleString(readerLocale())}
           hint={
             cancelledCount > 0
-              ? `${cancelledCount.toLocaleString()} cancelled`
+              ? tp("{cancelledCount} cancelled", { cancelledCount: cancelledCount.toLocaleString(readerLocale()) })
               : undefined
           }
           loading={kpiLoading}
           unavailable={statsError && counts.orderCount === undefined}
         />
         <KpiCell
-          label="Total sales"
+          label={tp("Total sales")}
           value={formatPrice(counts.totalSales ?? 0)}
           loading={kpiLoading}
           unavailable={statsError && counts.totalSales === undefined}
         />
         <KpiCell
-          label="Commission"
+          label={tp("Commission")}
           value={`${commission ?? 0}%`}
           loading={loading}
         />

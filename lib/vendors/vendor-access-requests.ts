@@ -38,6 +38,7 @@ import {
 } from "@/lib/vendors/vendor-permissions";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/api/errors";
 import { audit, type AuditContext } from "@/lib/audit";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * Overrides as the audit log keeps them: `permission:mode:expiry`, sorted, and
@@ -63,7 +64,7 @@ function overridesAuditValue(
 
 /** An expiry as a reader of the log needs it: a day, with its year. */
 function expiryDay(date: Date): string {
-  return new Intl.DateTimeFormat("en", {
+  return new Intl.DateTimeFormat(readerLocale() ?? "en", {
     year: "numeric",
     month: "short",
     day: "numeric",

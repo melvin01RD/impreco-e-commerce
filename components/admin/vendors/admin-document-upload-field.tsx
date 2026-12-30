@@ -10,6 +10,7 @@ import {
   VENDOR_DOCUMENT_MAX_SIZE_MB,
   vendorDocumentViewUrl,
 } from "@/lib/vendors/vendor-documents";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const MAX_SIZE_BYTES = VENDOR_DOCUMENT_MAX_SIZE_MB * 1024 * 1024;
 
@@ -41,13 +42,14 @@ export function AdminDocumentUploadField({
   onChange,
   disabled,
 }: AdminDocumentUploadFieldProps) {
+  const tp = useOfficePhrase();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [fileName, setFileName] = useState("");
 
   const handleFile = async (file: File) => {
     if (file.size > MAX_SIZE_BYTES) {
-      toast.error(`${file.name} is larger than 10MB`);
+      toast.error(tp("{name} is larger than 10MB", { name: file.name }));
       return;
     }
 
@@ -63,14 +65,14 @@ export function AdminDocumentUploadField({
       const result = await res.json();
 
       if (!res.ok || !result.success || !result.data?.key) {
-        toast.error(result.message || `Failed to upload ${file.name}`);
+        toast.error(result.message || tp("Failed to upload {name}", { name: file.name }));
         return;
       }
 
       onChange(result.data.key);
       setFileName(file.name);
     } catch {
-      toast.error(`Failed to upload ${file.name}`);
+      toast.error(tp("Failed to upload {name}", { name: file.name }));
     } finally {
       setIsUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -91,7 +93,7 @@ export function AdminDocumentUploadField({
         <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2.5">
           <FileText className="h-4 w-4 shrink-0 text-primary" />
           <span className="min-w-0 flex-1 truncate text-sm">
-            {fileName || "Uploaded document"}
+            {fileName || tp("Uploaded document")}
           </span>
           <a
             href={vendorDocumentViewUrl(value)}
@@ -99,14 +101,14 @@ export function AdminDocumentUploadField({
             rel="noopener noreferrer"
             className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
           >
-            View
+            {tp("View")}
             <ExternalLink className="h-3 w-3" />
           </a>
           {!disabled && (
             <button
               type="button"
               onClick={handleRemove}
-              aria-label={`Remove ${label}`}
+              aria-label={tp("Remove {label}", { label })}
               className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
             >
               <X className="h-4 w-4" />
@@ -127,12 +129,12 @@ export function AdminDocumentUploadField({
           {isUploading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Uploading...
+              {tp("Uploading...")}
             </>
           ) : (
             <>
               <Upload className="h-4 w-4" />
-              Upload file
+              {tp("Upload file")}
             </>
           )}
         </button>

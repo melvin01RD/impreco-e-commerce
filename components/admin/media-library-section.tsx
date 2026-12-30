@@ -46,6 +46,7 @@ import {
   type StoredStorageProvider,
 } from "@/lib/storage/types";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 const KIND_FILTERS: { value: MediaKind | "all"; labelKey: string }[] = [
   { value: "all", labelKey: "admin.media.filter.all" },
@@ -65,7 +66,7 @@ function formatDate(iso?: string): string {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(readerLocale(), {
     year: "numeric",
     month: "short",
     day: "numeric",

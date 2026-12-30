@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ClientSuspense } from "@/components/common/client-suspense";
 import { CustomerNotifications } from "@/components/account/customer-notifications";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -10,14 +11,15 @@ interface PageProps {
 export default async function NotificationsPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tp = storePhraseFor(locale);
 
   return (
     <div className="space-y-6">
       {/* Desktop only; the mobile identity strip titles this page. */}
       <div className="hidden lg:block">
-        <h1 className="text-xl font-bold sm:text-2xl">Notifications</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">{tp("Notifications")}</h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          Follow every update for your orders.
+          {tp("Follow every update for your orders.")}
         </p>
       </div>
 

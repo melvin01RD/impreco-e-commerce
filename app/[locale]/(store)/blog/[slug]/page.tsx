@@ -10,6 +10,7 @@ import { StoreBreadcrumb } from "@/components/store/store-breadcrumb";
 import { CommentsSection } from "@/components/store/blog/comments-section";
 import { BlogPostViewTracker } from "@/components/store/blog/blog-post-view-tracker";
 import { getPublishedBlogPostDetail } from "@/lib/blog/storefront-blog-posts";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 interface PageProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -43,6 +44,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function BlogDetailPage({ params }: PageProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
+  const tp = storePhraseFor(locale);
   const { storeDefault } = await getLocaleRouting();
 
   const [t, data] = await Promise.all([
@@ -173,7 +175,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
         <section className="border-t bg-muted/20 py-12">
           <div className={COLUMN}>
             <h2 className="mb-6 text-xl font-semibold tracking-tight">
-              Related articles
+              {tp("Related articles")}
             </h2>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {related.map((p) => (

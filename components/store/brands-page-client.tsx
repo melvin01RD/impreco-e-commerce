@@ -6,6 +6,7 @@ import { ArrowRight, ImageOff, Loader2, PackageSearch } from "lucide-react";
 import { AppImage } from "@/components/ui/app-image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type StoreBrand = {
   _id: string;
@@ -36,6 +37,7 @@ export function BrandsPageClient({
   initialBrands,
   initialPagination,
 }: BrandsPageClientProps) {
+  const tp = useStorePhrase();
   const [brands, setBrands] = useState(initialBrands);
   const [page, setPage] = useState(initialPagination.page || 1);
   const [hasNext, setHasNext] = useState(initialPagination.hasNext);
@@ -124,9 +126,9 @@ export function BrandsPageClient({
         <div className="grid h-14 w-14 place-items-center rounded-md bg-muted">
           <PackageSearch className="h-6 w-6 text-muted-foreground" />
         </div>
-        <h2 className="mt-4 text-lg font-semibold">No brands yet</h2>
+        <h2 className="mt-4 text-lg font-semibold">{tp("No brands yet")}</h2>
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-          Brands will appear here when they are published.
+          {tp("Brands will appear here when they are published.")}
         </p>
       </div>
     );
@@ -175,7 +177,7 @@ export function BrandsPageClient({
               </div>
 
               <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
-                View products
+                {tp("View products")}
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </span>
             </div>
@@ -203,7 +205,7 @@ export function BrandsPageClient({
       {hasLoadError ? (
         <div className="flex items-center justify-center gap-2 py-4 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4" />
-          More brands could not be loaded.
+          {tp("More brands could not be loaded.")}
         </div>
       ) : null}
     </>

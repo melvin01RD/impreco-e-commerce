@@ -20,6 +20,7 @@ import type { StoreSurface } from "@/lib/storefront/themes/surface";
 import type { SliderStats } from "@/app/api/admin/sliders/[id]/stats/route";
 import { SliderCard } from "./slider-card";
 import { useStoreBuilderScope } from "@/components/admin/store-pages/builder-scope";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The Sliders page (Online Store → Sliders): every reusable slider as a
@@ -43,7 +44,7 @@ export function SlidersManager({
   defaultLanguage?: string;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const { confirmDelete } = useConfirmation();
   // The store's sliders by default; a vendor's Online Store manages their
   // own, with the same draft → publish lifecycle and no shop stats.

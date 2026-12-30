@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Turn an English admin phrase into its `admin.phrases.*` key: lower-case,
@@ -15,7 +16,8 @@ function adminPhraseKey(value: string): string {
 
 /**
  * `tr(en)` — translate an English admin phrase through `admin.phrases.*`,
- * falling back to the English text when the key is missing (next-intl echoes
+ * falling back to the phrase catalogue, then to the English text, when the key
+ * is missing (next-intl echoes
  * the key back for unknown ids, and throws on malformed ones).
  *
  * The same four-line helper used to be declared inside each admin table
@@ -30,16 +32,17 @@ function adminPhraseKey(value: string): string {
  */
 export function useAdminPhrase() {
   const t = useTranslations();
+  const phrase = useOfficePhrase();
   return useCallback(
     (en: string, _bn?: string) => {
       const key = `admin.phrases.${adminPhraseKey(en)}`;
       try {
         const translated = t(key as never);
-        return translated === key ? en : translated;
+        return translated === key ? phrase(en) : translated;
       } catch {
-        return en;
+        return phrase(en);
       }
     },
-    [t],
+    [t, phrase],
   );
 }

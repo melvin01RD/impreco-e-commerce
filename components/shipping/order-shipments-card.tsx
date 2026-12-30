@@ -47,6 +47,7 @@ import {
   SendToCourierDialog,
   type CourierPackagePreset,
 } from "./send-to-courier-dialog";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface ShipmentRow {
   _id: string;
@@ -163,6 +164,7 @@ export function OrderShipmentsCard(props: {
   hidden?: boolean;
   onChanged?: () => void;
 }) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const tSafe = (key: string, fallback: string) => {
     try {
@@ -266,7 +268,7 @@ export function OrderShipmentsCard(props: {
         `${props.apiBase}/orders/${props.orderId}/shipments/${shipment._id}/void`,
       );
       await refresh();
-      toast.success(result.message || "Shipping label cancelled");
+      toast.success(result.message || tp("Shipping label cancelled"));
     } catch (error) {
       toast.error(
         error instanceof Error && error.message
@@ -284,7 +286,7 @@ export function OrderShipmentsCard(props: {
     try {
       await apiClient.post(`${props.apiBase}/orders/${props.orderId}/address-hold`, {
         action: "hold",
-        message: "The courier returned the parcel as undeliverable",
+        message: tp("The courier returned the parcel as undeliverable"),
       });
       toast.success(
         tSafe("admin.orderDetails.courier.heldForAddress", "Order put on hold — the customer was asked for a new address"),
@@ -419,7 +421,7 @@ export function OrderShipmentsCard(props: {
                     so it is called out here rather than discovered at the depot. */}
                 {shipment.providerMode === "test" ? (
                   <Badge variant="outline" className="text-amber-600 dark:text-amber-400">
-                    TEST
+                    {tp("TEST")}
                   </Badge>
                 ) : null}
                 {shipment.rate ? (
@@ -486,7 +488,7 @@ export function OrderShipmentsCard(props: {
               {shipment.exception ? (
                 <p className="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-400">
                   <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
-                  {shipment.exception.message}
+                  {tp(shipment.exception.message)}
                 </p>
               ) : null}
 

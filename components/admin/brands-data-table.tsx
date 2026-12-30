@@ -36,6 +36,7 @@ import { useCsvImportExport } from "@/hooks/use-csv-import-export";
 import { apiClient } from "@/lib/api/client";
 import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce-table-header";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface Brand {
   _id: string;
@@ -69,6 +70,7 @@ export function BrandsDataTable({
   data,
   pagination,
 }: BrandsDataTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
   const { confirm } = useConfirmation();
@@ -92,10 +94,10 @@ export function BrandsDataTable({
   const handleArchive = useCallback(
     async (brand: Brand) => {
       const confirmed = await confirm({
-        title: "Archive brand",
-        description: `Archive "${brand.name}"? It will be hidden from the storefront and product filters. Products keep their reference and the brand can be restored later.`,
-        confirmText: "Archive",
-        cancelText: "Cancel",
+        title: tp("Archive brand"),
+        description: tp("Archive \"{name}\"? It will be hidden from the storefront and product filters. Products keep their reference and the brand can be restored later.", { name: brand.name }),
+        confirmText: tp("Archive"),
+        cancelText: tp("Cancel"),
         variant: "destructive",
       });
 
@@ -103,11 +105,11 @@ export function BrandsDataTable({
 
       try {
         await apiClient.delete(`/api/brands/${brand._id}`);
-        toast.success("Brand archived");
+        toast.success(tp("Brand archived"));
         list.refetch();
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Failed to archive brand",
+          error instanceof Error ? error.message : tp("Failed to archive brand"),
         );
       }
     },
@@ -117,10 +119,10 @@ export function BrandsDataTable({
   const handlePermanentDelete = useCallback(
     async (brand: Brand) => {
       const confirmed = await confirm({
-        title: "Permanently delete brand",
-        description: `Permanently delete "${brand.name}"? This cannot be undone. Products using this brand will keep the product, but the brand field will be cleared.`,
-        confirmText: "Delete permanently",
-        cancelText: "Cancel",
+        title: tp("Permanently delete brand"),
+        description: tp("Permanently delete \"{name}\"? This cannot be undone. Products using this brand will keep the product, but the brand field will be cleared.", { name: brand.name }),
+        confirmText: tp("Delete permanently"),
+        cancelText: tp("Cancel"),
         variant: "destructive",
       });
 
@@ -128,11 +130,11 @@ export function BrandsDataTable({
 
       try {
         await apiClient.delete(`/api/brands/${brand._id}?permanent=true`);
-        toast.success("Brand permanently deleted");
+        toast.success(tp("Brand permanently deleted"));
         list.refetch();
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Failed to delete brand",
+          error instanceof Error ? error.message : tp("Failed to delete brand"),
         );
       }
     },
@@ -143,10 +145,10 @@ export function BrandsDataTable({
     async (brand: Brand, approvalStatus: "approved" | "rejected") => {
       if (approvalStatus === "rejected") {
         const confirmed = await confirm({
-          title: "Reject brand",
-          description: `Reject "${brand.name}"? The vendor will see it was rejected and it stays hidden from the storefront.`,
-          confirmText: "Reject",
-          cancelText: "Cancel",
+          title: tp("Reject brand"),
+          description: tp("Reject \"{name}\"? The vendor will see it was rejected and it stays hidden from the storefront.", { name: brand.name }),
+          confirmText: tp("Reject"),
+          cancelText: tp("Cancel"),
           variant: "destructive",
         });
         if (!confirmed) return;
@@ -155,12 +157,12 @@ export function BrandsDataTable({
       try {
         await apiClient.put(`/api/brands/${brand._id}`, { approvalStatus });
         toast.success(
-          approvalStatus === "approved" ? "Brand approved" : "Brand rejected",
+          approvalStatus === "approved" ? tp("Brand approved") : tp("Brand rejected"),
         );
         list.refetch();
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Failed to update brand",
+          error instanceof Error ? error.message : tp("Failed to update brand"),
         );
       }
     },
@@ -171,11 +173,11 @@ export function BrandsDataTable({
     async (brand: Brand) => {
       try {
         await apiClient.put(`/api/brands/${brand._id}`, { restore: true });
-        toast.success("Brand restored");
+        toast.success(tp("Brand restored"));
         list.refetch();
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Failed to restore brand",
+          error instanceof Error ? error.message : tp("Failed to restore brand"),
         );
       }
     },
@@ -185,10 +187,10 @@ export function BrandsDataTable({
   const handleBulkArchive = useCallback(
     async (items: Brand[]) => {
       const confirmed = await confirm({
-        title: "Archive brands",
-        description: `Archive ${items.length} brands? They will be hidden from the storefront but can be restored later.`,
-        confirmText: "Archive",
-        cancelText: "Cancel",
+        title: tp("Archive brands"),
+        description: tp("Archive {count} brands? They will be hidden from the storefront but can be restored later.", { count: items.length }),
+        confirmText: tp("Archive"),
+        cancelText: tp("Cancel"),
         variant: "destructive",
       });
 
@@ -198,11 +200,11 @@ export function BrandsDataTable({
         await Promise.all(
           items.map((brand) => apiClient.delete(`/api/brands/${brand._id}`)),
         );
-        toast.success(`${items.length} brands archived`);
+        toast.success(tp("{count} brands archived", { count: items.length }));
         setSelectedBrands([]);
         list.refetch();
       } catch {
-        toast.error("Failed to archive brands");
+        toast.error(tp("Failed to archive brands"));
       }
     },
     [confirm, list],
@@ -211,10 +213,10 @@ export function BrandsDataTable({
   const handleBulkPermanentDelete = useCallback(
     async (items: Brand[]) => {
       const confirmed = await confirm({
-        title: "Permanently delete brands",
-        description: `Permanently delete ${items.length} brands? This cannot be undone. Products using these brands will keep the product, but the brand field will be cleared.`,
-        confirmText: "Delete permanently",
-        cancelText: "Cancel",
+        title: tp("Permanently delete brands"),
+        description: tp("Permanently delete {count} brands? This cannot be undone. Products using these brands will keep the product, but the brand field will be cleared.", { count: items.length }),
+        confirmText: tp("Delete permanently"),
+        cancelText: tp("Cancel"),
         variant: "destructive",
       });
 
@@ -235,13 +237,13 @@ export function BrandsDataTable({
         list.refetch();
 
         if (successCount > 0) {
-          toast.success(`${successCount} brands permanently deleted`);
+          toast.success(tp("{successCount} brands permanently deleted", { successCount }));
         }
         if (failCount > 0) {
-          toast.error(`${failCount} brands could not be deleted`);
+          toast.error(tp("{failCount} brands could not be deleted", { failCount }));
         }
       } catch {
-        toast.error("Failed to delete brands");
+        toast.error(tp("Failed to delete brands"));
       }
     },
     [confirm, list],
@@ -264,10 +266,10 @@ export function BrandsDataTable({
       list.refetch();
 
       if (successCount > 0) {
-        toast.success(`${successCount} brands updated`);
+        toast.success(tp("{successCount} brands updated", { successCount }));
       }
       if (failCount > 0) {
-        toast.error(`${failCount} brands could not be updated`);
+        toast.error(tp("{failCount} brands could not be updated", { failCount }));
       }
     },
     [list],
@@ -278,12 +280,12 @@ export function BrandsDataTable({
       try {
         await apiClient.put(`/api/brands/${brand._id}`, { featured });
         toast.success(
-          featured ? "Brand marked as featured" : "Brand removed from featured",
+          featured ? tp("Brand marked as featured") : tp("Brand removed from featured"),
         );
         list.refetch();
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Failed to update brand",
+          error instanceof Error ? error.message : tp("Failed to update brand"),
         );
       }
     },
@@ -309,12 +311,12 @@ export function BrandsDataTable({
       if (successCount > 0) {
         toast.success(
           featured
-            ? `${successCount} brands marked as featured`
-            : `${successCount} brands removed from featured`,
+            ? tp("{successCount} brands marked as featured", { successCount })
+            : tp("{successCount} brands removed from featured", { successCount }),
         );
       }
       if (failCount > 0) {
-        toast.error(`${failCount} brands could not be updated`);
+        toast.error(tp("{failCount} brands could not be updated", { failCount }));
       }
     },
     [list],
@@ -324,7 +326,7 @@ export function BrandsDataTable({
     () => [
       {
         id: "brand",
-        header: "Brand",
+        header: tp("Brand"),
         cell: (row) => (
           <ProductCell
             image={row.logo}
@@ -337,38 +339,38 @@ export function BrandsDataTable({
       },
       {
         id: "products",
-        header: "Products",
+        header: tp("Products"),
         cell: (row) => <NumberCell value={row.productCount ?? 0} />,
         className: "w-[90px]",
       },
       {
         id: "owner",
-        header: "Source",
+        header: tp("Source"),
         cell: (row) =>
           row.ownerVendorId ? (
-            <Badge variant="outline">Vendor</Badge>
+            <Badge variant="outline">{tp("Vendor")}</Badge>
           ) : (
-            <span className="text-sm text-muted-foreground">Official</span>
+            <span className="text-sm text-muted-foreground">{tp("Official")}</span>
           ),
         className: "w-[110px]",
       },
       {
         id: "approval",
-        header: "Approval",
+        header: tp("Approval"),
         cell: (row) => {
           if (row.deletedAt) {
-            return <Badge variant="outline">Archived</Badge>;
+            return <Badge variant="outline">{tp("Archived")}</Badge>;
           }
           if (row.approvalStatus === "pending") {
-            return <Badge variant="secondary">Pending</Badge>;
+            return <Badge variant="secondary">{tp("Pending")}</Badge>;
           }
           if (row.approvalStatus === "rejected") {
-            return <Badge variant="destructive">Rejected</Badge>;
+            return <Badge variant="destructive">{tp("Rejected")}</Badge>;
           }
           return (
             <Badge variant="default" className="gap-1">
               <Check className="h-3 w-3" />
-              Approved
+              {tp("Approved")}
             </Badge>
           );
         },
@@ -376,7 +378,7 @@ export function BrandsDataTable({
       },
       {
         id: "status",
-        header: "Status",
+        header: tp("Status"),
         cell: (row) => (
           <StatusCell status={row.isActive ? "active" : "inactive"} />
         ),
@@ -388,13 +390,13 @@ export function BrandsDataTable({
 
   const tabs = useMemo<DataTableTab[]>(
     () => [
-      { id: "all", label: "All" },
-      { id: "pending", label: "Pending" },
-      { id: "active", label: "Active" },
-      { id: "featured", label: "Featured" },
-      { id: "inactive", label: "Inactive" },
-      { id: "rejected", label: "Rejected" },
-      { id: "archived", label: "Archived" },
+      { id: "all", label: tp("All") },
+      { id: "pending", label: tp("Pending") },
+      { id: "active", label: tp("Active") },
+      { id: "featured", label: tp("Featured") },
+      { id: "inactive", label: tp("Inactive") },
+      { id: "rejected", label: tp("Rejected") },
+      { id: "archived", label: tp("Archived") },
     ],
     [],
   );
@@ -402,10 +404,10 @@ export function BrandsDataTable({
   const tableHeader = useMemo(
     () =>
       buildAdminCommerceTableHeader({
-        title: "Brands",
+        title: tp("Brands"),
         addAction: {
           id: "add",
-          label: "Add brand",
+          label: tp("Add brand"),
           href: "/admin/brands/new",
           icon: <Plus className="h-4 w-4" />,
           variant: "default",
@@ -418,14 +420,14 @@ export function BrandsDataTable({
           items: [
             {
               id: "toolbar-import",
-              label: "Import CSV",
+              label: tp("Import CSV"),
               icon: <Upload className="h-4 w-4" />,
               onClick: csv.openFilePicker,
               disabled: csv.isImporting,
             },
             {
               id: "toolbar-export",
-              label: "Export",
+              label: tp("Export"),
               icon: <Download className="h-4 w-4" />,
               onClick: csv.exportCsv,
               disabled: csv.isExporting,
@@ -447,42 +449,42 @@ export function BrandsDataTable({
     () => [
       {
         id: "activate",
-        label: "Set active",
+        label: tp("Set active"),
         icon: <CheckCircle2 className="h-4 w-4" />,
         variant: "outline",
         onClick: (items) => handleBulkStatusUpdate(items, true),
       },
       {
         id: "deactivate",
-        label: "Set inactive",
+        label: tp("Set inactive"),
         icon: <CircleOff className="h-4 w-4" />,
         variant: "outline",
         onClick: (items) => handleBulkStatusUpdate(items, false),
       },
       {
         id: "mark-featured",
-        label: "Mark featured",
+        label: tp("Mark featured"),
         icon: <Star className="h-4 w-4" />,
         variant: "outline",
         onClick: (items) => handleBulkFeaturedUpdate(items, true),
       },
       {
         id: "remove-featured",
-        label: "Remove featured",
+        label: tp("Remove featured"),
         icon: <CircleOff className="h-4 w-4" />,
         variant: "outline",
         onClick: (items) => handleBulkFeaturedUpdate(items, false),
       },
       {
         id: "archive",
-        label: "Archive",
+        label: tp("Archive"),
         icon: <Archive className="h-4 w-4" />,
         variant: "destructive",
         onClick: handleBulkArchive,
       },
       {
         id: "delete",
-        label: "Delete permanently",
+        label: tp("Delete permanently"),
         icon: <Trash2 className="h-4 w-4" />,
         variant: "destructive",
         onClick: handleBulkPermanentDelete,
@@ -503,13 +505,13 @@ export function BrandsDataTable({
         return [
           {
             id: "restore",
-            label: "Restore",
+            label: tp("Restore"),
             icon: <RotateCcw className="h-4 w-4" />,
             onClick: () => handleRestore(row),
           },
           {
             id: "delete",
-            label: "Delete permanently",
+            label: tp("Delete permanently"),
             icon: <Trash2 className="h-4 w-4" />,
             variant: "destructive",
             onClick: () => handlePermanentDelete(row),
@@ -523,7 +525,7 @@ export function BrandsDataTable({
       if (row.approvalStatus === "pending" || row.approvalStatus === "rejected") {
         actions.push({
           id: "approve",
-          label: "Approve",
+          label: tp("Approve"),
           icon: <Check className="h-4 w-4" />,
           onClick: () => handleModeration(row, "approved"),
         });
@@ -531,7 +533,7 @@ export function BrandsDataTable({
       if (row.approvalStatus === "pending") {
         actions.push({
           id: "reject",
-          label: "Reject",
+          label: tp("Reject"),
           icon: <X className="h-4 w-4" />,
           variant: "destructive",
           onClick: () => handleModeration(row, "rejected"),
@@ -541,13 +543,13 @@ export function BrandsDataTable({
       actions.push(
         {
           id: "edit",
-          label: "Edit",
+          label: tp("Edit"),
           icon: <Pencil className="h-4 w-4" />,
           href: `/admin/brands/${row._id}/edit`,
         },
         {
           id: row.featured ? "remove-featured" : "mark-featured",
-          label: row.featured ? "Remove featured" : "Mark featured",
+          label: row.featured ? tp("Remove featured") : tp("Mark featured"),
           icon: (
             <Star
               className={
@@ -559,14 +561,14 @@ export function BrandsDataTable({
         },
         {
           id: "archive",
-          label: "Archive",
+          label: tp("Archive"),
           icon: <Archive className="h-4 w-4" />,
           variant: "destructive",
           onClick: () => handleArchive(row),
         },
         {
           id: "delete",
-          label: "Delete permanently",
+          label: tp("Delete permanently"),
           icon: <Trash2 className="h-4 w-4" />,
           variant: "destructive",
           onClick: () => handlePermanentDelete(row),
@@ -592,7 +594,7 @@ export function BrandsDataTable({
         type="file"
         accept=".csv,text/csv"
         className="hidden"
-        aria-label="Import brands from a CSV file"
+        aria-label={tp("Import brands from a CSV file")}
         onChange={csv.handleFileChange}
       />
       <DataTable
@@ -611,7 +613,7 @@ export function BrandsDataTable({
         onSelectionChange={setSelectedBrands}
         bulkActions={bulkActions}
         searchable
-        searchPlaceholder="Search brands..."
+        searchPlaceholder={tp("Search brands...")}
         searchValue={list.search}
         onSearchChange={list.handleSearchChange}
         toolbarActions={tableHeader.toolbarActions}
@@ -633,7 +635,7 @@ export function BrandsDataTable({
         onRowClick={(row) =>
           router.push(`/admin/brands/${row._id}/edit`)
         }
-        emptyMessage="No brands found. Create your first brand to get started."
+        emptyMessage={tp("No brands found. Create your first brand to get started.")}
         emptyIcon={<Tag className="h-8 w-8" />}
       />
     </>

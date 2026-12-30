@@ -32,6 +32,7 @@ import {
   rankFulfillmentCandidates,
 } from "@/lib/locations/dispatch-order";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface Location {
   _id: string;
@@ -49,6 +50,7 @@ interface Location {
 }
 
 export function LocationsContent() {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const { confirm } = useConfirmation();
 
@@ -310,7 +312,7 @@ export function LocationsContent() {
       },
       {
         id: "dispatch",
-        header: "Dispatch",
+        header: tp("Dispatch"),
         // What this branch does, in the two words a merchant needs: where it
         // sits in the delivery queue, and whether the public may collect here.
         // Without it the reorder actions below would move a number nothing on
@@ -321,16 +323,16 @@ export function LocationsContent() {
             <div className="flex flex-wrap items-center gap-1">
               {rank >= 0 ? (
                 <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                  Ships #{rank + 1}
+                  {tp("Ships #")}{rank + 1}
                 </Badge>
               ) : (
                 <span className="text-xs text-muted-foreground">
-                  No delivery
+                  {tp("No delivery")}
                 </span>
               )}
               {row.pickupEnabled ? (
                 <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                  Pickup
+                  {tp("Pickup")}
                 </Badge>
               ) : null}
               {/* Shown only when OFF. It defaults on, so a "Counter" badge
@@ -339,13 +341,13 @@ export function LocationsContent() {
                   branch missing from my register". */}
               {row.sellsAtCounter === false ? (
                 <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                  No till
+                  {tp("No till")}
                 </Badge>
               ) : null}
               {/* Off by default, so the badge marks the few that are on. */}
               {row.acceptsReturns ? (
                 <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                  Returns
+                  {tp("Returns")}
                 </Badge>
               ) : null}
             </div>
@@ -435,7 +437,7 @@ export function LocationsContent() {
       if (rank > 0) {
         actions.push({
           id: "dispatchUp",
-          label: "Ship from here sooner",
+          label: tp("Ship from here sooner"),
           icon: <ArrowUp className="h-4 w-4" />,
           onClick: () => handleMove(row, -1),
         });
@@ -443,7 +445,7 @@ export function LocationsContent() {
       if (rank >= 0 && rank < dispatchOrder.length - 1) {
         actions.push({
           id: "dispatchDown",
-          label: "Ship from here later",
+          label: tp("Ship from here later"),
           icon: <ArrowDown className="h-4 w-4" />,
           onClick: () => handleMove(row, 1),
         });

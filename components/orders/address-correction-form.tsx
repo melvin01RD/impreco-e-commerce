@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api/client";
+import { countryNameForReader } from "@/lib/intl/country-name";
 
 /**
  * Correcting a delivery address a courier could not deliver to.
@@ -201,7 +202,7 @@ export function AddressCorrectionForm(props: {
         {field("city", tf("orders.addressHold.city", "City"), { autoComplete: "address-level2" })}
         {field("postalCode", tf("orders.addressHold.postalCode", "Postal code"), { autoComplete: "postal-code" })}
         {locked("address-state", tf("orders.addressHold.state", "State / region"), props.address.state)}
-        {locked("address-country", tf("orders.addressHold.country", "Country"), props.address.country)}
+        {locked("address-country", tf("orders.addressHold.country", "Country"), countryNameForReader(props.address.country))}
         {field("phone", tf("orders.addressHold.phone", "Phone"), { wide: true, optional: true, autoComplete: "tel" })}
       </div>
       <p className="text-xs text-muted-foreground">

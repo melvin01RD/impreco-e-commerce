@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  DndContext,
   DragOverlay,
   PointerSensor,
   closestCenter,
@@ -13,6 +12,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import { Loader2, Redo2, RotateCcw, Save, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,7 @@ import { FooterCanvas } from "./canvas";
 import { FooterItemDrawer } from "./item-drawer";
 import { FooterPropertyPanel, type FooterSelection } from "./property-panel";
 import { footerItemMeta } from "./layout-style";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The Footer Studio: the footer edited as a layout, the way the header is.
@@ -101,7 +102,8 @@ export function FooterStudio({ locale }: { locale: string }) {
   const t = useTranslations();
   // Memoised on `t`: the load effect depends on it, and a fresh closure per
   // render would refetch the settings forever.
-  const tSafe = useMemo(() => createTSafe(t), [t]);
+  const shippedCopy = useOfficePhrase();
+  const tSafe = useMemo(() => createTSafe(t, shippedCopy), [t, shippedCopy]);
 
   const [settings, setSettings] = useState<FooterSettings | null>(null);
   const [layout, setLayoutState] = useState<FooterLayout | null>(null);

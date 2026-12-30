@@ -20,6 +20,7 @@ import {
   addressKey,
   verifyDeliveryAddress,
 } from "@/lib/shipping/address-verification";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * Pausing shipping on an address a courier can't deliver to, and everything
@@ -66,7 +67,7 @@ function contextOf(actor?: Actor) {
 }
 
 function formatDay(value: Date | string) {
-  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(
+  return new Intl.DateTimeFormat(readerLocale() ?? "en", { month: "short", day: "numeric" }).format(
     new Date(value),
   );
 }

@@ -28,6 +28,7 @@ import {
   type CartLineMetadata,
 } from "@/components/cart/use-cart-page-state";
 import { cartLineVariantOptions } from "@/lib/cart/variant-options";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 function CartAttribute({ label, value }: { label: string; value: string }) {
   return (
@@ -60,6 +61,7 @@ function SummaryRow({
 }
 
 export function CartPageContent() {
+  const tp = useStorePhrase();
   const storeDefault = useStoreDefaultLocale();
   const {
     t,
@@ -174,7 +176,7 @@ export function CartPageContent() {
             />
           ) : (
             <div className="flex h-full items-center justify-center px-3 text-center text-xs text-muted-foreground">
-              No Image
+              {tp("No Image")}
             </div>
           )}
           <WishlistButton
@@ -196,14 +198,14 @@ export function CartPageContent() {
               <div className="mt-2 space-y-1 text-[13px] font-semibold leading-5 text-blue-600 dark:text-blue-300">
                 <p>
                   {formatPreorderDate(item.preorderReleaseDate)
-                    ? `Pre-order - ships around ${formatPreorderDate(
+                    ? tp("Pre-order - ships around {preorderReleaseDate}", { preorderReleaseDate: formatPreorderDate(
                         item.preorderReleaseDate,
-                      )}`
-                    : "Pre-order"}
+                      ) })
+                    : tp("Pre-order")}
                 </p>
                 {preorderPayment ? (
                   <p className="font-medium text-muted-foreground">
-                    Due now {formatCartPrice(preorderPayment.dueNow)} / later{" "}
+                    {tp("Due now")} {formatCartPrice(preorderPayment.dueNow)} / later{" "}
                     {formatCartPrice(preorderPayment.dueLater)}
                   </p>
                 ) : null}
@@ -226,7 +228,7 @@ export function CartPageContent() {
             {isLowStock && (
               <p className="mt-1 flex items-center gap-1 text-[14px] leading-5 text-[#ff5c00]">
                 <Clock3 className="h-3.5 w-3.5" />
-                Low in stock
+                {tp("Low in stock")}
               </p>
             )}
             {item.finalSale ? (
@@ -313,12 +315,12 @@ export function CartPageContent() {
               id="shopping-bag-heading"
               className="text-[20px] font-semibold leading-6 text-foreground"
             >
-              {t.has("cart.shoppingBag") ? t("cart.shoppingBag") : "Shopping bag"}
+              {t.has("cart.shoppingBag") ? t("cart.shoppingBag") : tp("Shopping bag")}
             </h1>
             <span className="text-[13.5px] font-medium leading-5 text-muted-foreground">
               {t.has("cart.itemCount")
                 ? t("cart.itemCount", { count: unitCount })
-                : `${unitCount} items`}
+                : tp("{unitCount} items", { unitCount })}
             </span>
           </div>
 
@@ -331,7 +333,7 @@ export function CartPageContent() {
             <p className="mb-6 rounded-lg border bg-muted/40 p-3 text-[13px] leading-5 text-muted-foreground">
               {t.has("cart.mixedCartDeliveryOnly")
                 ? t("cart.mixedCartDeliveryOnly", { count: sellerGroups.length })
-                : `Your bag has items from ${sellerGroups.length} sellers, so this order will be delivered. In-store collection is only offered when everything comes from one seller.`}
+                : tp("Your bag has items from {count} sellers, so this order will be delivered. In-store collection is only offered when everything comes from one seller.", { count: sellerGroups.length })}
             </p>
           ) : null}
 

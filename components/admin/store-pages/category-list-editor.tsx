@@ -57,6 +57,7 @@ import { localizedDisplayValue, setLocalizedValue } from "./localized-value";
 import { ColorRow, SliderRow } from "./product-main-editor";
 import { SectionThumbnail } from "./section-thumbnails";
 import { useStoreBuilderScope } from "./builder-scope";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface CategoryOption {
   _id: string;
@@ -98,7 +99,7 @@ export function CategoryListEditor({
   defaultLanguage: string;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   // The store's categories by default; a vendor's builder reads the ones
   // their own products are in, which is what their row draws.
   const { categoriesEndpoint } = useStoreBuilderScope();
@@ -716,6 +717,7 @@ function SelectRow<T extends string>({
   options: { key: T; label: string }[];
   onChange: (value: T) => void;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
       <span className="text-xs font-medium text-foreground">{label}</span>
@@ -727,7 +729,7 @@ function SelectRow<T extends string>({
       >
         {options.map((option) => (
           <option key={option.key} value={option.key}>
-            {option.label}
+            {tp(option.label)}
           </option>
         ))}
       </NativeSelect>

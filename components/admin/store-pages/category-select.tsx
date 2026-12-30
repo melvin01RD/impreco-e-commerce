@@ -5,6 +5,7 @@ import { createTSafe } from "@/components/admin/online-store/t-safe";
 import { ApiClientError, apiClient } from "@/lib/api/client";
 import { useStoreBuilderScope } from "./builder-scope";
 import { RemoteSelect, type RemoteOption } from "./remote-select";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface CategoryRow {
   _id: string;
@@ -39,7 +40,7 @@ export function CategorySelect({
   ariaLabel?: string;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const hiddenIssue = tSafe(
     "admin.catalogPicker.category.hidden",
     "This category is switched off, so the storefront does not show it.",

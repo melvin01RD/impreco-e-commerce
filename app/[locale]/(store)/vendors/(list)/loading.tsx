@@ -1,5 +1,6 @@
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 // Route-level fallback shown instantly on navigation while the server resolves
 // the vendor directory. Mirrors vendors/(list)/page.tsx (header + separator +
@@ -9,10 +10,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 // this skeleton would also wrap vendors/[slug], painting the directory grid
 // before a store page's own fallback took over.
 export default function VendorsLoading() {
+  const tp = useStorePhrase();
   return (
     <div className="container mx-auto px-4 py-8 lg:py-12" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading vendors...
+        {tp("Loading vendors...")}
       </p>
 
       <Skeleton className="mb-4 h-5 w-40" />

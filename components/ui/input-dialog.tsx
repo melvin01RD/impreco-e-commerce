@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type ButtonVariant =
   | "default"
@@ -94,6 +95,7 @@ export function InputDialog({
   loading = false,
   errors = {},
 }: InputDialogProps) {
+  const tp = useStorePhrase();
   const updateValue = (name: string, value: string) => {
     onValuesChange({ ...values, [name]: value });
   };
@@ -129,7 +131,7 @@ export function InputDialog({
 
   const renderHint = (field: InputDialogField) =>
     field.hint ? (
-      <p className="text-xs leading-relaxed text-muted-foreground">{field.hint}</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">{tp(field.hint)}</p>
     ) : null;
 
   const renderInput = (field: InputDialogField, className?: string) => (
@@ -142,7 +144,7 @@ export function InputDialog({
       step={field.step}
       value={values[field.name] || ""}
       onChange={(event) => updateValue(field.name, event.target.value)}
-      placeholder={field.placeholder}
+      placeholder={tp(field.placeholder ?? "")}
       required={field.required}
       aria-invalid={Boolean(errors[field.name])}
       aria-describedby={errors[field.name] ? errorId(field.name) : undefined}
@@ -176,7 +178,7 @@ export function InputDialog({
               disabled={loading}
               className="mt-0.5"
             />
-            {field.label}
+            {tp(field.label)}
           </label>
           {renderHint(field)}
           {renderError(field.name)}
@@ -189,7 +191,7 @@ export function InputDialog({
       return (
         <div key={field.name} className="grid gap-2">
           <p id={`${id}-label`} className="text-sm leading-none font-medium">
-            {field.label}
+            {tp(field.label)}
           </p>
           {/* One grid, each row a subgrid of it, so the inputs line up in a
               column whatever the length of the name or the suffix. */}
@@ -215,7 +217,7 @@ export function InputDialog({
                   htmlFor={fieldId(row.name)}
                   className="block font-normal leading-snug break-words"
                 >
-                  {row.label}
+                  {tp(row.label)}
                 </Label>
                 {renderInput(row, "h-8 w-20 text-right tabular-nums")}
                 {withSuffix ? (
@@ -235,7 +237,7 @@ export function InputDialog({
     return (
       <div key={field.name} className="grid gap-2">
         <Label id={`${id}-label`} htmlFor={field.options ? undefined : id}>
-          {field.label}
+          {tp(field.label)}
         </Label>
         {field.options ? (
           // One box with a hairline between the choices, not a card per
@@ -269,10 +271,10 @@ export function InputDialog({
                     className="mt-0.5"
                   />
                   <span className="grid min-w-0 gap-0.5">
-                    <span className="text-sm leading-snug">{option.label}</span>
+                    <span className="text-sm leading-snug">{tp(option.label)}</span>
                     {option.description ? (
                       <span className="text-xs leading-relaxed text-muted-foreground">
-                        {option.description}
+                        {tp(option.description)}
                       </span>
                     ) : null}
                   </span>
@@ -285,7 +287,7 @@ export function InputDialog({
             id={id}
             value={values[field.name] || ""}
             onChange={(event) => updateValue(field.name, event.target.value)}
-            placeholder={field.placeholder}
+            placeholder={tp(field.placeholder ?? "")}
             required={field.required}
             rows={field.rows}
             aria-invalid={Boolean(error)}

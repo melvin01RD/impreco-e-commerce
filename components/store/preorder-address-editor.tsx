@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast-notification";
+import { countryNameForReader } from "@/lib/intl/country-name";
 
 /**
  * Change where a waiting pre-order ships.
@@ -228,7 +229,7 @@ export function PreorderAddressEditor({
               />
             </div>
             <p className="rounded-md bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-              {[address.state, address.country].filter(Boolean).join(", ")}
+              {[address.state, countryNameForReader(address.country)].filter(Boolean).join(", ")}
             </p>
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
           </div>

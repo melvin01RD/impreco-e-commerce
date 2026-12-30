@@ -25,6 +25,8 @@ import type {
   CustomerFormValues,
   CustomerTabProps,
 } from "../customer-detail-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 const EMAIL_NOTIFICATION_OPTIONS: {
   key: keyof CustomerEmailNotifications;
@@ -100,7 +102,7 @@ function formatConsentDate(value?: string) {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(readerLocale(), {
     dateStyle: "medium",
     timeStyle: "short",
   });
@@ -115,6 +117,7 @@ export function ProfileTab({
   emailLocked,
   replacedShippingCountry,
 }: CustomerTabProps) {
+  const tp = useOfficePhrase();
   const setNotification = (
     key: keyof CustomerEmailNotifications,
     value: boolean,
@@ -126,42 +129,42 @@ export function ProfileTab({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle>Basic Information</CardTitle>
+          <CardTitle>{tp("Basic Information")}</CardTitle>
           <CardDescription>
-            Customer account identity and contact fields
+            {tp("Customer account identity and contact fields")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="customer-name">Full name *</Label>
+            <Label htmlFor="customer-name">{tp("Full name *")}</Label>
             <Input
               id="customer-name"
               value={form.name}
               onChange={(e) => setField("name", e.target.value)}
-              placeholder="e.g. Jane Doe"
+              placeholder={tp("e.g. Jane Doe")}
               disabled={readOnly}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="customer-email">Email *</Label>
+            <Label htmlFor="customer-email">{tp("Email *")}</Label>
             <Input
               id="customer-email"
               type="email"
               value={form.email}
               onChange={(e) => setField("email", e.target.value)}
-              placeholder="e.g. jane@example.com"
+              placeholder={tp("e.g. jane@example.com")}
               disabled={readOnly || emailLocked}
             />
             {emailLocked && !readOnly ? (
               <p className="text-xs text-muted-foreground">
-                Only an admin can change a customer&apos;s login email.
+                {tp("Only an admin can change a customer's login email.")}
               </p>
             ) : null}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="customer-phone">Phone</Label>
+            <Label htmlFor="customer-phone">{tp("Phone")}</Label>
             <Input
               id="customer-phone"
               value={form.phone}
@@ -172,7 +175,7 @@ export function ProfileTab({
           </div>
 
           <div className="space-y-2">
-            <Label>Account status</Label>
+            <Label>{tp("Account status")}</Label>
             <Select
               value={form.status}
               disabled={readOnly}
@@ -181,14 +184,14 @@ export function ProfileTab({
               }
             >
               <SelectTrigger>
-                <SelectValue placeholder="Select status" />
+                <SelectValue placeholder={tp("Select status")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={USER_ACCOUNT_STATUS.ACTIVE}>Active</SelectItem>
+                <SelectItem value={USER_ACCOUNT_STATUS.ACTIVE}>{tp("Active")}</SelectItem>
                 <SelectItem value={USER_ACCOUNT_STATUS.INACTIVE}>
-                  Inactive
+                  {tp("Inactive")}
                 </SelectItem>
-                <SelectItem value={USER_ACCOUNT_STATUS.BANNED}>Banned</SelectItem>
+                <SelectItem value={USER_ACCOUNT_STATUS.BANNED}>{tp("Banned")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -198,9 +201,9 @@ export function ProfileTab({
       {company && (
         <Card>
           <CardHeader>
-            <CardTitle>Company</CardTitle>
+            <CardTitle>{tp("Company")}</CardTitle>
             <CardDescription>
-              Private company this customer buys for, as they entered it
+              {tp("Private company this customer buys for, as they entered it")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -225,36 +228,36 @@ export function ProfileTab({
 
       <Card>
         <CardHeader>
-          <CardTitle>Segmentation</CardTitle>
+          <CardTitle>{tp("Segmentation")}</CardTitle>
           <CardDescription>
-            Profile settings used by support and marketing teams
+            {tp("Profile settings used by support and marketing teams")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="customer-acquisition-source">
-              Acquisition source
+              {tp("Acquisition source")}
             </Label>
             <Input
               id="customer-acquisition-source"
               value={form.acquisitionSource}
               onChange={(e) => setField("acquisitionSource", e.target.value)}
-              placeholder="e.g. instagram, organic, referral"
+              placeholder={tp("e.g. instagram, organic, referral")}
               disabled={readOnly}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="customer-tags">Tags</Label>
+            <Label htmlFor="customer-tags">{tp("Tags")}</Label>
             <Input
               id="customer-tags"
               value={form.tagsInput}
               onChange={(e) => setField("tagsInput", e.target.value)}
-              placeholder="vip, repeat, b2b"
+              placeholder={tp("vip, repeat, b2b")}
               disabled={readOnly}
             />
             <p className="text-xs text-muted-foreground">
-              Separate tags with commas
+              {tp("Separate tags with commas")}
             </p>
           </div>
         </CardContent>
@@ -262,19 +265,18 @@ export function ProfileTab({
 
       <Card>
         <CardHeader>
-          <CardTitle>Communication Preferences</CardTitle>
+          <CardTitle>{tp("Communication Preferences")}</CardTitle>
           <CardDescription>
-            Marketing consent and email notification settings
+            {tp("Marketing consent and email notification settings")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-3 rounded-lg border p-3">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5 pr-4">
-                <Label className="text-sm">Email marketing</Label>
+                <Label className="text-sm">{tp("Email marketing")}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Switching this off records an unsubscribe, the same as the
-                  link at the foot of a marketing email.
+                  {tp("Switching this off records an unsubscribe, the same as the link at the foot of a marketing email.")}
                 </p>
               </div>
               <Switch
@@ -288,33 +290,33 @@ export function ProfileTab({
               <div className="space-y-2 border-t pt-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={CONSENT_STATE_BADGES[consent.state] || "secondary"}>
-                    {CONSENT_STATE_LABELS[consent.state] || consent.state}
+                    {tp(CONSENT_STATE_LABELS[consent.state]) || consent.state}
                   </Badge>
                   {consent.optInLevel ? (
                     <span className="text-xs text-muted-foreground">
-                      {CONSENT_LEVEL_LABELS[consent.optInLevel] ||
+                      {tp(CONSENT_LEVEL_LABELS[consent.optInLevel]) ||
                         consent.optInLevel}
                     </span>
                   ) : null}
                 </div>
                 <dl className="grid gap-x-4 gap-y-1 text-xs text-muted-foreground sm:grid-cols-2">
                   <div className="flex gap-1">
-                    <dt>Updated:</dt>
+                    <dt>{tp("Updated:")}</dt>
                     <dd className="text-foreground">
                       {formatConsentDate(consent.consentUpdatedAt) || "never"}
                     </dd>
                   </div>
                   <div className="flex gap-1">
-                    <dt>Source:</dt>
+                    <dt>{tp("Source:")}</dt>
                     <dd className="text-foreground">
                       {consent.source
-                        ? CONSENT_SOURCE_LABELS[consent.source] || consent.source
+                        ? tp(CONSENT_SOURCE_LABELS[consent.source]) || consent.source
                         : "—"}
                     </dd>
                   </div>
                   {consent.sourceOrderId ? (
                     <div className="flex gap-1">
-                      <dt>Order:</dt>
+                      <dt>{tp("Order:")}</dt>
                       <dd className="text-foreground">
                         #{consent.sourceOrderId}
                       </dd>
@@ -322,7 +324,7 @@ export function ProfileTab({
                   ) : null}
                   {consent.sourceCountry ? (
                     <div className="flex gap-1">
-                      <dt>Country:</dt>
+                      <dt>{tp("Country:")}</dt>
                       <dd className="text-foreground">{consent.sourceCountry}</dd>
                     </div>
                   ) : null}
@@ -332,11 +334,11 @@ export function ProfileTab({
 
             {consent?.sms && consent.sms.state !== "not_subscribed" ? (
               <div className="flex items-center gap-2 border-t pt-3 text-xs">
-                <span className="text-muted-foreground">SMS marketing:</span>
+                <span className="text-muted-foreground">{tp("SMS marketing:")}</span>
                 <Badge
                   variant={CONSENT_STATE_BADGES[consent.sms.state] || "secondary"}
                 >
-                  {CONSENT_STATE_LABELS[consent.sms.state] || consent.sms.state}
+                  {tp(CONSENT_STATE_LABELS[consent.sms.state]) || consent.sms.state}
                 </Badge>
                 {consent.sms.phone ? (
                   <span className="text-muted-foreground">
@@ -349,7 +351,7 @@ export function ProfileTab({
             {consent?.history && consent.history.length > 0 ? (
               <details className="border-t pt-3">
                 <summary className="cursor-pointer text-xs font-medium">
-                  Consent history ({consent.history.length})
+                  {tp("Consent history (")}{consent.history.length})
                 </summary>
                 <ul className="mt-2 space-y-1.5">
                   {[...consent.history].reverse().map((entry, index) => (
@@ -358,7 +360,7 @@ export function ProfileTab({
                       className="flex flex-wrap gap-x-2 text-xs text-muted-foreground"
                     >
                       <span className="text-foreground">
-                        {CONSENT_STATE_LABELS[entry.state] || entry.state}
+                        {tp(CONSENT_STATE_LABELS[entry.state]) || entry.state}
                       </span>
                       <span>·</span>
                       <span>{formatConsentDate(entry.at)}</span>
@@ -366,11 +368,11 @@ export function ProfileTab({
                         <>
                           <span>·</span>
                           <span>
-                            {CONSENT_SOURCE_LABELS[entry.source] || entry.source}
+                            {tp(CONSENT_SOURCE_LABELS[entry.source]) || entry.source}
                           </span>
                         </>
                       ) : null}
-                      {entry.channel === "sms" ? <span>· SMS</span> : null}
+                      {entry.channel === "sms" ? <span>{tp("· SMS")}</span> : null}
                     </li>
                   ))}
                 </ul>
@@ -385,9 +387,9 @@ export function ProfileTab({
                 className="flex items-center justify-between gap-4"
               >
                 <div className="space-y-0.5">
-                  <Label className="text-sm font-normal">{option.label}</Label>
+                  <Label className="text-sm font-normal">{tp(option.label)}</Label>
                   <p className="text-xs text-muted-foreground">
-                    {option.description}
+                    {tp(option.description)}
                   </p>
                 </div>
                 <Switch
@@ -405,77 +407,77 @@ export function ProfileTab({
 
       <Card>
         <CardHeader>
-          <CardTitle>Shipping Address</CardTitle>
+          <CardTitle>{tp("Shipping Address")}</CardTitle>
           <CardDescription>
-            Default shipping address for quick order creation
+            {tp("Default shipping address for quick order creation")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="customer-shipping-first-name">First name</Label>
+              <Label htmlFor="customer-shipping-first-name">{tp("First name")}</Label>
               <Input
                 id="customer-shipping-first-name"
                 value={form.shippingFirstName}
                 onChange={(e) => setField("shippingFirstName", e.target.value)}
-                placeholder="e.g. Jane"
+                placeholder={tp("e.g. Jane")}
                 disabled={readOnly}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="customer-shipping-last-name">Last name</Label>
+              <Label htmlFor="customer-shipping-last-name">{tp("Last name")}</Label>
               <Input
                 id="customer-shipping-last-name"
                 value={form.shippingLastName}
                 onChange={(e) => setField("shippingLastName", e.target.value)}
-                placeholder="e.g. Doe"
+                placeholder={tp("e.g. Doe")}
                 disabled={readOnly}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="customer-shipping-street">Street</Label>
+            <Label htmlFor="customer-shipping-street">{tp("Street")}</Label>
             <Input
               id="customer-shipping-street"
               value={form.shippingStreet}
               onChange={(e) => setField("shippingStreet", e.target.value)}
-              placeholder="House, road, area"
+              placeholder={tp("House, road, area")}
               disabled={readOnly}
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="customer-shipping-apartment">
-              Apartment, suite, etc.
+              {tp("Apartment, suite, etc.")}
             </Label>
             <Input
               id="customer-shipping-apartment"
               value={form.shippingApartment}
               onChange={(e) => setField("shippingApartment", e.target.value)}
-              placeholder="Optional"
+              placeholder={tp("Optional")}
               disabled={readOnly}
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="customer-shipping-city">City</Label>
+              <Label htmlFor="customer-shipping-city">{tp("City")}</Label>
               <Input
                 id="customer-shipping-city"
                 value={form.shippingCity}
                 onChange={(e) => setField("shippingCity", e.target.value)}
-                placeholder="City"
+                placeholder={tp("City")}
                 disabled={readOnly}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="customer-shipping-state">State</Label>
+              <Label htmlFor="customer-shipping-state">{tp("State")}</Label>
               <Input
                 id="customer-shipping-state"
                 value={form.shippingState}
                 onChange={(e) => setField("shippingState", e.target.value)}
-                placeholder="State"
+                placeholder={tp("State")}
                 disabled={readOnly}
               />
             </div>
@@ -483,30 +485,30 @@ export function ProfileTab({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="customer-shipping-postal">Postal code</Label>
+              <Label htmlFor="customer-shipping-postal">{tp("Postal code")}</Label>
               <Input
                 id="customer-shipping-postal"
                 value={form.shippingPostalCode}
                 onChange={(e) => setField("shippingPostalCode", e.target.value)}
-                placeholder="Postal code"
+                placeholder={tp("Postal code")}
                 disabled={readOnly}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="customer-shipping-country">Country</Label>
+              <Label htmlFor="customer-shipping-country">{tp("Country")}</Label>
               <CountrySelect
                 id="customer-shipping-country"
                 value={form.shippingCountry}
                 onChange={(country) => setField("shippingCountry", country)}
                 replacedCountry={replacedShippingCountry}
-                placeholder="Select country"
+                placeholder={tp("Select country")}
                 disabled={readOnly}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="customer-shipping-phone">Phone</Label>
+            <Label htmlFor="customer-shipping-phone">{tp("Phone")}</Label>
             <Input
               id="customer-shipping-phone"
               value={form.shippingPhone}

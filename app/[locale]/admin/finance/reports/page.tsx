@@ -19,6 +19,7 @@ import {
   resolveFinanceDashboardPeriod,
 } from "@/lib/finance/dashboard-finance-period";
 import { closableMonths, monthBounds } from "@/lib/finance/months";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -44,6 +45,7 @@ export default async function AdminFinanceReportsPage({
 }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tp = officePhraseFor(locale);
   await requireAdminPageAccess(locale);
 
   const search = await searchParams;
@@ -281,9 +283,9 @@ export default async function AdminFinanceReportsPage({
                 {row.icon}
               </span>
               <div className="min-w-[16rem] flex-1">
-                <p className="text-sm font-medium">{row.title}</p>
+                <p className="text-sm font-medium">{tp(row.title)}</p>
                 <p className="mt-0.5 text-[13px] text-muted-foreground">
-                  {row.body}
+                  {tp(row.body)}
                 </p>
               </div>
               <Button asChild variant="outline">

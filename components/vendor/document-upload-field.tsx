@@ -8,6 +8,7 @@ import {
   VENDOR_DOCUMENT_ACCEPT,
   VENDOR_DOCUMENT_MAX_SIZE_MB,
 } from "@/lib/vendors/vendor-documents";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const MAX_SIZE_BYTES = VENDOR_DOCUMENT_MAX_SIZE_MB * 1024 * 1024;
 
@@ -35,13 +36,14 @@ export function DocumentUploadField({
   onChange,
   disabled,
 }: DocumentUploadFieldProps) {
+  const tp = useOfficePhrase();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [fileName, setFileName] = useState("");
 
   const handleFile = async (file: File) => {
     if (file.size > MAX_SIZE_BYTES) {
-      toast.error(`${file.name} is larger than 10MB`);
+      toast.error(tp("{name} is larger than 10MB", { name: file.name }));
       return;
     }
 
@@ -57,14 +59,14 @@ export function DocumentUploadField({
       const result = await res.json();
 
       if (!res.ok || !result.success || !result.data?.[0]?.key) {
-        toast.error(result.message || `Failed to upload ${file.name}`);
+        toast.error(result.message || tp("Failed to upload {name}", { name: file.name }));
         return;
       }
 
       onChange(result.data[0].key);
       setFileName(file.name);
     } catch {
-      toast.error(`Failed to upload ${file.name}`);
+      toast.error(tp("Failed to upload {name}", { name: file.name }));
     } finally {
       setIsUploading(false);
       // Allow re-selecting the same file after a failure or a removal.
@@ -86,13 +88,13 @@ export function DocumentUploadField({
         <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2.5">
           <FileText className="h-4 w-4 shrink-0 text-primary" />
           <span className="min-w-0 flex-1 truncate text-sm text-foreground">
-            {fileName || "Uploaded document"}
+            {fileName || tp("Uploaded document")}
           </span>
           <button
             type="button"
             onClick={handleRemove}
             disabled={disabled}
-            aria-label={`Remove ${label}`}
+            aria-label={tp("Remove {label}", { label })}
             className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-background hover:text-foreground disabled:opacity-50"
           >
             <X className="h-4 w-4" />
@@ -112,12 +114,12 @@ export function DocumentUploadField({
           {isUploading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Uploading...
+              {tp("Uploading...")}
             </>
           ) : (
             <>
               <Upload className="h-4 w-4" />
-              Upload file
+              {tp("Upload file")}
             </>
           )}
         </button>

@@ -52,6 +52,7 @@ import {
 } from "@/components/admin/menus/menu-form/helpers";
 import { cn } from "@/lib/utils";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type ImageSize = { width: number; height: number };
 
@@ -146,6 +147,7 @@ function PromoSlotField({
   aiStudio?: ReactNode;
   disabled?: boolean;
 }) {
+  const tp = useOfficePhrase();
   const inputId = useId();
   const fileRef = useRef<HTMLInputElement | null>(null);
   const requestRef = useRef<XMLHttpRequest | null>(null);
@@ -172,7 +174,7 @@ function PromoSlotField({
         file.type.startsWith("image/") ||
         /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(file.name);
       if (!looksLikeImage) {
-        setError("That is not an image file. Pick a JPG, PNG or WebP.");
+        setError(tp("That is not an image file. Pick a JPG, PNG or WebP."));
         return;
       }
 
@@ -207,7 +209,7 @@ function PromoSlotField({
           setError(
             typeof payload?.message === "string" && payload.message
               ? payload.message
-              : "Upload failed. Try another file.",
+              : tp("Upload failed. Try another file."),
           );
           return;
         }
@@ -217,7 +219,7 @@ function PromoSlotField({
           : [];
         const url = typeof items[0]?.url === "string" ? items[0].url : "";
         if (!url) {
-          setError("Upload failed. Try another file.");
+          setError(tp("Upload failed. Try another file."));
           return;
         }
         onChange(url);
@@ -226,7 +228,7 @@ function PromoSlotField({
       request.addEventListener("error", () => {
         requestRef.current = null;
         setProgress(null);
-        setError("Upload failed. Check the connection and try again.");
+        setError(tp("Upload failed. Check the connection and try again."));
       });
 
       request.addEventListener("abort", () => {
@@ -334,8 +336,8 @@ function PromoSlotField({
           {isDragging ? (
             <>
               <ImageUp className="h-4 w-4" />
-              <span className="text-xs font-medium">Release to upload</span>
-              <span className="font-mono text-[10px]">jpg · png · webp</span>
+              <span className="text-xs font-medium">{tp("Release to upload")}</span>
+              <span className="font-mono text-[10px]">{tp("jpg · png · webp")}</span>
             </>
           ) : showsErrorInFrame ? (
             <span className="text-xs font-medium leading-snug">{error}</span>
@@ -371,12 +373,12 @@ function PromoSlotField({
           {fit.exact ? (
             <>
               <Check className="h-2.5 w-2.5" />
-              Exact fit
+              {tp("Exact fit")}
             </>
           ) : (
             <>
               <Crop className="h-2.5 w-2.5" />
-              Trims {Math.round(fit.trimmed * 100)}%
+              {tp("Trims")} {Math.round(fit.trimmed * 100)}%
             </>
           )}
         </span>
@@ -387,7 +389,7 @@ function PromoSlotField({
       {hasImage && !isUploading && frame === "card" ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] flex items-center gap-2 bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-4 text-white">
           <span className="min-w-0 flex-1 truncate text-[11px] font-medium">
-            {fileNameFrom(value) || "Promo image"}
+            {tp(fileNameFrom(value)) || tp("Promo image")}
           </span>
           {size ? (
             <span className="font-mono text-[10px] tabular-nums opacity-80">
@@ -400,7 +402,7 @@ function PromoSlotField({
       {isUploading ? (
         <>
           <div className="absolute inset-0 z-[2] flex flex-col items-center justify-center gap-1 bg-background/70">
-            <span className="text-xs font-semibold">Uploading</span>
+            <span className="text-xs font-semibold">{tp("Uploading")}</span>
             <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
               {progress}%
             </span>
@@ -411,7 +413,7 @@ function PromoSlotField({
             aria-valuenow={progress ?? 0}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={`Uploading ${label}`}
+            aria-label={tp("Uploading {label}", { label })}
           >
             <div
               className="h-full bg-primary transition-[width] duration-200"
@@ -434,7 +436,7 @@ function PromoSlotField({
         "h-7 w-7 px-0 text-muted-foreground hover:text-destructive",
         className,
       )}
-      aria-label={`Remove ${label}`}
+      aria-label={tp("Remove {label}", { label })}
       disabled={isBusy}
       onClick={() => {
         setError(null);
@@ -456,7 +458,7 @@ function PromoSlotField({
         className="h-7 px-2 text-[11px]"
         onClick={() => requestRef.current?.abort()}
       >
-        Cancel upload
+        {tp("Cancel upload")}
       </Button>
     ) : (
       <>
@@ -469,7 +471,7 @@ function PromoSlotField({
           onClick={openPicker}
         >
           <Upload className="h-3 w-3" />
-          {hasImage ? "Replace" : "Upload"}
+          {hasImage ? tp("Replace") : tp("Upload")}
         </Button>
         {aiStudio}
         {hasImage ? (
@@ -487,7 +489,7 @@ function PromoSlotField({
             )}
           >
             <Link2 className="h-3 w-3" />
-            Paste a URL
+            {tp("Paste a URL")}
           </button>
         )}
       </>
@@ -507,7 +509,7 @@ function PromoSlotField({
           if (event.key === "Escape") setUrlDraft(null);
         }}
         placeholder="https://…"
-        aria-label={`${label} URL`}
+        aria-label={tp("{label} URL", { label })}
         className="h-7 min-w-0 flex-1 font-mono text-[11px]"
       />
       <Button
@@ -516,14 +518,14 @@ function PromoSlotField({
         className="h-7 px-2.5 text-[11px]"
         onClick={commitUrl}
       >
-        Use
+        {tp("Use")}
       </Button>
       <Button
         type="button"
         size="sm"
         variant="ghost"
         className="h-7 w-7 px-0"
-        aria-label="Cancel"
+        aria-label={tp("Cancel")}
         onClick={() => setUrlDraft(null)}
       >
         <X className="h-3.5 w-3.5" />
@@ -549,7 +551,7 @@ function PromoSlotField({
                     for the two controls that put an image there. */}
                 <div className="flex items-start gap-1">
                   <p className="min-w-0 flex-1 truncate text-xs font-semibold">
-                    {fileNameFrom(value) || "Promo image"}
+                    {tp(fileNameFrom(value)) || tp("Promo image")}
                   </p>
                   {removeButton("-mt-1 h-6 w-6 shrink-0")}
                 </div>
@@ -557,13 +559,13 @@ function PromoSlotField({
                   <p className="font-mono text-[10.5px] leading-relaxed text-muted-foreground">
                     {size.width} × {size.height}
                     <br />
-                    frame wants {PROMO_FRAMES.banner.width} × {PROMO_FRAMES.banner.height}
+                    {tp("frame wants")} {PROMO_FRAMES.banner.width} × {PROMO_FRAMES.banner.height}
                   </p>
                 ) : null}
               </div>
             ) : (
               <p className="text-[11px] leading-relaxed text-muted-foreground">
-                A tall portrait beside the link columns.
+                {tp("A tall portrait beside the link columns.")}
               </p>
             )}
             <div className="flex flex-wrap items-center gap-1.5">
@@ -619,6 +621,7 @@ function SlotNotes({
   onDismissError: () => void;
   fit: PromoFit | null;
 }) {
+  const tp = useOfficePhrase();
   return (
     <>
       {error ? (
@@ -629,18 +632,16 @@ function SlotNotes({
             onClick={onDismissError}
             className="font-medium underline underline-offset-2"
           >
-            Dismiss
+            {tp("Dismiss")}
           </button>
         </p>
       ) : null}
 
       {fit && !fit.exact ? (
         <WarningBanner icon={null}>
-          {fit.edges === "sides" ? "Wider" : "Taller"} than the frame, so about{" "}
-          <b>{Math.round((fit.trimmed / 2) * 100)}%</b> comes off{" "}
-          {fit.edges === "sides" ? "each side" : "the top and the bottom"}. The
-          preview shows the part that survives — generate in AI Studio for an
-          exact fit.
+          {fit.edges === "sides" ? tp("Wider") : tp("Taller")} {tp("than the frame, so about")}{" "}
+          <b>{Math.round((fit.trimmed / 2) * 100)}%</b> {tp("comes off")}{" "}
+          {fit.edges === "sides" ? tp("each side") : tp("the top and the bottom")}{tp(". The preview shows the part that survives — generate in AI Studio for an exact fit.")}
         </WarningBanner>
       ) : null}
     </>
@@ -665,6 +666,7 @@ export function MegaPromoSlots({
   mode: "side" | "bottom";
   onChange: (patch: Partial<MenuItem>) => void;
 }) {
+  const tp = useOfficePhrase();
   const key = pathKey(path);
   const categoryName = item.label.trim() || "Category";
 
@@ -672,14 +674,14 @@ export function MegaPromoSlots({
     const image = item.image || "";
     return (
       <div className="space-y-2.5">
-        <SlotGroupHead mode="side" title="Side banner" filled={image ? 1 : 0} total={1} />
+        <SlotGroupHead mode="side" title={tp("Side banner")} filled={image ? 1 : 0} total={1} />
 
         <PromoSlotField
           frame="banner"
-          label="Banner image"
+          label={tp("Banner image")}
           value={image}
           onChange={(value) => onChange({ image: value })}
-          alt={`${categoryName} promo banner`}
+          alt={tp("{categoryName} promo banner", { categoryName })}
           emptyHint="Drop a banner image"
           aiStudio={
             <AiStudioImageField
@@ -710,14 +712,12 @@ export function MegaPromoSlots({
 
         {getPreviewPromoImage(item) ? (
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Its height follows the link columns beside it, so this frame breathes
-            between <span className="font-mono tabular-nums">269</span> and{" "}
-            <span className="font-mono tabular-nums">377</span> pixels tall.
+            {tp("Its height follows the link columns beside it, so this frame breathes between")} <span className="font-mono tabular-nums">269</span> {tp("and")}{" "}
+            <span className="font-mono tabular-nums">377</span> {tp("pixels tall.")}
           </p>
         ) : (
           <WarningBanner icon={null}>
-            No image yet, so the storefront skips the banner and gives the links
-            the full four columns instead.
+            {tp("No image yet, so the storefront skips the banner and gives the links the full four columns instead.")}
           </WarningBanner>
         )}
       </div>
@@ -740,7 +740,7 @@ export function MegaPromoSlots({
     <div className="space-y-2.5">
       <SlotGroupHead
         mode="bottom"
-        title="Bottom cards"
+        title={tp("Bottom cards")}
         filled={filled}
         total={MEGA_BOTTOM_PROMO_CARDS}
       />
@@ -750,10 +750,10 @@ export function MegaPromoSlots({
           key={index}
           frame="card"
           index={index + 1}
-          label={`Card ${index + 1} image`}
+          label={tp("Card {index} image", { index: index + 1 })}
           value={promoImages[index] || ""}
           onChange={(value) => setPromoImage(index, value)}
-          alt={`${categoryName} promo card ${index + 1}`}
+          alt={tp("{categoryName} promo card {index}", { categoryName, index: index + 1 })}
           emptyHint={`Drop an image for card ${index + 1}`}
           aiStudio={
             <AiStudioImageField
@@ -787,21 +787,20 @@ export function MegaPromoSlots({
           choice rather than a mistake — say which one it is. */}
       {filled === 1 ? (
         <WarningBanner icon={null}>
-          Only one card is set, so it{" "}
-          <b>stretches across the whole row.</b> Add the second to split it in
-          two.
+          {tp("Only one card is set, so it")}{" "}
+          <b>{tp("stretches across the whole row.")}</b> {tp("Add the second to split it in two.")}
         </WarningBanner>
       ) : null}
 
       {filled === 0 ? (
         <WarningBanner icon={null}>
-          No images yet, so the storefront skips the card row entirely.
+          {tp("No images yet, so the storefront skips the card row entirely.")}
         </WarningBanner>
       ) : null}
 
       {item.url ? (
         <p className="flex flex-wrap items-baseline gap-1.5 text-[11px] text-muted-foreground">
-          <span>Both cards open</span>
+          <span>{tp("Both cards open")}</span>
           <span className="truncate font-mono">{item.url}</span>
         </p>
       ) : null}
@@ -821,6 +820,7 @@ function SlotGroupHead({
   filled: number;
   total: number;
 }) {
+  const tp = useOfficePhrase();
   const bar = "block rounded-[1px] bg-border";
 
   return (
@@ -866,7 +866,7 @@ function SlotGroupHead({
         >
           {filled}
         </b>{" "}
-        / {total} set
+        / {total} {tp("set")}
       </span>
     </div>
   );

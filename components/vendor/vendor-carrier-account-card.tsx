@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SecretInput } from "@/components/admin/settings/fields/secret-input";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The shape the vendor settings endpoint reports: presence flags and masked
@@ -79,6 +80,7 @@ export function VendorCarrierAccountCard(props: {
   /** True when the store origin is India; Shiprocket is refused otherwise. */
   shiprocketAvailable?: boolean;
 }) {
+  const tp = useOfficePhrase();
   const { view, draft, onChange } = props;
 
   const mode = draft.mode ?? view.mode;
@@ -96,10 +98,9 @@ export function VendorCarrierAccountCard(props: {
   return (
     <div className="rounded-lg border p-4 space-y-5">
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold">Carrier account</h3>
+        <h3 className="text-sm font-semibold">{tp("Carrier account")}</h3>
         <p className="text-xs text-muted-foreground">
-          Labels are bought from a carrier account. Use the store&apos;s, or
-          connect your own so the shipping cost is billed to you.
+          {tp("Labels are bought from a carrier account. Use the store's, or connect your own so the shipping cost is billed to you.")}
         </p>
       </div>
 
@@ -116,10 +117,10 @@ export function VendorCarrierAccountCard(props: {
           <RadioGroupItem id="carrier-mode-platform" value="platform" />
           <span>
             <span className="block text-sm font-medium">
-              Use the store&apos;s carrier account
+              {tp("Use the store's carrier account")}
             </span>
             <span className="block text-xs text-muted-foreground">
-              Nothing to configure. The store is billed for labels.
+              {tp("Nothing to configure. The store is billed for labels.")}
             </span>
           </span>
         </Label>
@@ -130,10 +131,10 @@ export function VendorCarrierAccountCard(props: {
           <RadioGroupItem id="carrier-mode-own" value="own" />
           <span>
             <span className="block text-sm font-medium">
-              Use my own carrier account
+              {tp("Use my own carrier account")}
             </span>
             <span className="block text-xs text-muted-foreground">
-              Your negotiated rates, billed to you.
+              {tp("Your negotiated rates, billed to you.")}
             </span>
           </span>
         </Label>
@@ -145,7 +146,7 @@ export function VendorCarrierAccountCard(props: {
 
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="vendor-shippo-enabled">Shippo</Label>
+              <Label htmlFor="vendor-shippo-enabled">{tp("Shippo")}</Label>
               <Switch
                 id="vendor-shippo-enabled"
                 checked={shippoEnabled}
@@ -156,7 +157,7 @@ export function VendorCarrierAccountCard(props: {
             {shippoEnabled ? (
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="vendor-shippo-mode">Environment</Label>
+                  <Label htmlFor="vendor-shippo-mode">{tp("Environment")}</Label>
                   <Select
                     value={shippoMode}
                     onValueChange={(value) =>
@@ -167,15 +168,15 @@ export function VendorCarrierAccountCard(props: {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="test">Test</SelectItem>
-                      <SelectItem value="live">Live</SelectItem>
+                      <SelectItem value="test">{tp("Test")}</SelectItem>
+                      <SelectItem value="live">{tp("Live")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <SecretInput
                   id="vendor-shippo-test"
-                  label="Test API token"
+                  label={tp("Test API token")}
                   value={draft.shippo?.testToken || ""}
                   onChange={(value) => patchShippo({ testToken: value })}
                   secretSet={view.shippo.testTokenSet}
@@ -184,7 +185,7 @@ export function VendorCarrierAccountCard(props: {
                 />
                 <SecretInput
                   id="vendor-shippo-live"
-                  label="Live API token"
+                  label={tp("Live API token")}
                   value={draft.shippo?.liveToken || ""}
                   onChange={(value) => patchShippo({ liveToken: value })}
                   secretSet={view.shippo.liveTokenSet}
@@ -200,7 +201,7 @@ export function VendorCarrierAccountCard(props: {
               <Separator />
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-4">
-                  <Label htmlFor="vendor-shiprocket-enabled">Shiprocket</Label>
+                  <Label htmlFor="vendor-shiprocket-enabled">{tp("Shiprocket")}</Label>
                   <Switch
                     id="vendor-shiprocket-enabled"
                     checked={shiprocketEnabled}
@@ -214,7 +215,7 @@ export function VendorCarrierAccountCard(props: {
                   <div className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="vendor-shiprocket-email">
-                        API user email
+                        {tp("API user email")}
                       </Label>
                       <Input
                         id="vendor-shiprocket-email"
@@ -230,7 +231,7 @@ export function VendorCarrierAccountCard(props: {
 
                     <SecretInput
                       id="vendor-shiprocket-password"
-                      label="API user password"
+                      label={tp("API user password")}
                       value={draft.shiprocket?.password || ""}
                       onChange={(value) => patchShiprocket({ password: value })}
                       secretSet={view.shiprocket.passwordSet}
@@ -238,7 +239,7 @@ export function VendorCarrierAccountCard(props: {
 
                     <div className="space-y-2">
                       <Label htmlFor="vendor-shiprocket-pickup">
-                        Pickup location
+                        {tp("Pickup location")}
                       </Label>
                       <Input
                         id="vendor-shiprocket-pickup"
@@ -252,11 +253,10 @@ export function VendorCarrierAccountCard(props: {
                             pickupLocationName: event.target.value,
                           })
                         }
-                        placeholder="Primary"
+                        placeholder={tp("Primary")}
                       />
                       <p className="text-xs text-muted-foreground">
-                        The nickname registered in your Shiprocket dashboard.
-                        Nothing can be dispatched until it is set.
+                        {tp("The nickname registered in your Shiprocket dashboard. Nothing can be dispatched until it is set.")}
                       </p>
                     </div>
                   </div>
@@ -266,7 +266,7 @@ export function VendorCarrierAccountCard(props: {
           ) : null}
 
           <p className="text-xs text-muted-foreground">
-            Leave a token field blank to keep the value already saved.
+            {tp("Leave a token field blank to keep the value already saved.")}
           </p>
         </div>
       ) : null}

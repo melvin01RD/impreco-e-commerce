@@ -38,6 +38,7 @@ import { cn } from "@/lib/utils";
 import { useFullscreen } from "@/hooks/use-fullscreen";
 import { BarcodeCameraDialog } from "@/components/pos/barcode-camera-dialog";
 import { POSCalculatorDialog } from "@/components/pos/pos-calculator-dialog";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type POSStockStatusFilter = "all" | "in_stock" | "out_of_stock";
 
@@ -107,6 +108,7 @@ export function POSSearchBar({
   stockStatus,
   onStockStatusChange,
 }: POSSearchBarProps) {
+  const tp = useOfficePhrase();
   const [showCalculatorDialog, setShowCalculatorDialog] = React.useState(false);
   const [showFilterSheet, setShowFilterSheet] = React.useState(false);
   const { isFullscreen, toggleFullscreen } = useFullscreen();
@@ -183,7 +185,7 @@ export function POSSearchBar({
                 <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
                 <Input
                   ref={searchInputRef}
-                  placeholder="Search products by name / SKU..."
+                  placeholder={tp("Search products by name / SKU...")}
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
                   className="h-11 rounded-xl border border-border/60 bg-card pl-11 pr-11 text-sm placeholder:text-muted-foreground/60 transition-all focus-visible:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/20 xl:h-10"
@@ -203,14 +205,14 @@ export function POSSearchBar({
               <Button
                 variant="outline"
                 onClick={() => setShowFilterSheet(true)}
-                aria-label="Filters"
+                aria-label={tp("Filters")}
                 className="relative h-11 w-11 shrink-0 gap-1.5 rounded-xl p-0 min-[360px]:w-auto min-[360px]:px-3 lg:hidden"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 {/* The tightest phones keep the icon only so the search field
                     does not lose more width than the label is worth. */}
                 <span className="hidden text-sm font-medium min-[360px]:inline">
-                  Filters
+                  {tp("Filters")}
                 </span>
                 {activeFilterCount > 0 ? (
                   <span className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
@@ -228,14 +230,14 @@ export function POSSearchBar({
                   <TooltipTrigger asChild>
                     <Input
                       ref={scanInputRef}
-                      placeholder="Scan SKU or barcode..."
+                      placeholder={tp("Scan SKU or barcode...")}
                       value={scanQuery}
                       onChange={(e) => onScanQueryChange(e.target.value)}
                       onKeyDown={onScanKeyDown}
                       className="h-11 rounded-xl border border-border/60 bg-card pl-11 pr-12 font-mono text-sm tracking-[0.12em] placeholder:font-sans placeholder:tracking-normal placeholder:text-muted-foreground/60 transition-all focus-visible:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/20 lg:pr-14 xl:h-10"
                     />
                   </TooltipTrigger>
-                  <TooltipContent>Scan SKU and Barcode</TooltipContent>
+                  <TooltipContent>{tp("Scan SKU and Barcode")}</TooltipContent>
                 </Tooltip>
                 {!scanQuery ? (
                   <>
@@ -243,7 +245,7 @@ export function POSSearchBar({
                         field itself carries the ready/resolving indicator. */}
                     <span
                       className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1 lg:hidden"
-                      title={isScanResolving ? "Resolving" : "Ready to scan"}
+                      title={isScanResolving ? tp("Resolving") : tp("Ready to scan")}
                     >
                       {isScanResolving ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-600 dark:text-emerald-400" />
@@ -256,7 +258,7 @@ export function POSSearchBar({
                         </span>
                       ) : null}
                       <span className="sr-only">
-                        {isScanResolving ? "Resolving" : "Ready to scan"}
+                        {isScanResolving ? tp("Resolving") : tp("Ready to scan")}
                       </span>
                     </span>
                     <span className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border bg-background px-2 py-1 text-[10px] font-medium text-muted-foreground shadow-xs lg:inline-block">
@@ -283,12 +285,12 @@ export function POSSearchBar({
                     size="icon"
                     className="h-11 w-11 shrink-0 rounded-xl xl:h-10 xl:w-10"
                     onClick={onOpenCameraScanner}
-                    aria-label="Scan with Camera"
+                    aria-label={tp("Scan with Camera")}
                   >
                     <Camera className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Scan with Camera</TooltipContent>
+                <TooltipContent>{tp("Scan with Camera")}</TooltipContent>
               </Tooltip>
 
               {/* Calculator button */}
@@ -299,12 +301,12 @@ export function POSSearchBar({
                     size="icon"
                     className="h-11 w-11 shrink-0 rounded-xl xl:h-10 xl:w-10"
                     onClick={() => setShowCalculatorDialog(true)}
-                    aria-label="Calculator ALT+C"
+                    aria-label={tp("Calculator ALT+C")}
                   >
                     <Calculator className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Calculator ALT+C</TooltipContent>
+                <TooltipContent>{tp("Calculator ALT+C")}</TooltipContent>
               </Tooltip>
 
               {/* Fullscreen button — pointless on touch devices, so phone-sized
@@ -317,7 +319,7 @@ export function POSSearchBar({
                     className="hidden h-11 w-11 shrink-0 rounded-xl sm:inline-flex xl:h-10 xl:w-10"
                     onClick={() => void toggleFullscreen()}
                     aria-label={
-                      isFullscreen ? "Exit fullscreen" : "Enter fullscreen"
+                      isFullscreen ? tp("Exit fullscreen") : tp("Enter fullscreen")
                     }
                   >
                     {isFullscreen ? (
@@ -328,7 +330,7 @@ export function POSSearchBar({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  {isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                  {isFullscreen ? tp("Exit fullscreen") : tp("Enter fullscreen")}
                 </TooltipContent>
               </Tooltip>
             </div>
@@ -342,7 +344,7 @@ export function POSSearchBar({
               ) : (
                 <ScanBarcode className="h-3.5 w-3.5" />
               )}
-              <span>{isScanResolving ? "Resolving" : "Ready to scan"}</span>
+              <span>{isScanResolving ? tp("Resolving") : tp("Ready to scan")}</span>
               {scanQueueLength > 0 ? (
                 <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 font-mono">
                   +{scanQueueLength}
@@ -360,9 +362,9 @@ export function POSSearchBar({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All stock</SelectItem>
-                <SelectItem value="in_stock">In stock</SelectItem>
-                <SelectItem value="out_of_stock">Out of stock</SelectItem>
+                <SelectItem value="all">{tp("All stock")}</SelectItem>
+                <SelectItem value="in_stock">{tp("In stock")}</SelectItem>
+                <SelectItem value="out_of_stock">{tp("Out of stock")}</SelectItem>
               </SelectContent>
             </Select>
 
@@ -380,9 +382,9 @@ export function POSSearchBar({
           >
             <span className="truncate">
               {lastScanFeedback.status === "success"
-                ? "Last scanned"
-                : "Scan issue"}
-              : {lastScanFeedback.message}
+                ? tp("Last scanned")
+                : tp("Scan issue")}
+              : {tp(lastScanFeedback.message)}
             </span>
             <span className="shrink-0 font-mono opacity-70">
               {lastScanFeedback.code}
@@ -398,14 +400,14 @@ export function POSSearchBar({
           className="max-h-[85dvh] gap-0 rounded-t-2xl lg:hidden"
         >
           <SheetHeader>
-            <SheetTitle>Filters</SheetTitle>
-            <SheetDescription>Narrow down the product list</SheetDescription>
+            <SheetTitle>{tp("Filters")}</SheetTitle>
+            <SheetDescription>{tp("Narrow down the product list")}</SheetDescription>
           </SheetHeader>
 
           <div className="space-y-4 overflow-y-auto px-4 pb-4">
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-muted-foreground">
-                Stock
+                {tp("Stock")}
               </label>
               <Select
                 value={stockStatus}
@@ -417,9 +419,9 @@ export function POSSearchBar({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="z-100">
-                  <SelectItem value="all">All stock</SelectItem>
-                  <SelectItem value="in_stock">In stock</SelectItem>
-                  <SelectItem value="out_of_stock">Out of stock</SelectItem>
+                  <SelectItem value="all">{tp("All stock")}</SelectItem>
+                  <SelectItem value="in_stock">{tp("In stock")}</SelectItem>
+                  <SelectItem value="out_of_stock">{tp("Out of stock")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -433,13 +435,13 @@ export function POSSearchBar({
               onClick={resetFilters}
               disabled={activeFilterCount === 0}
             >
-              Reset
+              {tp("Reset")}
             </Button>
             <Button
               className="h-11 flex-1 rounded-xl"
               onClick={() => setShowFilterSheet(false)}
             >
-              Show results
+              {tp("Show results")}
             </Button>
           </SheetFooter>
         </SheetContent>

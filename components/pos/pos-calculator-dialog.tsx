@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type CalculatorOperator = "add" | "subtract" | "multiply" | "divide";
 
@@ -72,6 +73,7 @@ export function POSCalculatorDialog({
   open,
   onOpenChange,
 }: POSCalculatorDialogProps) {
+  const tp = useOfficePhrase();
   const [display, setDisplay] = React.useState("0");
   const [storedValue, setStoredValue] = React.useState<number | null>(null);
   const [pendingOperator, setPendingOperator] =
@@ -250,10 +252,10 @@ export function POSCalculatorDialog({
       >
         <div className="flex items-center justify-between px-5 py-4">
           <DialogTitle className="text-base font-semibold text-foreground">
-            Calculator
+            {tp("Calculator")}
           </DialogTitle>
           <DialogDescription className="sr-only">
-            POS calculator with basic operations and recent calculation history.
+            {tp("POS calculator with basic operations and recent calculation history.")}
           </DialogDescription>
           <Button
             type="button"
@@ -261,7 +263,7 @@ export function POSCalculatorDialog({
             size="icon"
             className="h-7 w-7 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
             onClick={() => onOpenChange(false)}
-            aria-label="Close calculator"
+            aria-label={tp("Close calculator")}
           >
             <X className="h-4 w-4" />
           </Button>
@@ -282,13 +284,13 @@ export function POSCalculatorDialog({
               C
             </button>
             <button type="button" className={clearButtonClass} onClick={clearEntry}>
-              CE
+              {tp("CE")}
             </button>
             <button
               type="button"
               className={operatorButtonClass}
               onClick={() => chooseOperator("divide")}
-              aria-label="Divide"
+              aria-label={tp("Divide")}
             >
               {"\u00f7"}
             </button>
@@ -296,7 +298,7 @@ export function POSCalculatorDialog({
               type="button"
               className={operatorButtonClass}
               onClick={() => chooseOperator("multiply")}
-              aria-label="Multiply"
+              aria-label={tp("Multiply")}
             >
               {"\u00d7"}
             </button>
@@ -315,7 +317,7 @@ export function POSCalculatorDialog({
               type="button"
               className={operatorButtonClass}
               onClick={() => chooseOperator("subtract")}
-              aria-label="Subtract"
+              aria-label={tp("Subtract")}
             >
               -
             </button>
@@ -334,7 +336,7 @@ export function POSCalculatorDialog({
               type="button"
               className={operatorButtonClass}
               onClick={() => chooseOperator("add")}
-              aria-label="Add"
+              aria-label={tp("Add")}
             >
               +
             </button>
@@ -353,7 +355,7 @@ export function POSCalculatorDialog({
               type="button"
               className="h-11 rounded-md bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
               onClick={performCalculation}
-              aria-label="Calculate"
+              aria-label={tp("Calculate")}
             >
               =
             </button>
@@ -369,7 +371,7 @@ export function POSCalculatorDialog({
               type="button"
               className={numberButtonClass}
               onClick={appendDecimal}
-              aria-label="Decimal"
+              aria-label={tp("Decimal")}
             >
               .
             </button>
@@ -377,21 +379,21 @@ export function POSCalculatorDialog({
 
           <div className="mt-4 border-t border-border pt-3">
             <div className="mb-2 flex items-center justify-between text-[10px] font-semibold uppercase text-muted-foreground">
-              <span>History</span>
+              <span>{tp("History")}</span>
               {history.length > 0 ? (
                 <button
                   type="button"
                   className="normal-case text-[11px] font-medium text-muted-foreground transition-colors hover:text-red-600 dark:hover:text-red-300"
                   onClick={() => setHistory([])}
                 >
-                  Clear
+                  {tp("Clear")}
                 </button>
               ) : null}
             </div>
 
             {history.length === 0 ? (
               <div className="flex h-12 items-center justify-center text-xs text-muted-foreground">
-                No calculations yet
+                {tp("No calculations yet")}
               </div>
             ) : (
               <div className="max-h-[148px] space-y-2 overflow-y-auto pr-1">

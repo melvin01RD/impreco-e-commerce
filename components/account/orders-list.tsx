@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "@/components/language/link";
 import { useTranslations } from "next-intl";
-import { format } from "date-fns";
+import { format } from "@/lib/intl/reader-date";
 import { AlertCircle, ChevronRight, Package } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { useCurrency } from "@/providers/currency-provider";
 import { ORDER_STATUS } from "@/config/app.config";
 import { getPreorderStatusLabel } from "@/lib/orders/preorder-status-label";
 import { useSuspenseResource } from "@/hooks/use-suspense-resource";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import type { Phrase } from "@/lib/i18n/phrases/translate";
 
 // Matches the server default limit for /api/orders (parsePageLimit defaultLimit).
 const ORDERS_PAGE_SIZE = 10;
@@ -111,7 +113,7 @@ function getPreorderStatus(order: Order) {
     ?.preorderStatus;
 }
 
-function getStatusBadge(status: string) {
+function getStatusBadge(status: string, tp: Phrase) {
   const config: Record<
     string,
     {
@@ -130,7 +132,7 @@ function getStatusBadge(status: string) {
     variant: "outline",
     label: status,
   };
-  return <Badge variant={variant}>{label}</Badge>;
+  return <Badge variant={variant}>{tp(label)}</Badge>;
 }
 
 export function CustomerOrdersList({
@@ -138,6 +140,7 @@ export function CustomerOrdersList({
   emptyTitle,
   emptyDescription,
 }: CustomerOrdersListProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const { formatPrice } = useCurrency();
   // Suspends on the first page — the list pages wrap this in
@@ -184,13 +187,13 @@ export function CustomerOrdersList({
     return (
       <div className="text-center py-12">
         <AlertCircle className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-        <p className="text-muted-foreground">Failed to load orders</p>
+        <p className="text-muted-foreground">{tp("Failed to load orders")}</p>
         <Button
           variant="outline"
           className="mt-4"
           onClick={() => window.location.reload()}
         >
-          Try Again
+          {tp("Try Again")}
         </Button>
       </div>
     );
@@ -234,15 +237,15 @@ export function CustomerOrdersList({
             <div className="flex items-center justify-between mb-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{order.orderNumber}</span>
-                {getStatusBadge(order.status)}
+                {getStatusBadge(order.status, tp)}
                 {order.hasPreorder ? (
-                  <Badge variant="outline">Pre-order</Badge>
+                  <Badge variant="outline">{tp("Pre-order")}</Badge>
                 ) : null}
               </div>
               <ChevronRight className="h-5 w-5 text-muted-foreground" />
             </div>
             <p className="text-sm text-muted-foreground mb-2">
-              {order.items.length} {order.items.length === 1 ? "item" : "items"}{" "}
+              {order.items.length} {order.items.length === 1 ? tp("item") : tp("items")}{" "}
               - {format(new Date(order.createdAt), "MMM d, yyyy 'at' h:mm a")}
             </p>
             {/* The order badge above is the least advanced of these, so on a
@@ -269,17 +272,17 @@ export function CustomerOrdersList({
             ) : null}
             {order.hasPreorder ? (
               <p className="text-sm text-muted-foreground mb-2">
-                {preorderStatusLabel || "Pre-order"}
+                {tp(preorderStatusLabel ?? "") || tp("Pre-order")}
                 {preorderReleaseDate
-                  ? ` - ships around ${format(
+                  ? tp("- ships around {yyyy}", { yyyy: format(
                       new Date(preorderReleaseDate),
                       "MMM d, yyyy",
-                    )}`
+                    ) })
                   : ""}
               </p>
             ) : null}
             <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Total</span>
+              <span className="text-sm text-muted-foreground">{tp("Total")}</span>
               <span className="font-semibold">{formatPrice(order.total)}</span>
             </div>
           </Link>
@@ -296,10 +299,10 @@ export function CustomerOrdersList({
             {isLoadingMore
               ? t.has("common.loading")
                 ? t("common.loading")
-                : "Loading..."
+                : tp("Loading...")
               : t.has("common.loadMore")
                 ? t("common.loadMore")
-                : "Load more"}
+                : tp("Load more")}
           </Button>
         </div>
       ) : null}

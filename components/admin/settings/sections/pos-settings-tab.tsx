@@ -47,6 +47,7 @@ import type { POSLocationList } from "@/components/admin/settings/use-pos-locati
 import { SettingsTabHeader } from "./settings-tab-header";
 import { StickySaveFooter } from "./sticky-save-footer";
 import { isPackOn } from "./vendor-permissions-settings-tab";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 const linkClass = "text-primary font-medium hover:underline";
 const cautionClass = "text-amber-700 dark:text-amber-400";
@@ -101,6 +102,7 @@ export function POSSettingsTab(props: {
   onSave: () => void | Promise<unknown>;
   onDiscard?: () => void;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.settings.pos");
   const tSettings = useTranslations("admin.settings");
   const locale = useLocale();
@@ -314,7 +316,7 @@ export function POSSettingsTab(props: {
                         event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""),
                       )
                     }
-                    placeholder="POS"
+                    placeholder={tp("POS")}
                     maxLength={10}
                   />
                 </SettingRow>

@@ -65,6 +65,7 @@ import {
   type SurfaceTone,
 } from "@/components/admin/online-store/header-studio/layout-style";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export interface PreviewBrand {
   storeName: string;
@@ -269,6 +270,7 @@ function PreviewItem({
   /** The "Deliver to" control, when this item is the one that carries it. */
   location: ReactNode;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const locale = useLocale();
   const { defaultLanguage } = useAppSettings();
@@ -290,7 +292,7 @@ function PreviewItem({
             <span className="relative block" style={{ width: item.size }}>
               <AppImage
                 src={logo}
-                alt={brand.storeName || "Logo"}
+                alt={brand.storeName || tp("Logo")}
                 width={Math.round(item.size)}
                 height={Math.round(item.size / 4)}
                 className="h-auto w-full object-contain object-left"
@@ -332,7 +334,7 @@ function PreviewItem({
                 style={linkFill}
               >
                 <LinkIcon icon={link.icon} />
-                {link.label || "Link"}
+                {link.label || tp("Link")}
                 {link.children.length ? (
                   <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                 ) : null}
@@ -340,7 +342,7 @@ function PreviewItem({
             ))
           ) : (
             <span className="text-xs italic text-muted-foreground">
-              No links yet
+              {tp("No links yet")}
             </span>
           )}
         </div>
@@ -386,7 +388,7 @@ function PreviewItem({
                 <span className="max-w-32 truncate pr-5 text-xs font-medium">
                   {t.has("common.allCategories")
                     ? t("common.allCategories")
-                    : "All"}
+                    : tp("All")}
                 </span>
                 <ChevronDown className="absolute right-0 h-3 w-3" />
               </span>
@@ -550,7 +552,7 @@ function PreviewItem({
               }}
             >
               <span style={fillTextCss(item.textStyle.fill)}>
-                {button.label || "Button"}
+                {button.label || tp("Button")}
               </span>
             </span>
           ))}
@@ -624,6 +626,7 @@ function PreviewItem({
  * so a panel wider than its button still starts at the button's edge.
  */
 function PreviewCategories({ item }: { item: HeaderCategoriesItem }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   // The glyphs take the item's foreground, else the label's fill, else the
   // ink the button's own plate calls for — the storefront's reading. Set on
@@ -702,7 +705,7 @@ function PreviewCategories({ item }: { item: HeaderCategoriesItem }) {
                 {item.panel.showIcons ? (
                   <CategoryIcon className="h-4 w-4 shrink-0 opacity-90" />
                 ) : null}
-                <span className="min-w-0 flex-1 truncate">{category.label}</span>
+                <span className="min-w-0 flex-1 truncate">{tp(category.label)}</span>
                 {index === 0 ? (
                   <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-70" />
                 ) : null}
@@ -729,6 +732,7 @@ function PreviewIcons({
   pad: CSSProperties;
   location: ReactNode;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const { currency } = useCurrency();
@@ -788,7 +792,7 @@ function PreviewIcons({
                   item.showIcons ? "text-[10px]" : "text-sm",
                 )}
               >
-                {t.has(meta.labelKey) ? t(meta.labelKey) : meta.label}
+                {t.has(meta.labelKey) ? t(meta.labelKey) : tp(meta.label)}
               </span>
             ) : null}
           </span>
@@ -800,10 +804,11 @@ function PreviewIcons({
 
 /** The storefront's logo-less brand: the shop glyph and the store's name. */
 function PreviewBrandName({ name }: { name: string }) {
+  const tp = useOfficePhrase();
   return (
     <>
       <Store className="h-6 w-6 text-primary" />
-      <span className="truncate text-xl font-bold">{name || "Your store"}</span>
+      <span className="truncate text-xl font-bold">{name || tp("Your store")}</span>
     </>
   );
 }

@@ -30,6 +30,7 @@ import {
   getRefundDestinationRequiredFields,
   type RefundDestinationInput,
 } from "@/lib/returns/refund-settlement";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface RefundDestinationFieldsProps {
   value: RefundDestinationInput;
@@ -45,6 +46,7 @@ export function RefundDestinationFields({
   paymentMethod,
   channel,
 }: RefundDestinationFieldsProps) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const tf = useFallbackTranslator(t);
   const method = value.method || "";
@@ -109,7 +111,7 @@ export function RefundDestinationFields({
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">{why}</p>
+        <p className="text-xs text-muted-foreground">{tp(why)}</p>
       </div>
 
       {required.has("provider") ? (

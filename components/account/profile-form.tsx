@@ -35,6 +35,7 @@ import {
   USER_PROFILE_URL,
   type UserProfilePayload,
 } from "@/components/account/user-profile-resource";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -65,6 +66,7 @@ function profileFormValues(user: UserProfilePayload["user"]): ProfileFormData {
  * held copy without asking again (see `useSuspenseResource`).
  */
 export function ProfileForm() {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const {
     data: profile,
@@ -174,7 +176,7 @@ export function ProfileForm() {
     <div className="space-y-8">
       {isDemoMode && (
         <WarningBanner icon={LockKeyhole} className="shadow-sm">
-          {demoMode.message}
+          {tp(demoMode.message)}
         </WarningBanner>
       )}
 

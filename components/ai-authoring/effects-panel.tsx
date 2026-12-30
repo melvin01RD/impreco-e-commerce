@@ -22,6 +22,7 @@ import {
   type EffectKey,
   type EffectValues,
 } from "@/components/ai-authoring/studio-effects";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type IconType = ComponentType<{ className?: string }>;
 
@@ -60,6 +61,7 @@ export function EffectsPanel({
   onReset,
   onApply,
 }: EffectsPanelProps) {
+  const tp = useOfficePhrase();
   const active = hasActiveEffects(values);
 
   return (
@@ -67,19 +69,19 @@ export function EffectsPanel({
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
         {disabled ? (
           <p className="px-1 pt-4 text-center text-xs text-muted-foreground">
-            Select or upload an image to adjust it.
+            {tp("Select or upload an image to adjust it.")}
           </p>
         ) : null}
 
         <EffectSection
-          title="Light"
+          title={tp("Light")}
           controls={LIGHT_CONTROLS}
           values={values}
           disabled={disabled || applying}
           onChange={onChange}
         />
         <EffectSection
-          title="Color"
+          title={tp("Color")}
           controls={COLOR_CONTROLS}
           values={values}
           disabled={disabled || applying}
@@ -98,7 +100,7 @@ export function EffectsPanel({
           onClick={onReset}
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          Reset
+          {tp("Reset")}
         </Button>
         <Button
           type="button"
@@ -110,7 +112,7 @@ export function EffectsPanel({
           {applying ? (
             <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
           ) : null}
-          Apply
+          {tp("Apply")}
         </Button>
       </div>
     </div>
@@ -161,6 +163,7 @@ function EffectSlider({
   disabled: boolean;
   onChange: (value: number) => void;
 }) {
+  const tp = useOfficePhrase();
   const Icon = control.icon;
   // Center-origin fill: paint the primary colour only between the midpoint and
   // the thumb, so a neutral (0) slider reads as an untouched track.
@@ -178,7 +181,7 @@ function EffectSlider({
     <div className={cn(disabled && "opacity-60")}>
       <div className="mb-2 flex items-center gap-2">
         <Icon className="h-4 w-4 text-muted-foreground" />
-        <span className="text-sm">{control.label}</span>
+        <span className="text-sm">{tp(control.label)}</span>
         {value !== 0 ? (
           <span className="ml-auto text-xs tabular-nums text-muted-foreground">
             {value > 0 ? `+${value}` : value}
@@ -192,7 +195,7 @@ function EffectSlider({
         step={1}
         value={value}
         disabled={disabled}
-        aria-label={control.label}
+        aria-label={tp(control.label)}
         onChange={(event) => onChange(Number(event.target.value))}
         onDoubleClick={() => onChange(0)}
         style={{ background }}

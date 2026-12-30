@@ -62,6 +62,7 @@ import {
   DropdownMenuTrigger,
 } from "./dropdown-menu";
 import { toast } from "./toast-notification";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type RichTextImageOptions = {
   HTMLAttributes: Record<string, unknown>;
@@ -72,6 +73,7 @@ function RichTextImageView({
   selected,
   deleteNode,
 }: ReactNodeViewProps) {
+  const tp = useStorePhrase();
   const src = typeof node.attrs.src === "string" ? node.attrs.src : "";
   const alt = typeof node.attrs.alt === "string" ? node.attrs.alt : "";
   const title = typeof node.attrs.title === "string" ? node.attrs.title : "";
@@ -108,7 +110,7 @@ function RichTextImageView({
         data-drag-handle
         draggable
         contentEditable={false}
-        title="Drag image"
+        title={tp("Drag image")}
         className={cn(
           "absolute left-2 top-2 h-8 w-8 cursor-grab items-center justify-center rounded-md border bg-background/95 text-muted-foreground shadow-sm active:cursor-grabbing",
           selected ? "flex" : "hidden group-hover:flex",
@@ -119,8 +121,8 @@ function RichTextImageView({
       <button
         type="button"
         contentEditable={false}
-        aria-label="Remove image"
-        title="Remove image"
+        aria-label={tp("Remove image")}
+        title={tp("Remove image")}
         onMouseDown={keepEditorSelection}
         onClick={handleRemove}
         className={cn(
@@ -566,6 +568,7 @@ export function RichTextEditor({
   className,
   imageStudioSlot,
 }: RichTextEditorProps) {
+  const tp = useStorePhrase();
   const imageInputRef = useRef<HTMLInputElement>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
 
@@ -635,7 +638,7 @@ export function RichTextEditor({
     if (!editor) return;
 
     const previousUrl = editor.getAttributes("link").href;
-    const url = window.prompt("URL", previousUrl);
+    const url = window.prompt(tp("URL"), previousUrl);
 
     if (url === null) return;
 
@@ -669,12 +672,12 @@ export function RichTextEditor({
   );
 
   const setImageFromUrl = useCallback(() => {
-    const url = window.prompt("Image URL");
+    const url = window.prompt(tp("Image URL"));
     if (url === null) return;
 
     const trimmed = url.trim();
     if (!isAllowedImageUrl(trimmed)) {
-      toast.error("Enter a valid image URL");
+      toast.error(tp("Enter a valid image URL"));
       return;
     }
 
@@ -684,14 +687,14 @@ export function RichTextEditor({
   const uploadImage = useCallback(
     async (file: File) => {
       if (!file.type.startsWith("image/")) {
-        toast.error("Please choose an image file");
+        toast.error(tp("Please choose an image file"));
         return;
       }
 
       const maxSize = 20 * 1024 * 1024;
       if (file.size > maxSize) {
-        toast.error("Image is too large", {
-          description: "Maximum image size is 20MB.",
+        toast.error(tp("Image is too large"), {
+          description: tp("Maximum image size is 20MB."),
         });
         return;
       }
@@ -713,17 +716,17 @@ export function RichTextEditor({
           throw new Error(
             Array.isArray(result?.errors) && result.errors.length > 0
               ? result.errors.join(", ")
-              : result?.message || "Upload failed",
+              : result?.message || tp("Upload failed"),
           );
         }
 
         const alt = file.name.replace(/\.[^/.]+$/, "");
         insertImage(uploaded.url, alt);
-        toast.success("Image added to description");
+        toast.success(tp("Image added to description"));
       } catch (error) {
-        toast.error("Failed to upload image", {
+        toast.error(tp("Failed to upload image"), {
           description:
-            error instanceof Error ? error.message : "Please try again.",
+            error instanceof Error ? error.message : tp("Please try again."),
         });
       } finally {
         setIsUploadingImage(false);
@@ -768,14 +771,14 @@ export function RichTextEditor({
         <ToolbarButton
           onClick={() => editor.chain().focus().undo().run()}
           disabled={disabled || !editor.can().undo()}
-          title="Undo"
+          title={tp("Undo")}
         >
           <Undo className="h-4 w-4" />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().redo().run()}
           disabled={disabled || !editor.can().redo()}
-          title="Redo"
+          title={tp("Redo")}
         >
           <Redo className="h-4 w-4" />
         </ToolbarButton>
@@ -789,7 +792,7 @@ export function RichTextEditor({
           }
           isActive={editor.isActive("heading", { level: 1 })}
           disabled={disabled}
-          title="Heading 1"
+          title={tp("Heading 1")}
         >
           <Heading1 className="h-4 w-4" />
         </ToolbarButton>
@@ -799,7 +802,7 @@ export function RichTextEditor({
           }
           isActive={editor.isActive("heading", { level: 2 })}
           disabled={disabled}
-          title="Heading 2"
+          title={tp("Heading 2")}
         >
           <Heading2 className="h-4 w-4" />
         </ToolbarButton>
@@ -809,7 +812,7 @@ export function RichTextEditor({
           }
           isActive={editor.isActive("heading", { level: 3 })}
           disabled={disabled}
-          title="Heading 3"
+          title={tp("Heading 3")}
         >
           <Heading3 className="h-4 w-4" />
         </ToolbarButton>
@@ -817,7 +820,7 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().setParagraph().run()}
           isActive={editor.isActive("paragraph")}
           disabled={disabled}
-          title="Paragraph"
+          title={tp("Paragraph")}
         >
           <Pilcrow className="h-4 w-4" />
         </ToolbarButton>
@@ -829,7 +832,7 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().toggleBold().run()}
           isActive={editor.isActive("bold")}
           disabled={disabled}
-          title="Bold"
+          title={tp("Bold")}
         >
           <Bold className="h-4 w-4" />
         </ToolbarButton>
@@ -837,7 +840,7 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().toggleItalic().run()}
           isActive={editor.isActive("italic")}
           disabled={disabled}
-          title="Italic"
+          title={tp("Italic")}
         >
           <Italic className="h-4 w-4" />
         </ToolbarButton>
@@ -845,7 +848,7 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().toggleUnderline().run()}
           isActive={editor.isActive("underline")}
           disabled={disabled}
-          title="Underline"
+          title={tp("Underline")}
         >
           <UnderlineIcon className="h-4 w-4" />
         </ToolbarButton>
@@ -853,7 +856,7 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().toggleStrike().run()}
           isActive={editor.isActive("strike")}
           disabled={disabled}
-          title="Strikethrough"
+          title={tp("Strikethrough")}
         >
           <Strikethrough className="h-4 w-4" />
         </ToolbarButton>
@@ -861,7 +864,7 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().toggleCode().run()}
           isActive={editor.isActive("code")}
           disabled={disabled}
-          title="Inline Code"
+          title={tp("Inline Code")}
         >
           <Code className="h-4 w-4" />
         </ToolbarButton>
@@ -873,7 +876,7 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           isActive={editor.isActive("bulletList")}
           disabled={disabled}
-          title="Bullet List"
+          title={tp("Bullet List")}
         >
           <List className="h-4 w-4" />
         </ToolbarButton>
@@ -881,7 +884,7 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           isActive={editor.isActive("orderedList")}
           disabled={disabled}
-          title="Ordered List"
+          title={tp("Ordered List")}
         >
           <ListOrdered className="h-4 w-4" />
         </ToolbarButton>
@@ -889,7 +892,7 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           isActive={editor.isActive("blockquote")}
           disabled={disabled}
-          title="Blockquote"
+          title={tp("Blockquote")}
         >
           <Quote className="h-4 w-4" />
         </ToolbarButton>
@@ -897,7 +900,7 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().toggleCodeBlock().run()}
           isActive={editor.isActive("codeBlock")}
           disabled={disabled}
-          title="Code Block"
+          title={tp("Code Block")}
         >
           <Code2 className="h-4 w-4" />
         </ToolbarButton>
@@ -909,7 +912,7 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().setTextAlign("left").run()}
           isActive={editor.isActive({ textAlign: "left" })}
           disabled={disabled}
-          title="Align Left"
+          title={tp("Align Left")}
         >
           <AlignLeft className="h-4 w-4" />
         </ToolbarButton>
@@ -917,7 +920,7 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().setTextAlign("center").run()}
           isActive={editor.isActive({ textAlign: "center" })}
           disabled={disabled}
-          title="Align Center"
+          title={tp("Align Center")}
         >
           <AlignCenter className="h-4 w-4" />
         </ToolbarButton>
@@ -925,14 +928,14 @@ export function RichTextEditor({
           onClick={() => editor.chain().focus().setTextAlign("right").run()}
           isActive={editor.isActive({ textAlign: "right" })}
           disabled={disabled}
-          title="Align Right"
+          title={tp("Align Right")}
         >
           <AlignRight className="h-4 w-4" />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().setHorizontalRule().run()}
           disabled={disabled}
-          title="Horizontal Rule"
+          title={tp("Horizontal Rule")}
         >
           <Minus className="h-4 w-4" />
         </ToolbarButton>
@@ -948,7 +951,7 @@ export function RichTextEditor({
               size="icon"
               disabled={disabled || isUploadingImage}
               className="h-8 w-8 p-0"
-              title="Insert Image"
+              title={tp("Insert Image")}
             >
               {isUploadingImage ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -963,14 +966,14 @@ export function RichTextEditor({
               disabled={disabled || isUploadingImage}
             >
               <ImageUp className="h-4 w-4" />
-              Upload image
+              {tp("Upload image")}
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={setImageFromUrl}
               disabled={disabled || isUploadingImage}
             >
               <LinkIcon className="h-4 w-4" />
-              Image URL
+              {tp("Image URL")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -985,7 +988,7 @@ export function RichTextEditor({
           onClick={setLink}
           isActive={editor.isActive("link")}
           disabled={disabled}
-          title="Add Link"
+          title={tp("Add Link")}
         >
           <LinkIcon className="h-4 w-4" />
         </ToolbarButton>
@@ -993,7 +996,7 @@ export function RichTextEditor({
           <ToolbarButton
             onClick={() => editor.chain().focus().unsetLink().run()}
             disabled={disabled}
-            title="Remove Link"
+            title={tp("Remove Link")}
           >
             <Unlink className="h-4 w-4" />
           </ToolbarButton>

@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export type BillingView = "monthly" | "yearly";
 
@@ -25,10 +26,11 @@ export function PlanBillingToggle({
   onChange,
   className,
 }: PlanBillingToggleProps) {
+  const tp = useOfficePhrase();
   return (
     <div
       role="tablist"
-      aria-label="Billing interval"
+      aria-label={tp("Billing interval")}
       className={cn(
         "inline-flex h-11 items-center gap-1 rounded-xl border border-border bg-background p-1 shadow-sm",
         className,
@@ -50,7 +52,7 @@ export function PlanBillingToggle({
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {option.label}
+            {tp(option.label)}
           </button>
         );
       })}

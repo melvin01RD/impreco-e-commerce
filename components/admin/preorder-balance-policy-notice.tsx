@@ -1,5 +1,6 @@
 import Link from "@/components/language/link";
 import { CalendarCheck, HandCoins } from "lucide-react";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * How this store collects the second half of a deposit pre-order.
@@ -27,6 +28,7 @@ export function PreorderBalancePolicyNotice(props: {
   /** Admins get the way to change it; vendors get the fact. */
   settingsHref?: string;
 }) {
+  const tp = useOfficePhrase();
   const hours = props.noticeHours ?? 24;
   const noticeText = `${hours} hour${hours === 1 ? "" : "s"}`;
   const when =
@@ -48,13 +50,13 @@ export function PreorderBalancePolicyNotice(props: {
       <div className="min-w-0 flex-1 space-y-1">
         <p className="text-sm font-medium">
           {props.autoRelease
-            ? `Balances are requested automatically, ${when}, once the stock is recorded`
-            : "Balances are requested once every seller marks their goods available"}
+            ? tp("Balances are requested automatically, {when}, once the stock is recorded", { when })
+            : tp("Balances are requested once every seller marks their goods available")}
         </p>
         <p className="text-muted-foreground text-xs">
           {props.autoRelease
-            ? `The customer is emailed the amount and a payment link first. A saved card is charged on or after ${noticeText} after that email is delivered — never sooner — and only once every consignment's stock is allocated. Pre-orders already paid in full are released as soon as their stock is recorded. You can still ask earlier with Request balance.`
-            : `Mark the goods available once their stock is in — each seller marks their own. When every consignment on an order is available its stock is allocated and the balance requested; a saved card is charged on or after ${noticeText} after the customer's notice is delivered, never on the spot.`}
+            ? tp("The customer is emailed the amount and a payment link first. A saved card is charged on or after {noticeText} after that email is delivered — never sooner — and only once every consignment's stock is allocated. Pre-orders already paid in full are released as soon as their stock is recorded. You can still ask earlier with Request balance.", { noticeText })
+            : tp("Mark the goods available once their stock is in — each seller marks their own. When every consignment on an order is available its stock is allocated and the balance requested; a saved card is charged on or after {noticeText} after the customer's notice is delivered, never on the spot.", { noticeText })}
           {props.settingsHref ? (
             <>
               {" "}
@@ -62,7 +64,7 @@ export function PreorderBalancePolicyNotice(props: {
                 href={props.settingsHref}
                 className="underline underline-offset-2"
               >
-                Change this in Settings
+                {tp("Change this in Settings")}
               </Link>
               .
             </>

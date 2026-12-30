@@ -2,6 +2,7 @@ import { locale as rootLocale } from "next/root-params";
 import type { Locale } from "@/config/i18n.config";
 import { StoreSectionSkeletons } from "@/components/store/store-sections";
 import { getHomePageRender } from "@/lib/storefront/pages/get-home-page";
+import { getStorePhrase } from "@/lib/i18n/phrases/server";
 
 // Route-level fallback shown while the page shell resolves. It reads the same
 // published document the page renders and draws each visible section's own
@@ -23,6 +24,7 @@ import { getHomePageRender } from "@/lib/storefront/pages/get-home-page";
 // other store page before that route's own fallback took over. The group scopes
 // the boundary to this page alone.
 export default async function StoreLoading() {
+  const tp = await getStorePhrase();
   const { sections, ctx } = await getHomePageRender(
     (await rootLocale()) as Locale,
   );
@@ -30,7 +32,7 @@ export default async function StoreLoading() {
   return (
     <div className="animate-in fade-in duration-200" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading store...
+        {tp("Loading store...")}
       </p>
 
       <StoreSectionSkeletons sections={sections} ctx={ctx} />

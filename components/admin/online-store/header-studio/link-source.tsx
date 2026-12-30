@@ -17,6 +17,7 @@ import { apiClient } from "@/lib/api/client";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
 import type { TSafe } from "@/components/admin/online-store/t-safe";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Where a link points, and the controls for saying so — shared by the Tags
@@ -301,6 +302,7 @@ function CatalogueSelect({
   tSafe: TSafe;
   onPick: (picked: CatalogueOption | null) => void;
 }) {
+  const tp = useOfficePhrase();
   const placeholder =
     source === "category"
       ? tSafe("admin.headerStudio.tags.pickCategory", "Choose a category…")
@@ -309,7 +311,7 @@ function CatalogueSelect({
 
   return (
     <NativeSelect
-      aria-label={placeholder}
+      aria-label={tp(placeholder)}
       value={slug}
       disabled={options === null}
       onChange={(event) => {
@@ -320,7 +322,7 @@ function CatalogueSelect({
       }}
       className="w-full"
     >
-      <option value="">{placeholder}</option>
+      <option value="">{tp(placeholder)}</option>
       {(options ?? []).map((option) => (
         <option key={option.slug} value={option.slug}>
           {option.name}

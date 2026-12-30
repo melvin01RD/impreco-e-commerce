@@ -3,6 +3,7 @@
 import { Check, Printer, FileText, Plus, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface POSSaleCompleteModalProps {
   open: boolean;
@@ -37,6 +38,7 @@ export function POSSaleCompleteModal({
   paymentMethod,
   locationName,
 }: POSSaleCompleteModalProps) {
+  const tp = useOfficePhrase();
   if (!open) return null;
 
   return (
@@ -49,7 +51,7 @@ export function POSSaleCompleteModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Sale complete"
+        aria-label={tp("Sale complete")}
         className={cn(
           "bg-background w-full max-w-md overflow-hidden rounded-2xl border shadow-2xl",
           "animate-in zoom-in-95 slide-in-from-bottom-2 duration-300",
@@ -69,7 +71,7 @@ export function POSSaleCompleteModal({
 
           {/* Title */}
           <h2 className="text-xl font-semibold tracking-tight">
-            Sale complete
+            {tp("Sale complete")}
           </h2>
 
           {/* Order number */}
@@ -91,7 +93,7 @@ export function POSSaleCompleteModal({
             {locationName ? (
               <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
                 <Store className="h-3 w-3" />
-                Sold at {locationName}
+                {tp("Sold at")} {locationName}
               </p>
             ) : null}
           </div>
@@ -106,7 +108,7 @@ export function POSSaleCompleteModal({
             className="h-10 flex-1 rounded-xl text-sm font-medium text-foreground hover:bg-muted"
           >
             <FileText className="mr-1.5 h-4 w-4" />
-            View receipt
+            {tp("View receipt")}
           </Button>
           <Button
             type="button"
@@ -115,7 +117,7 @@ export function POSSaleCompleteModal({
             className="h-10 flex-1 rounded-xl text-sm font-medium text-foreground hover:bg-muted"
           >
             <Printer className="mr-1.5 h-4 w-4" />
-            Print receipt
+            {tp("Print receipt")}
           </Button>
           <Button
             type="button"
@@ -123,7 +125,7 @@ export function POSSaleCompleteModal({
             className="h-10 flex-1 rounded-xl bg-primary text-sm font-semibold text-white hover:bg-primary/90"
           >
             <Plus className="mr-1.5 h-4 w-4" />
-            New sale
+            {tp("New sale")}
           </Button>
         </div>
       </div>

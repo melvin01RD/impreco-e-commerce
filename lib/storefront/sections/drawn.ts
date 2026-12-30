@@ -1,5 +1,6 @@
 import "server-only";
 
+import { localizeShippedCopy } from "@/lib/i18n/phrases/shipped";
 import { normalizeSectionInstance } from "./normalize";
 import { getSectionDefinition, resolveSectionVariant } from "./registry";
 import { getThemePreferredVariants } from "@/lib/storefront/themes/registry";
@@ -28,7 +29,7 @@ export interface DrawnSection {
  */
 export function drawnSections(
   sections: SectionInstance[],
-  ctx: SectionAvailabilityContext & { themeId: string },
+  ctx: SectionAvailabilityContext & { themeId: string; locale?: string },
 ): DrawnSection[] {
   const renderedPerType = new Map<string, number>();
   const preferredVariants = getThemePreferredVariants(ctx.themeId);
@@ -48,7 +49,10 @@ export function drawnSections(
     if (definition.maxPerPage !== undefined && count >= definition.maxPerPage) continue;
     renderedPerType.set(definition.type, count + 1);
 
-    const instance = normalizeSectionInstance(definition, raw);
+    const instance = localizeShippedCopy(
+      normalizeSectionInstance(definition, raw),
+      ctx.locale,
+    );
     const variant = resolveSectionVariant(
       definition,
       instance.settings,

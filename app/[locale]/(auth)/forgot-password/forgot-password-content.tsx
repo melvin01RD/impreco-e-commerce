@@ -25,6 +25,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import * as z from "zod";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 const ForgotPasswordSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -33,6 +34,7 @@ const ForgotPasswordSchema = z.object({
 type ForgotPasswordInput = z.infer<typeof ForgotPasswordSchema>;
 
 export function ForgotPasswordPageClient() {
+  const tp = useStorePhrase();
   const t = useTranslations();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -64,14 +66,14 @@ export function ForgotPasswordPageClient() {
           // The server words the wait in this page's language.
           setError(result.message || t("errors.tooManyRequests"));
         } else {
-          setError(result.message || "An error occurred");
+          setError(result.message || tp("An error occurred"));
         }
         return;
       }
 
       setSuccess(true);
     } catch {
-      setError("An error occurred. Please try again.");
+      setError(tp("An error occurred. Please try again."));
     } finally {
       setIsLoading(false);
     }

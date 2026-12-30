@@ -6,6 +6,7 @@ import { useWishlist } from "@/hooks/use-wishlist";
 import { toast } from "@/components/ui/toast-notification";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface WishlistButtonProps {
   productId: string;
@@ -20,6 +21,7 @@ export function WishlistButton({
   size = "md",
   className,
 }: WishlistButtonProps) {
+  const tp = useStorePhrase();
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -34,16 +36,16 @@ export function WishlistButton({
       if (inWishlist) {
         const success = await removeFromWishlist(productId);
         if (success) {
-          toast.success("Removed from wishlist");
+          toast.success(tp("Removed from wishlist"));
         } else {
-          toast.error("Please login to manage wishlist");
+          toast.error(tp("Please login to manage wishlist"));
         }
       } else {
         const success = await addToWishlist(productId);
         if (success) {
-          toast.success("Added to wishlist");
+          toast.success(tp("Added to wishlist"));
         } else {
-          toast.error("Please login to add to wishlist");
+          toast.error(tp("Please login to add to wishlist"));
         }
       }
     } finally {
@@ -76,7 +78,7 @@ export function WishlistButton({
         )}
         onClick={handleClick}
         disabled={isLoading}
-        aria-label={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
+        aria-label={inWishlist ? tp("Remove from wishlist") : tp("Add to wishlist")}
       >
         <Heart className={cn(iconSizes[size], inWishlist && "fill-current")} />
       </Button>
@@ -92,7 +94,7 @@ export function WishlistButton({
       disabled={isLoading}
     >
       <Heart className={cn(iconSizes[size], inWishlist && "fill-current")} />
-      {inWishlist ? "Remove from Wishlist" : "Add to Wishlist"}
+      {inWishlist ? tp("Remove from Wishlist") : tp("Add to Wishlist")}
     </Button>
   );
 }

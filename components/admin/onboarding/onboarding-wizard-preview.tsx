@@ -18,6 +18,7 @@ import type {
 import { VendorPlanPicker } from "@/components/vendor-plans/vendor-plan-picker";
 import { cn } from "@/lib/utils";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * Pixel-for-pixel preview of the live storefront become-a-vendor wizard for the
@@ -37,6 +38,7 @@ export function OnboardingWizardPreview({
   plans: PublicVendorPlan[];
   defaultCommissionRate: number;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const tSafe = (key: string | undefined, fallback: string) =>
     key && t.has(key as never) ? t(key as never) : fallback;
@@ -129,7 +131,7 @@ export function OnboardingWizardPreview({
                       ))}
                       {current.fields.length === 0 && (
                         <p className="text-sm text-muted-foreground">
-                          No fields in this step yet.
+                          {tp("No fields in this step yet.")}
                         </p>
                       )}
                     </div>
@@ -141,11 +143,11 @@ export function OnboardingWizardPreview({
                           onClick={goNext}
                           className="h-11 w-full rounded-xl text-base font-semibold"
                         >
-                          Continue <ArrowRight className="ml-2 h-4 w-4" />
+                          {tp("Continue")} <ArrowRight className="ml-2 h-4 w-4" />
                         </Button>
                         <p className="text-center text-sm text-muted-foreground">
-                          Already have an account?{" "}
-                          <span className="font-medium text-primary">Sign in</span>
+                          {tp("Already have an account?")}{" "}
+                          <span className="font-medium text-primary">{tp("Sign in")}</span>
                         </p>
                       </>
                     ) : (
@@ -168,17 +170,16 @@ export function OnboardingWizardPreview({
                 <div className="space-y-4">
                   <div>
                     <h3 className="text-base font-semibold text-foreground">
-                      Choose your plan
+                      {tp("Choose your plan")}
                     </h3>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      Pick the subscription you want the admin to review with
-                      your application.
+                      {tp("Pick the subscription you want the admin to review with your application.")}
                     </p>
                   </div>
 
                   {plans.length === 0 ? (
                     <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-                      No active plans yet — add plans under Vendor Plans.
+                      {tp("No active plans yet — add plans under Vendor Plans.")}
                     </p>
                   ) : (
                     // Inputs stay disabled in the preview; the Default plan
@@ -202,8 +203,7 @@ export function OnboardingWizardPreview({
               {kind === ONBOARDING_STEP_KINDS.REVIEW && (
                 <div className="space-y-4">
                   <p className="text-sm text-muted-foreground">
-                    Please review your details before submitting. You can go back
-                    and edit anything.
+                    {tp("Please review your details before submitting. You can go back and edit anything.")}
                   </p>
 
                   {steps
@@ -222,9 +222,9 @@ export function OnboardingWizardPreview({
                     ))}
 
                   {plansEnabled && (
-                    <ReviewSection title="Plan">
+                    <ReviewSection title={tp("Plan")}>
                       <ReviewRow
-                        label="Plan"
+                        label={tp("Plan")}
                         value={
                           plans[0]?.name ??
                           `Default commission (${defaultCommissionRate}%)`
@@ -240,14 +240,14 @@ export function OnboardingWizardPreview({
                       onClick={goBack}
                       className="h-11 rounded-xl"
                     >
-                      <ArrowLeft className="mr-2 h-4 w-4" /> Back
+                      <ArrowLeft className="mr-2 h-4 w-4" /> {tp("Back")}
                     </Button>
                     <Button
                       type="button"
                       disabled
                       className="h-11 flex-1 rounded-xl bg-gradient-to-r from-primary to-primary/80 text-base font-semibold shadow-lg shadow-primary/25"
                     >
-                      Submit
+                      {tp("Submit")}
                     </Button>
                   </div>
                 </div>
@@ -271,6 +271,7 @@ function NavButtons({
   onNext: () => void;
   nextLabel?: string;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="flex gap-3">
       {canBack && (
@@ -280,7 +281,7 @@ function NavButtons({
           onClick={onBack}
           className="h-11 rounded-xl"
         >
-          <ArrowLeft className="mr-2 h-4 w-4" /> Back
+          <ArrowLeft className="mr-2 h-4 w-4" /> {tp("Back")}
         </Button>
       )}
       <Button

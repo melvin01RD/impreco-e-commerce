@@ -26,6 +26,7 @@ import {
 import type { FooterSelection } from "@/components/admin/online-store/footer-studio/property-panel";
 import type { TSafe } from "@/components/admin/online-store/t-safe";
 import { cn } from "@/lib/utils";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The footer canvas: the footer as a stack of rows, each row a set of column
@@ -363,6 +364,7 @@ function CanvasItemChip({
   onSelect: (selection: FooterSelection) => void;
   onRemove: () => void;
 }) {
+  const tp = useOfficePhrase();
   const {
     attributes,
     listeners,
@@ -384,6 +386,7 @@ function CanvasItemChip({
   // the item interfaces cannot offer as an index signature of their own.
   const summary = footerItemSummary(
     item as FooterLayoutItem & Record<string, unknown>,
+    tp,
   );
 
   return (

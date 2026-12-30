@@ -14,6 +14,7 @@ import {
 import { VendorBrandsDataTable } from "@/components/vendor/brands-data-table";
 import { serializeRows } from "@/lib/api/list-query";
 import { fetchVendorBrandList } from "@/lib/vendors/vendor-brand-list";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -32,6 +33,7 @@ export default async function VendorBrandsPage({ params, searchParams }: PagePro
   const { locale } = await params;
   const search = await searchParams;
   setRequestLocale(locale);
+  const tp = officePhraseFor(locale);
 
   const access = await requireVendorAreaAccess({
     locale,
@@ -47,37 +49,37 @@ export default async function VendorBrandsPage({ params, searchParams }: PagePro
 
   const statItems: AdminStatsStripItem[] = [
     {
-      title: "Total brands",
+      title: tp("Total brands"),
       value: stats.totalBrands,
-      description: "All brands in the catalog",
+      description: tp("All brands in the catalog"),
       icon: <Tag className="h-5 w-5" />,
       iconClassName: "text-blue-700 bg-blue-100",
     },
     {
-      title: "Active brands",
+      title: tp("Active brands"),
       value: stats.activeBrands,
-      description: "Visible on the storefront",
+      description: tp("Visible on the storefront"),
       icon: <BadgeCheck className="h-5 w-5" />,
       iconClassName: "text-green-700 bg-green-100",
     },
     {
-      title: "Inactive brands",
+      title: tp("Inactive brands"),
       value: stats.inactiveBrands,
-      description: "Hidden from the storefront",
+      description: tp("Hidden from the storefront"),
       icon: <Ban className="h-5 w-5" />,
       iconClassName: "text-rose-700 bg-rose-100",
     },
     {
-      title: "Featured brands",
+      title: tp("Featured brands"),
       value: stats.featuredBrands,
-      description: "Highlighted on the storefront",
+      description: tp("Highlighted on the storefront"),
       icon: <Star className="h-5 w-5" />,
       iconClassName: "text-amber-700 bg-amber-100",
     },
     {
-      title: "Your branded products",
+      title: tp("Your branded products"),
       value: stats.vendorBrandedProducts,
-      description: "Your products linked to a brand",
+      description: tp("Your products linked to a brand"),
       icon: <Boxes className="h-5 w-5" />,
       iconClassName: "text-violet-700 bg-violet-100",
     },

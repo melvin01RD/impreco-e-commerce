@@ -21,6 +21,7 @@ import type {
   DashboardStatMetric,
   DashboardStats,
 } from "@/lib/admin/dashboard-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface StatCardDefinition {
   id: string;
@@ -62,6 +63,7 @@ export function DashboardStatsSection({
   posEnabled,
   ranged = false,
 }: DashboardStatsSectionProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const intlLocale = useLocale();
   const params = useParams<{ locale: string }>();
@@ -165,7 +167,7 @@ export function DashboardStatsSection({
     {
       id: "total-sales",
       icon: <BadgeDollarSign />,
-      label: "Total sales",
+      label: tp("Total sales"),
       getMetric: (s) => ({
         amount: s.inStoreSales.amount + s.websiteSales.amount,
         count: s.inStoreSales.count + s.websiteSales.count,
@@ -179,7 +181,7 @@ export function DashboardStatsSection({
     {
       id: "average-order-value",
       icon: <ShoppingBag />,
-      label: "Average order value",
+      label: tp("Average order value"),
       getMetric: (s) => {
         const totalSales = s.inStoreSales.amount + s.websiteSales.amount;
         const orderCount = s.totalOrders.amount;
@@ -216,7 +218,7 @@ export function DashboardStatsSection({
           <DashboardStatCard
             key={definition.id}
             icon={definition.icon}
-            label={definition.label}
+            label={tp(definition.label)}
             loading={!metric}
             value={metric ? definition.formatValue(metric) : null}
             subLabel={metric ? definition.formatSubLabel(metric) : undefined}

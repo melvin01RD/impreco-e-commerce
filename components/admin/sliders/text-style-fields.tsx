@@ -17,6 +17,7 @@ import {
   SLIDE_TEXT_TRANSFORMS,
 } from "@/lib/sliders/types";
 import { ColorPickerPanel } from "./color-picker";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The per-text styling menu (the design's "T" popup): weight, slant, size,
@@ -72,6 +73,7 @@ export function TextStyleFields({
   onChange: (style: SlideTextStyle) => void;
   labels: TextStyleLabels;
 }) {
+  const tp = useOfficePhrase();
   const [showColor, setShowColor] = useState(false);
   const [showHighlightColor, setShowHighlightColor] = useState(false);
   const highlight = value.highlight ?? inherited.highlight;
@@ -111,7 +113,7 @@ export function TextStyleFields({
           >
             {SLIDE_FONT_WEIGHTS.map((weight) => (
               <option key={weight} value={weight}>
-                {WEIGHT_NAMES[weight]}
+                {tp(WEIGHT_NAMES[weight])}
               </option>
             ))}
           </NativeSelect>,
@@ -129,8 +131,8 @@ export function TextStyleFields({
             }
             className="h-8 w-36 text-xs"
           >
-            <option value="normal">Normal</option>
-            <option value="italic">Italic</option>
+            <option value="normal">{tp("Normal")}</option>
+            <option value="italic">{tp("Italic")}</option>
           </NativeSelect>,
         )}
 

@@ -12,6 +12,8 @@ import type {
   CustomerStatus,
   LoyaltyTier,
 } from "./customer-detail-types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 interface CustomerDetailHeaderProps {
   data: CustomerHeaderData;
@@ -103,6 +105,7 @@ export function CustomerDetailHeader({
   statsLoading,
   actions,
 }: CustomerDetailHeaderProps) {
+  const tp = useOfficePhrase();
   const { formatPrice } = useCurrency();
   const status = STATUS_META[data.status] ?? STATUS_META.active;
   const tier = TIER_META[data.loyaltyTier] ?? TIER_META.bronze;
@@ -120,7 +123,7 @@ export function CustomerDetailHeader({
             <Skeleton className="h-14 w-14 shrink-0 rounded-full" />
           ) : (
             <Avatar className="h-14 w-14">
-              <AvatarImage src={data.image} alt={data.name || "Customer"} />
+              <AvatarImage src={data.image} alt={data.name || tp("Customer")} />
               <AvatarFallback>{getInitials(data.name)}</AvatarFallback>
             </Avatar>
           )}
@@ -134,21 +137,21 @@ export function CustomerDetailHeader({
               <>
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="truncate text-xl font-semibold">
-                    {data.name || "Unknown customer"}
+                    {data.name || tp("Unknown customer")}
                   </h2>
                   {loyaltyEnabled && (
                     <Badge
                       variant="secondary"
                       className={cn("font-medium", tier.className)}
                     >
-                      {tier.label}
+                      {tp(tier.label)}
                     </Badge>
                   )}
                   <Badge variant={status.variant} className="gap-1.5">
                     <span
                       className={cn("h-1.5 w-1.5 rounded-full", status.dot)}
                     />
-                    {status.label}
+                    {tp(status.label)}
                   </Badge>
                 </div>
                 <p className="mt-0.5 truncate text-sm text-muted-foreground">
@@ -170,29 +173,29 @@ export function CustomerDetailHeader({
         )}
       >
         <KpiCell
-          label="Total spent"
+          label={tp("Total spent")}
           value={formatPrice(stats.totalSpent ?? 0)}
           loading={kpiLoading}
         />
         <KpiCell
-          label="Orders"
-          value={(stats.totalOrders ?? 0).toLocaleString()}
+          label={tp("Orders")}
+          value={(stats.totalOrders ?? 0).toLocaleString(readerLocale())}
           loading={kpiLoading}
         />
         <KpiCell
-          label="Avg. order"
+          label={tp("Avg. order")}
           value={formatPrice(stats.averageOrderValue ?? 0)}
           loading={kpiLoading}
         />
         <KpiCell
-          label="Last order"
+          label={tp("Last order")}
           value={formatRelative(stats.lastOrderDate)}
           loading={kpiLoading}
         />
         {loyaltyEnabled && (
           <KpiCell
-            label="Loyalty points"
-            value={(data.loyaltyPoints ?? 0).toLocaleString()}
+            label={tp("Loyalty points")}
+            value={(data.loyaltyPoints ?? 0).toLocaleString(readerLocale())}
             loading={kpiLoading}
           />
         )}

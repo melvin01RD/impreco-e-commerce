@@ -204,6 +204,7 @@ import {
 } from "@/lib/access/customer-account";
 import { STORE_NOT_READY } from "@/lib/inventory/store-profile";
 import { USER_ROLES } from "@/config/app.config";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 type PickupAvailabilityState = {
   loading: boolean;
@@ -360,6 +361,7 @@ function CheckoutForm({
   /** A payment route refused this account (`STAFF_ACCOUNT_CHECKOUT`). */
   onStaffAccountRefused: () => void;
 }) {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const router = useRouter();
   const params = useParams();
@@ -846,7 +848,7 @@ function CheckoutForm({
 
   useApplyOnChange([searchParams], () => {
     if (searchParams.get("canceled") === "true") {
-      setError("Payment was canceled. Please try again.");
+      setError(tp("Payment was canceled. Please try again."));
     }
   });
 
@@ -865,11 +867,11 @@ function CheckoutForm({
         const json = await res.json().catch(() => null);
         if (!res.ok || !json?.success) {
           throw new Error(
-            json?.message || "Recovery link is no longer available",
+            json?.message || tp("Recovery link is no longer available"),
           );
         }
         await refreshCart();
-        toast.success("Checkout restored");
+        toast.success(tp("Checkout restored"));
         // A seller's offer on this checkout: carried as `?coupon=`, which the
         // coupon effect below applies once the cart has loaded.
         const offerCode =
@@ -883,7 +885,7 @@ function CheckoutForm({
         toast.error(
           error instanceof Error
             ? error.message
-            : "Recovery link is no longer available",
+            : tp("Recovery link is no longer available"),
         );
       }
     })();
@@ -1152,7 +1154,7 @@ function CheckoutForm({
             json.data.payment?.codEnabled;
           if (!configuredAny) {
             setError(
-              "No payment method is configured. Please contact support.",
+              tp("No payment method is configured. Please contact support."),
             );
           }
         }
@@ -2017,7 +2019,7 @@ function CheckoutForm({
             if (match?.name) return String(match.name);
           }
           const fallbackName = shippingConfig?.fallbackRate?.name;
-          return fallbackName ? String(fallbackName) : "Standard";
+          return fallbackName ? String(fallbackName) : tp("Standard");
         })()
       : "Standard";
 
@@ -2115,7 +2117,7 @@ function CheckoutForm({
         const stripe = await loadStripe(publishableKey);
         if (!active) return;
         if (!stripe) {
-          setStripeElementError("Stripe is not configured");
+          setStripeElementError(tp("Stripe is not configured"));
           setStripeElementReady(false);
           return;
         }
@@ -2180,7 +2182,7 @@ function CheckoutForm({
         if (!active) return;
         console.error("Stripe Element initialization failed:", err);
         setStripeElementError(
-          err instanceof Error ? err.message : "Failed to load payment form",
+          err instanceof Error ? err.message : tp("Failed to load payment form"),
         );
         setStripeElementReady(false);
       }
@@ -2229,7 +2231,7 @@ function CheckoutForm({
     ) {
       methods.push({
         value: "paypal",
-        label: "PayPal",
+        label: tp("PayPal"),
         icon: Wallet,
         detail: t("checkout.payment.paypalRedirect"),
       });
@@ -2240,7 +2242,7 @@ function CheckoutForm({
     ) {
       methods.push({
         value: "razorpay",
-        label: "Razorpay",
+        label: tp("Razorpay"),
         icon: Wallet,
         detail: t("checkout.payment.razorpayRedirect"),
       });
@@ -2251,7 +2253,7 @@ function CheckoutForm({
     ) {
       methods.push({
         value: "paystack",
-        label: "Paystack",
+        label: tp("Paystack"),
         icon: Wallet,
         detail: t("checkout.payment.paystackRedirect"),
       });
@@ -2262,7 +2264,7 @@ function CheckoutForm({
     ) {
       methods.push({
         value: "pesapal",
-        label: "Pesapal",
+        label: tp("Pesapal"),
         icon: Wallet,
         detail: t("checkout.payment.pesapalRedirect"),
       });
@@ -2270,7 +2272,7 @@ function CheckoutForm({
     if (paymentConfig.iotecEnabled && paymentConfig.iotecConfigured !== false) {
       methods.push({
         value: "iotec",
-        label: "ioTec Pay",
+        label: tp("ioTec Pay"),
         icon: Smartphone,
         detail: t("checkout.payment.iotecDetail"),
       });
@@ -2281,7 +2283,7 @@ function CheckoutForm({
     ) {
       methods.push({
         value: "orange_money",
-        label: "Orange Money",
+        label: tp("Orange Money"),
         icon: Smartphone,
         detail: t("checkout.payment.orangeMoneyRedirect"),
       });
@@ -2292,7 +2294,7 @@ function CheckoutForm({
     ) {
       methods.push({
         value: "mtn_momo",
-        label: "MTN Mobile Money",
+        label: tp("MTN Mobile Money"),
         icon: Smartphone,
         detail: t("checkout.payment.mtnMomoDetail"),
       });
@@ -2334,13 +2336,13 @@ function CheckoutForm({
         label: collecting
           ? t.has("checkout.payAtCounter")
             ? t("checkout.payAtCounter")
-            : "Pay at the counter"
+            : tp("Pay at the counter")
           : t("checkout.cod"),
         icon: collecting ? Wallet : Truck,
         detail: collecting
           ? t.has("checkout.payment.payAtCounterDescription")
             ? t("checkout.payment.payAtCounterDescription")
-            : "Pay when you collect your order."
+            : tp("Pay when you collect your order.")
           : paymentConfig.codInstructions ||
             t("checkout.payment.payOnDeliveryDescription"),
       });
@@ -2508,7 +2510,7 @@ function CheckoutForm({
 
     try {
       if (pickupSelectionRequired) {
-        throw new Error("Select and reserve a pickup time before payment");
+        throw new Error(tp("Select and reserve a pickup time before payment"));
       }
       if (fulfillmentMethod === "delivery" && shippingUnavailable) {
         throw new Error(SHIPPING_UNAVAILABLE_MESSAGE);
@@ -2517,51 +2519,51 @@ function CheckoutForm({
         throw new Error(
           t.has("checkout.shippingRateFailed")
             ? t("checkout.shippingRateFailed")
-            : "We couldn't update shipping rates. Check the address and try again.",
+            : tp("We couldn't update shipping rates. Check the address and try again."),
         );
       }
       if (fulfillmentMethod === "delivery" && shippingQuotePending) {
         throw new Error(
           t.has("checkout.shippingUpdating")
             ? t("checkout.shippingUpdating")
-            : "Updating shipping rates…",
+            : tp("Updating shipping rates…"),
         );
       }
       if (
         data.paymentMethod === "card" &&
         paymentConfig.stripeConfigured === false
       ) {
-        throw new Error("Stripe is not configured");
+        throw new Error(tp("Stripe is not configured"));
       }
       if (
         data.paymentMethod === "paypal" &&
         paymentConfig.paypalConfigured === false
       ) {
-        throw new Error("PayPal is not configured");
+        throw new Error(tp("PayPal is not configured"));
       }
       if (
         data.paymentMethod === "razorpay" &&
         paymentConfig.razorpayConfigured === false
       ) {
-        throw new Error("Razorpay is not configured");
+        throw new Error(tp("Razorpay is not configured"));
       }
       if (
         data.paymentMethod === "paystack" &&
         paymentConfig.paystackConfigured === false
       ) {
-        throw new Error("Paystack is not configured");
+        throw new Error(tp("Paystack is not configured"));
       }
       if (
         data.paymentMethod === "pesapal" &&
         paymentConfig.pesapalConfigured === false
       ) {
-        throw new Error("Pesapal is not configured");
+        throw new Error(tp("Pesapal is not configured"));
       }
       if (
         data.paymentMethod === "iotec" &&
         paymentConfig.iotecConfigured === false
       ) {
-        throw new Error("ioTec Pay is not configured");
+        throw new Error(tp("ioTec Pay is not configured"));
       }
       // Card collections are billed to the email instead, so the mobile money
       // number is only required on the mobile money channel.
@@ -2570,31 +2572,31 @@ function CheckoutForm({
         data.iotecChannel !== "card" &&
         !String(data.iotecPhone || "").trim()
       ) {
-        throw new Error("Please enter your mobile money number");
+        throw new Error(tp("Please enter your mobile money number"));
       }
       if (
         data.paymentMethod === "mtn_momo" &&
         paymentConfig.mtnMomoConfigured === false
       ) {
-        throw new Error("MTN MoMo is not configured");
+        throw new Error(tp("MTN MoMo is not configured"));
       }
       if (
         data.paymentMethod === "mtn_momo" &&
         !String(data.mtnMomoPhone || "").trim()
       ) {
-        throw new Error("Please enter your mobile money number");
+        throw new Error(tp("Please enter your mobile money number"));
       }
       if (data.paymentMethod === "cod" && paymentConfig.codEnabled === false) {
-        throw new Error("Cash on Delivery is disabled");
+        throw new Error(tp("Cash on Delivery is disabled"));
       }
       if (data.paymentMethod === "cod" && hasDigitalItems) {
         throw new Error(
-          "Cash on Delivery is not available for orders that include digital items",
+          tp("Cash on Delivery is not available for orders that include digital items"),
         );
       }
       if (data.paymentMethod === "cod" && hasPreorderItems) {
         throw new Error(
-          "Cash on Delivery is not available for pre-order items",
+          tp("Cash on Delivery is not available for pre-order items"),
         );
       }
       // The row is greyed out and the selection moves off it on its own, so
@@ -2604,11 +2606,11 @@ function CheckoutForm({
         throw new Error(codLimitReason);
       }
       if (hasPreorderItems && !preorderAccepted) {
-        throw new Error("Please confirm the pre-order shipping terms");
+        throw new Error(tp("Please confirm the pre-order shipping terms"));
       }
       if (needsPreorderMandate && !preorderMandateAccepted) {
         throw new Error(
-          "Please authorise the remaining balance to be charged to your card when your pre-order ships",
+          tp("Please authorise the remaining balance to be charged to your card when your pre-order ships"),
         );
       }
 
@@ -2837,7 +2839,7 @@ function CheckoutForm({
       ) {
         const stripe = stripeRef.current;
         if (!stripe || !cardNumberElementRef.current || !stripeElementReady) {
-          throw new Error("Stripe is not ready");
+          throw new Error(tp("Stripe is not ready"));
         }
 
         const intentRes = await fetch("/api/payments/stripe/intent", {
@@ -2883,7 +2885,7 @@ function CheckoutForm({
             setTurnstileToken("");
           }
           throw new Error(
-            intentJson?.message || "Failed to initialize card payment",
+            intentJson?.message || tp("Failed to initialize card payment"),
           );
         }
 
@@ -2894,7 +2896,7 @@ function CheckoutForm({
         const paymentIntentId = String(intentJson.data?.paymentIntentId || "");
         const setupIntentId = String(intentJson.data?.setupIntentId || "");
         if (!clientSecret || !(isCardSetup ? setupIntentId : paymentIntentId)) {
-          throw new Error("Failed to initialize card payment");
+          throw new Error(tp("Failed to initialize card payment"));
         }
 
         // Read here rather than before the intent call: a remount during
@@ -2903,7 +2905,7 @@ function CheckoutForm({
         // either way, so nothing is charged.
         const cardNumber = cardNumberElementRef.current;
         if (!cardNumber) {
-          throw new Error("Stripe is not ready");
+          throw new Error(tp("Stripe is not ready"));
         }
 
         const cardPaymentMethod = {
@@ -2927,10 +2929,10 @@ function CheckoutForm({
             payment_method: cardPaymentMethod,
           });
           if (setup.error) {
-            throw new Error(setup.error.message || "Card could not be saved");
+            throw new Error(setup.error.message || tp("Card could not be saved"));
           }
           if (setup.setupIntent?.status !== "succeeded") {
-            throw new Error("Card could not be saved");
+            throw new Error(tp("Card could not be saved"));
           }
 
           // No money moved, so no webhook will build this order — it is placed
@@ -2952,7 +2954,7 @@ function CheckoutForm({
               throw await pricesChangedError();
             }
             throw new Error(
-              placeJson?.message || "Failed to place the pre-order",
+              placeJson?.message || tp("Failed to place the pre-order"),
             );
           }
           saveDeliveryAddressToAccount();
@@ -2987,7 +2989,7 @@ function CheckoutForm({
 
         const status = confirm.paymentIntent?.status;
         if (status !== "succeeded" && status !== "processing") {
-          throw new Error("Payment was not completed");
+          throw new Error(tp("Payment was not completed"));
         }
 
         saveDeliveryAddressToAccount();
@@ -3031,7 +3033,7 @@ function CheckoutForm({
           setTurnstileRequired(true);
           setTurnstileToken("");
         }
-        throw new Error(result.message || "Failed to process checkout");
+        throw new Error(result.message || tp("Failed to process checkout"));
       }
 
       // Every non-card provider — the ones that redirect away next included —
@@ -3083,7 +3085,7 @@ function CheckoutForm({
       if (data.paymentMethod === "iotec" && result.data.requiresPolling) {
         // Mobile money: no redirect. The payer approves on their phone; the
         // success page polls /api/payments/iotec/verify until it resolves.
-        toast.success("Check your phone to approve the payment");
+        toast.success(tp("Check your phone to approve the payment"));
         const params = new URLSearchParams({
           iotec_transaction_id: String(result.data.iotecTransactionId || ""),
         });
@@ -3098,7 +3100,7 @@ function CheckoutForm({
         // Same push shape as ioTec mobile money: the payer approves the PIN
         // prompt on their phone; the success page polls
         // /api/payments/mtn-momo/verify under our reference until it resolves.
-        toast.success("Check your phone to approve the payment");
+        toast.success(tp("Check your phone to approve the payment"));
         const params = new URLSearchParams({
           mtn_momo_reference_id: String(result.data.mtnMomoReferenceId || ""),
         });
@@ -3109,7 +3111,7 @@ function CheckoutForm({
       if (result.data.url) {
         window.location.assign(result.data.url);
       } else {
-        throw new Error("Failed to create payment session");
+        throw new Error(tp("Failed to create payment session"));
       }
     } catch (err: unknown) {
       if (err instanceof CheckoutRefusal) {
@@ -4075,7 +4077,7 @@ function CheckoutForm({
                           >
                             {t.has("checkout.saveAddress")
                               ? t("checkout.saveAddress")
-                              : "Save this address to my account"}
+                              : tp("Save this address to my account")}
                           </Label>
                         </div>
                       ) : null}
@@ -4396,7 +4398,7 @@ function CheckoutForm({
                             )
                           : noCodLimitMethodAvailable
                             ? codLimitReason
-                            : "No payment method is available for this order. Please contact support."}
+                            : tp("No payment method is available for this order. Please contact support.")}
                       </div>
                     ) : (
                     <FormField
@@ -4454,7 +4456,7 @@ function CheckoutForm({
                                         className="size-4 shrink-0 border-muted-foreground/30"
                                       />
                                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                                        <span>{method.label}</span>
+                                        <span>{tp(method.label)}</span>
                                         {blockedReason ? (
                                           <span className="text-xs font-normal">
                                             {blockedReason}
@@ -4508,17 +4510,17 @@ function CheckoutForm({
                                             />
                                             <div className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1 sm:flex">
                                               <span className="inline-flex h-5 min-w-8 items-center justify-center rounded-[3px] border bg-white px-1 text-[9px] font-bold leading-none text-blue-700 shadow-xs">
-                                                VISA
+                                                {tp("VISA")}
                                               </span>
                                               <span className="inline-flex h-5 min-w-8 items-center justify-center rounded-[3px] border bg-white px-1 shadow-xs">
                                                 <span className="h-3 w-3 rounded-full bg-red-500" />
                                                 <span className="-ml-1 h-3 w-3 rounded-full bg-amber-400" />
                                               </span>
                                               <span className="inline-flex h-5 min-w-8 items-center justify-center rounded-[3px] border bg-white px-1 text-[8px] font-bold leading-none text-cyan-700 shadow-xs">
-                                                AMEX
+                                                {tp("AMEX")}
                                               </span>
                                               <span className="inline-flex h-5 min-w-8 items-center justify-center rounded-[3px] border bg-white px-1 text-[8px] font-bold leading-none text-orange-700 shadow-xs">
-                                                DISC
+                                                {tp("DISC")}
                                               </span>
                                             </div>
                                           </div>
@@ -4575,7 +4577,7 @@ function CheckoutForm({
                                       ) : method.value === "iotec" ? (
                                         <div className="space-y-3 border-t bg-muted/20 px-4 py-4">
                                           <p className="text-sm text-muted-foreground">
-                                            {method.detail}
+                                            {tp(method.detail)}
                                           </p>
                                           <FormField
                                             control={form.control}
@@ -4669,7 +4671,7 @@ function CheckoutForm({
                                       ) : method.value === "mtn_momo" ? (
                                         <div className="space-y-3 border-t bg-muted/20 px-4 py-4">
                                           <p className="text-sm text-muted-foreground">
-                                            {method.detail}
+                                            {tp(method.detail)}
                                           </p>
                                           <FormField
                                             control={form.control}
@@ -4709,7 +4711,7 @@ function CheckoutForm({
                                         </div>
                                       ) : (
                                         <div className="border-t bg-muted/20 px-4 py-4 text-center text-sm text-muted-foreground">
-                                          {method.detail}
+                                          {tp(method.detail)}
                                         </div>
                                       )
                                     ) : null}
@@ -4939,10 +4941,10 @@ function CheckoutForm({
                           className="cursor-pointer text-sm font-normal leading-5 text-blue-900 dark:text-blue-100"
                         >
                           {preorderDateLabel
-                            ? `I understand this cart contains pre-order items expected to ship on or around ${preorderDateLabel}.`
-                            : "I understand this cart contains pre-order items that will ship when released."}{" "}
+                            ? tp("I understand this cart contains pre-order items expected to ship on or around {preorderDateLabel}.", { preorderDateLabel })
+                            : tp("I understand this cart contains pre-order items that will ship when released.")}{" "}
                           {preorderOutstandingAmount > 0
-                            ? `Due today: ${formatPrice(preorderDueNow)}. Due before shipping: ${formatPrice(preorderOutstandingAmount)}.`
+                            ? tp("Due today: {preorderDueNow}. Due before shipping: {preorderOutstandingAmount}.", { preorderDueNow: formatPrice(preorderDueNow), preorderOutstandingAmount: formatPrice(preorderOutstandingAmount) })
                             : ""}
                         </Label>
                       </div>
@@ -5015,7 +5017,7 @@ function CheckoutForm({
                         <PaymentProviderLogo
                           provider={redirectPaymentProvider}
                         />
-                        <span>Continue with {redirectPaymentProviderName}</span>
+                        <span>{tp("Continue with")} {redirectPaymentProviderName}</span>
                       </>
                     ) : (
                       t("checkout.completeOrder")
@@ -5158,11 +5160,11 @@ function CheckoutForm({
                     {hasPreorderItems && preorderOutstandingAmount > 0 ? (
                       <>
                         <div className="flex items-center justify-between text-blue-700 dark:text-blue-300">
-                          <span>Pre-order due today</span>
+                          <span>{tp("Pre-order due today")}</span>
                           <span>{formatPrice(preorderDueNow)}</span>
                         </div>
                         <div className="flex items-center justify-between text-muted-foreground">
-                          <span>Due before shipping</span>
+                          <span>{tp("Due before shipping")}</span>
                           <span>{formatPrice(preorderOutstandingAmount)}</span>
                         </div>
                       </>
@@ -5269,10 +5271,10 @@ function CheckoutForm({
                                     {formatPreorderDate(
                                       checkoutItem.preorderReleaseDate,
                                     )
-                                      ? `Pre-order - ships around ${formatPreorderDate(
+                                      ? tp("Pre-order - ships around {preorderReleaseDate}", { preorderReleaseDate: formatPreorderDate(
                                           checkoutItem.preorderReleaseDate,
-                                        )}`
-                                      : "Pre-order"}
+                                        ) })
+                                      : tp("Pre-order")}
                                   </p>
                                   {Number(
                                     checkoutItem.preorderOutstandingAmount || 0,
@@ -5282,7 +5284,7 @@ function CheckoutForm({
                                     // proportion — so each shrinks by the
                                     // factor the balance did.
                                     <p>
-                                      Due now{" "}
+                                      {tp("Due now")}{" "}
                                       {formatPrice(
                                         Number(checkoutItem.preorderDepositAmount || 0) *
                                           (Number(
@@ -5309,7 +5311,7 @@ function CheckoutForm({
                                   {part}
                                 </p>
                               ))}
-                              <p>Qty: {item.quantity}</p>
+                              <p>{tp("Qty:")} {item.quantity}</p>
                               {/* Said before they pay: it cannot be sent back. */}
                               {item.finalSale ? (
                                 <p>

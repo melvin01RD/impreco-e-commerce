@@ -6,6 +6,7 @@ import { AlertCircle, Loader2, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WarningBanner } from "@/components/ui/warning-banner";
 import type { EmailVerificationStatus } from "@/lib/auth/email-verification-policy";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 export function EmailVerificationNotice({
   email,
@@ -16,6 +17,7 @@ export function EmailVerificationNotice({
   status?: EmailVerificationStatus;
   locale: string;
 }) {
+  const tp = useStorePhrase();
   const localeHref = useLocaleHref();
   const [isSending, setIsSending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -35,9 +37,9 @@ export function EmailVerificationNotice({
         }),
       });
       if (!response.ok) throw new Error();
-      setMessage("A verification link has been sent. Please check your inbox.");
+      setMessage(tp("A verification link has been sent. Please check your inbox."));
     } catch {
-      setMessage("The verification email could not be sent. Please try again shortly.");
+      setMessage(tp("The verification email could not be sent. Please try again shortly."));
     } finally {
       setIsSending(false);
     }
@@ -46,7 +48,7 @@ export function EmailVerificationNotice({
   return (
     <WarningBanner
       icon={AlertCircle}
-      title="Your email address is not verified"
+      title={tp("Your email address is not verified")}
       action={
         <Button
           type="button"
@@ -60,11 +62,11 @@ export function EmailVerificationNotice({
           ) : (
             <MailCheck className="mr-2 h-4 w-4" />
           )}
-          Verify email
+          {tp("Verify email")}
         </Button>
       }
     >
-      <p>Your account remains accessible. Verify {email} to secure it.</p>
+      <p>{tp("Your account remains accessible. Verify")} {email} {tp("to secure it.")}</p>
       {message && <p className="mt-1 font-medium">{message}</p>}
     </WarningBanner>
   );

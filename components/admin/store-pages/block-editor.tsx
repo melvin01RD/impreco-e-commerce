@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import {
-  DndContext,
   PointerSensor,
   closestCenter,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   SortableContext,
   useSortable,
@@ -37,6 +37,7 @@ import { localizedDisplayValue } from "./localized-value";
 import { fieldsForVariant } from "@/lib/storefront/sections/variant-fields";
 import { FieldRenderer, humanize } from "./field-renderer";
 import type { ImageFieldContext } from "./section-image-field";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** First text-ish value a block carries — used as its row label preview. */
 function blockPreview(
@@ -95,7 +96,7 @@ export function BlockEditor({
   renderFields?: (block: BlockInstance, index: number) => React.ReactNode;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -250,6 +251,7 @@ function SortableBlockRow({
   onRemove: () => void;
   children: React.ReactNode;
 }) {
+  const tp = useOfficePhrase();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: block.id });
 
@@ -278,7 +280,7 @@ function SortableBlockRow({
           className="cursor-grab touch-none p-1 text-muted-foreground"
           {...attributes}
           {...listeners}
-          aria-label="Reorder"
+          aria-label={tp("Reorder")}
         >
           <GripVertical className="h-4 w-4" />
         </button>

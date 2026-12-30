@@ -12,6 +12,7 @@ import {
   type SliderDocument,
   DEFAULT_SLIDER_CONTROLS,
 } from "@/lib/sliders/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The Promotional Banner inspector: the REAL slider editor (the Sliders
@@ -38,7 +39,7 @@ export function PromotionBannerStudio({
   defaultLanguage: string;
 }) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
 
   const slides = useMemo(
     // The first slide only — the banner renders one, so the editor must not

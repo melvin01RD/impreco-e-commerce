@@ -69,8 +69,10 @@ import {
 } from "@/components/admin/menus/menu-form/sync-view";
 import { MAX_MEGA_MENU_DEPTH } from "@/lib/site-config/menu-depth";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 export function MenuForm({ menuId }: Props) {
+  const tp = useOfficePhrase();
   const t = useTranslations("admin.menuForm");
   const router = useRouter();
   const params = useParams<{ locale?: string }>();
@@ -198,7 +200,7 @@ export function MenuForm({ menuId }: Props) {
       const refreshIds = (item: MenuItem, isRoot = false): MenuItem => ({
         ...item,
         _id: makeId(),
-        label: isRoot ? `${item.label} copy` : item.label,
+        label: isRoot ? tp("{label} copy", { label: item.label }) : item.label,
         children: (item.children || []).map((child) => refreshIds(child)),
       });
       let duplicate = refreshIds(copy, true);

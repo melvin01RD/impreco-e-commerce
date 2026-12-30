@@ -7,6 +7,7 @@ import { AppImage } from "@/components/ui/app-image";
 import { useEffect, useMemo, useState } from "react";
 import { Search, X, GripVertical, FolderTree } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface CategoryOption {
   _id: string;
@@ -33,6 +34,7 @@ export function CollectionCategorySelector({
   title = "Categories in Section",
   endpoint = "/api/categories?flat=true",
 }: CollectionCategorySelectorProps) {
+  const tp = useOfficePhrase();
   const [searchValue, setSearchValue] = useState("");
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -107,7 +109,7 @@ export function CollectionCategorySelector({
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search categories to add..."
+            placeholder={tp("Search categories to add...")}
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             className="pl-10"
@@ -118,11 +120,11 @@ export function CollectionCategorySelector({
           <div className="h-[200px] overflow-y-auto">
             {isLoading ? (
               <div className="p-4 text-center text-sm text-muted-foreground">
-                Loading categories...
+                {tp("Loading categories...")}
               </div>
             ) : searchResults.length === 0 ? (
               <div className="p-4 text-center text-sm text-muted-foreground">
-                No categories found
+                {tp("No categories found")}
               </div>
             ) : (
               <div className="p-2 space-y-1">
@@ -175,7 +177,7 @@ export function CollectionCategorySelector({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium">
-              Selected Categories ({selectedCategories.length})
+              {tp("Selected Categories (")}{selectedCategories.length})
             </span>
             {selectedCategories.length > 0 && (
               <Button
@@ -184,14 +186,14 @@ export function CollectionCategorySelector({
                 size="sm"
                 onClick={() => onChange([])}
               >
-                Clear all
+                {tp("Clear all")}
               </Button>
             )}
           </div>
 
           {selectedCategories.length === 0 ? (
             <div className="p-4 text-center text-sm text-muted-foreground border rounded-md">
-              No categories selected. Search and add categories above.
+              {tp("No categories selected. Search and add categories above.")}
             </div>
           ) : (
             <div className="border rounded-md divide-y">
@@ -223,7 +225,7 @@ export function CollectionCategorySelector({
                         </div>
                       ) : (
                         <div className="text-sm text-muted-foreground">
-                          Unavailable category
+                          {tp("Unavailable category")}
                         </div>
                       )}
                     </div>
@@ -236,7 +238,7 @@ export function CollectionCategorySelector({
                           onClick={() => moveCategory(index, index - 1)}
                           className="opacity-0 group-hover:opacity-100"
                         >
-                          Up
+                          {tp("Up")}
                         </Button>
                       )}
                       {index < selectedCategories.length - 1 && (
@@ -247,7 +249,7 @@ export function CollectionCategorySelector({
                           onClick={() => moveCategory(index, index + 1)}
                           className="opacity-0 group-hover:opacity-100"
                         >
-                          Down
+                          {tp("Down")}
                         </Button>
                       )}
                       <Button

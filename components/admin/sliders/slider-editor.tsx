@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  DndContext,
   PointerSensor,
   closestCenter,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   SortableContext,
   useSortable,
@@ -137,6 +137,8 @@ import { SliderHistoryDialog } from "./slider-history-dialog";
 import { MediaPickerDialog } from "./media-picker-dialog";
 import { removeArtworkBackground } from "./remove-background";
 import { useStoreBuilderScope } from "@/components/admin/store-pages/builder-scope";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 /**
  * The expanded slider card: name row, element/animation toolbar, editable
@@ -252,6 +254,7 @@ export function SliderEditor({
    */
   mode?: "slider" | "banner";
 }) {
+  const tp = useOfficePhrase();
   const isBanner = mode === "banner";
   const [activeIndex, setActiveIndex] = useState(0);
   // The admin's routes by default; a vendor's sliders read their own
@@ -1098,7 +1101,7 @@ export function SliderEditor({
       setBandArt(uploaded.url);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Image upload failed",
+        error instanceof Error ? error.message : tp("Image upload failed"),
       );
     } finally {
       setUploadingArt(false);
@@ -1117,7 +1120,7 @@ export function SliderEditor({
         onClick={history.undo}
         disabled={!history.canUndo}
         aria-label={tSafe("admin.sliders.undo", "Undo")}
-        title={`${tSafe("admin.sliders.undo", "Undo")} (Ctrl+Z)`}
+        title={tp("{Undo} (Ctrl+Z)", { Undo: tSafe("admin.sliders.undo", "Undo") })}
       >
         <Undo2 className="h-3.5 w-3.5" />
       </Button>
@@ -1129,7 +1132,7 @@ export function SliderEditor({
         onClick={history.redo}
         disabled={!history.canRedo}
         aria-label={tSafe("admin.sliders.redo", "Redo")}
-        title={`${tSafe("admin.sliders.redo", "Redo")} (Ctrl+Shift+Z)`}
+        title={tp("{Redo} (Ctrl+Shift+Z)", { Redo: tSafe("admin.sliders.redo", "Redo") })}
       >
         <Redo2 className="h-3.5 w-3.5" />
       </Button>
@@ -1246,7 +1249,7 @@ export function SliderEditor({
             {isCtaTarget ? (
               <div className="space-y-2 border-t border-border pt-3">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  {ctaSettingsLabels.title}
+                  {tp(ctaSettingsLabels.title)}
                 </p>
                 <CtaSettingsFields
                   link={styleElement === "cta2" ? active.link2 : active.link}
@@ -1951,7 +1954,7 @@ export function SliderEditor({
           {panel ? (
             <InspectorPanel
               key={panel}
-              title={panelTitles[panel]}
+              title={tp(panelTitles[panel])}
               backLabel={tSafe("admin.sliders.inspector.back", "Back")}
               onBack={() => setPanel(null)}
             >
@@ -2050,8 +2053,8 @@ export function SliderEditor({
                         <button
                           type="button"
                           onClick={() => openTextStyle("cta")}
-                          aria-label={ctaSettingsLabels.title}
-                          title={ctaSettingsLabels.title}
+                          aria-label={tp(ctaSettingsLabels.title)}
+                          title={tp(ctaSettingsLabels.title)}
                           className="grid h-7 w-7 place-items-center rounded-[6px] text-muted-foreground transition hover:bg-accent hover:text-foreground"
                         >
                           <Settings2 className="h-3.5 w-3.5" />
@@ -2474,7 +2477,7 @@ function ElementChip({
 
 /** Views and click rate, compact. */
 function formatStat(stat: { impressions: number; clicks: number }): string {
-  const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
+  const compact = new Intl.NumberFormat(readerLocale(), { notation: "compact", maximumFractionDigits: 1 });
   const rate = stat.impressions > 0 ? (stat.clicks / stat.impressions) * 100 : 0;
   return `${compact.format(stat.impressions)} · ${rate.toFixed(1)}%`;
 }

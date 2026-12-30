@@ -19,6 +19,8 @@ import {
 import { OrderPayLinkView } from "@/components/store/order-pay-link-view";
 import { RouteMessages } from "@/components/language/route-messages";
 import { formatCurrency } from "@/lib/intl/money";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 /**
  * Pay for an order whose payment never arrived, from the link in the email
@@ -36,24 +38,34 @@ import { formatCurrency } from "@/lib/intl/money";
  * shopping history, and the only thing it can do is pay.
  */
 
-export const metadata: Metadata = {
-  title: "Pay for your order",
-  // A capability URL has no business in a search index.
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const tp = storePhraseFor(locale);
+
+  return {
+    title: tp("Pay for your order"),
+    // A capability URL has no business in a search index.
+    robots: { index: false, follow: false },
+  };
+}
 
 interface PageProps {
   params: Promise<{ locale: string; token: string }>;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
+  const tp = useStorePhrase();
   return (
     <div className="container mx-auto max-w-lg px-4 py-12 sm:py-16">
-      <h1 className="mb-6 text-2xl font-semibold">Pay for your order</h1>
+      <h1 className="mb-6 text-2xl font-semibold">{tp("Pay for your order")}</h1>
       {children}
       <div className="mt-8">
         <Button asChild variant="outline" className="rounded-full">
-          <Link href="/">Back to the store</Link>
+          <Link href="/">{tp("Back to the store")}</Link>
         </Button>
       </div>
     </div>
@@ -89,6 +101,7 @@ const INVALID_LINK = {
 
 export default async function OrderPayLinkPage({ params }: PageProps) {
   const { locale, token } = await params;
+  const tp = storePhraseFor(locale);
   setRequestLocale(locale as Locale);
 
   const orderId = readOrderPayToken(token);
@@ -143,21 +156,21 @@ export default async function OrderPayLinkPage({ params }: PageProps) {
         icon={<CheckCircle2 className="h-5 w-5" aria-hidden />}
         title={
           completedElsewhere
-            ? `Order #${order.orderNumber} is no longer needed`
+            ? tp("Order #{orderNumber} is no longer needed", { orderNumber: order.orderNumber })
             : replaced
-              ? `Order #${order.orderNumber} was replaced`
+              ? tp("Order #{orderNumber} was replaced", { orderNumber: order.orderNumber })
               : cancelled
-                ? `Order #${order.orderNumber} was cancelled`
-                : `Nothing left to pay on #${order.orderNumber}`
+                ? tp("Order #{orderNumber} was cancelled", { orderNumber: order.orderNumber })
+                : tp("Nothing left to pay on #{orderNumber}", { orderNumber: order.orderNumber })
         }
         body={
           completedElsewhere
-            ? "This checkout was completed as another order, so there is nothing to pay here. Your confirmation email has the details of the order that went ahead."
+            ? tp("This checkout was completed as another order, so there is nothing to pay here. Your confirmation email has the details of the order that went ahead.")
             : replaced
-              ? "You started this checkout again, so this link can no longer take a payment and nothing has been charged. Finish the newer checkout, or start again from your cart."
+              ? tp("You started this checkout again, so this link can no longer take a payment and nothing has been charged. Finish the newer checkout, or start again from your cart.")
               : cancelled
-                ? "This order is no longer going ahead, so there is nothing to pay. Anything already taken has been refunded."
-                : "This order has already been paid for. Nothing further is needed — your confirmation email has the details."
+                ? tp("This order is no longer going ahead, so there is nothing to pay. Anything already taken has been refunded.")
+                : tp("This order has already been paid for. Nothing further is needed — your confirmation email has the details.")
         }
       />
     );
@@ -166,12 +179,11 @@ export default async function OrderPayLinkPage({ params }: PageProps) {
   return (
     <Shell>
       <p className="mb-4 text-sm text-muted-foreground">
-        Order <span className="font-medium">#{order.orderNumber}</span>
+        {tp("Order")} <span className="font-medium">#{order.orderNumber}</span>
         {/* The exchange a return became (R7): the rest of it, not a new bill. */}
         {order.exchangeOf?.returnNumber && !order.exchangeOf.undoneAt ? (
           <>
-            {" "}— the exchange for your return {order.exchangeOf.returnNumber}. Your return
-            covered{" "}
+            {" "}{tp("— the exchange for your return")} {order.exchangeOf.returnNumber}{tp(". Your return covered")}{" "}
             {formatCurrency(
               Number(order.storeCredit?.applied || 0),
               String(order.currency || "USD"),

@@ -13,6 +13,8 @@ import {
 } from "@/components/store/store-contact-rows";
 import { contactMapEmbedUrl, contactMapExternalUrl } from "@/lib/storefront/contact-map";
 import { getStorefrontSettings } from "@/lib/storefront/storefront-settings";
+import { getStorePhrase } from "@/lib/i18n/phrases/server";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -34,17 +36,19 @@ type StoreContactData = {
 
 // Resolved per request so the description names the store, not this app.
 export async function generateMetadata(): Promise<Metadata> {
+  const tp = await getStorePhrase();
   const { storeName } = await getStorefrontSettings();
 
   return {
-    title: "Contact Us",
-    description: `Contact the ${storeName} team for order help, product questions, and store support.`,
+    title: tp("Contact Us"),
+    description: tp("Contact the {storeName} team for order help, product questions, and store support.", { storeName }),
   };
 }
 
 export default async function ContactPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tp = storePhraseFor(locale);
   const { storeDefault } = await getLocaleRouting();
 
   const {
@@ -153,7 +157,7 @@ export default async function ContactPage({ params }: PageProps) {
 
                 {socialItems.length > 0 ? (
                   <div className="mt-8 border-t border-border/70 pt-6">
-                    <p className="text-sm font-semibold">Follow us</p>
+                    <p className="text-sm font-semibold">{tp("Follow us")}</p>
                     <SocialIconLinks items={socialItems} className="mt-3" />
                   </div>
                 ) : null}
@@ -200,7 +204,7 @@ export default async function ContactPage({ params }: PageProps) {
             </div>
             <div className="overflow-hidden rounded-lg border border-border/70 bg-muted">
               <iframe
-                title={`${contact.storeName} location map`}
+                title={tp("{storeName} location map", { storeName: contact.storeName })}
                 src={mapEmbedUrl}
                 className="w-full border-0"
                 style={{ height: `${page.mapHeight}px` }}

@@ -15,6 +15,7 @@ import {
 } from "@/lib/auth/login-lockout";
 import { toNextJsHandler } from "better-auth/next-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { withLocalizedMessages } from "@/lib/i18n/phrases/request";
 
 const inner = toNextJsHandler(auth);
 
@@ -290,7 +291,7 @@ async function redirectErrorPageToLogin(
   return response;
 }
 
-export async function GET(request: NextRequest): Promise<Response> {
+async function getHandler(request: NextRequest): Promise<Response> {
   if (request.nextUrl.pathname === ERROR_PAGE_PATH) {
     return redirectErrorPageToLogin(request);
   }
@@ -298,7 +299,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   return redirectOAuthCallbackErrors(request, response);
 }
 
-export async function POST(request: NextRequest): Promise<Response> {
+async function postHandler(request: NextRequest): Promise<Response> {
   const policyError = await enforcePasswordPolicy(request);
   if (policyError) return policyError;
 
@@ -351,3 +352,6 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   return redirectOAuthCallbackErrors(request, response);
 }
+
+export const GET = withLocalizedMessages(getHandler);
+export const POST = withLocalizedMessages(postHandler);

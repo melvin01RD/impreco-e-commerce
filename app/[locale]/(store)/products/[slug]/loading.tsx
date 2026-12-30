@@ -7,6 +7,7 @@ import type {
   SectionRenderContext,
 } from "@/lib/storefront/sections/types";
 import { getStorefrontSettings } from "@/lib/storefront/storefront-settings";
+import { getStorePhrase } from "@/lib/i18n/phrases/server";
 
 /** The product template and the context its skeletons draw in; null if unreadable. */
 async function readProductTemplate(): Promise<{
@@ -48,12 +49,13 @@ async function readProductTemplate(): Promise<{
 // would make the cached product page a per-request one. If the reads fail,
 // the frame stays bare rather than erroring in the page's place.
 export default async function ProductDetailLoading() {
+  const tp = await getStorePhrase();
   const template = await readProductTemplate();
 
   return (
     <div className="pb-8 lg:pb-10" aria-busy="true">
       <p className="sr-only" aria-live="polite">
-        Loading product...
+        {tp("Loading product...")}
       </p>
 
       {template ? (

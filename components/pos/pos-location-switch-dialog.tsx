@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { posLocationAccent } from "@/lib/pos/register-location";
 import type { HeldOrderAdjustment } from "@/lib/pos/revalidate-held-order";
 import type { POSLocationOption } from "@/lib/pos/list-locations";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /**
  * The guard between an open sale and a counter change.
@@ -62,6 +63,7 @@ export function POSLocationSwitchDialog({
   onSwitchAndRecheck,
   onCancel,
 }: POSLocationSwitchDialogProps) {
+  const tp = useOfficePhrase();
   React.useEffect(() => {
     if (!open) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -91,7 +93,7 @@ export function POSLocationSwitchDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Switch counter"
+        aria-label={tp("Switch counter")}
         className="flex w-full max-w-lg flex-col rounded-t-3xl border bg-background shadow-2xl duration-300 animate-in slide-in-from-bottom-4 sm:rounded-2xl sm:zoom-in-95"
       >
         <span className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-border sm:hidden" />
@@ -102,11 +104,10 @@ export function POSLocationSwitchDialog({
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h2 className="text-[17px] font-semibold leading-tight tracking-[-0.015em]">
-              Switch counter with a sale open?
+              {tp("Switch counter with a sale open?")}
             </h2>
             <p className="text-[13px] leading-relaxed text-muted-foreground">
-              {totalUnits} {totalUnits === 1 ? "unit" : "units"} on the counter,
-              priced and stocked for {fromName}.
+              {totalUnits} {totalUnits === 1 ? "unit" : "units"} {tp("on the counter, priced and stocked for")} {fromName}.
             </p>
           </div>
           <Button
@@ -142,7 +143,7 @@ export function POSLocationSwitchDialog({
         <div className="flex flex-col gap-2.5 px-5 pt-4">
           {isProbing ? (
             <Consequence tone="neutral" icon={<Loader2 className="h-3.5 w-3.5 animate-spin" />}>
-              Checking what {to.name} can cover&hellip;
+              {tp("Checking what")} {to.name} {tp("can cover…")}
             </Consequence>
           ) : (
             <>
@@ -150,24 +151,23 @@ export function POSLocationSwitchDialog({
                 <Consequence tone="warn" icon={<TriangleAlert className="h-3.5 w-3.5" />}>
                   <span className="font-semibold">{removed[0].name}</span>
                   {removed.length > 1
-                    ? ` and ${removed.length - 1} more have `
+                    ? tp("and {removed} more have", { removed: removed.length - 1 })
                     : " has "}
-                  <span className="font-semibold">no stock at {to.name}</span>
-                  {removed.length > 1 ? " — they" : " — it"} would drop off the
-                  sale.
+                  <span className="font-semibold">{tp("no stock at")} {to.name}</span>
+                  {removed.length > 1 ? tp("— they") : tp("— it")} {tp("would drop off the sale.")}
                 </Consequence>
               ) : null}
 
               {reduced.length > 0 ? (
                 <Consequence tone="warn" icon={<TriangleAlert className="h-3.5 w-3.5" />}>
                   {reduced.length} {reduced.length === 1 ? "line" : "lines"}{" "}
-                  would be reduced to the stock {to.name} actually holds.
+                  {tp("would be reduced to the stock")} {to.name} {tp("actually holds.")}
                 </Consequence>
               ) : null}
 
               {removed.length === 0 && reduced.length === 0 ? (
                 <Consequence tone="neutral" icon={<Store className="h-3.5 w-3.5" />}>
-                  Every line on this sale is available at {to.name}.
+                  {tp("Every line on this sale is available at")} {to.name}.
                 </Consequence>
               ) : null}
             </>
@@ -175,13 +175,12 @@ export function POSLocationSwitchDialog({
 
           <Consequence tone="neutral" icon={<Pause className="h-3.5 w-3.5" />}>
             {heldAtCurrent > 0
-              ? `${heldAtCurrent} ${heldAtCurrent === 1 ? "sale" : "sales"} held here stay at ${fromName}. You will not see ${heldAtCurrent === 1 ? "it" : "them"} from ${to.name}.`
-              : `Sales held here stay at ${fromName}. You will not see them from ${to.name}.`}
+              ? tp("{heldAtCurrent} {sales} held here stay at {fromName}. You will not see {them} from {name}.", { heldAtCurrent, sales: heldAtCurrent === 1 ? "sale" : "sales", fromName, them: heldAtCurrent === 1 ? "it" : "them", name: to.name })
+              : tp("Sales held here stay at {fromName}. You will not see them from {name}.", { fromName, name: to.name })}
           </Consequence>
 
           <Consequence tone="neutral" icon={<Receipt className="h-3.5 w-3.5" />}>
-            Stock counts and the receipt footer change to {to.name} from the
-            next line.
+            {tp("Stock counts and the receipt footer change to")} {to.name} {tp("from the next line.")}
           </Consequence>
         </div>
 
@@ -195,7 +194,7 @@ export function POSLocationSwitchDialog({
             className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 active:scale-[0.995]"
           >
             <Pause className="h-4 w-4" />
-            Hold this sale, then switch
+            {tp("Hold this sale, then switch")}
           </button>
 
           <button
@@ -207,7 +206,7 @@ export function POSLocationSwitchDialog({
               isProbing ? "cursor-not-allowed opacity-60" : "hover:bg-accent",
             )}
           >
-            <span>Switch and re-check stock</span>
+            <span>{tp("Switch and re-check stock")}</span>
             {isProbing ? null : (
               <span
                 className={cn(
@@ -218,8 +217,8 @@ export function POSLocationSwitchDialog({
                 )}
               >
                 {wouldEmpty
-                  ? `Removes all ${totalLines}`
-                  : `Keeps ${keptLines} of ${totalLines} lines`}
+                  ? tp("Removes all {totalLines}", { totalLines })
+                  : tp("Keeps {keptLines} of {totalLines} lines", { keptLines, totalLines })}
               </span>
             )}
           </button>
@@ -229,7 +228,7 @@ export function POSLocationSwitchDialog({
             onClick={onCancel}
             className="flex h-11 cursor-pointer items-center justify-center rounded-xl text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
-            Stay at {fromName}
+            {tp("Stay at")} {fromName}
           </button>
         </div>
       </div>

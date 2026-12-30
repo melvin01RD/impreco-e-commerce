@@ -32,6 +32,7 @@ import { useConfirmation } from "@/components/ui/confirmation-dialog";
 import { useTranslations } from "next-intl";
 import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce-table-header";
 import { apiClient } from "@/lib/api/client";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface Category {
   _id: string;
@@ -65,6 +66,7 @@ export function CategoriesDataTable({
   initialSearch = "",
   initialStatus = "all",
 }: CategoriesDataTableProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -304,7 +306,7 @@ export function CategoriesDataTable({
       const res = await fetch(
         `/api/admin/categories/import-export?${params.toString()}`,
       );
-      if (!res.ok) throw new Error("Export failed");
+      if (!res.ok) throw new Error(tp("Export failed"));
 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -315,9 +317,9 @@ export function CategoriesDataTable({
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      toast.success("Categories exported successfully");
+      toast.success(tp("Categories exported successfully"));
     } catch {
-      toast.error("Categories could not be exported");
+      toast.error(tp("Categories could not be exported"));
     }
   }, [buildImportExportParams]);
 
@@ -340,7 +342,7 @@ export function CategoriesDataTable({
         });
         const data = await res.json();
         if (!res.ok || !data.success) {
-          throw new Error(data.error || "Import failed");
+          throw new Error(data.error || tp("Import failed"));
         }
 
         const result = data.data as {
@@ -352,11 +354,9 @@ export function CategoriesDataTable({
         const summary = `Imported ${result.created} created, ${result.updated} updated`;
         if (result.failed > 0) {
           toast.error(
-            `${summary}. ${result.failed} failed${
-              result.errors?.[0]
+            tp("{summary}. {failed} failed{message}", { summary, failed: result.failed, message: result.errors?.[0]
                 ? `: row ${result.errors[0].row} ${result.errors[0].message}`
-                : "."
-            }`,
+                : "." }),
           );
         } else {
           toast.success(summary);
@@ -367,7 +367,7 @@ export function CategoriesDataTable({
         toast.error(
           error instanceof Error
             ? error.message
-            : "Categories could not be imported",
+            : tp("Categories could not be imported"),
         );
       }
     },
@@ -496,13 +496,13 @@ export function CategoriesDataTable({
         await apiClient.put(`/api/categories/${category._id}`, { featured });
         toast.success(
           featured
-            ? "Category marked as featured"
-            : "Category removed from featured",
+            ? tp("Category marked as featured")
+            : tp("Category removed from featured"),
         );
         void fetchCategories();
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Failed to update category",
+          error instanceof Error ? error.message : tp("Failed to update category"),
         );
       }
     },
@@ -528,12 +528,12 @@ export function CategoriesDataTable({
       if (successCount > 0) {
         toast.success(
           featured
-            ? `${successCount} categories marked as featured`
-            : `${successCount} categories removed from featured`,
+            ? tp("{successCount} categories marked as featured", { successCount })
+            : tp("{successCount} categories removed from featured", { successCount }),
         );
       }
       if (failCount > 0) {
-        toast.error(`${failCount} categories could not be updated`);
+        toast.error(tp("{failCount} categories could not be updated", { failCount }));
       }
     },
     [fetchCategories],
@@ -568,12 +568,12 @@ export function CategoriesDataTable({
       },
       {
         id: "featured",
-        header: "Featured",
+        header: tp("Featured"),
         cell: (row) =>
           row.featured ? (
             <Badge variant="secondary" className="gap-1">
               <Star className="h-3 w-3 fill-current" />
-              Featured
+              {tp("Featured")}
             </Badge>
           ) : (
             <span className="text-sm text-muted-foreground">-</span>
@@ -596,7 +596,7 @@ export function CategoriesDataTable({
     () => [
       { id: "all", label: t("admin.categoriesDataTable.tabs.all") },
       { id: "active", label: t("admin.categoriesDataTable.tabs.active") },
-      { id: "featured", label: "Featured" },
+      { id: "featured", label: tp("Featured") },
       { id: "inactive", label: t("admin.categoriesDataTable.tabs.inactive") },
     ],
     [t],
@@ -655,14 +655,14 @@ export function CategoriesDataTable({
       },
       {
         id: "mark-featured",
-        label: "Mark featured",
+        label: tp("Mark featured"),
         icon: <Star className="h-4 w-4" />,
         variant: "outline",
         onClick: (items) => handleBulkFeaturedUpdate(items, true),
       },
       {
         id: "remove-featured",
-        label: "Remove featured",
+        label: tp("Remove featured"),
         icon: <CircleOff className="h-4 w-4" />,
         variant: "outline",
         onClick: (items) => handleBulkFeaturedUpdate(items, false),
@@ -688,7 +688,7 @@ export function CategoriesDataTable({
       },
       {
         id: row.featured ? "remove-featured" : "mark-featured",
-        label: row.featured ? "Remove featured" : "Mark featured",
+        label: row.featured ? tp("Remove featured") : tp("Mark featured"),
         icon: (
           <Star
             className={

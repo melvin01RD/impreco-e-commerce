@@ -22,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useCurrencyFormatter } from "@/providers/currency-provider";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type StatusEvent = { status: string; at: string; by?: string; note?: string };
 
@@ -112,6 +113,7 @@ export function AdminPayoutDetails({
   locale: string;
   payoutId: string;
 }) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const label = useFallbackTranslator(t);
   /** The list screen's own status names, already translated everywhere. */
@@ -146,7 +148,7 @@ export function AdminPayoutDetails({
       const res = await fetch(`/api/admin/payouts/${payoutId}`);
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.success) {
-        throw new Error(json?.message || "Failed to load payout");
+        throw new Error(json?.message || tp("Failed to load payout"));
       }
       const payload = json.data as PayoutDetailsPayload;
       setData(payload);
@@ -155,7 +157,7 @@ export function AdminPayoutDetails({
       setReference(payload.payout?.paymentReference || "");
       setPaidFrom(payload.payout?.paidFrom || "");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to load payout");
+      toast.error(error instanceof Error ? error.message : tp("Failed to load payout"));
     } finally {
       setIsLoading(false);
     }
@@ -243,13 +245,13 @@ export function AdminPayoutDetails({
       });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.success) {
-        throw new Error(json?.message || "Failed to update payout");
+        throw new Error(json?.message || tp("Failed to update payout"));
       }
       financeRequest.completed(json.data, label("finance.payout.updated", "Payout updated."));
       await load();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to update payout",
+        error instanceof Error ? error.message : tp("Failed to update payout"),
       );
     } finally {
       setIsSaving(false);

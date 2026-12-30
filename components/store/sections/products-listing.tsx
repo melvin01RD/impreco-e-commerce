@@ -56,6 +56,7 @@ import {
 import type { ProductsTemplateResource } from "@/lib/storefront/sections/types";
 import { getStorefrontSettings } from "@/lib/storefront/storefront-settings";
 import { cn } from "@/lib/utils";
+import { getStorePhrase } from "@/lib/i18n/phrases/server";
 
 /** A page of the numbered grid: 8 rows of the 4-column desktop grid. */
 const PAGE_SIZE = 32;
@@ -98,6 +99,7 @@ export async function ProductsListing({
    */
   preview?: boolean;
 }) {
+  const tp = await getStorePhrase();
   const t = await getTranslations({ locale });
   const { storeDefault } = await getLocaleRouting();
   const search = resource.searchParams;
@@ -235,7 +237,7 @@ export async function ProductsListing({
               id: "pickup",
               title: t.has("location.fulfillment")
                 ? t("location.fulfillment")
-                : "Availability",
+                : tp("Availability"),
               pickupNearby: Boolean(location.pickupNearby),
             }
           : null,

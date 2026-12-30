@@ -36,6 +36,7 @@ import {
   editorBackground,
 } from "@/components/admin/sliders/background-swatch";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 /** TipTap drags its whole toolchain in — load it when a richtext field opens. */
 const RichTextEditor = dynamic(
@@ -257,7 +258,7 @@ export function FieldRenderer({
   imageContext,
 }: FieldRendererProps) {
   const t = useTranslations();
-  const tSafe = createTSafe(t);
+  const tSafe = createTSafe(t, useOfficePhrase());
   // AI image results carry alt text; it is only writable when this schema
   // actually declares an alt field — otherwise the write gate would drop
   // the key silently and the "generated alt" would be a lie.
@@ -795,6 +796,7 @@ function ColorControl({
   noneLabel: string;
   compact?: boolean;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="flex items-center gap-2">
       <ColorSwatchPicker
@@ -804,7 +806,7 @@ function ColorControl({
         // an opacity pick would be dropped for the default on save.
         alpha={false}
         className={compact ? "h-8 w-9" : undefined}
-        ariaLabel="Color"
+        ariaLabel={tp("Color")}
       />
       <Input
         value={value}

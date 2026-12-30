@@ -36,6 +36,7 @@ import { isRecord } from "@/lib/utils";
 import { resolveReturnPolicy, type ReturnPolicySettingsLike } from "@/lib/returns/return-policy";
 import { returnPolicyCopyWarnings } from "@/lib/site-config/return-policy-copy";
 import { ReturnCopyWarnings } from "@/components/admin/online-store/return-copy-warnings";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type SettingsResponse = {
   success?: boolean;
@@ -88,6 +89,7 @@ function createStatus(): ReturnPolicyStatusRow {
 }
 
 export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
+  const tp = useOfficePhrase();
   const storeDefault = useStoreDefaultLocale();
   const pageMeta = CONTENT_PAGE_META.returns;
   // The preview stands in for the live page, so it renders the store's own
@@ -110,7 +112,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
         const payload = (await response.json()) as SettingsResponse;
 
         if (!response.ok || payload.success !== true || !isRecord(payload.data)) {
-          throw new Error("Failed to load settings");
+          throw new Error(tp("Failed to load settings"));
         }
 
         const normalized = normalizeContentPagesSettings(payload.data.contentPages);
@@ -118,7 +120,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
         setInitialPage(cloneReturns(normalized.returns));
         setWindowDays(resolveReturnPolicy({ orders: payload.data.orders }).windowDays);
       } catch {
-        toast.error("Failed to load Return and Refund Policy editor");
+        toast.error(tp("Failed to load Return and Refund Policy editor"));
       } finally {
         setIsLoading(false);
       }
@@ -264,15 +266,15 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
 
       const payload = (await response.json()) as SettingsResponse;
       if (!response.ok || payload.success !== true || !isRecord(payload.data)) {
-        throw new Error("Failed to save");
+        throw new Error(tp("Failed to save"));
       }
 
       const normalized = normalizeContentPagesSettings(payload.data.contentPages);
       setPage(cloneReturns(normalized.returns));
       setInitialPage(cloneReturns(normalized.returns));
-      toast.success("Return and Refund Policy saved successfully");
+      toast.success(tp("Return and Refund Policy saved successfully"));
     } catch {
-      toast.error("Failed to save Return and Refund Policy");
+      toast.error(tp("Failed to save Return and Refund Policy"));
     } finally {
       setIsSaving(false);
     }
@@ -290,20 +292,20 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
       <AdminFormStickyHeader
         className="!mx-0 -mt-2 border-b-0 px-0 shadow-none md:px-0"
         title={pageMeta.adminTitle}
-        description={pageMeta.description}
+        description={tp(pageMeta.description)}
         status={
           <Badge variant={isDirty ? "secondary" : "default"}>
-            {isDirty ? "Unsaved" : "Live"}
+            {isDirty ? tp("Unsaved") : tp("Live")}
           </Badge>
         }
         actions={
           <>
             <Button asChild type="button" variant="outline" size="sm">
-              <Link href="/admin/online-store/pages">Back to Pages</Link>
+              <Link href="/admin/online-store/pages">{tp("Back to Pages")}</Link>
             </Button>
             <Button type="button" variant="outline" size="sm" onClick={openPreview}>
               <ExternalLink className="mr-2 h-4 w-4" />
-              Preview
+              {tp("Preview")}
             </Button>
             <Button type="button" size="sm" onClick={save} disabled={!isDirty || isSaving}>
               {isSaving ? (
@@ -311,7 +313,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
               ) : (
                 <Save className="mr-2 h-4 w-4" />
               )}
-              Save
+              {tp("Save")}
             </Button>
           </>
         }
@@ -322,7 +324,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
       <section className="rounded-sm border border-border bg-background shadow-[0_3px_14px_rgba(15,23,42,0.06)]">
         <div className="border-b border-border px-4 py-3">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Live Preview
+            {tp("Live Preview")}
           </p>
         </div>
         <div className="max-h-[720px] overflow-y-auto">
@@ -342,27 +344,27 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
         <div className="space-y-4">
           <Card className="gap-4">
             <CardHeader>
-              <CardTitle>Hero</CardTitle>
+              <CardTitle>{tp("Hero")}</CardTitle>
               <CardDescription>
-                Control the heading, intro copy, action labels, return window card, and visibility.
+                {tp("Control the heading, intro copy, action labels, return window card, and visibility.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="grid gap-3 md:grid-cols-2">
-                <FieldRow label="Badge text">
+                <FieldRow label={tp("Badge text")}>
                   <Input
                     value={page.eyebrow}
                     onChange={(event) => updateField("eyebrow", event.target.value)}
                   />
                 </FieldRow>
-                <FieldRow label="Page title">
+                <FieldRow label={tp("Page title")}>
                   <Input
                     value={page.title}
                     onChange={(event) => updateField("title", event.target.value)}
                   />
                 </FieldRow>
               </div>
-              <FieldRow label="Hero description">
+              <FieldRow label={tp("Hero description")}>
                 <Textarea
                   value={page.description}
                   onChange={(event) => updateField("description", event.target.value)}
@@ -370,7 +372,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
                 />
               </FieldRow>
               <div className="grid gap-3 md:grid-cols-2">
-                <FieldRow label="Primary button">
+                <FieldRow label={tp("Primary button")}>
                   <Input
                     value={page.primaryActionLabel}
                     onChange={(event) =>
@@ -378,7 +380,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
                     }
                   />
                 </FieldRow>
-                <FieldRow label="Secondary button">
+                <FieldRow label={tp("Secondary button")}>
                   <Input
                     value={page.secondaryActionLabel}
                     onChange={(event) =>
@@ -386,7 +388,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
                     }
                   />
                 </FieldRow>
-                <FieldRow label="Return window label">
+                <FieldRow label={tp("Return window label")}>
                   <Input
                     value={page.returnWindowLabel}
                     onChange={(event) =>
@@ -394,7 +396,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
                     }
                   />
                 </FieldRow>
-                <FieldRow label="Return window value">
+                <FieldRow label={tp("Return window value")}>
                   <Input
                     value={page.returnWindowValue}
                     onChange={(event) =>
@@ -404,8 +406,8 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
                 </FieldRow>
               </div>
               <SwitchRow
-                label="Visible on storefront"
-                description="Hide to temporarily unpublish this page."
+                label={tp("Visible on storefront")}
+                description={tp("Hide to temporarily unpublish this page.")}
                 checked={page.visible}
                 onChange={(value) => updateField("visible", value)}
               />
@@ -413,8 +415,8 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
           </Card>
 
           <TextItemsEditor
-            title="Return Window Card Bullets"
-            description="These appear in the top-right summary card."
+            title={tp("Return Window Card Bullets")}
+            description={tp("These appear in the top-right summary card.")}
             items={page.summaryItems}
             onAdd={() => addTextItem("summaryItems")}
             onMove={(index, direction) => moveItem("summaryItems", index, direction)}
@@ -424,13 +426,13 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
 
           <Card className="gap-4">
             <CardHeader>
-              <CardTitle>How a Return Works</CardTitle>
+              <CardTitle>{tp("How a Return Works")}</CardTitle>
               <CardDescription>
-                Edit the section intro and each step card.
+                {tp("Edit the section intro and each step card.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <FieldRow label="Section title">
+              <FieldRow label={tp("Section title")}>
                 <Input
                   value={page.howItWorksTitle}
                   onChange={(event) =>
@@ -438,7 +440,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
                   }
                 />
               </FieldRow>
-              <FieldRow label="Section description">
+              <FieldRow label={tp("Section description")}>
                 <Textarea
                   value={page.howItWorksDescription}
                   onChange={(event) =>
@@ -462,13 +464,13 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
 
           <Card className="gap-4">
             <CardHeader>
-              <CardTitle>Refund Rules</CardTitle>
+              <CardTitle>{tp("Refund Rules")}</CardTitle>
               <CardDescription>
-                Edit the refund section intro and rule cards.
+                {tp("Edit the refund section intro and rule cards.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <FieldRow label="Section title">
+              <FieldRow label={tp("Section title")}>
                 <Input
                   value={page.refundRulesTitle}
                   onChange={(event) =>
@@ -476,7 +478,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
                   }
                 />
               </FieldRow>
-              <FieldRow label="Section description">
+              <FieldRow label={tp("Section description")}>
                 <Textarea
                   value={page.refundRulesDescription}
                   onChange={(event) =>
@@ -501,10 +503,10 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
 
         <div className="space-y-4">
           <TextItemsEditor
-            title={page.eligibleTitle || "Eligible Returns"}
-            description="Edit the green eligibility cards."
+            title={page.eligibleTitle || tp("Eligible Returns")}
+            description={tp("Edit the green eligibility cards.")}
             headingValue={page.eligibleTitle}
-            headingLabel="Section title"
+            headingLabel={tp("Section title")}
             onHeadingChange={(value) => updateField("eligibleTitle", value)}
             items={page.eligibleItems}
             onAdd={() => addTextItem("eligibleItems")}
@@ -514,10 +516,10 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
           />
 
           <TextItemsEditor
-            title={page.excludedTitle || "Items That May Not Qualify"}
-            description="Edit the amber exclusion cards."
+            title={page.excludedTitle || tp("Items That May Not Qualify")}
+            description={tp("Edit the amber exclusion cards.")}
             headingValue={page.excludedTitle}
-            headingLabel="Section title"
+            headingLabel={tp("Section title")}
             onHeadingChange={(value) => updateField("excludedTitle", value)}
             items={page.excludedItems}
             onAdd={() => addTextItem("excludedItems")}
@@ -528,13 +530,13 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
 
           <Card className="gap-4">
             <CardHeader>
-              <CardTitle>Status Timeline</CardTitle>
+              <CardTitle>{tp("Status Timeline")}</CardTitle>
               <CardDescription>
-                Edit the status table shown near the bottom of the policy page.
+                {tp("Edit the status table shown near the bottom of the policy page.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <FieldRow label="Section title">
+              <FieldRow label={tp("Section title")}>
                 <Input
                   value={page.statusesTitle}
                   onChange={(event) =>
@@ -542,7 +544,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
                   }
                 />
               </FieldRow>
-              <FieldRow label="Section description">
+              <FieldRow label={tp("Section description")}>
                 <Textarea
                   value={page.statusesDescription}
                   onChange={(event) =>
@@ -566,13 +568,13 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
 
           <Card className="gap-4">
             <CardHeader>
-              <CardTitle>Help and CTA</CardTitle>
+              <CardTitle>{tp("Help and CTA")}</CardTitle>
               <CardDescription>
-                Edit the support aside and final order-review call to action.
+                {tp("Edit the support aside and final order-review call to action.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <FieldRow label="Before return title">
+              <FieldRow label={tp("Before return title")}>
                 <Input
                   value={page.beforeReturnTitle}
                   onChange={(event) =>
@@ -580,7 +582,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
                   }
                 />
               </FieldRow>
-              <FieldRow label="Before return description">
+              <FieldRow label={tp("Before return description")}>
                 <Textarea
                   value={page.beforeReturnDescription}
                   onChange={(event) =>
@@ -589,19 +591,19 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
                   rows={4}
                 />
               </FieldRow>
-              <FieldRow label="Help title">
+              <FieldRow label={tp("Help title")}>
                 <Input
                   value={page.helpTitle}
                   onChange={(event) => updateField("helpTitle", event.target.value)}
                 />
               </FieldRow>
-              <FieldRow label="CTA title">
+              <FieldRow label={tp("CTA title")}>
                 <Input
                   value={page.ctaTitle}
                   onChange={(event) => updateField("ctaTitle", event.target.value)}
                 />
               </FieldRow>
-              <FieldRow label="CTA description">
+              <FieldRow label={tp("CTA description")}>
                 <Textarea
                   value={page.ctaDescription}
                   onChange={(event) =>
@@ -611,7 +613,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
                 />
               </FieldRow>
               <div className="grid gap-3 md:grid-cols-2">
-                <FieldRow label="CTA primary button">
+                <FieldRow label={tp("CTA primary button")}>
                   <Input
                     value={page.ctaPrimaryLabel}
                     onChange={(event) =>
@@ -619,7 +621,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
                     }
                   />
                 </FieldRow>
-                <FieldRow label="CTA secondary button">
+                <FieldRow label={tp("CTA secondary button")}>
                   <Input
                     value={page.ctaSecondaryLabel}
                     onChange={(event) =>
@@ -635,7 +637,7 @@ export function ReturnPolicyPageEditor({ locale }: { locale: string }) {
 
       {!isDirty ? (
         <p className="text-sm text-muted-foreground">
-          All changes are saved. Return and Refund Policy is synced with storefront content.
+          {tp("All changes are saved. Return and Refund Policy is synced with storefront content.")}
         </p>
       ) : null}
     </div>
@@ -665,6 +667,7 @@ function TextItemsEditor({
   onRemove: (id: string) => void;
   onUpdate: (id: string, value: string) => void;
 }) {
+  const tp = useOfficePhrase();
   return (
     <Card className="gap-4">
       <CardHeader>
@@ -675,13 +678,13 @@ function TextItemsEditor({
           </div>
           <Button type="button" variant="outline" size="sm" onClick={onAdd}>
             <Plus className="mr-2 h-4 w-4" />
-            Add
+            {tp("Add")}
           </Button>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {headingValue !== undefined && onHeadingChange ? (
-          <FieldRow label={headingLabel || "Heading"}>
+          <FieldRow label={headingLabel || tp("Heading")}>
             <Input
               value={headingValue}
               onChange={(event) => onHeadingChange(event.target.value)}
@@ -701,7 +704,7 @@ function TextItemsEditor({
                 value={item.text}
                 onChange={(event) => onUpdate(item.id, event.target.value)}
                 rows={3}
-                placeholder="Write policy text"
+                placeholder={tp("Write policy text")}
               />
             </EditableItemFrame>
           ))}
@@ -730,12 +733,13 @@ function DetailItemsEditor({
     value: string,
   ) => void;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="space-y-3">
       <div className="flex justify-end">
         <Button type="button" variant="outline" size="sm" onClick={onAdd}>
           <Plus className="mr-2 h-4 w-4" />
-          Add {kind}
+          {tp("Add")} {kind}
         </Button>
       </div>
       {items.map((item, index) => {
@@ -759,7 +763,7 @@ function DetailItemsEditor({
                 onChange={(event) =>
                   onUpdate(item.id, titleKey, event.target.value)
                 }
-                placeholder={kind === "status" ? "Status label" : "Title"}
+                placeholder={kind === "status" ? tp("Status label") : tp("Title")}
               />
               <Textarea
                 value={item.description}
@@ -767,7 +771,7 @@ function DetailItemsEditor({
                   onUpdate(item.id, "description", event.target.value)
                 }
                 rows={3}
-                placeholder="Description"
+                placeholder={tp("Description")}
               />
             </div>
           </EditableItemFrame>
@@ -790,11 +794,12 @@ function EditableItemFrame({
   onRemove: () => void;
   children: ReactNode;
 }) {
+  const tp = useOfficePhrase();
   return (
     <div className="rounded-xl border border-border bg-background p-3">
       <div className="mb-3 flex items-center justify-between gap-3">
         <p className="text-sm font-semibold text-foreground">
-          Item {index + 1}
+          {tp("Item")} {index + 1}
         </p>
         <div className="flex items-center gap-1">
           <Button

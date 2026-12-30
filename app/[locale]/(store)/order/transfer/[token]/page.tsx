@@ -6,6 +6,7 @@ import { BankTransferPanel } from "@/components/orders/bank-transfer-panel";
 import { connectDB } from "@/lib/db";
 import { getBankTransferView } from "@/lib/orders/bank-transfer-order";
 import { readBankTransferToken } from "@/lib/payments/preorder-balance-link";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
 
 /**
  * An order's transfer details, from the link in its email: the way back in for
@@ -13,11 +14,20 @@ import { readBankTransferToken } from "@/lib/payments/preorder-balance-link";
  * only, so a forwarded link exposes no address and no items.
  */
 
-export const metadata: Metadata = {
-  title: "Bank transfer",
-  // A capability URL has no business in a search index.
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const tp = storePhraseFor(locale);
+
+  return {
+    title: tp("Bank transfer"),
+    // A capability URL has no business in a search index.
+    robots: { index: false, follow: false },
+  };
+}
 
 interface PageProps {
   params: Promise<{ locale: string; token: string }>;

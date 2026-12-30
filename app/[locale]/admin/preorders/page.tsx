@@ -20,6 +20,7 @@ import { requireAdminOrStaffPageAccess } from "@/lib/access/staff-page-guard";
 import { getSettings } from "@/models/settings.model";
 import { resolvePreorderPolicy } from "@/lib/orders/preorder-gating";
 import { PreorderBalancePolicyNotice } from "@/components/admin/preorder-balance-policy-notice";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -41,6 +42,7 @@ export default async function AdminPreordersPage({
   const { locale } = await params;
   const search = await searchParams;
   setRequestLocale(locale);
+  const tp = officePhraseFor(locale);
   const access = await requireAdminOrStaffPageAccess({
     locale,
     required: [STAFF_PERMISSIONS.VIEW_ORDERS],
@@ -58,37 +60,37 @@ export default async function AdminPreordersPage({
 
   const statItems: AdminStatsStripItem[] = [
     {
-      title: "Pre-orders",
+      title: tp("Pre-orders"),
       value: new Intl.NumberFormat(locale).format(stats.total),
-      description: "Orders waiting for release",
+      description: tp("Orders waiting for release"),
       icon: <CalendarClock className="h-5 w-5" />,
       iconClassName: "text-violet-700 bg-violet-100",
     },
     {
-      title: "Reserved",
+      title: tp("Reserved"),
       value: new Intl.NumberFormat(locale).format(stats.reserved),
-      description: "Customer quantities held",
+      description: tp("Customer quantities held"),
       icon: <Clock3 className="h-5 w-5" />,
       iconClassName: "text-amber-700 bg-amber-100",
     },
     {
-      title: "Payment due",
+      title: tp("Payment due"),
       value: new Intl.NumberFormat(locale).format(stats.paymentDue),
-      description: "Needs balance collection",
+      description: tp("Needs balance collection"),
       icon: <CreditCard className="h-5 w-5" />,
       iconClassName: "text-orange-700 bg-orange-100",
     },
     {
-      title: "Ready",
+      title: tp("Ready"),
       value: new Intl.NumberFormat(locale).format(stats.ready),
-      description: "Released to fulfillment",
+      description: tp("Released to fulfillment"),
       icon: <BadgeCheck className="h-5 w-5" />,
       iconClassName: "text-green-700 bg-green-100",
     },
     {
-      title: "Due soon",
+      title: tp("Due soon"),
       value: new Intl.NumberFormat(locale).format(stats.dueSoon),
-      description: "Expected in the next 14 days",
+      description: tp("Expected in the next 14 days"),
       icon: <PackageCheck className="h-5 w-5" />,
       iconClassName: "text-blue-700 bg-blue-100",
     },

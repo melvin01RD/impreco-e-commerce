@@ -47,6 +47,7 @@ import { AppImage } from "@/components/ui/app-image";
 import { SidebarCountBadge } from "@/components/layout/sidebar-count-badge";
 import { useInboxUnreadCount } from "@/hooks/use-inbox-unread-count";
 import type { Locale } from "@/config/i18n.config";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface NavItem {
   key: string;
@@ -222,6 +223,7 @@ export function StaffSidebar({
   storeName,
   abandonedCheckoutsInScope = true,
 }: StaffSidebarProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const pathname = usePathname();
   const { navColor, presetColor, primaryColor, rtl } = useUiAppSettings();
@@ -308,7 +310,7 @@ export function StaffSidebar({
           {currentFaviconUrl ? (
             <AppImage
               src={currentFaviconUrl}
-              alt="Favicon"
+              alt={tp("Favicon")}
               className="h-8 w-8 object-contain"
               width={32}
               height={32}
@@ -334,7 +336,7 @@ export function StaffSidebar({
         <span className="relative block h-8 w-full overflow-hidden">
           <AppImage
             src={currentLogoUrl}
-            alt="Logo"
+            alt={tp("Logo")}
             className="h-8 w-full object-contain object-left"
             width={224}
             height={32}

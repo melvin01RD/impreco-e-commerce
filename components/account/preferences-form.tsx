@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast-notification";
 import { AdminFormStickyHeader } from "@/components/admin/admin-form-sticky-header";
 import { useSuspenseResource } from "@/hooks/use-suspense-resource";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface CustomerProfile {
   emailNotifications?: {
@@ -40,6 +41,7 @@ interface CustomerProfileResponse {
  * keeps current, so it makes no request.
  */
 export function PreferencesForm() {
+  const tp = useStorePhrase();
   const t = useTranslations();
   const { data, error, mutate } = useSuspenseResource<CustomerProfileResponse>(
     "/api/user/customer-profile",
@@ -82,11 +84,11 @@ export function PreferencesForm() {
           profile: { ...current.profile, ...profile },
         }));
       } else {
-        throw new Error(json.message || "Failed to save");
+        throw new Error(json.message || tp("Failed to save"));
       }
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to save preferences",
+        error instanceof Error ? error.message : tp("Failed to save preferences"),
       );
     } finally {
       setSaving(false);

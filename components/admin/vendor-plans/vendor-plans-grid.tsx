@@ -2,7 +2,6 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import {
-  DndContext,
   closestCenter,
   KeyboardSensor,
   PointerSensor,
@@ -10,6 +9,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { DndContext } from "@/components/ui/dnd-context";
 import {
   SortableContext,
   rectSortingStrategy,
@@ -34,6 +34,7 @@ import type {
   AdminVendorPlan,
   CommissionOnlySummary,
 } from "@/components/admin/vendor-plans/types";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 interface VendorPlansGridProps {
   activePlans: AdminVendorPlan[];
@@ -61,6 +62,7 @@ export function VendorPlansGrid({
   onReorder,
   onAdd,
 }: VendorPlansGridProps) {
+  const tp = useOfficePhrase();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, {
@@ -122,7 +124,7 @@ export function VendorPlansGrid({
             <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary">
               <Plus className="size-4" />
             </span>
-            Add plan
+            {tp("Add plan")}
           </button>
         </div>
       </DndContext>
@@ -130,12 +132,10 @@ export function VendorPlansGrid({
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Info className="size-3.5 shrink-0" aria-hidden="true" />
         {commissionOnly.vendorCount === 0
-          ? `Vendors not on any plan pay the ${commissionOnly.rate}% store commission.`
-          : `${
-              commissionOnly.vendorCount === 1
+          ? tp("Vendors not on any plan pay the {rate}% store commission.", { rate: commissionOnly.rate })
+          : tp("{aren} on any plan. They pay the {rate}% store commission.", { aren: commissionOnly.vendorCount === 1
                 ? "1 vendor isn’t"
-                : `${commissionOnly.vendorCount} vendors aren’t`
-            } on any plan. They pay the ${commissionOnly.rate}% store commission.`}
+                : `${commissionOnly.vendorCount} vendors aren’t`, rate: commissionOnly.rate })}
       </p>
     </div>
   );
@@ -199,6 +199,7 @@ function PlanCard({
   dragStyle,
   dragging = false,
 }: PlanCardProps) {
+  const tp = useOfficePhrase();
   const archived = plan.status === "archived";
   const paid = plan.billingInterval !== "none" && plan.price > 0;
   const dim = archived && "opacity-55";
@@ -246,7 +247,7 @@ function PlanCard({
         />
         {paid && plan.trialDays > 0 ? (
           <p className="text-xs text-muted-foreground">
-            {plan.trialDays}-day free trial
+            {plan.trialDays}{tp("-day free trial")}
           </p>
         ) : null}
         {plan.stripeMissing ? (
@@ -257,10 +258,10 @@ function PlanCard({
       <div className="mr-2 h-px bg-border" />
 
       <dl className={cn("grid grid-cols-2 gap-x-3 gap-y-3 pr-2", dim)}>
-        <Fact label="Commission">{plan.commissionRate}%</Fact>
-        <Fact label="Products">{plan.limits.products ?? "Unlimited"}</Fact>
-        <Fact label="Staff">{plan.limits.staff ?? "Unlimited"}</Fact>
-        <Fact label="Tools">
+        <Fact label={tp("Commission")}>{plan.commissionRate}%</Fact>
+        <Fact label={tp("Products")}>{plan.limits.products ?? tp("Unlimited")}</Fact>
+        <Fact label={tp("Staff")}>{plan.limits.staff ?? tp("Unlimited")}</Fact>
+        <Fact label={tp("Tools")}>
           <PlanToolsSummary plan={plan} />
         </Fact>
       </dl>
@@ -273,10 +274,10 @@ function PlanCard({
       >
         <Users className="size-3.5" aria-hidden="true" />
         {plan.vendorCount === 0
-          ? "No vendors yet"
+          ? tp("No vendors yet")
           : plan.vendorCount === 1
-            ? "1 vendor"
-            : `${plan.vendorCount} vendors`}
+            ? tp("1 vendor")
+            : tp("{vendorCount} vendors", { vendorCount: plan.vendorCount })}
       </p>
     </div>
   );

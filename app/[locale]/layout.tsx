@@ -8,6 +8,9 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { pickStorefrontMessages } from "@/lib/i18n/surface-messages";
 import { getLocaleDirection, locales, type Locale } from "@/config/i18n.config";
+import { storePhraseFor } from "@/lib/i18n/phrases/store";
+import type { Phrase } from "@/lib/i18n/phrases/translate";
+import { noteReaderLocale } from "@/lib/intl/reader-locale";
 import { LocaleCookieSync } from "@/components/language/locale-cookie-sync";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { AppProviders } from "@/providers/app-providers";
@@ -117,7 +120,7 @@ export async function generateMetadata({
  * enabled keeps `<noscript>` content as inert text rather than parsing it into
  * the DOM, which is not a tree React can hydrate.
  */
-function noscriptFallback(storeName: string) {
+function noscriptFallback(storeName: string, tp: Phrase) {
   const name = storeName
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -142,10 +145,8 @@ function noscriptFallback(storeName: string) {
   .nojs-notice p { margin: 0; color: var(--muted-foreground, #637381); }
 </style>
 <div class="nojs-notice" role="alert">
-  <h2>${name} needs JavaScript</h2>
-  <p>Browsing products, the cart and checkout are all interactive, so this page
-  cannot finish loading with JavaScript turned off. Enable it in your browser
-  settings and reload. The menu and footer links below still work.</p>
+  <h2>${tp("{name} needs JavaScript", { name })}</h2>
+  <p>${tp("Browsing products, the cart and checkout are all interactive, so this page cannot finish loading with JavaScript turned off. Enable it in your browser settings and reload. The menu and footer links below still work.")}</p>
 </div>`;
 }
 
@@ -264,6 +265,7 @@ export default async function RootLayout({
   }
 
   setRequestLocale(locale);
+  noteReaderLocale(locale);
 
   const initialSettings = await getInitialAppSettings();
 
@@ -302,9 +304,13 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: noscriptFallback(
               initialSettings.storeName || DEFAULT_STORE_NAME,
+              storePhraseFor(locale),
             ),
           }}
         />
+        {/* The language alone, for the providers' own dialogs; the messages come
+            with the provider around the page. */}
+        <NextIntlClientProvider locale={locale} messages={null}>
         <AppProviders initialSettings={initialSettings}>
           <div lang={locale} dir={direction} className="min-h-screen">
             <LocaleCookieSync locale={locale} />
@@ -317,6 +323,7 @@ export default async function RootLayout({
             </NextIntlClientProvider>
           </div>
         </AppProviders>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

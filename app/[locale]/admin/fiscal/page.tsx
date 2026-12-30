@@ -9,9 +9,11 @@ import { DgiiDirectTestPanel } from "@/components/admin/fiscal/dgii-direct-test-
 import { SequenceAdminPanel } from "@/components/admin/fiscal/sequence-admin-panel";
 import { SequenceReviewForm } from "@/components/admin/fiscal/sequence-review-form";
 import { SequenceDraftForm } from "@/components/admin/fiscal/sequence-draft-form";
+import { officePhraseFor } from "@/lib/i18n/phrases/office";
 export default async function FiscalPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tp = officePhraseFor(locale);
   await requireAdminPageAccess(locale);
   await connectDB();
   const cases = await FiscalCase.find().sort({ createdAt: -1, _id: -1 }).limit(25).lean();
@@ -28,6 +30,6 @@ export default async function FiscalPage({ params }: { params: Promise<{ locale:
     <SequenceReviewForm />
     <DgiiDirectTestPanel />
     <ManualWorkbench initial={JSON.parse(JSON.stringify(rows))} basePath={basePath} />
-    <a className="underline" href={basePath + "/legacy"}>Consultar registros fiscales anteriores (solo lectura)</a>
+    <a className="underline" href={basePath + "/legacy"}>{tp("Consultar registros fiscales anteriores (solo lectura)")}</a>
   </div>;
 }

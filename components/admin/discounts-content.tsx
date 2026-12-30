@@ -44,6 +44,9 @@ import {
 import { NativeSelect } from "@/components/ui/native-select";
 import { buildAdminCommerceTableHeader } from "@/components/admin/admin-commerce-table-header";
 import { useAdminPhrase } from "@/hooks/use-admin-phrase";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import type { Phrase } from "@/lib/i18n/phrases/translate";
+import { readerLocale } from "@/lib/intl/reader-locale";
 
 type CouponType = "percentage" | "fixed" | "free_shipping";
 type CouponStatus = "active" | "inactive" | "expired";
@@ -124,14 +127,15 @@ function getThrowableMessage(error: unknown, fallback: string) {
 function formatDiscount(
   coupon: AdminCoupon,
   formatPrice: (value: number) => string,
+  tp: Phrase,
 ) {
-  if (coupon.type === "free_shipping") return "Free shipping";
+  if (coupon.type === "free_shipping") return tp("Free shipping");
   if (coupon.type === "percentage") return `${coupon.value}%`;
   return formatPrice(coupon.value);
 }
 
 function formatDate(value: string) {
-  return new Date(value).toLocaleDateString();
+  return new Date(value).toLocaleDateString(readerLocale());
 }
 
 function toFormState(coupon?: AdminCoupon | null): CouponFormState {
@@ -161,6 +165,7 @@ export function DiscountsContent({
   data,
   pagination,
 }: DiscountsContentProps) {
+  const tp = useOfficePhrase();
   const t = useTranslations();
   const tr = useAdminPhrase();
   const { confirm } = useConfirmation();
@@ -384,7 +389,7 @@ export function DiscountsContent({
           <div className="min-w-0">
             <p className="truncate font-medium">{row.code}</p>
             <p className="truncate text-xs text-muted-foreground">
-              {row.label || row.description || tr("No label", "কোনো লেবেল নেই")}
+              {tp(row.label ?? "") || tp(row.description ?? "") || tr("No label", "কোনো লেবেল নেই")}
             </p>
           </div>
         ),
@@ -418,7 +423,7 @@ export function DiscountsContent({
       {
         id: "value",
         header: tr("Value", "মান"),
-        cell: (row) => formatDiscount(row, formatPrice),
+        cell: (row) => formatDiscount(row, formatPrice, tp),
         className: "w-[100px]",
       },
       {

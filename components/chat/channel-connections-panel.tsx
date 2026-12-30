@@ -48,6 +48,7 @@ import type { MessageProvider } from "@/models/channel-connection.model";
 import { useFallbackTranslator } from "@/hooks/use-fallback-translator";
 import { useAppSettings } from "@/providers/app-settings-provider";
 import { useApplyOnChange } from "@/hooks/use-apply-on-change";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
 
 interface ChannelConnectionDTO {
   _id: string;
@@ -329,6 +330,7 @@ export function ChannelConnectionsPanel({
   initialConnections,
   initialWebhookUrl,
 }: ChannelConnectionsPanelProps) {
+  const tp = useStorePhrase();
   const t = useTranslations("chat");
   // `t()` runs the ICU formatter, which throws when a placeholder in the
   // message has no value — so interpolation values must be handed to `t()`
@@ -652,7 +654,7 @@ export function ChannelConnectionsPanel({
                     <Icon className={`size-5 ${tab.brand}`} />
                     <ChannelStatusDot status={connection?.status} />
                   </span>
-                  <span className="text-sm font-medium">{tab.label}</span>
+                  <span className="text-sm font-medium">{tp(tab.label)}</span>
                 </TabsTrigger>
               );
             })}
@@ -1062,6 +1064,7 @@ export function ChannelConnectionsPanel({
  * drifting into different shapes.
  */
 export function ChannelConnectionsPanelSkeleton() {
+  const tp = useStorePhrase();
   const t = useTranslations("chat");
   const tr = useFallbackTranslator(t);
 
@@ -1092,7 +1095,7 @@ export function ChannelConnectionsPanelSkeleton() {
                   <Icon className={`size-5 ${tab.brand}`} />
                   <Skeleton className="size-2 rounded-full" />
                 </span>
-                <span className="text-sm font-medium">{tab.label}</span>
+                <span className="text-sm font-medium">{tp(tab.label)}</span>
               </div>
             );
           })}

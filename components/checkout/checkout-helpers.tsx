@@ -9,6 +9,8 @@ import { isCountryAllowed } from "@/lib/intl/country-availability";
 import { cn } from "@/lib/utils";
 import { FLOATING_INPUT_CLASS, FLOATING_LABEL_CLASS } from "@/lib/constants";
 import { formatPreorderReleaseDate } from "@/lib/products/preorder-date";
+import { useStorePhrase } from "@/hooks/use-store-phrase";
+import { countryNameForReader } from "@/lib/intl/country-name";
 
 export type CheckoutFormData = {
   firstName: string;
@@ -270,7 +272,7 @@ export function savedAddressFormValues(
 export function savedAddressSummary(address: SavedCheckoutAddress): string {
   const name = [address.firstName, address.lastName].filter(Boolean).join(" ");
   const cityLine = [address.city, address.postalCode].filter(Boolean).join(" ");
-  const destination = [address.street, cityLine, address.country]
+  const destination = [address.street, cityLine, countryNameForReader(address.country)]
     .filter(Boolean)
     .join(", ");
 
@@ -624,6 +626,7 @@ export function PaymentProviderLogo({
     | "orange_money"
     | "mtn_momo";
 }) {
+  const tp = useStorePhrase();
   const config = {
     paypal: {
       label: "P",
@@ -646,17 +649,17 @@ export function PaymentProviderLogo({
       textClassName: "",
     },
     iotec: {
-      label: "iT",
+      label: tp("iT"),
       className: "text-[#0F766E]",
       textClassName: "",
     },
     orange_money: {
-      label: "OM",
+      label: tp("OM"),
       className: "text-[#FF7900]",
       textClassName: "",
     },
     mtn_momo: {
-      label: "MoMo",
+      label: tp("MoMo"),
       className: "text-[#8a6d00]",
       textClassName: "",
     },
@@ -671,7 +674,7 @@ export function PaymentProviderLogo({
         config.textClassName,
       )}
     >
-      {config.label}
+      {tp(config.label)}
     </span>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "@/lib/intl/reader-date";
 import {
   Archive,
   Bell,
@@ -50,6 +50,7 @@ import { apiClient } from "@/lib/api/client";
 import { useLiveResource } from "@/hooks/use-live-resource";
 import { useClientValue } from "@/hooks/use-client-value";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useOfficePhrase } from "@/hooks/use-office-phrase";
 
 type TabType = "all" | "unread" | "archived";
 type NotificationAction = "read" | "unread" | "archive" | "unarchive";
@@ -259,6 +260,7 @@ async function readPushStatus(): Promise<PushStatus> {
 }
 
 export function NotificationDrawer({ locale }: NotificationDrawerProps) {
+  const tp = useOfficePhrase();
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>("all");
   const [showSettings, setShowSettings] = useState(false);
@@ -298,9 +300,9 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
   const tabs = useMemo(
     () =>
       [
-        { id: "all", label: "All", count: counts.all },
-        { id: "unread", label: "Unread", count: counts.unread },
-        { id: "archived", label: "Archived", count: counts.archived },
+        { id: "all", label: tp("All"), count: counts.all },
+        { id: "unread", label: tp("Unread"), count: counts.unread },
+        { id: "archived", label: tp("Archived"), count: counts.archived },
       ] satisfies { id: TabType; label: string; count: number }[],
     [counts],
   );
@@ -341,7 +343,7 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
         id: `notification-${notification._id}`,
         action: href
           ? {
-              label: "View",
+              label: tp("View"),
               onClick: () => navigateToNotification(notification),
             }
           : undefined,
@@ -469,7 +471,7 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
       await apiClient.put("/api/notifications", { ids, action });
       await refreshNotifications();
     } catch {
-      toast.error("Failed to update notification");
+      toast.error(tp("Failed to update notification"));
     } finally {
       setIsMutating(false);
       setPendingNotificationId(undefined);
@@ -482,7 +484,7 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
       await apiClient.put("/api/notifications", { markAll: true });
       await refreshNotifications();
     } catch {
-      toast.error("Failed to mark notifications as read");
+      toast.error(tp("Failed to mark notifications as read"));
     } finally {
       setIsMutating(false);
     }
@@ -494,7 +496,7 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
       await apiClient.delete(`/api/notifications?id=${notificationId}`);
       await refreshNotifications();
     } catch {
-      toast.error("Failed to delete notification");
+      toast.error(tp("Failed to delete notification"));
     } finally {
       setPendingNotificationId(undefined);
     }
@@ -518,17 +520,17 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
       const publicKey = statusJson?.data?.publicKey;
       if (!statusResponse.ok || !statusJson?.data?.configured || !publicKey) {
         throw new Error(
-          "Browser push is not configured on the server. Add VAPID keys first.",
+          tp("Browser push is not configured on the server. Add VAPID keys first."),
         );
       }
 
       if (!supportsBrowserPush()) {
-        throw new Error("Browser push is not supported here");
+        throw new Error(tp("Browser push is not supported here"));
       }
 
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
-        throw new Error("Notification permission was not granted");
+        throw new Error(tp("Notification permission was not granted"));
       }
 
       const registration = await ensureServiceWorkerRegistration();
@@ -545,13 +547,13 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
         locale,
       });
 
-      toast.success("Browser notifications enabled");
+      toast.success(tp("Browser notifications enabled"));
       await refreshPushStatus();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to enable browser notifications",
+          : tp("Failed to enable browser notifications"),
       );
     } finally {
       setIsMutating(false);
@@ -573,10 +575,10 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
         endpoint,
       });
 
-      toast.success("Browser notifications disabled");
+      toast.success(tp("Browser notifications disabled"));
       await refreshPushStatus();
     } catch {
-      toast.error("Failed to disable browser notifications");
+      toast.error(tp("Failed to disable browser notifications"));
     } finally {
       setIsMutating(false);
     }
@@ -586,13 +588,13 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
     setIsMutating(true);
     try {
       await apiClient.post("/api/notifications/push/test");
-      toast.success("Test notification sent");
+      toast.success(tp("Test notification sent"));
       await refreshNotifications();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to send test notification",
+          : tp("Failed to send test notification"),
       );
     } finally {
       setIsMutating(false);
@@ -618,7 +620,7 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
               ? "text-foreground hover:text-primary"
               : "text-muted-foreground hover:text-primary",
           )}
-          aria-label="Open notifications"
+          aria-label={tp("Open notifications")}
         >
           {counts.unread > 0 ? (
             <BellRing className="h-5 w-5" />
@@ -642,17 +644,17 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
       >
         <SheetHeader className="sticky top-0 z-10 flex flex-row items-center justify-between border-b border-border/30 bg-background px-4 py-4 sm:px-5">
           <SheetTitle className="text-base font-bold tracking-tight sm:text-lg">
-            Notifications
+            {tp("Notifications")}
           </SheetTitle>
           <SheetDescription className="sr-only">
-            Recent notifications and browser push settings
+            {tp("Recent notifications and browser push settings")}
           </SheetDescription>
           <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="icon"
               className="h-8 w-8 rounded-full text-muted-foreground hover:text-primary"
-              title="Mark all as read"
+              title={tp("Mark all as read")}
               onClick={() => void markAllAsRead()}
               disabled={isMutating || counts.unread === 0}
             >
@@ -666,7 +668,7 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
               variant={showSettings ? "secondary" : "ghost"}
               size="icon"
               className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
-              title="Notification settings"
+              title={tp("Notification settings")}
               onClick={() => setShowSettings((value) => !value)}
             >
               <Settings className="h-4 w-4" />
@@ -698,7 +700,7 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
                       : "text-muted-foreground hover:bg-muted",
                   )}
                 >
-                  {tab.label}
+                  {tp(tab.label)}
                   <span
                     className={cn(
                       "rounded-md px-2 py-0.5 text-xs font-semibold",
@@ -736,7 +738,7 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
             ) : notifications.length === 0 ? (
               <div className="flex h-52 flex-col items-center justify-center gap-2 px-8 text-center text-muted-foreground">
                 <BellRing className="h-8 w-8" />
-                <p className="text-sm font-medium">No notifications</p>
+                <p className="text-sm font-medium">{tp("No notifications")}</p>
               </div>
             ) : (
               <div className="divide-y divide-border/30">
@@ -768,7 +770,7 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
                 disabled={isRefreshing}
               >
                 {isRefreshing && <Loader2 className="h-4 w-4 animate-spin" />}
-                Refresh
+                {tp("Refresh")}
               </Button>
             </div>
           </ScrollArea>
@@ -779,9 +781,10 @@ export function NotificationDrawer({ locale }: NotificationDrawerProps) {
 }
 
 function NotificationListSkeleton() {
+  const tp = useOfficePhrase();
   return (
     <div role="status" aria-busy="true" className="divide-y divide-border/30">
-      <span className="sr-only">Loading notifications</span>
+      <span className="sr-only">{tp("Loading notifications")}</span>
       {Array.from({ length: 5 }).map((_, index) => (
         <div key={index} className="flex gap-3 px-4 py-4 sm:px-5">
           <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
@@ -822,6 +825,7 @@ function NotificationSettingsPanel({
   onSendTest: () => void;
   onInstall: () => void;
 }) {
+  const tp = useOfficePhrase();
   const statusText = !pushStatus.supported
     ? "Unsupported"
     : !pushStatus.configured
@@ -842,13 +846,13 @@ function NotificationSettingsPanel({
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-3">
-                <p className="font-semibold">Browser push</p>
+                <p className="font-semibold">{tp("Browser push")}</p>
                 <Badge variant="outline" className="rounded-md">
-                  {statusText}
+                  {tp(statusText)}
                 </Badge>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                {pushStatus.activeSubscriptions} active browser
+                {pushStatus.activeSubscriptions} {tp("active browser")}
                 {pushStatus.activeSubscriptions === 1 ? "" : "s"}
               </p>
             </div>
@@ -863,7 +867,7 @@ function NotificationSettingsPanel({
                 disabled={isMutating}
               >
                 {isMutating && <Loader2 className="h-4 w-4 animate-spin" />}
-                Disable
+                {tp("Disable")}
               </Button>
             ) : (
               <Button
@@ -877,7 +881,7 @@ function NotificationSettingsPanel({
                 }
               >
                 {isMutating && <Loader2 className="h-4 w-4 animate-spin" />}
-                Enable
+                {tp("Enable")}
               </Button>
             )}
             <Button
@@ -886,7 +890,7 @@ function NotificationSettingsPanel({
               onClick={onSendTest}
               disabled={isMutating || !pushStatus.subscribed}
             >
-              Send test
+              {tp("Send test")}
             </Button>
           </div>
         </div>
@@ -895,13 +899,13 @@ function NotificationSettingsPanel({
           <div className="rounded-lg border border-border/60 p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-semibold">Install app</p>
+                <p className="font-semibold">{tp("Install app")}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Add {storeName} to this device.
+                  {tp("Add")} {storeName} {tp("to this device.")}
                 </p>
               </div>
               <Button variant="outline" size="sm" onClick={onInstall}>
-                Install
+                {tp("Install")}
               </Button>
             </div>
           </div>
@@ -926,6 +930,7 @@ function NotificationItem({
   onDelete: () => void;
   locale: Locale;
 }) {
+  const tp = useOfficePhrase();
   const visual = getNotificationVisual(notification.type);
   const Icon = visual.icon;
   const href = getLocalizedHref(notification.link, locale);
@@ -973,7 +978,7 @@ function NotificationItem({
               <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 {timeAgo && <span>{timeAgo}</span>}
                 {timeAgo && <span>·</span>}
-                <span>{visual.label}</span>
+                <span>{tp(visual.label)}</span>
               </div>
             </div>
           </button>
@@ -987,14 +992,14 @@ function NotificationItem({
                 onClick={onOpen}
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                Open
+                {tp("Open")}
               </Button>
             )}
             <Button
               variant="ghost"
               size="icon"
               className="h-8 w-8 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-              title={notification.isArchived ? "Unarchive" : "Archive"}
+              title={notification.isArchived ? tp("Unarchive") : tp("Archive")}
               onClick={onArchive}
               disabled={pending}
             >
@@ -1008,7 +1013,7 @@ function NotificationItem({
               variant="ghost"
               size="icon"
               className="h-8 w-8 rounded-full text-muted-foreground hover:bg-muted hover:text-destructive"
-              title="Delete"
+              title={tp("Delete")}
               onClick={onDelete}
               disabled={pending}
             >
