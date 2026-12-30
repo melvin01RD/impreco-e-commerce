@@ -61,4 +61,8 @@ test("shipped copy is translated; the merchant's own and links are not", () => {
     ],
   });
   assert.equal(localizeShippedCopy(footer, "en"), footer);
+  assert.deepEqual(
+    localizeShippedCopy({ title: "Best", accent: "Selling", align: "center" }, "es"),
+    { title: "Los más", accent: "vendidos", align: "center" },
+  );
 });

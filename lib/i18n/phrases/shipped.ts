@@ -14,6 +14,23 @@ import type { PhraseCatalogue } from "./translate";
  */
 const SHIPPED: Readonly<Record<string, PhraseCatalogue>> = { es: esShipped };
 
+/**
+ * Headings drawn in two tones are stored as two fields. They are translated
+ * as a pair, because Spanish orders the words differently.
+ */
+const SPLIT_HEADINGS: Readonly<
+  Record<string, Readonly<Record<string, readonly [string, string]>>>
+> = {
+  es: {
+    "Top|Collections": ["Colecciones", "principales"],
+    "Find|Products": ["Encuentra", "productos"],
+    "Shop by|Categories": ["Compra por", "categorías"],
+    "Shop by|Category": ["Compra por", "categoría"],
+    "Best|Selling": ["Los más", "vendidos"],
+    "Best|Sellers": ["Los más", "vendidos"],
+  },
+};
+
 /** Identifiers and links: never words for the reader. */
 const NOT_COPY =
   /^(_?id|type|kind|icon|slug|source|location|variant|key|.*[hH]andle|.*[hH]ref|.*[uU]rl|.*[iI]mage|.*Id|.*Path|.*Color)$/;
@@ -26,16 +43,19 @@ function translateText(text: string, catalogue: PhraseCatalogue): string {
   );
 }
 
-function walk(value: unknown, catalogue: PhraseCatalogue): unknown {
+function walk(value: unknown, catalogue: PhraseCatalogue, locale: string): unknown {
   if (typeof value === "string") return translateText(value, catalogue);
-  if (Array.isArray(value)) return value.map((item) => walk(item, catalogue));
+  if (Array.isArray(value)) return value.map((item) => walk(item, catalogue, locale));
   if (value && typeof value === "object") {
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) return value;
+    const { title, accent } = value as { title?: unknown; accent?: unknown };
+    const pair = SPLIT_HEADINGS[locale]?.[`${title}|${accent}`];
+    if (pair) return { ...value, title: pair[0], accent: pair[1] };
     return Object.fromEntries(
       Object.entries(value).map(([key, entry]) => [
         key,
-        typeof entry === "string" && NOT_COPY.test(key) ? entry : walk(entry, catalogue),
+        typeof entry === "string" && NOT_COPY.test(key) ? entry : walk(entry, catalogue, locale),
       ]),
     );
   }
@@ -46,5 +66,5 @@ function walk(value: unknown, catalogue: PhraseCatalogue): unknown {
 export function localizeShippedCopy<T>(content: T, locale: string | undefined): T {
   const catalogue =
     locale && Object.hasOwn(SHIPPED, locale) ? SHIPPED[locale] : undefined;
-  return catalogue ? (walk(content, catalogue) as T) : content;
+  return catalogue ? (walk(content, catalogue, locale!) as T) : content;
 }
