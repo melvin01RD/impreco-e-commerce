@@ -108,6 +108,8 @@ import {
 import { formatPickupWindow } from "@/lib/checkout/pickup-fulfillment-shared";
 import { getPaymentMethodMeta } from "@/components/common/payment-method-meta";
 import { OrderCheckoutAnswers } from "@/components/common/order-checkout-answers";
+import { FiscalInvoiceRequestCard } from "@/components/common/fiscal-invoice-request-card";
+import type { FiscalInvoiceRequest } from "@/lib/validations/fiscal-invoice-request";
 import type { OrderCheckoutField } from "@/types";
 import type { OrderReviewState } from "@/lib/catalog/review-eligibility";
 import { formatPreorderReleaseDate } from "@/lib/products/preorder-date";
@@ -201,6 +203,7 @@ interface Order {
   billingAddress?: ShippingAddress;
   customerNote?: string;
   checkoutFields?: OrderCheckoutField[];
+  fiscalInvoiceRequest?: FiscalInvoiceRequest;
   fulfillment?: {
     method: "delivery" | "pickup";
     pickup?: {
@@ -1534,6 +1537,12 @@ export function OrderDetails({ orderId, locale }: OrderDetailsProps) {
         layout="columns"
         customerNote={order.customerNote}
         checkoutFields={order.checkoutFields}
+      />
+
+      <FiscalInvoiceRequestCard
+        className="gap-1"
+        columns
+        request={order.fiscalInvoiceRequest}
       />
 
       {/* Order Items */}

@@ -5,16 +5,20 @@ import { DGII_STATES, type OfficialCapture } from "@/lib/fiscal/manual/contracts
 import { buttonStyle, fieldStyle, fiscalRequest, TextField } from "./manual-workbench";
 import { DgiiTestecfCaseLink } from "./dgii-testecf-case-link";
 import { useOfficePhrase } from "@/hooks/use-office-phrase";
+import { useTranslations } from "next-intl";
+import type { FiscalInvoiceRequest } from "@/lib/validations/fiscal-invoice-request";
 
 interface Detail {
   _id: string; orderReference: string; type: string; state: string; officialStatus?: string; encf?: string;
   snapshotHash: string; snapshot: FiscalSnapshot; capture: OfficialCapture | null; version: number;
+  request: FiscalInvoiceRequest | null;
   capturedBy?: string; capturedAt?: string; reviewedBy?: string; reviewedAt?: string; originalEncf?: string;
   evidence: { _id: string; mime: string; sha256: string; actorId: string; createdAt: string; sourceReference: string }[];
   events: { _id: string; action: string; actorId: string; version: number; occurredAt: string; detail: Record<string, unknown> }[];
 }
 export function ManualCaseDetail({ initial }: { initial: Detail }) {
   const tp = useOfficePhrase();
+  const t = useTranslations("fiscalInvoiceRequest");
   const [data, setData] = useState(initial);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -97,6 +101,7 @@ export function ManualCaseDetail({ initial }: { initial: Detail }) {
     <button type="button" className={buttonStyle} disabled={busy} onClick={() => void reload().catch(e => setMessage(e.message))}>{tp("Recargar expediente")}</button>
     <section className="space-y-3 rounded border p-4"><h2 className="text-lg font-semibold">Datos inmutables para copiar hacia DGII</h2>
       <p>Emisor: {data.snapshot.issuer.taxId} · {data.snapshot.issuer.legalName}</p><p>Receptor: {data.snapshot.buyer.taxId ?? data.snapshot.buyer.foreignId ?? tp("No identificado")} · {data.snapshot.buyer.legalName}</p>
+      {data.request?.email && <p>{t("admin.contact")}: {data.request.email} · {data.request.address}</p>}
       <div className="overflow-auto"><table className="w-full text-left text-sm"><thead><tr><th>Descripción</th><th>{tp("Cantidad")}</th><th>{tp("Precio")}</th><th>{tp("Descuento")}</th><th>{tp("Base")}</th><th>{tp("ITBIS")}</th><th>{tp("Total")}</th></tr></thead><tbody>{data.snapshot.lines.map(line => <tr key={line.id}><td>{line.description}</td><td>{line.quantity}</td><td>{line.unitPrice}</td><td>{line.discount}</td><td>{line.base}</td><td>{line.tax} ({line.rate}%)</td><td>{line.total}</td></tr>)}</tbody></table></div>
       <p>{data.snapshot.currency} {tp("· Base")} {data.snapshot.totals.base} {tp("· Impuesto")} {data.snapshot.totals.tax} {tp("· Total")} {data.snapshot.totals.total}</p>
       <p className="break-all text-xs">{tp("SHA-256:")} {data.snapshotHash}</p>

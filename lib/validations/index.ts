@@ -35,6 +35,7 @@ import {
 } from "@/lib/sliders/types";
 
 import { AccountProfileSchema } from "./company-profile";
+import { FiscalInvoiceRequestSchema } from "./fiscal-invoice-request";
 import { AdminListQuerySchema } from "./list-query";
 
 // Split out so browser code can import just what it needs (see the files).
@@ -1354,6 +1355,8 @@ export const CheckoutSchema = z.object({
   // them are required, and what a valid answer is, comes from the checkout
   // settings — see evaluateCheckoutSubmission.
   customerNote: z.string().max(2000).optional(),
+  /** The shopper wants an invoice with fiscal value, made out to this party. */
+  fiscalInvoiceRequest: FiscalInvoiceRequestSchema.optional(),
   customFields: z
     .record(
       z.string().max(50),

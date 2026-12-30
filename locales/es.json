@@ -285,6 +285,36 @@
     "profileImage": "Foto de perfil",
     "profileImageHint": "Esta foto aparece en tu cuenta y en la tienda. JPG, PNG o WEBP; se recomienda 512 × 512 px."
   },
+  "fiscalInvoiceRequest": {
+    "title": "Factura con valor fiscal",
+    "request": "Necesito factura con valor fiscal",
+    "taxId": "RNC o cédula",
+    "rnc": "RNC",
+    "cedula": "Cédula",
+    "legalName": "Razón social o nombre",
+    "email": "Correo de la empresa",
+    "address": "Dirección de la empresa",
+    "hint": "La tienda prepara la factura con estos datos después de recibir tu pedido. Revísalos antes de continuar.",
+    "requested": "Factura con valor fiscal solicitada",
+    "taxIdInvalid": "Escribe un RNC de 9 dígitos o una cédula de 11",
+    "legalNameRequired": "Escribe la razón social o el nombre para la factura",
+    "tooLong": "El texto es demasiado largo",
+    "admin": {
+      "prepare": "Preparar en Facturación DGII",
+      "viewCase": "Ver expediente fiscal",
+      "pendingTitle": "Solicitudes de factura con valor fiscal",
+      "pendingIntro": "Pedidos cuyos clientes pidieron factura con valor fiscal y aún no tienen expediente. La tienda no emite nada: prepara los datos y emite la factura en el Facturador Gratuito de la DGII.",
+      "empty": "No hay solicitudes pendientes.",
+      "more": "Se muestran las {count} solicitudes más antiguas.",
+      "order": "Pedido",
+      "date": "Fecha",
+      "total": "Total",
+      "payment": "Pago",
+      "prepareShort": "Preparar",
+      "loaded": "El cliente pidió factura con valor fiscal. Sus datos ya están puestos abajo.",
+      "contact": "Datos de contacto para la factura"
+    }
+  },
   "companyProfile": {
     "title": "Persona física o empresa",
     "accountType": "Tipo de cuenta",

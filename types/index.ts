@@ -1173,6 +1173,7 @@ export interface ICart {
     customerNote?: string;
     contactPhone?: string;
     checkoutFields?: OrderCheckoutField[];
+    fiscalInvoiceRequest?: import("@/lib/validations/fiscal-invoice-request").FiscalInvoiceRequest;
   };
 }
 
@@ -1730,6 +1731,8 @@ export interface IOrder {
    * renamed or deleted.
    */
   checkoutFields?: OrderCheckoutField[];
+  /** Set when the shopper asked for an invoice with fiscal value. */
+  fiscalInvoiceRequest?: import("@/lib/validations/fiscal-invoice-request").FiscalInvoiceRequest;
   createdAt: Date;
   updatedAt: Date;
 }

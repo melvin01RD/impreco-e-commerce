@@ -75,6 +75,10 @@ import {
 import { SavedAddressSelector } from "@/components/checkout/saved-address-selector";
 import { TurnstileCheck } from "@/components/checkout/turnstile-check";
 import {
+  FiscalInvoiceFields,
+  useFiscalInvoiceRequestSchema,
+} from "@/components/checkout/fiscal-invoice-fields";
+import {
   FAILURE_MESSAGE_FALLBACK,
   isCardTestingFailure,
   normalizeFailureCode,
@@ -477,6 +481,7 @@ function CheckoutForm({
   const phoneContact = checkoutSettings.contact.mode === "email_or_phone";
   useIdlePreload(phoneContact ? loadPhoneNumbers : null);
 
+  const fiscalInvoiceRequestSchema = useFiscalInvoiceRequestSchema();
   const checkoutSchema = z
     .object({
       firstName: z.string(),
@@ -486,6 +491,9 @@ function CheckoutForm({
       createAccount: z.boolean(),
       accountPassword: z.string(),
       customerNote: z.string(),
+      fiscalInvoice: z.boolean(),
+      fiscalTaxId: z.string(),
+      fiscalLegalName: z.string(),
       // Values may be absent (a field added while this tab was open); what
       // an answer must be is the policy's call below, not the base shape's —
       // a failure here would skip the refinement and hide every other error.
@@ -623,6 +631,19 @@ function CheckoutForm({
           case "note":
             issue("customerNote", message);
             break;
+        }
+      }
+
+      if (data.fiscalInvoice) {
+        const request = fiscalInvoiceRequestSchema.safeParse({
+          taxId: data.fiscalTaxId,
+          legalName: data.fiscalLegalName,
+        });
+        for (const entry of request.error?.issues ?? []) {
+          issue(
+            entry.path[0] === "taxId" ? "fiscalTaxId" : "fiscalLegalName",
+            entry.message,
+          );
         }
       }
 
@@ -925,6 +946,9 @@ function CheckoutForm({
       createAccount: false,
       accountPassword: "",
       customerNote: "",
+      fiscalInvoice: false,
+      fiscalTaxId: "",
+      fiscalLegalName: "",
       // Seeded per field so every input is controlled from the first render.
       customFields: Object.fromEntries(
         checkoutSettings.customFields.map((field) => [
@@ -2709,6 +2733,9 @@ function CheckoutForm({
             : undefined,
         customFields:
           Object.keys(customFieldValues).length > 0 ? customFieldValues : undefined,
+        fiscalInvoiceRequest: data.fiscalInvoice
+          ? { taxId: data.fiscalTaxId, legalName: data.fiscalLegalName }
+          : undefined,
       };
 
       const shippingAddress = buildCheckoutAddressPayload(
@@ -4347,6 +4374,8 @@ function CheckoutForm({
                       ) : null}
                     </section>
                   ) : null}
+
+                  <FiscalInvoiceFields isAuthenticated={isAuthenticated} />
 
                   {/* Payment */}
                   <section className="space-y-4">

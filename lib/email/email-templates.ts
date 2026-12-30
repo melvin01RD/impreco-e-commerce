@@ -60,13 +60,16 @@ interface OrderEmailData {
   customerNote?: string;
   /** Answers to the store's own checkout fields, labels as ordered. */
   checkoutFields?: Array<{ label: string; type: string; value: string }>;
+  /** Who the shopper asked a fiscal invoice to be made out to. */
+  fiscalInvoiceRequest?: { taxId: string; legalName: string };
 }
 
 /** "Additional information": what the shopper answered at checkout. */
 function checkoutAnswersCard(data: OrderEmailData): string {
   const fields = (data.checkoutFields ?? []).filter((field) => field.value);
   const note = data.customerNote?.trim();
-  if (fields.length === 0 && !note) return "";
+  const fiscal = data.fiscalInvoiceRequest;
+  if (fields.length === 0 && !note && !fiscal) return "";
 
   const row = (label: string, value: string) => `
       <p style="font-size: 14px; color: #71717a; margin: 0 0 4px 0;">${escapeHtml(label)}</p>
@@ -83,6 +86,7 @@ function checkoutAnswersCard(data: OrderEmailData): string {
         )
         .join("")}
       ${note ? row("Order note", note) : ""}
+      ${fiscal ? row("Fiscal invoice requested", `${fiscal.legalName} · ${fiscal.taxId}`) : ""}
     </div>`;
 }
 

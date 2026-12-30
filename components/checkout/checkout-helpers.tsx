@@ -22,6 +22,10 @@ export type CheckoutFormData = {
   createAccount: boolean;
   accountPassword: string;
   customerNote: string;
+  /** The shopper wants an invoice with fiscal value, made out to the two below. */
+  fiscalInvoice: boolean;
+  fiscalTaxId: string;
+  fiscalLegalName: string;
   /** The store's own checkout fields, keyed by field id; absent until answered. */
   customFields: Record<string, string | boolean | undefined>;
   phone: string;

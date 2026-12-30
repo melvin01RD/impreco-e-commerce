@@ -1007,6 +1007,7 @@ async function createStripeOrderFromCart(
       // settings there.
       customerNote: cart.checkoutDetails?.customerNote || undefined,
       contactPhone: cart.checkoutDetails?.contactPhone || undefined,
+      fiscalInvoiceRequest: cart.checkoutDetails?.fiscalInvoiceRequest || undefined,
       checkoutFields: cart.checkoutDetails?.checkoutFields?.length
         ? cart.checkoutDetails.checkoutFields
         : undefined,

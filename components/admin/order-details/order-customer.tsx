@@ -7,12 +7,16 @@ import { AlertTriangle, Mail, Phone, Store, UserCheck, UserRound } from "lucide-
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPaymentMethodMeta } from "@/components/common/payment-method-meta";
+import { Button } from "@/components/ui/button";
+import { FiscalInvoiceRequestCard } from "@/components/common/fiscal-invoice-request-card";
 import { OrderCheckoutAnswers } from "@/components/common/order-checkout-answers";
 import { isPosWalkIn } from "@/lib/orders/pos-walk-in";
 import { useOfficePhrase } from "@/hooks/use-office-phrase";
 import { countryNameForReader } from "@/lib/intl/country-name";
 
 interface OrderCustomerProps {
+  /** Where an admin prepares the invoice this order's shopper asked for. */
+  fiscalLink?: { href: string; hasCase: boolean };
   order: IOrder & {
     customerId?: {
       _id: string;
@@ -36,7 +40,7 @@ interface OrderCustomerProps {
   };
 }
 
-export function OrderCustomer({ order }: OrderCustomerProps) {
+export function OrderCustomer({ order, fiscalLink }: OrderCustomerProps) {
   const tp = useOfficePhrase();
   const t = useTranslations("admin");
   const tRoot = useTranslations();
@@ -226,6 +230,20 @@ export function OrderCustomer({ order }: OrderCustomerProps) {
           </div>
         </CardContent>
       </Card>
+
+      <FiscalInvoiceRequestCard request={order.fiscalInvoiceRequest}>
+        {fiscalLink ? (
+          <Button asChild variant="outline" size="sm">
+            <a href={fiscalLink.href}>
+              {tRoot(
+                fiscalLink.hasCase
+                  ? "fiscalInvoiceRequest.admin.viewCase"
+                  : "fiscalInvoiceRequest.admin.prepare",
+              )}
+            </a>
+          </Button>
+        ) : null}
+      </FiscalInvoiceRequestCard>
 
       <OrderCheckoutAnswers
         customerNote={order.customerNote}

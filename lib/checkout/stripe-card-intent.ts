@@ -117,6 +117,8 @@ import {
   CARD_TESTING_CAPTCHA_MESSAGE,
 } from "@/lib/checkout/card-testing-guard";
 import { verifyTurnstileToken } from "@/lib/checkout/turnstile";
+import { resolveFiscalInvoiceRequest } from "@/lib/orders/fiscal-invoice-request";
+import { FiscalInvoiceRequestSchema } from "@/lib/validations/fiscal-invoice-request";
 import type { CheckoutIdentity, PrepareCheckoutOptions } from "@/lib/checkout/prepare-checkout";
 import {
   checkoutFiguresOf,
@@ -194,6 +196,7 @@ export const CreateStripeIntentBodySchema = z.object({
   // Same contact phone / note / store fields as the online-checkout route.
   phone: z.string().trim().max(30).optional(),
   customerNote: z.string().max(2000).optional(),
+  fiscalInvoiceRequest: FiscalInvoiceRequestSchema.optional(),
   customFields: z
     .record(
       z.string().max(50),
@@ -300,6 +303,7 @@ export async function createStripeCardIntent(
     pickupLocationId,
     phone,
     customerNote,
+    fiscalInvoiceRequest,
     customFields,
     turnstileToken,
     useStoreCredit,
@@ -1440,6 +1444,10 @@ export async function createStripeCardIntent(
       customerNote: submission.customerNote,
       checkoutFields: submission.checkoutFields,
       contactPhone: submission.contactPhone,
+      fiscalInvoiceRequest: await resolveFiscalInvoiceRequest(
+        fiscalInvoiceRequest,
+        user?.id,
+      ),
     };
     await updateCheckoutSnapshot(cartDoc, {
       trackAbandoned: submission.checkout.abandonedCheckouts.enabled,
