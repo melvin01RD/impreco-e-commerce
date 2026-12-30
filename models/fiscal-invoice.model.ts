@@ -28,6 +28,7 @@ const schema = new Schema({
   // Private storage keys only. Never store signed URLs or provider credentials.
   xmlObjectKey: { type: String, select: false, maxlength: 500 },
   printObjectKey: { type: String, select: false, maxlength: 500 },
+  rfceObjectKey: { type: String, select: false, maxlength: 500 },
 }, { timestamps: true, strict: "throw", optimisticConcurrency: true });
 
 schema.index({ environment: 1, issuerTaxId: 1, operationKey: 1 }, { unique: true });
@@ -37,7 +38,7 @@ schema.index({ type: 1, fiscalStatus: 1, createdAt: -1 });
 schema.index({ originalId: 1 });
 schema.pre(["updateOne", "updateMany", "findOneAndUpdate"], function () {
   const update = this.getUpdate();
-  const mutable = new Set(["transmission", "fiscalStatus", "encf", "providerId", "version", "creditReservedMinor", "lastErrorCode", "verifiedAt", "xmlObjectKey", "printObjectKey", "updatedAt"]);
+  const mutable = new Set(["transmission", "fiscalStatus", "encf", "providerId", "version", "creditReservedMinor", "lastErrorCode", "verifiedAt", "xmlObjectKey", "printObjectKey", "rfceObjectKey", "updatedAt"]);
   if (!update || Array.isArray(update)) throw new Error("FISCAL_IMMUTABLE_UPDATE");
   for (const [operator, fields] of Object.entries(update)) {
     // Mongoose timestamps injects createdAt into $setOnInsert even for non-upserts.
