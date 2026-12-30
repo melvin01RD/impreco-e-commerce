@@ -4,6 +4,7 @@ import { ValidationError } from "@/lib/api/errors";
 import { getSettings } from "@/models/settings.model";
 import { ORDER_STATUS } from "@/config/app.config";
 import type { OrderCheckoutField } from "@/types";
+import type { FiscalInvoiceRequest } from "@/lib/validations/fiscal-invoice-request";
 import {
   getPreorderReleaseDateForOrder,
   PREORDER_ITEM_STATUS,
@@ -245,6 +246,8 @@ export async function buildOrderDocument(params: {
   customerNote?: string;
   /** Answers to the store's own checkout fields. */
   checkoutFields?: OrderCheckoutField[];
+  /** Who the shopper asked a fiscal invoice to be made out to. */
+  fiscalInvoiceRequest?: FiscalInvoiceRequest;
   /** The phone the shopper asked to be reached on. */
   contactPhone?: string;
   /** Store credit that pays part or all of the order, and its hold (R8). */
@@ -613,6 +616,7 @@ export async function buildOrderDocument(params: {
     customerNote,
     contactPhone,
     checkoutFields: checkoutFields?.length ? checkoutFields : undefined,
+    fiscalInvoiceRequest: params.fiscalInvoiceRequest,
     // The return rules of the moment the shopper paid, which an order made
     // from a checkout attempt days later must keep.
     returnTerms: returnTermsForNewOrder(orderSettings),

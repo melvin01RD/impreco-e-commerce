@@ -14,6 +14,8 @@ import { OrderTimelineSkeleton } from "@/components/admin/order-details/order-de
 import { OrderShipmentsCard } from "@/components/shipping/order-shipments-card";
 import { OrderAddressHoldBanner } from "@/components/orders/order-address-hold-banner";
 import { OrderBankTransferCard } from "@/components/admin/order-details/order-bank-transfer";
+import { FiscalCase } from "@/models/fiscal-case.model";
+import { localeHref } from "@/lib/i18n/locale-routing";
 import { getSettings } from "@/models/settings.model";
 import {
   resolveOrderReturnPolicy,
@@ -111,6 +113,18 @@ export default async function OrderDetailsPage({ params }: PageProps) {
     order as Parameters<typeof orderStoreCreditRefundProblem>[0],
   ).catch(() => "unknown");
 
+  // The fiscal screens are for full admins only.
+  let fiscalLink: { href: string; hasCase: boolean } | undefined;
+  if (isFullAdmin && order.fiscalInvoiceRequest) {
+    const [fiscalPath, fiscalCase] = await Promise.all([
+      localeHref(locale, "/admin/fiscal"),
+      FiscalCase.findOne({ orderId: order._id }).select("_id").lean(),
+    ]);
+    fiscalLink = fiscalCase
+      ? { href: `${fiscalPath}/cases/${String(fiscalCase._id)}`, hasCase: true }
+      : { href: `${fiscalPath}?orderId=${String(order._id)}#preparar`, hasCase: false };
+  }
+
   return (
     <div className="space-y-6">
       <OrderHeader
@@ -190,7 +204,7 @@ export default async function OrderDetailsPage({ params }: PageProps) {
 
         <div className="space-y-6 lg:col-span-1">
           <OrderBankTransferCard order={order} />
-          <OrderCustomer order={order} />
+          <OrderCustomer order={order} fiscalLink={fiscalLink} />
         </div>
       </div>
     </div>

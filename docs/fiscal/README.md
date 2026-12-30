@@ -3,7 +3,7 @@ La operación vigente es manual: IMPRECO prepara el expediente comercial y DGII 
 
 Abrir /admin/fiscal como administrador:
 
-1. Cargar pedido y clasificar líneas; preparar sin emitir.
+1. Abrir una solicitud de la lista «Solicitudes de factura con valor fiscal» (trae puestos los datos que el cliente dio al comprar) o cargar un pedido por su ID; clasificar líneas y preparar sin emitir.
 2. Copiar datos hacia DGII y completar allí la emisión.
 3. Adjuntar evidencia oficial privada y registrar e-NCF/estado/importes.
 4. Verificar manualmente la evidencia y conciliar contra snapshot.

@@ -1665,6 +1665,20 @@ const OrderSchema = new Schema<IOrder>(
       trim: true,
       maxlength: 30,
     },
+    // Validated by FiscalInvoiceRequestSchema at checkout. A request only: the
+    // fiscal document itself is a FiscalCase.
+    fiscalInvoiceRequest: {
+      type: new Schema(
+        {
+          taxId: { type: String, required: true, match: /^(\d{9}|\d{11})$/ },
+          legalName: { type: String, required: true, trim: true, maxlength: 150 },
+          email: { type: String, trim: true, lowercase: true },
+          address: { type: String, trim: true, maxlength: 100 },
+        },
+        { _id: false },
+      ),
+      default: undefined,
+    },
     checkoutFields: {
       type: [
         new Schema(
@@ -1707,6 +1721,11 @@ OrderSchema.index(
   { partialFilterExpression: { "addressHold.state": "open" } },
 );
 OrderSchema.index({ paymentStatus: 1, createdAt: -1 });
+// The fiscal invoices shoppers asked for, oldest first.
+OrderSchema.index(
+  { "fiscalInvoiceRequest.taxId": 1, createdAt: 1 },
+  { partialFilterExpression: { "fiscalInvoiceRequest.taxId": { $exists: true } } },
+);
 // A credit hold is settled or released by what became of its order (R8).
 OrderSchema.index({ "storeCredit.holdKey": 1 }, { sparse: true });
 // An exchange order by its return (R7), and the credit such orders still wait on.

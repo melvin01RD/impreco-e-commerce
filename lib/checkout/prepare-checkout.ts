@@ -73,6 +73,7 @@ import {
   buildPreorderMandateText,
   preorderMandateRequired,
 } from "@/lib/payments/preorder-mandate";
+import { resolveFiscalInvoiceRequest } from "@/lib/orders/fiscal-invoice-request";
 import { updateCheckoutSnapshot } from "@/lib/orders/abandoned-checkouts";
 import { assertStorefrontWriteAllowed } from "@/lib/maintenance";
 import {
@@ -285,6 +286,7 @@ async function runCheckout(
     iotecChannel,
     phone,
     customerNote,
+    fiscalInvoiceRequest,
     customFields,
     turnstileToken,
     useStoreCredit,
@@ -769,6 +771,10 @@ async function runCheckout(
     customerNote: submission.customerNote,
     checkoutFields: submission.checkoutFields,
     contactPhone: submission.contactPhone,
+    fiscalInvoiceRequest: await resolveFiscalInvoiceRequest(
+      fiscalInvoiceRequest,
+      user?.id,
+    ),
   };
 
   // Persist any re-priced values back to the cart so consumers that re-read

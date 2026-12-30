@@ -312,6 +312,36 @@
     "profileImage": "Profile image",
     "profileImageHint": "This photo appears on your account and storefront. JPG, PNG or WEBP — recommended 512 × 512 px."
   },
+  "fiscalInvoiceRequest": {
+    "title": "Fiscal invoice",
+    "request": "I need an invoice with fiscal value",
+    "taxId": "RNC or cédula",
+    "rnc": "RNC",
+    "cedula": "Cédula",
+    "legalName": "Legal name or full name",
+    "email": "Company email",
+    "address": "Company address",
+    "hint": "The store prepares the invoice with these details after receiving your order. Check them before you continue.",
+    "requested": "Fiscal invoice requested",
+    "taxIdInvalid": "Enter a 9-digit RNC or an 11-digit cédula",
+    "legalNameRequired": "Enter the legal name or full name for the invoice",
+    "tooLong": "This text is too long",
+    "admin": {
+      "prepare": "Prepare in DGII invoicing",
+      "viewCase": "View fiscal case",
+      "pendingTitle": "Fiscal invoice requests",
+      "pendingIntro": "Orders whose customers asked for a fiscal invoice and have no case yet. The store issues nothing: prepare the details, then issue the invoice in DGII's free portal.",
+      "empty": "No pending requests.",
+      "more": "Showing the {count} oldest requests.",
+      "order": "Order",
+      "date": "Date",
+      "total": "Total",
+      "payment": "Payment",
+      "prepareShort": "Prepare",
+      "loaded": "The customer asked for a fiscal invoice. Their details are filled in below.",
+      "contact": "Contact details for the invoice"
+    }
+  },
   "companyProfile": {
     "title": "Individual or company",
     "accountType": "Account type",

@@ -109,6 +109,7 @@ export async function sendOrderConfirmationEmail(
       // order shape, and none of them carries the checkout answers.
       customerNote: saved?.customerNote,
       checkoutFields: saved?.checkoutFields,
+      fiscalInvoiceRequest: saved?.fiscalInvoiceRequest,
       // Part of the total; without its row the summary did not add up.
       duty: Number(saved?.customs?.dutyAmount || 0),
       orderUrl,

@@ -126,12 +126,14 @@ export async function executeCaseCommand(id: string, raw: unknown, actorId: stri
 export async function getCaseDetail(id: string) {
   const document = await FiscalCase.findById(id).select("+snapshotJson +captureJson").lean();
   if (!document) throw new NotFoundError("Expediente");
-  const [events, evidence] = await Promise.all([
+  const [events, evidence, order] = await Promise.all([
     FiscalCaseEvent.find({ caseId: id }).select("+detailJson").sort({ version: -1 }).limit(200).lean(),
     FiscalEvidence.find({ caseId: id }).sort({ createdAt: -1 }).limit(200).lean(),
+    Order.findById(document.orderId).select("fiscalInvoiceRequest").lean(),
   ]);
   return JSON.parse(JSON.stringify({ ...document, snapshot: JSON.parse(document.snapshotJson),
     capture: document.captureJson ? JSON.parse(document.captureJson) : null, snapshotJson: undefined, captureJson: undefined,
+    request: order?.fiscalInvoiceRequest ?? null,
     events: events.map(e => ({ ...e, detail: JSON.parse(e.detailJson), detailJson: undefined })), evidence,
   }));
 }
