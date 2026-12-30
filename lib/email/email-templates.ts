@@ -45,6 +45,16 @@ interface OrderEmailData {
   orderUrl: string;
   /** Set when the order includes digital files — renders a downloads card. */
   downloadsUrl?: string;
+  /** Set while the order waits for a bank transfer: what to pay, and where. */
+  bankTransfer?: {
+    title: string;
+    subtitle: string;
+    heading: string;
+    rows: string[][];
+    accounts: string[][];
+    instructions?: string;
+    button?: { label: string; url: string };
+  };
   /** The shopper's order note (checkout settings `orderNote`). */
   customerNote?: string;
   /** Answers to the store's own checkout fields, labels as ordered. */
@@ -72,6 +82,36 @@ function checkoutAnswersCard(data: OrderEmailData): string {
         )
         .join("")}
       ${note ? row("Order note", note) : ""}
+    </div>`;
+}
+
+/** Where to send the money for an order paid by bank transfer. */
+function bankTransferCard(transfer: OrderEmailData["bankTransfer"]): string {
+  if (!transfer) return "";
+  return `<div class="card">
+      <h3 style="font-size: 16px; font-weight: 600; color: #18181b; margin: 0 0 12px 0;">${escapeHtml(transfer.heading)}</h3>
+      ${transfer.rows
+        .map(
+          ([label, value]) =>
+            `<p style="font-size: 14px; color: #71717a; margin: 0 0 8px 0;">${escapeHtml(label)}: <strong style="color: #18181b;">${escapeHtml(value)}</strong></p>`,
+        )
+        .join("")}
+      ${transfer.accounts
+        .map(
+          (lines) =>
+            `<div class="address-box" style="margin-top: 12px;">${lines.map((line) => escapeHtml(line)).join("<br>")}</div>`,
+        )
+        .join("")}
+      ${
+        transfer.instructions
+          ? `<p style="font-size: 14px; color: #18181b; margin: 16px 0 0 0; white-space: pre-wrap;">${escapeHtml(transfer.instructions)}</p>`
+          : ""
+      }
+      ${
+        transfer.button
+          ? `<p style="margin: 20px 0 0 0;"><a href="${escapeHtml(transfer.button.url)}" class="button">${escapeHtml(transfer.button.label)}</a></p>`
+          : ""
+      }
     </div>`;
 }
 
@@ -216,8 +256,8 @@ export function orderConfirmationTemplate(
     </div>
 
     <div class="card">
-      <h1 class="title">Thank you for your order! 🎉</h1>
-      <p class="subtitle">We've received your order and are getting it ready.</p>
+      <h1 class="title">${escapeHtml(data.bankTransfer?.title ?? "Thank you for your order! 🎉")}</h1>
+      <p class="subtitle">${escapeHtml(data.bankTransfer?.subtitle ?? "We've received your order and are getting it ready.")}</p>
 
       <div class="divider"></div>
 
@@ -271,6 +311,8 @@ export function orderConfirmationTemplate(
       </div>
     </div>
     
+    ${bankTransferCard(data.bankTransfer)}
+
     <div class="card">
       <h3 style="font-size: 14px; font-weight: 600; color: #18181b; margin: 0 0 12px 0;">Shipping Address</h3>
       <div class="address-box">
@@ -287,7 +329,7 @@ export function orderConfirmationTemplate(
 
       <p style="font-size: 14px; color: #71717a; margin: 0 0 4px 0;">Payment Method</p>
       <p style="font-size: 14px; color: #18181b; margin: 0; text-transform: capitalize;">${escapeHtml(
-        data.paymentMethod,
+        data.paymentMethod.replace(/_/g, " "),
       )}</p>
     </div>
 

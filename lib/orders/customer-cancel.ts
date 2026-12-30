@@ -20,6 +20,10 @@ import {
   subOrderUpdateOptions,
 } from "@/lib/orders/order-status-apply";
 import { reconcileOrderStatus } from "@/lib/orders/order-status-reconcile";
+import {
+  isAwaitingBankTransfer,
+  type OrderBankTransfer,
+} from "@/lib/payments/bank-transfer";
 import { getPendingPaymentLock } from "@/lib/orders/pending-payment-lock";
 import { CUSTOMER_CANCELLABLE_STATUSES } from "@/lib/orders/customer-cancel-policy";
 
@@ -64,7 +68,7 @@ export async function cancelOrderForCustomer(params: {
   // the refund can tell which of them this cancellation actually called off.
   const existing = await Order.findOne(params.orderFilter)
     .select(
-      "_id status paymentMethod paymentStatus channel hasPreorder subOrders._id subOrders.status",
+      "_id status bankTransfer paymentMethod paymentStatus channel hasPreorder subOrders._id subOrders.status",
     )
     .lean<{
       _id: unknown;
@@ -73,6 +77,7 @@ export async function cancelOrderForCustomer(params: {
       paymentStatus?: string;
       channel?: string;
       hasPreorder?: boolean;
+      bankTransfer?: OrderBankTransfer;
       subOrders?: Array<{ _id?: unknown; status?: string }>;
     }>();
   if (!existing) return null;
@@ -84,6 +89,18 @@ export async function cancelOrderForCustomer(params: {
   // them their money. See `lib/orders/pending-payment-lock.ts`.
   const pendingPaymentLock = getPendingPaymentLock(existing);
   if (pendingPaymentLock) throw new ValidationError(pendingPaymentLock);
+
+  // The shopper says the money is already sent. Nothing here could give it
+  // back, so the store looks at its bank first.
+  if (
+    by === "customer" &&
+    isAwaitingBankTransfer(existing) &&
+    existing.bankTransfer?.receipt
+  ) {
+    throw new ValidationError(
+      "Your transfer receipt is being reviewed. Contact the store to cancel this order.",
+    );
+  }
 
   // A pre-order is cancelled by the same transactional, resumable operation
   // the store, its sellers and the expiry use: status, allocated stock,

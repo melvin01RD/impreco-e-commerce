@@ -13,6 +13,11 @@ import {
 import mongoose, { Schema, Document, Model, type Types } from "mongoose";
 import { COD_COLLECTED_BY, type CodCollectedBy } from "@/config/app.config";
 import {
+  BANK_ACCOUNT_TYPES,
+  DEFAULT_BANK_TRANSFER_EXPIRY_HOURS,
+  type BankTransferSettings,
+} from "@/lib/payments/bank-transfer";
+import {
   DEFAULT_OUT_OF_STOCK_DISPLAY,
   OUT_OF_STOCK_DISPLAY_VALUES,
   type OutOfStockDisplay,
@@ -265,6 +270,10 @@ interface ICODSettings {
   maxOrderAmount?: number;
 }
 
+interface IBankTransferSettings extends BankTransferSettings {
+  enabled: boolean;
+}
+
 interface ITurnstileSettings {
   enabled?: boolean;
   siteKey?: string;
@@ -281,6 +290,8 @@ interface IPaymentSettings {
   orange_money: IOrangeMoneySettings;
   mtn_momo: IMtnMomoSettings;
   cod: ICODSettings;
+  /** Transfer or deposit into the store's account, confirmed by an admin. */
+  bank_transfer?: IBankTransferSettings;
   /** The human check a checkout asks for after repeated refusals. */
   turnstile?: ITurnstileSettings;
   /** Gateways switched over to checkout attempts — an operator's switch. */
@@ -1687,6 +1698,40 @@ const SettingsSchema = new Schema<ISettings>(
                 instructions: String,
                 minOrderAmount: Number,
                 maxOrderAmount: Number,
+              },
+              { _id: false },
+            ),
+            default: () => ({}),
+          },
+          // Off, and with no accounts, until the store enters its own.
+          bank_transfer: {
+            type: new Schema(
+              {
+                enabled: { type: Boolean, default: false },
+                accounts: {
+                  type: [
+                    new Schema(
+                      {
+                        bankName: String,
+                        accountType: {
+                          type: String,
+                          enum: [...BANK_ACCOUNT_TYPES],
+                          default: "checking",
+                        },
+                        accountNumber: String,
+                        holderName: String,
+                        holderId: String,
+                      },
+                      { _id: false },
+                    ),
+                  ],
+                  default: [],
+                },
+                instructions: String,
+                expiryHours: {
+                  type: Number,
+                  default: DEFAULT_BANK_TRANSFER_EXPIRY_HOURS,
+                },
               },
               { _id: false },
             ),

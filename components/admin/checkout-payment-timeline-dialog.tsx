@@ -85,9 +85,12 @@ const STATUS_META: Record<
 
 function getStatusMeta(event: CheckoutPaymentEvent) {
   const meta = STATUS_META[String(event.status)] || STATUS_META.created;
-  // Nothing was paid when a cash-on-delivery order went through; the order
+  // Nothing was paid when a cash-on-delivery or transfer order went through; the order
   // was placed, and that is all "succeeded" means for it.
-  if (event.status === "succeeded" && event.gateway === "cod") {
+  if (
+    event.status === "succeeded" &&
+    ["cod", "bank_transfer"].includes(String(event.gateway))
+  ) {
     return { ...meta, label: "Order placed" };
   }
   return meta;

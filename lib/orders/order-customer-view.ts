@@ -1,6 +1,7 @@
 import "server-only";
 
 import { Vendor } from "@/models";
+import type { OrderBankTransfer } from "@/lib/payments/bank-transfer";
 import { resolveSubOrderPaymentStatus } from "@/lib/orders/order-payment-status";
 
 /**
@@ -132,6 +133,13 @@ function customerAddressHold(order: RawOrder) {
   };
 }
 
+/** The transfer without where its receipt is stored. */
+function customerBankTransfer(order: RawOrder) {
+  const transfer = (order as { bankTransfer?: OrderBankTransfer }).bankTransfer;
+  if (!transfer) return undefined;
+  return { dueAt: transfer.dueAt, hasReceipt: Boolean(transfer.receipt) };
+}
+
 function sanitizeOne<T extends RawOrder>(
   order: T,
   namesById: Map<string, string | undefined>,
@@ -140,6 +148,7 @@ function sanitizeOne<T extends RawOrder>(
   const privateFields = {
     addressHold: customerAddressHold(order),
     addressCheck: undefined,
+    bankTransfer: customerBankTransfer(order),
   };
 
   if (raw.length < 2) {

@@ -1378,6 +1378,8 @@ export function OrderHeader({
   // — cash on delivery and pay-later are pending by agreement, not by failure.
   const canSendPaymentLink =
     !readOnly &&
+    // Paid at the bank: its own link went out with the confirmation.
+    !order.bankTransfer &&
     order.status !== "cancelled" &&
     (order.paymentStatus === "pending" || order.paymentStatus === "expired") &&
     !["cod", "cash_on_delivery", "pay_later"].includes(

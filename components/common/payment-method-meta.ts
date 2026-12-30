@@ -1,11 +1,13 @@
 import {
   Banknote,
   CreditCard,
+  Landmark,
   Smartphone,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
 import type { useTranslations } from "next-intl";
+import { BANK_TRANSFER_METHOD } from "@/lib/payments/bank-transfer";
 
 /**
  * The label and icon an order's payment method is shown with — the admin and
@@ -25,6 +27,9 @@ export function getPaymentMethodMeta(
 ): { label: string; Icon: LucideIcon } {
   const key = (paymentMethod || "card").toLowerCase();
 
+  if (key === BANK_TRANSFER_METHOD) {
+    return { label: t("bankTransfer.method"), Icon: Landmark };
+  }
   if (key.includes("cod")) {
     return {
       label: t("admin.dashboardPage.payment.cashOnDelivery"),

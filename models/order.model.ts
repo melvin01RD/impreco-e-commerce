@@ -768,6 +768,30 @@ const OrderSchema = new Schema<IOrder>(
       enum: Object.values(PAYMENT_STATUS),
       default: PAYMENT_STATUS.PENDING,
     },
+    // Set on a storefront order paid by transfer or deposit: until when it
+    // waits for the money, and the bank receipt the shopper attached.
+    bankTransfer: {
+      type: new Schema(
+        {
+          dueAt: { type: Date },
+          receipt: {
+            type: new Schema(
+              {
+                key: { type: String, required: true },
+                filename: { type: String, required: true },
+                mimeType: { type: String, required: true },
+                size: { type: Number, required: true },
+                uploadedAt: { type: Date, required: true },
+              },
+              { _id: false },
+            ),
+            default: undefined,
+          },
+        },
+        { _id: false },
+      ),
+      default: undefined,
+    },
     /**
      * When the order's payment was recorded — the first money that arrived,
      * a pre-order's deposit included. The ledger dates the sale by it.

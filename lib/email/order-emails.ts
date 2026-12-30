@@ -11,6 +11,8 @@ import {
 } from "@/lib/email/email-templates";
 import { trackingUrlForOrder } from "@/lib/orders/order-shipment-view";
 import { appBaseUrl } from "@/lib/app-url";
+import { formatCurrency } from "@/lib/intl/money";
+import { createBankTransferToken } from "@/lib/payments/preorder-balance-link";
 import type { OrderInvoiceSource } from "@/lib/orders/order-invoice";
 import { Order } from "@/models";
 import {
@@ -47,6 +49,8 @@ interface OrderData {
   total: number;
   shippingAddress: ShippingAddress;
   paymentMethod: string;
+  /** The language the shopper checked out in. */
+  locale?: string;
 }
 
 /**
@@ -89,6 +93,10 @@ export async function sendOrderConfirmationEmail(
     console.error("Failed to resolve the order links for email:", error);
   }
 
+  const bankTransfer = saved
+    ? await bankTransferEmailBlock(String(saved._id), order.locale)
+    : undefined;
+
   const html = orderConfirmationTemplate({
       ...order,
       // The finalizers list the saved order's lines in its own order, so the
@@ -105,6 +113,7 @@ export async function sendOrderConfirmationEmail(
       duty: Number(saved?.customs?.dutyAmount || 0),
       orderUrl,
       downloadsUrl,
+      bankTransfer,
     }, {
     currency: settings?.general?.defaultCurrency,
     storeName: settings?.general?.storeName,
@@ -147,11 +156,55 @@ export async function sendOrderConfirmationEmail(
 
   return sendEmail({
     to: order.customerEmail,
-    subject: `Order Confirmed - ${order.orderNumber}`,
+    subject: bankTransfer?.subject ?? `Order Confirmed - ${order.orderNumber}`,
     html,
     settings,
     attachments,
   });
+}
+
+/**
+ * How to pay an order placed by bank transfer, or undefined for any other.
+ *
+ * Written in Spanish or English by itself, ahead of the rest of the email:
+ * these are the instructions the shopper has to follow to get their order.
+ */
+async function bankTransferEmailBlock(orderId: string, locale?: string) {
+  const { getBankTransferView } = await import("@/lib/orders/bank-transfer-order");
+  const view = await getBankTransferView({ orderId, viaLink: true });
+  if (view?.state !== "awaiting") return undefined;
+
+  const es = locale !== "en";
+  const token = createBankTransferToken(orderId);
+  const type = (value: string) =>
+    value === "savings" ? (es ? "Ahorros" : "Savings") : es ? "Corriente" : "Checking";
+  return {
+    subject: es
+      ? `Pedido recibido, pendiente de pago - ${view.orderNumber}`
+      : `Order received, payment pending - ${view.orderNumber}`,
+    title: es ? "Recibimos tu pedido" : "We received your order",
+    subtitle: es
+      ? "Lo prepararemos cuando confirmemos tu transferencia o depósito."
+      : "We will prepare it once we confirm your transfer or deposit.",
+    heading: es ? "Cómo pagar" : "How to pay",
+    rows: [
+      [es ? "Monto" : "Amount", formatCurrency(view.amount, view.currency)],
+      [es ? "Referencia" : "Reference", view.orderNumber],
+    ],
+    accounts: view.accounts.map((account) => [
+      `${account.bankName} · ${type(account.accountType)}`,
+      account.accountNumber,
+      account.holderName,
+      ...(account.holderId ? [`RNC/Cédula: ${account.holderId}`] : []),
+    ]),
+    instructions: view.instructions,
+    button: token
+      ? {
+          label: es ? "Ver datos para pagar" : "See payment details",
+          url: `${appBaseUrl()}/${locale || "es"}/order/transfer/${token}`,
+        }
+      : undefined,
+  };
 }
 
 /** Statuses worth a dedicated email; anything else uses the generic notice. */

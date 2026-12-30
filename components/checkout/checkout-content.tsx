@@ -42,6 +42,7 @@ import {
   CreditCard,
   Loader2,
   AlertCircle,
+  Landmark,
   Lock,
   Truck,
   Wallet,
@@ -506,6 +507,7 @@ function CheckoutForm({
         "iotec",
         "orange_money",
         "mtn_momo",
+        "bank_transfer",
         "cod",
       ]),
       iotecChannel: z.enum(["mobile_money", "card"]).optional(),
@@ -732,6 +734,8 @@ function CheckoutForm({
     mtnMomoEnabled: boolean;
     mtnMomoConfigured?: boolean;
     codInstructions?: string;
+    bankTransferEnabled?: boolean;
+    bankTransferBanks?: string[];
     codMinOrderAmount?: number;
     codMaxOrderAmount?: number;
     /** Cloudflare Turnstile's public key; absent when the store has none. */
@@ -1144,6 +1148,7 @@ function CheckoutForm({
             json.data.payment?.iotecConfigured ||
             json.data.payment?.orangeMoneyConfigured ||
             json.data.payment?.mtnMomoConfigured ||
+            json.data.payment?.bankTransferEnabled ||
             json.data.payment?.codEnabled;
           if (!configuredAny) {
             setError(
@@ -2292,6 +2297,18 @@ function CheckoutForm({
         detail: t("checkout.payment.mtnMomoDetail"),
       });
     }
+    // Pre-orders are out: the server cannot come back for their balance.
+    if (paymentConfig.bankTransferEnabled && !hasPreorderItems) {
+      const banks = (paymentConfig.bankTransferBanks ?? []).join(", ");
+      methods.push({
+        value: "bank_transfer",
+        label: t("bankTransfer.method"),
+        icon: Landmark,
+        detail: `${t("bankTransfer.checkoutDetail")} ${
+          banks ? t("bankTransfer.checkoutBanks", { banks }) : ""
+        }`.trim(),
+      });
+    }
     // COD needs a hand-over to collect the cash at — a courier or a counter.
     // Digital files have neither: they release off the order itself, before
     // any cash could be collected. That rules COD out for any cart carrying a
@@ -3021,7 +3038,11 @@ function CheckoutForm({
       // passes through this point with the order accepted.
       saveDeliveryAddressToAccount();
 
-      if (data.paymentMethod === "cod" || data.paymentMethod === "store_credit") {
+      if (
+        data.paymentMethod === "cod" ||
+        data.paymentMethod === "bank_transfer" ||
+        data.paymentMethod === "store_credit"
+      ) {
         toast.success(
           t("checkout.orderPlaced"),
         );

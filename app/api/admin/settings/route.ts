@@ -103,6 +103,15 @@ import {
   applySectionAllowList,
 } from "@/lib/settings/section-registry";
 import { assertSectionVersions } from "@/lib/settings/section-versions";
+import {
+  MAX_BANK_ACCOUNTS,
+  MAX_BANK_INSTRUCTIONS,
+  MAX_BANK_TRANSFER_EXPIRY_HOURS,
+  bankAccountProblem,
+  bankTransferExpiryHours,
+  usableBankAccounts,
+  type BankTransferSettings,
+} from "@/lib/payments/bank-transfer";
 import { findGatewaysSwitchedOnWithoutKeys } from "@/lib/payments/checkout-gateways";
 import {
   MAX_LOYALTY_SPEND_PER_POINT,
@@ -1226,6 +1235,48 @@ function validateEmailSettings(data: Record<string, unknown>) {
   if (fromEmail) data.fromEmail = fromEmail;
 }
 
+/** The store's bank accounts, clean; refused while a shopper could not pay into one. */
+function normalizeBankTransfer(value: Record<string, unknown>) {
+  const accounts = value.accounts ?? [];
+  if (!Array.isArray(accounts) || accounts.length > MAX_BANK_ACCOUNTS) {
+    throw new ValidationError(`Add at most ${MAX_BANK_ACCOUNTS} bank accounts`);
+  }
+  accounts.forEach((account, index) => {
+    if (!isPlainObject(account) || bankAccountProblem(account)) {
+      throw new ValidationError(
+        `Bank account ${index + 1} needs its bank, its number and its holder`,
+      );
+    }
+    if (
+      ["bankName", "accountNumber", "holderName", "holderId"].some(
+        (key) => String(account[key] ?? "").length > 120,
+      )
+    ) {
+      throw new ValidationError(`Bank account ${index + 1} has a value that is too long`);
+    }
+  });
+  const enabled = value.enabled === true;
+  if (enabled && accounts.length === 0) {
+    throw new ValidationError("Add a bank account before switching bank transfer on");
+  }
+  if (value.expiryHours !== undefined) {
+    requireFiniteNumber(
+      value.expiryHours,
+      "Hours to pay",
+      0,
+      MAX_BANK_TRANSFER_EXPIRY_HOURS,
+    );
+  }
+  return {
+    enabled,
+    accounts: usableBankAccounts({ accounts }),
+    instructions: String(value.instructions ?? "")
+      .trim()
+      .slice(0, MAX_BANK_INSTRUCTIONS),
+    expiryHours: bankTransferExpiryHours(value as BankTransferSettings),
+  };
+}
+
 /**
  * A gateway switched on without its keys takes no payment: checkout leaves it
  * out, so the switch only ever reads "active" on this screen. Refuse the save
@@ -1241,6 +1292,10 @@ function validatePaymentSettings(
   data: Record<string, unknown>,
   stored: unknown,
 ) {
+  if (isPlainObject(data.bank_transfer)) {
+    data.bank_transfer = normalizeBankTransfer(data.bank_transfer);
+  }
+
   const switchedOn = findGatewaysSwitchedOnWithoutKeys(
     data,
     isPlainObject(stored) ? stored : undefined,

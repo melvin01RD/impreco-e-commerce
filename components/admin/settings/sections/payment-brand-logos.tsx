@@ -1,3 +1,4 @@
+import { Landmark } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -185,6 +186,17 @@ export function CashOnDeliveryLogo({
         <circle cx="17" cy="18" r="2" />
         <circle cx="7" cy="18" r="2" />
       </svg>
+    </LogoBadge>
+  );
+}
+
+export function BankTransferLogo({
+  className,
+  label,
+}: LogoProps & { label: string }) {
+  return (
+    <LogoBadge bg="bg-sky-600" className={className} label={label}>
+      <Landmark className="h-5 w-5 text-white" aria-hidden />
     </LogoBadge>
   );
 }

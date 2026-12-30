@@ -1228,6 +1228,14 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       refreshCustomerStatsForOrder(order).catch((err) =>
         console.error("Failed to refresh customer stats:", err),
       );
+      if (order.bankTransfer) {
+        const { notifyBankTransferConfirmed } = await import(
+          "@/lib/notifications/notifications"
+        );
+        await notifyBankTransferConfirmed(String(order._id)).catch((err) =>
+          console.error("Failed to tell a customer their transfer arrived:", err),
+        );
+      }
     }
 
     if (order.paymentStatus === PAYMENT_STATUS.PAID) {

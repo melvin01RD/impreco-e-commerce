@@ -9,6 +9,7 @@ import {
   PREORDER_ITEM_STATUS,
   PURCHASE_TYPE,
 } from "@/lib/orders/preorders";
+import { PLATFORM_PAYMENT_CUSTODY } from "@/lib/payments/payment-custody";
 import { persistOrderFromDocument } from "@/lib/orders/persist-order";
 import {
   couponVendorKey,
@@ -252,6 +253,8 @@ export async function buildOrderDocument(params: {
   paidAt?: Date;
   /** The shopper app's scoped Idempotency-Key that placed it. */
   idempotencyKey?: string;
+  /** Set when it is paid by transfer or deposit into the store's account. */
+  bankTransfer?: { dueAt?: Date };
 }) {
   const {
     customerId,
@@ -615,6 +618,14 @@ export async function buildOrderDocument(params: {
     returnTerms: returnTermsForNewOrder(orderSettings),
     ...(params.storeCredit ? { storeCredit: params.storeCredit } : {}),
     ...(params.paidAt ? { paidAt: params.paidAt } : {}),
+    // The store's own account receives it, so it is the store's money whoever
+    // sells the goods.
+    ...(params.bankTransfer
+      ? {
+          bankTransfer: params.bankTransfer,
+          paymentCustody: PLATFORM_PAYMENT_CUSTODY,
+        }
+      : {}),
     ...(params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : {}),
   };
 
