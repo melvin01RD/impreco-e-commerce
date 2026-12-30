@@ -34,6 +34,7 @@ import {
   MIN_AUTOPLAY_SECONDS,
 } from "@/lib/sliders/types";
 
+import { AccountProfileSchema } from "./company-profile";
 import { AdminListQuerySchema } from "./list-query";
 
 // Split out so browser code can import just what it needs (see the files).
@@ -1547,6 +1548,7 @@ export const UpdateCustomerProfileSchema = z.object({
   marketingOptIn: z.boolean().optional(),
   emailNotifications: EmailNotificationsSchema.optional(),
   smsNotifications: z.object({ orderUpdates: z.boolean().optional() }).optional(),
+  accountProfile: AccountProfileSchema.optional(),
 });
 
 export const AdminUpdateCustomerProfileSchema = z.object({

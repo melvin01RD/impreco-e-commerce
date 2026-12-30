@@ -1,5 +1,6 @@
 import { USER_ROLES } from "@/config/app.config";
 import { afterResponse } from "@/lib/after-response";
+import type { AccountProfileInput } from "@/lib/validations/company-profile";
 
 /** The account Better Auth has just written, as its create hook hands it over. */
 export type CreatedUser = {
@@ -19,7 +20,10 @@ export type CreatedUser = {
  * admin-added kind used to be. Someone signing up to sell is announced as a
  * vendor application instead, once they apply.
  */
-export async function onUserCreated(user: CreatedUser): Promise<void> {
+export async function onUserCreated(
+  user: CreatedUser,
+  accountProfile?: AccountProfileInput,
+): Promise<void> {
   const role = user.role;
   if (role && role !== USER_ROLES.CUSTOMER) return;
   const userId = user.id || user._id?.toString();
@@ -28,6 +32,12 @@ export async function onUserCreated(user: CreatedUser): Promise<void> {
   try {
     const { ensureCustomerProfile } = await import("@/lib/customers/customer");
     await ensureCustomerProfile(userId);
+    if (accountProfile) {
+      const { saveAccountProfile } = await import(
+        "@/lib/customers/company-profile"
+      );
+      await saveAccountProfile(userId, accountProfile);
+    }
   } catch (error) {
     console.error("Failed to create customer profile:", error);
   }

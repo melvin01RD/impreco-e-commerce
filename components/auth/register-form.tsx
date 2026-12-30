@@ -4,9 +4,10 @@ import { useLocaleHref } from "@/hooks/use-locale-navigation";
 import Link from "@/components/language/link";
 import { useState } from "react";
 import { useRouter } from "@/hooks/use-locale-navigation";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Loader2, Lock, Mail, User } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -28,6 +29,14 @@ import {
   type Translate,
 } from "@/lib/auth/auth-error-message";
 import { RegisterSchema, type RegisterInput } from "@/lib/validations/auth";
+import {
+  EMPTY_COMPANY_PROFILE,
+  type AccountProfileFormValues,
+} from "@/lib/validations/company-profile";
+import {
+  AccountTypeFields,
+  useCompanyProfileSchema,
+} from "@/components/account/account-type-fields";
 import { FacebookIcon, GoogleIcon } from "@/components/auth/oauth-icons";
 import type { OAuthEnabled } from "@/components/auth/login-form";
 
@@ -35,6 +44,8 @@ import type { OAuthEnabled } from "@/components/auth/login-form";
  * Sign-up, minus any chrome — the counterpart to `login-form.tsx`. Shared by
  * the /register page and the storefront's account drawer.
  */
+
+type RegisterFormValues = RegisterInput & AccountProfileFormValues;
 
 interface UseRegisterFormOptions {
   locale: string;
@@ -66,16 +77,26 @@ export function useRegisterForm({
   const [isFacebookLoading, setIsFacebookLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const form = useForm<RegisterInput>({
-    resolver: zodResolver(RegisterSchema),
+  const companySchema = useCompanyProfileSchema();
+  const schema = z.discriminatedUnion("accountType", [
+    RegisterSchema.extend({ accountType: z.literal("individual") }),
+    RegisterSchema.extend({
+      accountType: z.literal("company"),
+      company: companySchema,
+    }),
+  ]);
+  const form = useForm<RegisterFormValues>({
+    resolver: zodResolver(schema) as unknown as Resolver<RegisterFormValues>,
     defaultValues: {
+      accountType: "individual",
+      company: EMPTY_COMPANY_PROFILE,
       name: "",
       email: "",
       password: "",
     },
   });
 
-  const onSubmit = async (data: RegisterInput) => {
+  const onSubmit = async (data: RegisterFormValues) => {
     setIsLoading(true);
     setError(null);
     onAttempt?.();
@@ -86,7 +107,17 @@ export function useRegisterForm({
         email: data.email,
         password: data.password,
         callbackURL: localeHref(`/${locale}/email-verified`),
-      });
+        // Sent with the sign-up: a store that verifies emails opens no session
+        // to save it with afterwards.
+        ...(data.accountType === "company"
+          ? {
+              accountProfile: {
+                accountType: data.accountType,
+                company: data.company,
+              },
+            }
+          : {}),
+      } as Parameters<typeof signUp.email>[0]);
 
       if (result.error) {
         // Better Auth's own request limit answers a bare, English 429; the
@@ -268,6 +299,8 @@ export function RegisterFields({ state }: { state: RegisterFormState }) {
             {state.error}
           </div>
         )}
+
+        <AccountTypeFields disabled={isLoading} />
 
         <FormField
           control={form.control}

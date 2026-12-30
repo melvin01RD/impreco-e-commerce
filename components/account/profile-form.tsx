@@ -7,6 +7,7 @@ import * as z from "zod";
 import Link from "@/components/language/link";
 import { useTranslations } from "next-intl";
 import { ChevronRight, Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
+import { AccountTypeCard } from "@/components/account/account-type-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -344,6 +345,8 @@ export function ProfileForm() {
           </Form>
         </CardContent>
       </Card>
+
+      <AccountTypeCard disabled={isDemoMode} />
 
       <Link
         href="/account/security"

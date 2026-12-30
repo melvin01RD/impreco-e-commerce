@@ -251,6 +251,22 @@
     "profileImage": "Profile image",
     "profileImageHint": "This photo appears on your account and storefront. JPG, PNG or WEBP — recommended 512 × 512 px."
   },
+  "companyProfile": {
+    "title": "Individual or company",
+    "accountType": "Account type",
+    "individual": "Individual",
+    "company": "Company",
+    "legalName": "Legal name",
+    "rnc": "RNC",
+    "email": "Company email",
+    "emailHint": "It can be the same one you sign in with.",
+    "address": "Company address",
+    "legalNameRequired": "Enter the company's legal name",
+    "rncInvalid": "The RNC has 9 digits",
+    "emailInvalid": "Invalid email address",
+    "addressRequired": "Enter the company's address",
+    "tooLong": "This text is too long"
+  },
   "account": {
     "welcome": "Welcome back, {name}!",
     "overviewDesc": "Your account at a glance",

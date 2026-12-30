@@ -40,6 +40,7 @@ import {
   type CustomerFormValues,
   type CustomerHeaderData,
   type CustomerStatus,
+  type CustomerCompanyInfo,
   type CustomerConsentInfo,
   type LoyaltyTier,
 } from "./customer-detail-types";
@@ -73,6 +74,8 @@ interface CustomerDetailsResponse {
   loyaltyTier?: LoyaltyTier;
   tags?: string[];
   notes?: string;
+  accountType?: "individual" | "company";
+  company?: CustomerCompanyInfo;
   acquisitionSource?: string;
   marketingOptIn?: boolean;
   emailMarketing?: {
@@ -223,6 +226,7 @@ export function CustomerDetailShell({
     defaultCustomerFormValues,
   );
   const [header, setHeader] = useState<CustomerHeaderData | null>(null);
+  const [company, setCompany] = useState<CustomerCompanyInfo | undefined>();
   const [consent, setConsent] = useState<CustomerConsentInfo | undefined>();
   /**
    * A guest row has no User behind it, so the name and email fields are not
@@ -332,6 +336,9 @@ export function CustomerDetailShell({
             consentUpdatedAt: profile.smsMarketing?.consentUpdatedAt,
           },
         });
+        setCompany(
+          profile.accountType === "company" ? profile.company : undefined,
+        );
         setLifetimePoints(profile.lifetimePoints || 0);
         setHeader({
           name: loaded.name,
@@ -616,6 +623,7 @@ export function CustomerDetailShell({
               setField={setField}
               readOnly={readOnly}
               consent={consent}
+              company={company}
               emailLocked={emailLocked}
               replacedShippingCountry={replacedShippingCountry}
             />

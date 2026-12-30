@@ -111,6 +111,7 @@ export function ProfileTab({
   setField,
   readOnly,
   consent,
+  company,
   emailLocked,
   replacedShippingCountry,
 }: CustomerTabProps) {
@@ -193,6 +194,34 @@ export function ProfileTab({
           </div>
         </CardContent>
       </Card>
+
+      {company && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Company</CardTitle>
+            <CardDescription>
+              Private company this customer buys for, as they entered it
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid gap-4 text-sm sm:grid-cols-2">
+              {(
+                [
+                  ["Legal name", company.legalName],
+                  ["RNC", company.rnc],
+                  ["Email", company.email],
+                  ["Address", company.address],
+                ] as const
+              ).map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="font-medium break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
