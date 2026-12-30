@@ -4,6 +4,7 @@
  */
 
 import { cache } from "react";
+import { connectDB } from "@/lib/db";
 import { requestMemo } from "@/lib/api/request-scope";
 import {
   ALL_VENDOR_PACKS,
@@ -3231,6 +3232,14 @@ export const getSettings: () => Promise<ISettings> = cache(() =>
 export type ISettingsData = Omit<ISettings, keyof Document>;
 
 async function loadSettingsData(): Promise<ISettingsData> {
+  // Pages read the settings beside their access guard, so in a new serverless
+  // instance this can be the first query of the process. Without a connection
+  // it fails at once (`bufferCommands: false`) and takes the page down. A
+  // script that opened its own connection keeps it.
+  if (mongoose.connection.readyState !== mongoose.ConnectionStates.connected) {
+    await connectDB();
+  }
+
   // Once per process, before the first read by either reader.
   if (!hasCheckedSettingsMigration) {
     hasCheckedSettingsMigration = true;

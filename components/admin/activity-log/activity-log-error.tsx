@@ -18,10 +18,10 @@ import { Card, CardContent } from "@/components/ui/card";
  */
 export function ActivityLogError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   const t = useTranslations();
   const params = useParams();
@@ -40,7 +40,7 @@ export function ActivityLogError({
             {t("errors.serverErrorDescription")}
           </p>
         </div>
-        <Button type="button" variant="outline" onClick={reset}>
+        <Button type="button" variant="outline" onClick={retry}>
           {t("common.tryAgain")}
         </Button>
       </CardContent>
