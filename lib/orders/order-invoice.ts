@@ -112,13 +112,18 @@ export function buildOrderInvoiceData(
   // order page shows and the expiry job cancels on — not 30 days after
   // checkout. With no release date to count from there is no date to print,
   // and inventing one could tell the shopper they have longer than they do.
+  // A settled order has nothing left to fall due, so it prints no date.
+  const status = mapOrderPaymentStatusToInvoiceStatus(order.paymentStatus);
+  const hasBalance = Boolean(payment && payment.balanceDue > 0);
   const dueDate =
-    payment && payment.balanceDue > 0
-      ? getPreorderBalanceDeadline(
-          order,
-          resolvePreorderPolicy(settings.preorder).expiryGraceDays,
-        )
-      : addDays(createdAt, 30);
+    status === "Paid" && !hasBalance
+      ? undefined
+      : hasBalance
+        ? getPreorderBalanceDeadline(
+            order,
+            resolvePreorderPolicy(settings.preorder).expiryGraceDays,
+          )
+        : addDays(createdAt, 30);
   const customer = getInvoiceCustomer(order.customerId);
   const shipping = order.shippingAddress;
   // A counter sale with no customer chosen is filed under its cashier, so the
@@ -138,7 +143,7 @@ export function buildOrderInvoiceData(
     documentLabel: tr("Commercial invoice"),
     invoiceNumberLabel: tr("Order number"),
     notes: "Documento comercial. No es un comprobante fiscal electrónico (e-CF).",
-    status: mapOrderPaymentStatusToInvoiceStatus(order.paymentStatus),
+    status,
     dateCreated: format(createdAt, "dd MMM yyyy"),
     dueDate: dueDate ? format(dueDate, "dd MMM yyyy") : undefined,
     from: {

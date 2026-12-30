@@ -20,6 +20,7 @@ import { officePhraseFor } from "@/lib/i18n/phrases/office";
 import type { Phrase } from "@/lib/i18n/phrases/translate";
 import { readerLanguage } from "@/lib/intl/reader-locale";
 import { countryNameForReader } from "@/lib/intl/country-name";
+import { splitWord } from "@/lib/pdf/hyphenation";
 
 /** The document's own words, in the language of the store. */
 const tr: Phrase = (english, values) =>
@@ -108,6 +109,8 @@ Font.register({
   fonts: [interFont(400), interFont(500), interFont(600), interFont(700)],
 });
 
+Font.registerHyphenationCallback(splitWord);
+
 // ============================================
 // Styles
 // ============================================
@@ -165,9 +168,11 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 600,
     color: colors.text,
-    width: 100,
+    width: 130,
+    paddingRight: 12,
   },
   metaValue: {
+    flex: 1,
     fontSize: 10,
     color: colors.text,
   },
@@ -232,10 +237,10 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
   colNumber: { width: "6%" },
-  colDescription: { width: "50%" },
-  colQty: { width: "12%", textAlign: "center" as const },
-  colUnitPrice: { width: "16%", textAlign: "center" as const },
-  colTotal: { width: "16%", textAlign: "right" as const },
+  colDescription: { width: "44%" },
+  colQty: { width: "10%", textAlign: "center" as const },
+  colUnitPrice: { width: "20%", textAlign: "center" as const },
+  colTotal: { width: "20%", textAlign: "right" as const },
   itemName: {
     fontSize: 10,
     fontWeight: 600,
@@ -257,7 +262,7 @@ const styles = StyleSheet.create({
   summaryRow: {
     flexDirection: "row",
     justifyContent: "flex-end",
-    width: "40%",
+    width: "56%",
     paddingVertical: 5,
   },
   summaryLabel: {
@@ -276,7 +281,7 @@ const styles = StyleSheet.create({
   totalRow: {
     flexDirection: "row",
     justifyContent: "flex-end",
-    width: "40%",
+    width: "56%",
     paddingVertical: 8,
     marginTop: 4,
   },
@@ -431,11 +436,11 @@ function InvoiceDocument({
         <View style={styles.tableHeader}>
           <Text style={[styles.tableHeaderText, styles.colNumber]}>#</Text>
           <Text style={[styles.tableHeaderText, styles.colDescription]}>
-            Description
+            {tr("Description")}
           </Text>
           <Text style={[styles.tableHeaderText, styles.colQty]}>{tr("Qty")}</Text>
           <Text style={[styles.tableHeaderText, styles.colUnitPrice]}>
-            Unit price
+            {tr("Unit price")}
           </Text>
           <Text style={[styles.tableHeaderText, styles.colTotal]}>{tr("Total")}</Text>
         </View>
@@ -536,7 +541,7 @@ function InvoiceDocument({
             <Text style={styles.footerLabel}>{tr("NOTES")}</Text>
             <Text style={styles.footerText}>
               {data.notes ||
-                "We appreciate your business. Should you need us to add VAT or extra notes let us know!"}
+                tr("We appreciate your business. Should you need us to add VAT or extra notes let us know!")}
             </Text>
           </View>
           {data.supportEmail && (
