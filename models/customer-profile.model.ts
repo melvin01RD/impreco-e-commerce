@@ -5,6 +5,7 @@ import {
   MARKETING_CONSENT_STATES,
   MARKETING_OPT_IN_LEVELS,
 } from "@/config/app.config";
+import { ACCOUNT_TYPES } from "@/lib/validations/company-profile";
 import type { ICustomerProfile } from "@/types";
 import type { Model } from "mongoose";
 
@@ -64,6 +65,18 @@ const CustomerShippingAddressSchema = new Schema(
     phone: { type: String },
     isDefault: { type: Boolean, default: true },
     label: { type: String, default: "home" },
+  },
+  { _id: false },
+);
+
+/** The private company a customer buys for. Validated by CompanyProfileSchema. */
+const CompanyProfileSubSchema = new Schema(
+  {
+    legalName: { type: String, required: true, trim: true, maxlength: 150 },
+    /** Digits only. */
+    rnc: { type: String, required: true, match: /^\d{9}$/ },
+    email: { type: String, required: true, trim: true, lowercase: true },
+    address: { type: String, required: true, trim: true, maxlength: 100 },
   },
   { _id: false },
 );
@@ -183,6 +196,15 @@ const CustomerProfileSchema = new Schema<ICustomerProfile>(
       type: String,
       trim: true,
     },
+
+    // Who they buy as. Rows from before this field have none: read them as an
+    // individual.
+    accountType: {
+      type: String,
+      enum: ACCOUNT_TYPES,
+      default: "individual",
+    },
+    company: { type: CompanyProfileSubSchema },
 
     // Loyalty & Rewards
     loyaltyPoints: {

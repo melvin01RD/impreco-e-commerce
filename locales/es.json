@@ -190,6 +190,22 @@
     "fullName": "Nombre completo",
     "updatePassword": "Actualizar contraseña"
   },
+  "companyProfile": {
+    "title": "Persona física o empresa",
+    "accountType": "Tipo de cuenta",
+    "individual": "Persona física",
+    "company": "Empresa",
+    "legalName": "Razón social",
+    "rnc": "RNC",
+    "email": "Correo de la empresa",
+    "emailHint": "Puede ser el mismo con el que inicias sesión.",
+    "address": "Dirección de la empresa",
+    "legalNameRequired": "Escribe la razón social de la empresa",
+    "rncInvalid": "El RNC tiene 9 dígitos",
+    "emailInvalid": "El correo no es válido",
+    "addressRequired": "Escribe la dirección de la empresa",
+    "tooLong": "El texto es demasiado largo"
+  },
   "account": {
     "welcome": "Hola de nuevo, {name}!",
     "overviewDesc": "Tu cuenta en un vistazo",

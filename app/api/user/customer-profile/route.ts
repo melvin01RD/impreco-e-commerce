@@ -1,8 +1,10 @@
 import { connectDB } from "@/lib/db";
 import { CustomerProfile, getSettingsLean } from "@/models";
 import { ensureCustomerProfile } from "@/lib/customers/customer";
+import { saveAccountProfile } from "@/lib/customers/company-profile";
 import { successResponse } from "@/lib/api/response";
 import { UpdateCustomerProfileSchema } from "@/lib/validations";
+import { validateBody } from "@/lib/api/validate";
 import { withApi } from "@/lib/api/handler";
 import { normalizeNotificationSettings } from "@/lib/notifications/notification-settings";
 import { isSmsDeliveryConfigured } from "@/lib/sms/sms";
@@ -61,8 +63,7 @@ export const GET = withApi(
 export const PUT = withApi(
   { auth: "user" },
   async ({ request, session }) => {
-    const body = await request.json();
-    const parsed = UpdateCustomerProfileSchema.parse(body);
+    const parsed = await validateBody(request, UpdateCustomerProfileSchema);
 
     await connectDB();
 
@@ -81,6 +82,10 @@ export const PUT = withApi(
       updateFields.preferredCategories = parsed.preferredCategories;
     if (parsed.sizePreferences !== undefined)
       updateFields.sizePreferences = parsed.sizePreferences;
+    if (parsed.accountProfile !== undefined) {
+      await saveAccountProfile(session.user.id, parsed.accountProfile);
+      updateFields.lastActiveAt = new Date();
+    }
     // Consent is not a plain field: it carries a state, a timestamp and where
     // it came from, and only `setMarketingConsent` may write those. Unticking
     // here IS an unsubscribe — unlike the checkout box, this switch is the

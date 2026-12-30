@@ -60,6 +60,10 @@ import {
 } from "@/lib/security-limits";
 import type { ISettings } from "@/models/settings.model";
 import type { CreatedUser } from "@/lib/auth/user-created";
+import {
+  AccountProfileSchema,
+  type AccountProfileInput,
+} from "@/lib/validations/company-profile";
 
 /**
  * Better Auth Server Configuration
@@ -238,6 +242,43 @@ function passwordlessCustomerAccess(): BetterAuthPlugin {
                 updatedAt: now,
               },
             });
+          }),
+        },
+      ],
+    },
+  };
+}
+
+/** The `accountProfile` a sign-up carries; undefined when it carries none. */
+function readSignUpAccountProfile(body: unknown): AccountProfileInput | undefined {
+  const value = (body as { accountProfile?: unknown } | null | undefined)
+    ?.accountProfile;
+  if (value === undefined) return undefined;
+  const parsed = AccountProfileSchema.safeParse(value);
+  if (!parsed.success) {
+    throw new APIError("BAD_REQUEST", {
+      code: "INVALID_ACCOUNT_PROFILE",
+      message: parsed.error.issues[0]?.message ?? "Invalid company details",
+    });
+  }
+  return parsed.data;
+}
+
+/**
+ * Refuses a sign-up whose company details are wrong before any account is
+ * made. They travel with the sign-up because a store that verifies emails
+ * opens no session to save them with afterwards; the create hook below writes
+ * them to the customer's profile, never to the user or the session.
+ */
+function signUpAccountProfile(): BetterAuthPlugin {
+  return {
+    id: "sign-up-account-profile",
+    hooks: {
+      before: [
+        {
+          matcher: (ctx) => ctx.path === "/sign-up/email",
+          handler: createAuthMiddleware(async (ctx) => {
+            readSignUpAccountProfile(ctx.body);
           }),
         },
       ],
@@ -518,7 +559,7 @@ function createAuth(
     account: {
       storeStateStrategy: "cookie",
     },
-    plugins: [twoFactor(), shopAppTransport(), activityLog(), passwordlessCustomerAccess()],
+    plugins: [twoFactor(), shopAppTransport(), activityLog(), signUpAccountProfile(), passwordlessCustomerAccess()],
     databaseHooks: {
       user: {
         create: {
@@ -540,10 +581,15 @@ function createAuth(
               },
             };
           },
-          after: async (user) => {
+          after: async (user, ctx) => {
             // A customer's profile, and word to the admins of a sign-up.
             const { onUserCreated } = await import("@/lib/auth/user-created");
-            await onUserCreated(user as CreatedUser);
+            await onUserCreated(
+              user as CreatedUser,
+              ctx?.path === "/sign-up/email"
+                ? readSignUpAccountProfile(ctx.body)
+                : undefined,
+            );
           },
         },
         update: {

@@ -12,6 +12,10 @@ import type {
   MarketingConsentState,
   MarketingOptInLevel,
 } from "@/config/app.config";
+import type {
+  AccountType,
+  CompanyProfile,
+} from "@/lib/validations/company-profile";
 import type { VendorPermission } from "@/config/permissions.config";
 import type { ShareSettings } from "@/lib/site-config/share-config";
 import type { VendorStoreVisibility } from "@/lib/vendors/vendor-address";
@@ -203,6 +207,11 @@ export interface ICustomerProfile {
   /** A guest who left a phone number and no email, in E.164. */
   phone?: string;
   name?: string;
+
+  /** Absent on profiles saved before it: an individual. */
+  accountType?: AccountType;
+  /** Present only while `accountType` is "company". */
+  company?: CompanyProfile;
 
   // Loyalty & Rewards
   loyaltyPoints: number;

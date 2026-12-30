@@ -6,6 +6,8 @@ import type {
   MarketingOptInLevel,
 } from "@/config/app.config";
 
+import type { CompanyProfile } from "@/lib/validations/company-profile";
+
 export type CustomerStatus = "active" | "inactive" | "banned";
 export type LoyaltyTier = "bronze" | "silver" | "gold" | "platinum";
 
@@ -147,6 +149,9 @@ export interface CustomerConsentInfo {
   };
 }
 
+/** The company the customer buys for. Read-only: the customer keeps it. */
+export type CustomerCompanyInfo = CompanyProfile;
+
 /** Shared props every editable tab panel receives from the shell. */
 export interface CustomerTabProps {
   form: CustomerFormValues;
@@ -154,6 +159,8 @@ export interface CustomerTabProps {
   readOnly?: boolean;
   /** Absent while the customer is still loading. */
   consent?: CustomerConsentInfo;
+  /** Absent for an individual. */
+  company?: CustomerCompanyInfo;
   /**
    * The login email is where a password reset goes, so only an admin may
    * change it — the staff area shows it read-only (the route refuses too).
