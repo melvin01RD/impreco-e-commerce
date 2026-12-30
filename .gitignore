@@ -30,6 +30,10 @@
 .DS_Store
 *.swp
 *.pem
+# Keep local DGII signing bundles and private keys out of Git.
+*.[pP]12
+*.[pP][fF][xX]
+*.[kK][eE][yY]
 .codex
 .worktrees/
 .biz-run/
