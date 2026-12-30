@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "@/hooks/use-locale-navigation";
 import { WORK_STATES, MANUAL_TYPES } from "@/lib/fiscal/manual/contracts";
 
-export interface CaseRow { _id: string; orderReference: string; type: string; state: string; officialStatus?: string; encf?: string }
+export interface CaseRow { _id: string; orderReference: string; type: string; state: string; officialStatus?: string; encf?: string; dgiiTestecf?: {status:string; encf:string}|null }
 interface Source { _id: string; orderNumber: string; currency?: string; items: { name: string; price: number; quantity: number }[]; subtotal: number; discount: number; tax: number; shippingCost: number; total: number }
 export async function fiscalRequest<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { ...init, cache: "no-store" });
@@ -76,7 +76,7 @@ export function ManualWorkbench({ initial, basePath }: { initial: CaseRow[]; bas
     </section>
     <section className="space-y-3"><h2 className="text-lg font-semibold">Expedientes y conciliación</h2>
       <label className="grid gap-1">Estado interno<select className={fieldStyle} value={filter} onChange={e => void refresh(e.target.value)}><option value="">Todos</option>{WORK_STATES.map(s => <option key={s}>{s}</option>)}</select></label>
-      <div className="overflow-auto"><table className="w-full text-left text-sm"><thead><tr><th>Pedido</th><th>Tipo</th><th>e-NCF registrado</th><th>Trabajo interno</th><th>Estado DGII reportado</th></tr></thead><tbody>{rows.map(row => <tr className="border-t" key={row._id}><td className="py-3"><a className="underline" href={`${basePath}/cases/${row._id}`}>{row.orderReference}</a></td><td>{row.type}</td><td>{row.encf ?? "Sin registrar"}</td><td>{row.state}</td><td>{row.officialStatus ?? "No reportado"}</td></tr>)}</tbody></table></div>
+      <div className="overflow-auto"><table className="w-full text-left text-sm"><thead><tr><th>Pedido</th><th>Tipo</th><th>e-NCF registrado</th><th>Trabajo interno</th><th>Estado manual reportado</th><th>DGII TesteCF</th></tr></thead><tbody>{rows.map(row => <tr className="border-t" key={row._id}><td className="py-3"><a className="underline" href={`${basePath}/cases/${row._id}`}>{row.orderReference}</a></td><td>{row.type}</td><td>{row.encf ?? "Sin registrar"}</td><td>{row.state}</td><td>{row.officialStatus ?? "No reportado"}</td><td>{row.dgiiTestecf ? `${row.dgiiTestecf.status} · ${row.dgiiTestecf.encf}` : "No vinculado"}</td></tr>)}</tbody></table></div>
       {!rows.length && <p>No hay expedientes para este filtro.</p>}
       <nav className="flex gap-3" aria-label="Paginación de expedientes"><button disabled={page === 1} onClick={() => void refresh(filter, page - 1)}>Anterior</button><span>Página {page}</span><button disabled={!hasNext} onClick={() => void refresh(filter, page + 1)}>Siguiente</button></nav>
     </section>

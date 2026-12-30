@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from "react";
 import type { FiscalSnapshot } from "@/lib/fiscal/core/snapshot";
 import { DGII_STATES, type OfficialCapture } from "@/lib/fiscal/manual/contracts";
 import { buttonStyle, fieldStyle, fiscalRequest, TextField } from "./manual-workbench";
+import { DgiiTestecfCaseLink } from "./dgii-testecf-case-link";
 
 interface Detail {
   _id: string; orderReference: string; type: string; state: string; officialStatus?: string; encf?: string;
@@ -15,6 +16,8 @@ export function ManualCaseDetail({ initial }: { initial: Detail }) {
   const [data, setData] = useState(initial);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [dgiiLinked, setDgiiLinked] = useState(false);
   const retry = useRef<{ signature: string; requestId: string } | null>(null);
   const api = `/api/admin/fiscal/cases/${data._id}`;
   async function reload() { setData(await fiscalRequest<Detail>(api)); }
@@ -27,6 +30,30 @@ export function ManualCaseDetail({ initial }: { initial: Detail }) {
       await fiscalRequest(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...input, requestId: retry.current.requestId }) });
       await reload(); retry.current = null; setMessage("Operación registrada. Consulte el estado interno y la trazabilidad.");
     } catch (e) { setMessage((e as Error).message); } finally { setBusy(false); }
+  }
+  async function downloadPreSignature(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setPreparing(true); setMessage("");
+    const form = new FormData(event.currentTarget);
+    const payload = { encf: String(form.get("encf") || "").trim(),
+      itemKind: String(form.get("itemKind") || "1"),
+      issuerAddress: String(form.get("issuerAddress") || "").trim(),
+      issuedOn: String(form.get("issuedOn") || ""),
+      paymentType: String(form.get("paymentType") || "1"),
+      ...(form.get("paymentType") === "2" ? { dueOn: String(form.get("dueOn") || "") } : {}),
+    };
+    try {
+      const response = await fetch(`${api}/prepare-ecf`, { method: "POST", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (!response.ok) throw new Error(`Preparación fallida (HTTP ${response.status}). Revisa e-NCF, dirección, fecha y totales.`);
+      const blob = await response.blob();
+      if (blob.size > 4 * 1024 * 1024) throw new Error("XML excede el tamaño permitido.");
+      const url = URL.createObjectURL(blob);
+      try {
+        const anchor = document.createElement("a"); anchor.href = url;
+        anchor.download = `E32_${payload.encf}_PREFIRMA_NO_EMITIDO.xml`;
+        document.body.appendChild(anchor); anchor.click(); anchor.remove();
+      } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+      setMessage("XML para firma descargado. NO es un comprobante emitido. Validar con XSD y firmar antes de cualquier envío.");
+    } catch (e) { setMessage((e as Error).message); } finally { setPreparing(false); }
   }
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = new FormData(event.currentTarget);
@@ -53,8 +80,17 @@ export function ManualCaseDetail({ initial }: { initial: Detail }) {
   const statusSelect = <label className="grid gap-1">Estado DGII observado<select className={fieldStyle} name="status" required defaultValue=""><option value="">Seleccione lo observado</option>{DGII_STATES.map(s => <option key={s}>{s}</option>)}</select></label>;
   return <div className="space-y-6">
     <h1 className="text-2xl font-semibold">Expediente fiscal · {data.orderReference}</h1>
-    <p>Trabajo interno: <strong data-testid="work-state">{data.state}</strong> · Estado DGII reportado: <strong>{data.officialStatus ?? "No reportado"}</strong></p>
-    <p>e-NCF: {data.encf ?? "Sin registrar"}. Preparar o capturar datos no emite un comprobante ni consulta DGII.</p>
+    <div className="grid gap-3 rounded-lg border p-4 md:grid-cols-2">
+      <div className="space-y-1"><h2 className="font-semibold">Facturador Gratuito · Histórico manual</h2>
+        <p className="text-sm">Trabajo interno: <strong data-testid="work-state">{data.state}</strong></p>
+        <p className="text-sm">Estado registrado manualmente: <strong>{data.officialStatus ?? "No reportado"}</strong></p>
+        <p className="text-sm">e-NCF manual: <strong>{data.encf ?? "Sin registrar"}</strong></p>
+      </div>
+      <div className="space-y-1"><h2 className="font-semibold">DGII directa · Ambiente de pruebas</h2>
+        <p className="text-sm">Las verificaciones de TesteCF se muestran por separado debajo. No representan emisión productiva.</p>
+      </div>
+    </div>
+    <DgiiTestecfCaseLink caseId={data._id} orderReference={data.orderReference} eligible={data.type === "E32"} onLinked={setDgiiLinked} />
     {message && <p role="alert" className="rounded border p-3">{message}</p>}
     <button type="button" className={buttonStyle} disabled={busy} onClick={() => void reload().catch(e => setMessage(e.message))}>Recargar expediente</button>
     <section className="space-y-3 rounded border p-4"><h2 className="text-lg font-semibold">Datos inmutables para copiar hacia DGII</h2>
@@ -63,6 +99,22 @@ export function ManualCaseDetail({ initial }: { initial: Detail }) {
       <p>{data.snapshot.currency} · Base {data.snapshot.totals.base} · Impuesto {data.snapshot.totals.tax} · Total {data.snapshot.totals.total}</p>
       <p className="break-all text-xs">SHA-256: {data.snapshotHash}</p>
       <button className={buttonStyle} onClick={() => void navigator.clipboard.writeText(JSON.stringify(data.snapshot, null, 2)).then(() => setMessage("Datos comerciales copiados; no constituyen un e-CF."), () => setMessage("No se pudo copiar. Puede seleccionar los datos del detalle."))}>Copiar datos comerciales</button>
+      {data.type === "E32" && !dgiiLinked && <div className="space-y-1"><a className={buttonStyle} href={`${api}/draft-xml`}>Descargar XML E32 borrador (NO emitido)</a><p className="text-xs text-amber-700">Borrador incompleto: no tiene e-NCF, firma digital ni validación XSD. No enviarlo a la DGII.</p></div>}
+      {data.type === "E32" && !dgiiLinked && data.state === "PENDIENTE_EMISION" && !data.encf && <form onSubmit={downloadPreSignature} className="grid gap-2 rounded border p-3" autoComplete="off">
+        <h3 className="font-semibold">Preparar XML E32 para validación y firma (sin emitir)</h3>
+        <p className="text-sm text-amber-700">Sólo E32 DOP con ITBIS 18%, sin descuentos ni otros impuestos. Utiliza e-NCF autorizado para pruebas DGII; la descarga no reserva secuencias ni consulta DGII.</p>
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+          <label className="grid gap-1 text-sm">e-NCF E32 (13 caracteres)<input className={fieldStyle} name="encf" placeholder="E32 + 10 dígitos" required pattern="E32[0-9]{10}" maxLength={13} /></label>
+          <label className="grid gap-1 text-sm">Dirección del emisor<input className={fieldStyle} name="issuerAddress" defaultValue={data.snapshot.issuer.address ?? ""} required minLength={5} maxLength={100} /></label>
+          <label className="grid gap-1 text-sm">Fecha de emisión<input className={fieldStyle} name="issuedOn" type="date" required /></label>
+          <label className="grid gap-1 text-sm">Tipo de ítem (todas las líneas)<select className={fieldStyle} name="itemKind" defaultValue="1"><option value="1">Bien</option><option value="2">Servicio</option></select></label>
+          <label className="grid gap-1 text-sm">Tipo de pago<select className={fieldStyle} name="paymentType" defaultValue="1"><option value="1">Contado</option><option value="2">Crédito</option></select></label>
+          <label className="grid gap-1 text-sm">Fecha límite de pago (solo crédito)<input className={fieldStyle} type="date" name="dueOn" /></label>
+        </div>
+        <button className={buttonStyle} type="submit" disabled={busy || preparing}>{preparing ? "Generando..." : "Descargar E32 para firma (NO emitido)"}</button>
+        <p className="text-xs text-amber-700">El campo FechaHoraFirma se recalcula al aplicar la firma digital. Es obligatorio verificar luego XMLDSig + XSD oficial. No se transmite nada.</p>
+      </form>}
+      {dgiiLinked && <p className="text-sm">El E32 de esta prueba ya está vinculado a la DGII. La descarga de nuevos borradores se oculta para evitar confusiones y reutilización del e-NCF.</p>}
     </section>
     <section className="space-y-3 rounded border p-4"><h2 className="text-lg font-semibold">Evidencia de origen oficial</h2>
       <p>Adjunte PDF, PNG o JPEG obtenido del Facturador Gratuito/consulta oficial. Máximo 4 MiB. No adjunte credenciales ni certificados digitales.</p>
