@@ -1,3 +1,4 @@
+import { publishedStoreEmail } from "@/lib/site-config/store-email";
 import "../storefront.css";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
@@ -190,7 +191,7 @@ const getInitialAppSettings = withFallback(
             ? general.storeName.trim()
             : DEFAULT_STORE_NAME,
         storeDescription: general?.storeDescription || undefined,
-        storeEmail: general?.storeEmail || undefined,
+        storeEmail: publishedStoreEmail(general?.storeEmail) || undefined,
         storePhone: general?.storePhone || undefined,
         storeAddress: general?.storeAddress || undefined,
         defaultCurrency: general?.defaultCurrency || DEFAULT_CURRENCY,

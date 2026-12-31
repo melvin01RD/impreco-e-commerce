@@ -1,3 +1,4 @@
+import { publishedStoreEmail } from "@/lib/site-config/store-email";
 import { NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
 import { connectDB } from "@/lib/db";
@@ -82,7 +83,7 @@ const getPublicSettingsPayload = unstable_cache(
       data: {
         storeName: settings.general?.storeName?.trim() || DEFAULT_STORE_NAME,
         storeDescription: settings.general?.storeDescription,
-        storeEmail: settings.general?.storeEmail,
+        storeEmail: publishedStoreEmail(settings.general?.storeEmail),
         storePhone: settings.general?.storePhone,
         storeAddress: settings.general?.storeAddress,
         defaultLanguage: settings.general?.defaultLanguage || DEFAULT_LANGUAGE,

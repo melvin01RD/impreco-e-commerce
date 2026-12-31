@@ -18,6 +18,13 @@ import { headerLogoWidths } from "@/lib/site-config/header-config";
 import { getStorefrontSettings } from "@/lib/storefront/storefront-settings";
 import { getStorefrontCategories } from "@/lib/storefront/storefront-categories";
 import { getStorefrontCollections } from "@/lib/storefront/storefront-collections";
+import { getLiveLinkSlugs } from "@/lib/storefront/live-link-targets";
+import {
+  liveFooterSettings,
+  liveHeaderLayout,
+  liveMenuItems,
+  type LiveLinkTargets,
+} from "@/lib/storefront/live-links";
 import { hasOpenPreorders } from "@/lib/products/storefront-products";
 
 /**
@@ -229,10 +236,12 @@ export async function HeaderBar({ locale }: { locale: Locale }) {
     { combinedHeaderMenuItems, headerSettings },
     headerMegaMenus,
     categoriesResult,
+    liveTargets,
   ] = await Promise.all([
     buildHeaderMenuItems(locale),
     getMenusByLocation("header-mega"),
     getStorefrontCategories({ flat: false, page: 1, limit: 20 }),
+    getLiveLinkTargets(),
   ]);
 
   // Collection nav count is configurable via header settings, so this
@@ -267,8 +276,11 @@ export async function HeaderBar({ locale }: { locale: Locale }) {
   // Mega-menu items go through their own mapper: the regular one folds `image`
   // into `icon` when no icon is set, which turns a category's side banner into
   // its rail icon and leaves the promo panel with nothing to draw.
-  const headerMegaMenuItems = headerMegaMenus.flatMap((menu) =>
-    menu.items.map((item) => mapMegaMenuItem(item, resolveHref)),
+  const headerMegaMenuItems = liveMenuItems(
+    headerMegaMenus.flatMap((menu) =>
+      menu.items.map((item) => mapMegaMenuItem(item, resolveHref)),
+    ),
+    liveTargets,
   );
 
   // Through the mega mapper for the same reason as above: a drawer entry or
@@ -276,7 +288,15 @@ export async function HeaderBar({ locale }: { locale: Locale }) {
   const linkedMenus = Object.fromEntries(
     linkedMenuDocs.flatMap((menu) =>
       menu
-        ? [[menu.handle, menu.items.map((item) => mapMegaMenuItem(item, resolveHref))]]
+        ? [
+            [
+              menu.handle,
+              liveMenuItems(
+                menu.items.map((item) => mapMegaMenuItem(item, resolveHref)),
+                liveTargets,
+              ),
+            ],
+          ]
         : [],
     ),
   );
@@ -284,10 +304,16 @@ export async function HeaderBar({ locale }: { locale: Locale }) {
   return (
     <StoreHeader
       locale={locale}
-      menuItems={localizeShippedCopy(combinedHeaderMenuItems, locale)}
+      menuItems={localizeShippedCopy(
+        liveMenuItems(combinedHeaderMenuItems, liveTargets),
+        locale,
+      )}
       megaMenuItems={localizeShippedCopy(headerMegaMenuItems, locale)}
       linkedMenus={localizeShippedCopy(linkedMenus, locale)}
-      headerSettings={headerSettings}
+      headerSettings={{
+        ...headerSettings,
+        builder: liveHeaderLayout(headerSettings.builder, liveTargets),
+      }}
       initialCategories={categoriesResult.categories}
       initialCollections={collectionsResult.data}
     />
@@ -295,8 +321,10 @@ export async function HeaderBar({ locale }: { locale: Locale }) {
 }
 
 export async function FooterBar({ locale }: { locale: Locale }) {
-  const { footerSettings, headerSettings, isMultiVendorEnabled } =
-    await getStorefrontSettings();
+  const [{ footerSettings, headerSettings }, liveTargets] = await Promise.all([
+    getStorefrontSettings(),
+    getLiveLinkTargets(),
+  ]);
   const resolved = localizeShippedCopy(
     await resolveFooterMenuColumns(footerSettings),
     locale,
@@ -304,36 +332,23 @@ export async function FooterBar({ locale }: { locale: Locale }) {
   return (
     <StoreFooter
       locale={locale}
-      footerSettings={
-        isMultiVendorEnabled ? resolved : dropMarketplaceLinks(resolved)
-      }
+      footerSettings={liveFooterSettings(resolved, liveTargets)}
       headerLogoWidths={headerLogoWidths(headerSettings)}
     />
   );
 }
 
-/**
- * /vendors and /become-vendor both 404 while multi-vendor is off, so a
- * single-vendor store never prints footer links to them — including the
- * defaults a fresh install ships with. Matched with or without a locale
- * prefix because menu-sourced links may arrive either way.
- */
-const MARKETPLACE_ONLY_PATH =
-  /^\/(?:[a-z]{2}(?:-[a-zA-Z]{2})?\/)?(?:vendors|become-vendor)\/?$/;
-
-function dropMarketplaceLinks(
-  footerSettings: Awaited<
-    ReturnType<typeof getStorefrontSettings>
-  >["footerSettings"],
-) {
+/** What the header's and footer's links may lead to; see lib/storefront/live-links.ts. */
+async function getLiveLinkTargets(): Promise<LiveLinkTargets> {
+  const [{ isMultiVendorEnabled }, slugs] = await Promise.all([
+    getStorefrontSettings(),
+    getLiveLinkSlugs(),
+  ]);
   return {
-    ...footerSettings,
-    linkColumns: footerSettings.linkColumns.map((column) => ({
-      ...column,
-      links: column.links.filter(
-        (link) => !MARKETPLACE_ONLY_PATH.test(link.href.split(/[?#]/)[0]),
-      ),
-    })),
+    categories: new Set(slugs.categories),
+    collections: new Set(slugs.collections),
+    brands: slugs.brands,
+    multiVendor: isMultiVendorEnabled,
   };
 }
 

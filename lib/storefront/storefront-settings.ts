@@ -1,3 +1,4 @@
+import { publishedStoreEmail } from "@/lib/site-config/store-email";
 import { unstable_cache } from "next/cache";
 import { appConfig } from "@/config/app.config";
 import { CACHE_TAGS } from "@/lib/cache-invalidation";
@@ -95,7 +96,7 @@ export const getStorefrontSettings = unstable_cache(
       ).suggestAtCheckout,
       storeName: general?.storeName?.trim() || appConfig.name,
       storeDescription: general?.storeDescription?.trim() || "",
-      storeEmail: general?.storeEmail?.trim() || "",
+      storeEmail: publishedStoreEmail(general?.storeEmail),
       storePhone: general?.storePhone?.trim() || "",
       storeAddress: general?.storeAddress?.trim() || "",
       logoUrl: general?.logoUrl?.trim() || "",
