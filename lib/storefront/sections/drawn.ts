@@ -1,6 +1,7 @@
 import "server-only";
 
 import { localizeShippedCopy } from "@/lib/i18n/phrases/shipped";
+import { isShippedShippingPromise } from "@/lib/site-config/shipped-promises";
 import { normalizeSectionInstance } from "./normalize";
 import { getSectionDefinition, resolveSectionVariant } from "./registry";
 import { getThemePreferredVariants } from "@/lib/storefront/themes/registry";
@@ -41,6 +42,10 @@ export function drawnSections(
     const definition = getSectionDefinition(raw.type);
     if (!definition) continue;
     if (definition.available && !definition.available(ctx)) continue;
+
+    if (raw.type === "announcement-bar" && isShippedShippingPromise(raw.settings.text)) {
+      continue;
+    }
 
     // maxPerPage is a policy cap (e.g. the paid sponsored rail must stay
     // a singleton), enforced here so a hand-edited document can't bypass

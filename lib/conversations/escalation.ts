@@ -1,3 +1,4 @@
+import { publishedStoreEmail } from "@/lib/site-config/store-email";
 import { Types } from "mongoose";
 import { USER_ACCOUNT_STATUS, USER_ROLES } from "@/config/app.config";
 import { sendEmail } from "@/lib/email/email";
@@ -133,7 +134,7 @@ export async function processConversationEscalations(limit = 50) {
     const fallbackEmail =
       conversation.ownerVendorId
         ? ""
-        : config.escalationEmail || settings.general?.storeEmail || "";
+        : config.escalationEmail || publishedStoreEmail(settings.general?.storeEmail);
     const email = recipient?.email || fallbackEmail;
     if (!email) {
       await Conversation.updateOne(

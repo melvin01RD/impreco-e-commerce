@@ -312,6 +312,14 @@ export function StoreFooter({
           </p>
         );
       case "contact":
+        // A heading over nothing: the store has filled in no contact yet.
+        if (
+          !(resolvedContact.phone && item.showPhone) &&
+          !(resolvedContact.email && item.showEmail) &&
+          !(resolvedContact.address && item.showAddress)
+        ) {
+          return null;
+        }
         return (
           <div
             key={item.id}

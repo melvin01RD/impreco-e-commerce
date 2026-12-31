@@ -1,3 +1,4 @@
+import { publishedStoreEmail } from "@/lib/site-config/store-email";
 import { ServiceUnavailableError } from "@/lib/api/errors";
 import { DEFAULT_STORE_NAME } from "@/config/branding.config";
 import { storePhraseFor } from "@/lib/i18n/phrases/store";
@@ -135,7 +136,7 @@ export function buildMaintenanceHtml(params: {
     normalizeOptionalText(params.message) || MAINTENANCE_COPY.message,
   );
   const countdownEndsAt = normalizeOptionalText(params.countdownEndsAt);
-  const storeEmail = normalizeOptionalText(params.storeEmail);
+  const storeEmail = publishedStoreEmail(params.storeEmail);
   const logoUrl = normalizeOptionalText(params.logoUrl);
   const faviconUrl = normalizeOptionalText(params.faviconUrl);
   const backgroundImageUrl = normalizeOptionalText(params.backgroundImageUrl);

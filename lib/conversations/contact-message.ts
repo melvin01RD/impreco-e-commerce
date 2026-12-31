@@ -1,3 +1,4 @@
+import { publishedStoreEmail } from "@/lib/site-config/store-email";
 import { DEFAULT_PRIMARY_COLOR, DEFAULT_STORE_NAME } from "@/config/branding.config";
 import type { ContactMessageRequest } from "@/contracts/mobile/shop/v1/content";
 import { isEmailDeliveryConfigured, sendEmail } from "@/lib/email/email";
@@ -29,7 +30,7 @@ export async function sendContactMessage(params: {
   const settings = await getSettings();
   const storeName = settings.general?.storeName?.trim() || DEFAULT_STORE_NAME;
   const recipient =
-    settings.general?.storeEmail?.trim() ||
+    publishedStoreEmail(settings.general?.storeEmail) ||
     settings.email?.replyTo?.trim() ||
     settings.email?.fromEmail?.trim();
 

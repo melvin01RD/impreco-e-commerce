@@ -1,3 +1,4 @@
+import { publishedStoreEmail } from "@/lib/site-config/store-email";
 import { isEmailDeliveryConfigured, sendEmail } from "@/lib/email/email";
 import { getSettings } from "@/models/settings.model";
 import { DEFAULT_STORE_NAME } from "@/config/branding.config";
@@ -45,7 +46,7 @@ export async function sendQuoteRequestEmails(data: QuoteRequestEmailData) {
       : data.productName;
 
     const recipient =
-      settings.general?.storeEmail?.trim() ||
+      publishedStoreEmail(settings.general?.storeEmail) ||
       settings.email?.replyTo?.trim() ||
       settings.email?.fromEmail?.trim();
 
@@ -173,7 +174,7 @@ export async function sendQuoteOfferEmail(data: QuoteOfferEmailData) {
     const unit = formatCurrency(data.unitPrice, currency);
     const total = formatCurrency(data.unitPrice * data.quantity, currency);
     const replyTo =
-      settings.general?.storeEmail?.trim() ||
+      publishedStoreEmail(settings.general?.storeEmail) ||
       settings.email?.replyTo?.trim() ||
       settings.email?.fromEmail?.trim();
     const link = `${appBaseUrl()}/account/quotes`;
@@ -267,7 +268,7 @@ export async function sendQuoteWithdrawnEmail(data: QuoteWithdrawnEmailData) {
       ? `${data.productName} — ${data.variantName}`
       : data.productName;
     const replyTo =
-      settings.general?.storeEmail?.trim() ||
+      publishedStoreEmail(settings.general?.storeEmail) ||
       settings.email?.replyTo?.trim() ||
       settings.email?.fromEmail?.trim();
 
